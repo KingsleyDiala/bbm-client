@@ -131,9 +131,7 @@ export default function SetPasswordForm() {
         }
       } else if (axiosError.response?.status === 429) {
         errorMessage = t('tooManyAttemptsError');
-      } else if (
-        axiosError.response?.data?.message
-      ) {
+      } else if (axiosError.response?.data?.message) {
         errorMessage = axiosError.response.data.message;
       }
 

@@ -256,52 +256,58 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     [t, closeModal, store, showError]
   );
 
-  const onRestoreItem = useCallback(async (id: string) => {
-    try {
-      const response = await instructorApi.update(id, {
-        archived_at: null as unknown as Date,
-        status: 'Aktiv',
-      });
-      store.updateInstructor(response.data);
-      // Remove the instructor from the list
-      tableData.filter((instructor) => instructor.id !== id);
-      closeModal();
-      toast.success(t('toast.success.restored'));
-    } catch (error) {
-      showError(t('toast.errors.restoreFailed'), { title: t('error') });
-    }
-  }, [showError, t, closeModal, store]);
-
-  const onDeleteItem = useCallback(async (id: string) => {
-    try {
-      await instructorApi.deleteInstructor(id);
-      store.removeInstructor(id);
-      handleDelete(id);
-      closeModal();
-      toast.success(t('toast.success.deleted'));
-    } catch (error) {
-      closeModal();
-      if (isAxiosError(error) && error.response?.data?.message) {
-        // Show backend error message in an alert modal
-        openModal(
-          <AlertComponent
-            title={t('dialogs.titles.cannotDeleteInstructor')}
-            description={error.response.data.message}
-            cancelButton={{
-              onClick: () => closeModal(),
-              label: t('dialogs.buttons.ok'),
-              variant: 'solid',
-              color: 'primary',
-            }}
-          />,
-          { size: 'lg' }
-        );
-      } else {
-        showError(t('toast.errors.deleteFailed'), { title: t('error') });
+  const onRestoreItem = useCallback(
+    async (id: string) => {
+      try {
+        const response = await instructorApi.update(id, {
+          archived_at: null as unknown as Date,
+          status: 'Aktiv',
+        });
+        store.updateInstructor(response.data);
+        // Remove the instructor from the list
+        tableData.filter((instructor) => instructor.id !== id);
+        closeModal();
+        toast.success(t('toast.success.restored'));
+      } catch (error) {
+        showError(t('toast.errors.restoreFailed'), { title: t('error') });
       }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showError, t, closeModal, openModal]);
+    },
+    [showError, t, closeModal, store]
+  );
+
+  const onDeleteItem = useCallback(
+    async (id: string) => {
+      try {
+        await instructorApi.deleteInstructor(id);
+        store.removeInstructor(id);
+        handleDelete(id);
+        closeModal();
+        toast.success(t('toast.success.deleted'));
+      } catch (error) {
+        closeModal();
+        if (isAxiosError(error) && error.response?.data?.message) {
+          // Show backend error message in an alert modal
+          openModal(
+            <AlertComponent
+              title={t('dialogs.titles.cannotDeleteInstructor')}
+              description={error.response.data.message}
+              cancelButton={{
+                onClick: () => closeModal(),
+                label: t('dialogs.buttons.ok'),
+                variant: 'solid',
+                color: 'primary',
+              }}
+            />,
+            { size: 'lg' }
+          );
+        } else {
+          showError(t('toast.errors.deleteFailed'), { title: t('error') });
+        }
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    [showError, t, closeModal, openModal]
+  );
 
   const handleConfirmArchive = (id: string) => {
     if (id) {

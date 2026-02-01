@@ -127,7 +127,9 @@ export const useAddBenefactorConfig = () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.STUDENT_BENEFACTOR_CONFIGS, studentId],
       });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COVERAGE_CALCULATION] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.COVERAGE_CALCULATION],
+      });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.BENEFACTORS] });
     },
     onError: (error) => {
@@ -175,7 +177,9 @@ export const useUpdateBenefactorConfig = () => {
           queryKey: [QUERY_KEYS.STUDENT_BENEFACTOR_CONFIGS, studentId],
         });
       }
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COVERAGE_CALCULATION] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.COVERAGE_CALCULATION],
+      });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.BENEFACTORS] });
     },
     onError: (error) => {
@@ -210,7 +214,9 @@ export const useDeleteBenefactorConfig = () => {
           queryKey: [QUERY_KEYS.STUDENT_BENEFACTOR_CONFIGS, studentId],
         });
       }
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COVERAGE_CALCULATION] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.COVERAGE_CALCULATION],
+      });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.BENEFACTORS] });
     },
     onError: (error) => {

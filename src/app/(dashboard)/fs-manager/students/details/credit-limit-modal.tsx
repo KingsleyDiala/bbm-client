@@ -53,7 +53,9 @@ const CreditLimitModal = ({
     onSuccess: () => {
       // Invalidate student queries to refresh data silently in background
       // React Query will refetch and components will re-render automatically
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, student.id] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT, student.id],
+      });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
 
       toast.success(tCredit('creditLimit.success'));
@@ -126,7 +128,7 @@ const CreditLimitModal = ({
       </div>
 
       {/* New limit input */}
-      <div className="mt-8 mb-6">
+      <div className="mb-6 mt-8">
         <MoneyInput
           label={tCredit('creditLimit.newLimit')}
           value={creditLimit}

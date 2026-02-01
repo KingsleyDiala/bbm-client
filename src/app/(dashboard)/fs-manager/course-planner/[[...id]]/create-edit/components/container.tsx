@@ -100,10 +100,9 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
           });
         } else {
           // Show generic error for other status codes
-          showError(
-            error.response?.data?.message || t('courses.saveError'),
-            { title: t('error') }
-          );
+          showError(error.response?.data?.message || t('courses.saveError'), {
+            title: t('error'),
+          });
         }
       } else {
         showError(t('courses.saveError'), { title: t('error') });

@@ -1,5 +1,5 @@
-import { accountApi } from "@/utils/api-core";
-import { AxiosResponse } from "axios";
+import { accountApi } from '@/utils/api-core';
+import { AxiosResponse } from 'axios';
 
 // ============================================================================
 // Types
@@ -37,7 +37,12 @@ export type TRetentionLog = {
   id: string;
   entity_name: string;
   entity_id: string;
-  action: "SOFT_DELETED" | "HARD_DELETED" | "ANONYMIZED" | "RESTORED" | "PURGED";
+  action:
+    | 'SOFT_DELETED'
+    | 'HARD_DELETED'
+    | 'ANONYMIZED'
+    | 'RESTORED'
+    | 'PURGED';
   deleted_at: string;
   purged_at: string | null;
   retention_days: number;
@@ -96,7 +101,7 @@ export type TDeletionPreview = {
 export type TDeletionResult = {
   entityId: string;
   entityName: string;
-  action: "HARD_DELETED" | "SOFT_DELETED" | "BLOCKED";
+  action: 'HARD_DELETED' | 'SOFT_DELETED' | 'BLOCKED';
   reason?: string;
   relatedRecordsCount?: number;
   retentionDays?: number;
@@ -133,7 +138,7 @@ type TPaginatedResponse<T> = {
 // API Client
 // ============================================================================
 
-const BASE_URL = "/admin/retention";
+const BASE_URL = '/admin/retention';
 
 export const retentionApi = {
   // ============================================================================

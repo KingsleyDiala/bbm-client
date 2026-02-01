@@ -32,7 +32,9 @@ const AnalyticsApiHelper = {
    */
   getOverview: async (
     params: AnalyticsQueryParams
-  ): Promise<AxiosResponse<AnalyticsApiResponse<OverviewAnalyticsResponse>>> => {
+  ): Promise<
+    AxiosResponse<AnalyticsApiResponse<OverviewAnalyticsResponse>>
+  > => {
     return accountApi.get('/fahrschule/analytics/overview', params);
   },
 
@@ -62,7 +64,9 @@ const AnalyticsApiHelper = {
    */
   getInstructorAnalytics: async (
     params: AnalyticsQueryParams
-  ): Promise<AxiosResponse<AnalyticsApiResponse<InstructorAnalyticsResponse>>> => {
+  ): Promise<
+    AxiosResponse<AnalyticsApiResponse<InstructorAnalyticsResponse>>
+  > => {
     return accountApi.get('/fahrschule/analytics/instructors', params);
   },
 
@@ -73,8 +77,13 @@ const AnalyticsApiHelper = {
   getInstructorOwnAnalytics: async (
     instructorId: string,
     params: AnalyticsQueryParams
-  ): Promise<AxiosResponse<AnalyticsApiResponse<InstructorOwnAnalyticsResponse>>> => {
-    return accountApi.get(`/fahrschule/analytics/instructors/${instructorId}`, params);
+  ): Promise<
+    AxiosResponse<AnalyticsApiResponse<InstructorOwnAnalyticsResponse>>
+  > => {
+    return accountApi.get(
+      `/fahrschule/analytics/instructors/${instructorId}`,
+      params
+    );
   },
 
   /**
@@ -93,7 +102,9 @@ const AnalyticsApiHelper = {
    */
   getFinancialAnalytics: async (
     params: AnalyticsQueryParams
-  ): Promise<AxiosResponse<AnalyticsApiResponse<FinancialAnalyticsResponse>>> => {
+  ): Promise<
+    AxiosResponse<AnalyticsApiResponse<FinancialAnalyticsResponse>>
+  > => {
     return accountApi.get('/fahrschule/analytics/financial', params);
   },
 
@@ -117,7 +128,9 @@ const AnalyticsApiHelper = {
    */
   getBookingConversionAnalytics: async (
     params: AnalyticsQueryParams
-  ): Promise<AxiosResponse<AnalyticsApiResponse<BookingConversionAnalyticsResponse>>> => {
+  ): Promise<
+    AxiosResponse<AnalyticsApiResponse<BookingConversionAnalyticsResponse>>
+  > => {
     return accountApi.get('/fahrschule/analytics/bookings', params);
   },
 
@@ -127,7 +140,9 @@ const AnalyticsApiHelper = {
    */
   getCancellationAnalytics: async (
     params: AnalyticsQueryParams
-  ): Promise<AxiosResponse<AnalyticsApiResponse<CancellationAnalyticsResponse>>> => {
+  ): Promise<
+    AxiosResponse<AnalyticsApiResponse<CancellationAnalyticsResponse>>
+  > => {
     return accountApi.get('/fahrschule/analytics/cancellations', params);
   },
 
@@ -137,7 +152,9 @@ const AnalyticsApiHelper = {
    */
   getStudentRetentionAnalytics: async (
     params: AnalyticsQueryParams
-  ): Promise<AxiosResponse<AnalyticsApiResponse<StudentRetentionAnalyticsResponse>>> => {
+  ): Promise<
+    AxiosResponse<AnalyticsApiResponse<StudentRetentionAnalyticsResponse>>
+  > => {
     return accountApi.get('/fahrschule/analytics/retention', params);
   },
 
@@ -147,7 +164,9 @@ const AnalyticsApiHelper = {
    */
   getInstructorUtilizationAnalytics: async (
     params: AnalyticsQueryParams
-  ): Promise<AxiosResponse<AnalyticsApiResponse<InstructorUtilizationAnalyticsResponse>>> => {
+  ): Promise<
+    AxiosResponse<AnalyticsApiResponse<InstructorUtilizationAnalyticsResponse>>
+  > => {
     return accountApi.get('/fahrschule/analytics/utilization', params);
   },
 
@@ -157,7 +176,9 @@ const AnalyticsApiHelper = {
    */
   getTestCenterAnalytics: async (
     params: AnalyticsQueryParams
-  ): Promise<AxiosResponse<AnalyticsApiResponse<TestCenterAnalyticsResponse>>> => {
+  ): Promise<
+    AxiosResponse<AnalyticsApiResponse<TestCenterAnalyticsResponse>>
+  > => {
     return accountApi.get('/fahrschule/analytics/test-centers', params);
   },
 
@@ -167,7 +188,9 @@ const AnalyticsApiHelper = {
    */
   getDocumentComplianceAnalytics: async (
     params: AnalyticsQueryParams
-  ): Promise<AxiosResponse<AnalyticsApiResponse<DocumentComplianceAnalyticsResponse>>> => {
+  ): Promise<
+    AxiosResponse<AnalyticsApiResponse<DocumentComplianceAnalyticsResponse>>
+  > => {
     return accountApi.get('/fahrschule/analytics/compliance', params);
   },
 };

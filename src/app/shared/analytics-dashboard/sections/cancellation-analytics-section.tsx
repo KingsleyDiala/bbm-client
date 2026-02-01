@@ -31,10 +31,26 @@ interface CancellationAnalyticsSectionProps {
   params: AnalyticsQueryParams;
 }
 
-const COLORS = ['#EF4444', '#F59E0B', '#3872FA', '#8B5CF6', '#10B981', '#EC4899'];
-const COLOR_CLASSES = ['bg-[#EF4444]', 'bg-[#F59E0B]', 'bg-[#3872FA]', 'bg-[#8B5CF6]', 'bg-[#10B981]', 'bg-[#EC4899]'];
+const COLORS = [
+  '#EF4444',
+  '#F59E0B',
+  '#3872FA',
+  '#8B5CF6',
+  '#10B981',
+  '#EC4899',
+];
+const COLOR_CLASSES = [
+  'bg-[#EF4444]',
+  'bg-[#F59E0B]',
+  'bg-[#3872FA]',
+  'bg-[#8B5CF6]',
+  'bg-[#10B981]',
+  'bg-[#EC4899]',
+];
 
-export default function CancellationAnalyticsSection({ params }: CancellationAnalyticsSectionProps) {
+export default function CancellationAnalyticsSection({
+  params,
+}: CancellationAnalyticsSectionProps) {
   const t = useTranslations('analytics');
   const { data, isLoading, error } = useCancellationAnalytics(params);
 
@@ -57,10 +73,11 @@ export default function CancellationAnalyticsSection({ params }: CancellationAna
   }
 
   // Prepare mini chart data from trend
-  const miniChartData = data.cancellation_trend?.slice(-7).map((item) => ({
-    name: item.period,
-    value: item.total,
-  })) || [];
+  const miniChartData =
+    data.cancellation_trend?.slice(-7).map((item) => ({
+      name: item.period,
+      value: item.total,
+    })) || [];
 
   return (
     <div className="@container">
@@ -91,7 +108,7 @@ export default function CancellationAnalyticsSection({ params }: CancellationAna
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -118,7 +135,7 @@ export default function CancellationAnalyticsSection({ params }: CancellationAna
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -145,7 +162,7 @@ export default function CancellationAnalyticsSection({ params }: CancellationAna
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -172,7 +189,7 @@ export default function CancellationAnalyticsSection({ params }: CancellationAna
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
         </div>
 
@@ -184,13 +201,21 @@ export default function CancellationAnalyticsSection({ params }: CancellationAna
             description={
               <>
                 {data.by_reason?.slice(0, 4).map((reason, index) => (
-                  <span key={reason.reason} className="inline-flex items-center">
+                  <span
+                    key={reason.reason}
+                    className="inline-flex items-center"
+                  >
                     <Badge
                       renderAsDot
-                      className={cn('me-0.5', COLOR_CLASSES[index % COLOR_CLASSES.length])}
-                    />
-                    {' '}{reason.reason || t('cancellations.byReason.unknown')}
-                    {index < Math.min((data.by_reason?.length || 0), 4) - 1 && <span className="mx-2">|</span>}
+                      className={cn(
+                        'me-0.5',
+                        COLOR_CLASSES[index % COLOR_CLASSES.length]
+                      )}
+                    />{' '}
+                    {reason.reason || t('cancellations.byReason.unknown')}
+                    {index < Math.min(data.by_reason?.length || 0, 4) - 1 && (
+                      <span className="mx-2">|</span>
+                    )}
                   </span>
                 ))}
               </>
@@ -255,8 +280,20 @@ export default function CancellationAnalyticsSection({ params }: CancellationAna
                     tick={{ fontSize: 12 }}
                   />
                   <Tooltip content={<CustomTooltip />} />
-                  <Bar dataKey="total_cancellations" name={t('cancellations.totals.totalCancelled')} barSize={10} radius={4} fill="#EF4444" />
-                  <Bar dataKey="late_cancellations" name={t('cancellations.totals.lateCancellations')} barSize={10} radius={4} fill="#F59E0B" />
+                  <Bar
+                    dataKey="total_cancellations"
+                    name={t('cancellations.totals.totalCancelled')}
+                    barSize={10}
+                    radius={4}
+                    fill="#EF4444"
+                  />
+                  <Bar
+                    dataKey="late_cancellations"
+                    name={t('cancellations.totals.lateCancellations')}
+                    barSize={10}
+                    radius={4}
+                    fill="#F59E0B"
+                  />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -268,10 +305,14 @@ export default function CancellationAnalyticsSection({ params }: CancellationAna
           title={t('cancellations.trend.title')}
           description={
             <>
-              <Badge renderAsDot className="me-0.5 bg-[#EF4444]" /> {t('cancellations.trend.total')}
-              <Badge renderAsDot className="me-0.5 ms-4 bg-[#F59E0B]" /> {t('cancellations.trend.late')}
-              <Badge renderAsDot className="me-0.5 ms-4 bg-[#3872FA]" /> {t('cancellations.trend.byStudent')}
-              <Badge renderAsDot className="me-0.5 ms-4 bg-[#8B5CF6]" /> {t('cancellations.trend.byInstructor')}
+              <Badge renderAsDot className="me-0.5 bg-[#EF4444]" />{' '}
+              {t('cancellations.trend.total')}
+              <Badge renderAsDot className="me-0.5 ms-4 bg-[#F59E0B]" />{' '}
+              {t('cancellations.trend.late')}
+              <Badge renderAsDot className="me-0.5 ms-4 bg-[#3872FA]" />{' '}
+              {t('cancellations.trend.byStudent')}
+              <Badge renderAsDot className="me-0.5 ms-4 bg-[#8B5CF6]" />{' '}
+              {t('cancellations.trend.byInstructor')}
             </>
           }
           descriptionClassName="text-gray-500 mt-1.5 mb-3"
@@ -285,8 +326,18 @@ export default function CancellationAnalyticsSection({ params }: CancellationAna
                 className="[&_.recharts-cartesian-axis-tick-value]:fill-gray-500"
               >
                 <defs>
-                  <linearGradient id="cancellationGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#EF4444" className="[stop-opacity:0.15]" />
+                  <linearGradient
+                    id="cancellationGradient"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="5%"
+                      stopColor="#EF4444"
+                      className="[stop-opacity:0.15]"
+                    />
                     <stop offset="95%" stopColor="#EF4444" stopOpacity={0} />
                   </linearGradient>
                 </defs>
@@ -333,7 +384,12 @@ export default function CancellationAnalyticsSection({ params }: CancellationAna
 
 function LoadingSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn('rounded-lg border border-gray-200 bg-gray-0 p-4', className)}>
+    <div
+      className={cn(
+        'rounded-lg border border-gray-200 bg-gray-0 p-4',
+        className
+      )}
+    >
       <Skeleton className="mb-4 h-5 w-32" />
       <Skeleton className="h-[200px] w-full" />
     </div>

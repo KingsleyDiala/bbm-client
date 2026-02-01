@@ -37,7 +37,7 @@ export default function SendEmailModal({
 
     if (!email) {
       showError(t('sendEmail.emailLabel') + ' ist erforderlich', {
-        title: tCommon('error')
+        title: tCommon('error'),
       });
       return;
     }
@@ -58,7 +58,7 @@ export default function SendEmailModal({
               error?.message ||
               t('errors.sendFailed'),
             {
-              title: tCommon('error')
+              title: tCommon('error'),
             }
           );
         },

@@ -69,7 +69,7 @@ export default function FilterElement({
   React.useEffect(() => {
     if (filterDependenciesQuery.error) {
       showError(tCommon('errors.loadingFilterData'), {
-        title: tCommon('error')
+        title: tCommon('error'),
       });
     }
   }, [filterDependenciesQuery.error, tCommon, showError]);

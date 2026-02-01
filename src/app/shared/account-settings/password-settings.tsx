@@ -126,10 +126,14 @@ export default function PasswordSettingsView() {
         if (responseData.errors && responseData.errors.length > 0) {
           // Show specific validation errors
           responseData.errors.forEach((err) => {
-            showError(`${err.field}: ${err.message}`, { title: t('errors.error') });
+            showError(`${err.field}: ${err.message}`, {
+              title: t('errors.error'),
+            });
           });
         } else {
-          showError(responseData.message || t('errors.validationError'), { title: t('errors.error') });
+          showError(responseData.message || t('errors.validationError'), {
+            title: t('errors.error'),
+          });
         }
       } else if (error?.response?.data?.message) {
         showError(error.response.data.message, { title: t('errors.error') });

@@ -3,17 +3,17 @@
  * Provides session tracking and request identification for audit trails
  */
 
-import { v4 as uuidv4 } from "uuid";
+import { v4 as uuidv4 } from 'uuid';
 
-const SESSION_ID_KEY = "x-session-id";
+const SESSION_ID_KEY = 'x-session-id';
 
 /**
  * Get or create a session ID for the current browser session
  * The session ID persists across page reloads but resets when the browser is closed
  */
 export function getSessionId(): string {
-  if (typeof window === "undefined") {
-    return "ssr";
+  if (typeof window === 'undefined') {
+    return 'ssr';
   }
 
   let sessionId = sessionStorage.getItem(SESSION_ID_KEY);
@@ -35,7 +35,7 @@ export function generateRequestId(): string {
  * Clear the session ID (e.g., on logout)
  */
 export function clearSessionId(): void {
-  if (typeof window !== "undefined") {
+  if (typeof window !== 'undefined') {
     sessionStorage.removeItem(SESSION_ID_KEY);
   }
 }

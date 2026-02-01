@@ -59,14 +59,17 @@ const TuvTable = ({
     onError: (error: any) => {
       console.log('error:', error);
       showError(
-        error?.response?.data?.message || error?.message || tForms('branches.delete.error'),
+        error?.response?.data?.message ||
+          error?.message ||
+          tForms('branches.delete.error'),
         { title: tForms('error') }
       );
     },
   });
 
   const onDeleteItem = (id: string | string[]) => {
-    const itemName = typeof id === 'string' ? id : `${id.length} ${t('branches')}`;
+    const itemName =
+      typeof id === 'string' ? id : `${id.length} ${t('branches')}`;
 
     openModal(
       <DeleteConfirmationModal
@@ -82,7 +85,9 @@ const TuvTable = ({
             toast.success(tForms('branches.delete.success'));
             closeModal();
           } catch (error) {
-            showError(tForms('branches.delete.error'), { title: tForms('error') });
+            showError(tForms('branches.delete.error'), {
+              title: tForms('error'),
+            });
           }
         }}
         onClose={closeModal}

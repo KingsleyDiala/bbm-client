@@ -110,8 +110,8 @@ export default function CustomerFilterElement({
     const arrayValue = Array.isArray(value)
       ? (value as string[])
       : value
-        ? [String(value)]
-        : [];
+      ? [String(value)]
+      : [];
     updateFilter('status', arrayValue);
   };
 
@@ -121,8 +121,8 @@ export default function CustomerFilterElement({
     const arrayValue = Array.isArray(value)
       ? (value as string[])
       : value
-        ? [String(value)]
-        : [];
+      ? [String(value)]
+      : [];
     updateFilter('customer_type', arrayValue);
   };
 

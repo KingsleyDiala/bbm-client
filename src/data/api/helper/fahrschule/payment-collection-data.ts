@@ -202,8 +202,12 @@ export type TPaymentRecordsListResponse = {
 
 export const paymentCollectionData = {
   // Get payment collection settings
-  getSettings: async (): Promise<AxiosResponse<TPaymentCollectionSettingsResponse>> => {
-    const response = await accountApi.get('/fahrschule/payment-collection/settings');
+  getSettings: async (): Promise<
+    AxiosResponse<TPaymentCollectionSettingsResponse>
+  > => {
+    const response = await accountApi.get(
+      '/fahrschule/payment-collection/settings'
+    );
     return response;
   },
 
@@ -247,7 +251,10 @@ export const paymentCollectionData = {
   processPayment: async (
     data: TPaymentCollectionInput
   ): Promise<AxiosResponse<TPaymentCollectionResponse>> => {
-    const response = await accountApi.post('/fahrschule/payment-collection/process', data);
+    const response = await accountApi.post(
+      '/fahrschule/payment-collection/process',
+      data
+    );
     return response;
   },
 
@@ -256,9 +263,12 @@ export const paymentCollectionData = {
     paymentId: string,
     reason: string
   ): Promise<AxiosResponse<{ success: boolean; message: string }>> => {
-    const response = await accountApi.post(`/fahrschule/payment-collection/${paymentId}/void`, {
-      reason,
-    });
+    const response = await accountApi.post(
+      `/fahrschule/payment-collection/${paymentId}/void`,
+      {
+        reason,
+      }
+    );
     return response;
   },
 
@@ -266,7 +276,9 @@ export const paymentCollectionData = {
   getPaymentRecord: async (
     paymentId: string
   ): Promise<AxiosResponse<TPaymentRecordResponse>> => {
-    const response = await accountApi.get(`/fahrschule/payment-collection/${paymentId}`);
+    const response = await accountApi.get(
+      `/fahrschule/payment-collection/${paymentId}`
+    );
     return response;
   },
 
@@ -280,7 +292,9 @@ export const paymentCollectionData = {
     startDate?: string;
     endDate?: string;
   }): Promise<AxiosResponse<TPaymentRecordsListResponse>> => {
-    const response = await accountApi.get('/fahrschule/payment-collection', { params });
+    const response = await accountApi.get('/fahrschule/payment-collection', {
+      params,
+    });
     return response;
   },
 

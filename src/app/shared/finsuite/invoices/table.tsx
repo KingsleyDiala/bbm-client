@@ -333,8 +333,10 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
     ]
   );
 
-  const { visibleColumns, checkedColumns, setCheckedColumns } =
-    useColumn(columns, 'invoice');
+  const { visibleColumns, checkedColumns, setCheckedColumns } = useColumn(
+    columns,
+    'invoice'
+  );
 
   // ============================================================================
   // LOADING STATE

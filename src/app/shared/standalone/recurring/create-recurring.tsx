@@ -3,7 +3,12 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { SubmitHandler, Controller, UseFormSetValue, UseFormReset } from 'react-hook-form';
+import {
+  SubmitHandler,
+  Controller,
+  UseFormSetValue,
+  UseFormReset,
+} from 'react-hook-form';
 import { AxiosError } from 'axios';
 import { PiUserPlus, PiUser, PiBuildings, PiBankBold } from 'react-icons/pi';
 import { Form } from '@/components/ui/form';
@@ -349,7 +354,12 @@ export default function CreateRecurring({
   // Initialize selected customer when editing (sync form customerId with selectedCustomer state)
   // Also handles deleted customers by using the schedule's embedded customer data
   useEffect(() => {
-    if (isEditMode && record?.customerId && customers.length > 0 && !selectedCustomer) {
+    if (
+      isEditMode &&
+      record?.customerId &&
+      customers.length > 0 &&
+      !selectedCustomer
+    ) {
       const customer = customers.find((c) => c.id === record.customerId);
       if (customer) {
         setSelectedCustomer(customer);
@@ -385,7 +395,14 @@ export default function CreateRecurring({
         setIsCustomerDeleted(true);
       }
     }
-  }, [isEditMode, record?.customerId, customers, selectedCustomer, scheduleCustomer, businessId]);
+  }, [
+    isEditMode,
+    record?.customerId,
+    customers,
+    selectedCustomer,
+    scheduleCustomer,
+    businessId,
+  ]);
 
   // Recurrence pattern presets - map directly to backend enum
   const presetPatterns = useMemo(
@@ -589,7 +606,7 @@ export default function CreateRecurring({
         axiosError.message ||
         t('errors.saveFailed');
       showError(errorMessage, {
-        title: t('error')
+        title: t('error'),
       });
     } finally {
       onLoadingChange?.(false);
@@ -827,7 +844,9 @@ export default function CreateRecurring({
                         variant="flat"
                         className="col-span-full"
                       >
-                        <span className="font-medium">{t('form.customerDeletedTitle')}</span>
+                        <span className="font-medium">
+                          {t('form.customerDeletedTitle')}
+                        </span>
                         <br />
                         {t('form.customerDeletedDescription')}
                       </Alert>
@@ -850,7 +869,8 @@ export default function CreateRecurring({
                                 options={customerOptions}
                                 value={value ? [value] : []}
                                 onChange={(values) => {
-                                  const customerId = (values[0] as string) || '';
+                                  const customerId =
+                                    (values[0] as string) || '';
                                   onChange(customerId);
                                   handleCustomerSelect(values);
                                 }}

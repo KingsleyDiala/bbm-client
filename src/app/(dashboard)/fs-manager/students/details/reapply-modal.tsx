@@ -80,8 +80,7 @@ const ReapplyModal = ({
                     {t('forms.labels.class')}: {app.class_name}
                   </Text>
                   <Text className="text-sm text-orange-700">
-                    {t('studentEntries.applicationExpired')}:{' '}
-                    {expiryDate}
+                    {t('studentEntries.applicationExpired')}: {expiryDate}
                   </Text>
                 </div>
                 <Button

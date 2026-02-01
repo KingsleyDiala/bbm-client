@@ -25,8 +25,11 @@ const CreateUpdateInstructorView = ({
 }: IView) => {
   const { t } = useCommonTranslation();
   // RBAC: Check appropriate permission based on mode (create vs edit)
-  const { canCreate, canUpdate, isLoading: isLoadingPermissions } =
-    useEntityPermissions('instructors');
+  const {
+    canCreate,
+    canUpdate,
+    isLoading: isLoadingPermissions,
+  } = useEntityPermissions('instructors');
   const isEditMode = !!instructor;
   const hasPermission = isEditMode ? canUpdate : canCreate;
 

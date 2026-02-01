@@ -98,14 +98,18 @@ export function useMarkNotificationAsRead() {
     mutationFn: (id: string) => notificationsApi.markAsRead(id),
     onSuccess: async () => {
       // Invalidate and refetch notifications
-      await queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.lists() });
-      await queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.unreadCount() });
+      await queryClient.invalidateQueries({
+        queryKey: NOTIFICATION_KEYS.lists(),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: NOTIFICATION_KEYS.unreadCount(),
+      });
     },
     onError: (error: any) => {
       showError(
         error?.response?.data?.message ||
-        error.message ||
-        t('errors.markAsRead'),
+          error.message ||
+          t('errors.markAsRead'),
         { title: t('error') }
       );
     },
@@ -129,8 +133,8 @@ export function useMarkAllNotificationsAsRead() {
     onError: (error: any) => {
       showError(
         error?.response?.data?.message ||
-        error.message ||
-        t('errors.markAllAsRead'),
+          error.message ||
+          t('errors.markAllAsRead'),
         { title: t('error') }
       );
     },
@@ -154,9 +158,7 @@ export function useArchiveNotification() {
     },
     onError: (error: any) => {
       showError(
-        error?.response?.data?.message ||
-        error.message ||
-        t('errors.archive'),
+        error?.response?.data?.message || error.message || t('errors.archive'),
         { title: t('error') }
       );
     },
@@ -179,9 +181,7 @@ export function useDeleteNotification() {
     },
     onError: (error: any) => {
       showError(
-        error?.response?.data?.message ||
-        error.message ||
-        t('errors.delete'),
+        error?.response?.data?.message || error.message || t('errors.delete'),
         { title: t('error') }
       );
     },
@@ -206,8 +206,8 @@ export function useDeleteAllNotifications() {
     onError: (error: any) => {
       showError(
         error?.response?.data?.message ||
-        error.message ||
-        t('errors.deleteAll'),
+          error.message ||
+          t('errors.deleteAll'),
         { title: t('error') }
       );
     },

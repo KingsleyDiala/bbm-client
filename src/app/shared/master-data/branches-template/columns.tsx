@@ -128,7 +128,9 @@ export const getColumns = ({
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">{t('table.address')}</span>} />
+      <HeaderCell
+        title={<span className="whitespace-nowrap">{t('table.address')}</span>}
+      />
     ),
     dataIndex: 'address',
     key: 'id',
@@ -164,7 +166,9 @@ export const getColumns = ({
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">{t('table.city')}</span>} />
+      <HeaderCell
+        title={<span className="whitespace-nowrap">{t('table.city')}</span>}
+      />
     ),
     dataIndex: 'city',
     key: 'id',
@@ -181,7 +185,9 @@ export const getColumns = ({
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">{t('table.phone')}</span>} />
+      <HeaderCell
+        title={<span className="whitespace-nowrap">{t('table.phone')}</span>}
+      />
     ),
     dataIndex: 'phone',
     key: 'id',
@@ -198,7 +204,9 @@ export const getColumns = ({
   },
   {
     title: (
-      <HeaderCell title={<span className="whitespace-nowrap">{t('table.email')}</span>} />
+      <HeaderCell
+        title={<span className="whitespace-nowrap">{t('table.email')}</span>}
+      />
     ),
     dataIndex: 'email',
     key: 'id',

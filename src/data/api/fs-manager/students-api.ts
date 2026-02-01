@@ -52,7 +52,11 @@ const generateDocument = (
   documentType: string,
   variablesData?: Record<string, any>
 ): Promise<AxiosResponse<any>> => {
-  return studentApiHelper.generateDocument(studentId, documentType, variablesData);
+  return studentApiHelper.generateDocument(
+    studentId,
+    documentType,
+    variablesData
+  );
 };
 
 const autoGenerateAllDocuments = (
@@ -84,7 +88,9 @@ const signDocument = (
 const getSignatureStatus = (
   studentId: string,
   documentId: string
-): Promise<AxiosResponse<{ success: boolean; data: DocumentSignatureStatusResponse }>> => {
+): Promise<
+  AxiosResponse<{ success: boolean; data: DocumentSignatureStatusResponse }>
+> => {
   return studentApiHelper.getSignatureStatus(studentId, documentId);
 };
 

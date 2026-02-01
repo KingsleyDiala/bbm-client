@@ -12,7 +12,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text, Title } from '@/components/ui/text';
 import { useAuth } from '@/lib/auth-context';
-import { useBusiness, useUpdateBusiness } from '@/hooks/api/use-invoice-defaults';
+import {
+  useBusiness,
+  useUpdateBusiness,
+} from '@/hooks/api/use-invoice-defaults';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { Loader } from 'rizzui';
 import { PiInfoBold } from 'react-icons/pi';
@@ -160,7 +163,8 @@ export default function InvoiceNumberingPage() {
               </Text>
               <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
                 <Text className="font-mono text-lg font-semibold text-gray-900">
-                  {watchedPrefix || 'INV'}-{currentYear}-{String(nextSequence).padStart(5, '0')}
+                  {watchedPrefix || 'INV'}-{currentYear}-
+                  {String(nextSequence).padStart(5, '0')}
                 </Text>
               </div>
               <Text className="mt-2 text-xs text-gray-500">
@@ -181,17 +185,28 @@ export default function InvoiceNumberingPage() {
 
           <div className="grid gap-4 md:grid-cols-3">
             <div className="rounded-lg border border-gray-100 bg-gray-50 p-4">
-              <Text className="text-sm text-gray-500">{t('numbering.currentYear')}</Text>
-              <Text className="text-xl font-semibold text-gray-900">{currentYear}</Text>
+              <Text className="text-sm text-gray-500">
+                {t('numbering.currentYear')}
+              </Text>
+              <Text className="text-xl font-semibold text-gray-900">
+                {currentYear}
+              </Text>
             </div>
             <div className="rounded-lg border border-gray-100 bg-gray-50 p-4">
-              <Text className="text-sm text-gray-500">{t('numbering.lastSequence')}</Text>
-              <Text className="text-xl font-semibold text-gray-900">{business?.invoice_sequence || 0}</Text>
+              <Text className="text-sm text-gray-500">
+                {t('numbering.lastSequence')}
+              </Text>
+              <Text className="text-xl font-semibold text-gray-900">
+                {business?.invoice_sequence || 0}
+              </Text>
             </div>
             <div className="rounded-lg border border-gray-100 bg-gray-50 p-4">
-              <Text className="text-sm text-gray-500">{t('numbering.nextNumber')}</Text>
+              <Text className="text-sm text-gray-500">
+                {t('numbering.nextNumber')}
+              </Text>
               <Text className="text-xl font-semibold text-primary">
-                {watchedPrefix || 'INV'}-{currentYear}-{String(nextSequence).padStart(5, '0')}
+                {watchedPrefix || 'INV'}-{currentYear}-
+                {String(nextSequence).padStart(5, '0')}
               </Text>
             </div>
           </div>

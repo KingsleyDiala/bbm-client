@@ -34,8 +34,8 @@ export default function SettingsNav({
         layout === LAYOUT_OPTIONS.LITHIUM
           ? 'top-[66px] sm:top-[70px] md:top-[73px]'
           : layout === LAYOUT_OPTIONS.BERYLLIUM
-            ? 'top-[62px] sm:top-[72px] 2xl:top-[72px]'
-            : 'top-[62px] md:top-[71px]',
+          ? 'top-[62px] sm:top-[72px] 2xl:top-[72px]'
+          : 'top-[62px] md:top-[71px]',
         layout === LAYOUT_OPTIONS.BERYLLIUM &&
           expandedLeft &&
           'xl:-ms-1 xl:px-0 3xl:-ms-2 3xl:ps-0 4xl:-ms-2'

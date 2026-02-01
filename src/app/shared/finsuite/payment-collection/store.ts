@@ -91,7 +91,8 @@ const initialState: PaymentWizardState = {
 // Main Wizard Atom
 // =============================================================================
 
-export const paymentWizardAtom = atomWithReset<PaymentWizardState>(initialState);
+export const paymentWizardAtom =
+  atomWithReset<PaymentWizardState>(initialState);
 
 // =============================================================================
 // Derived Atoms
@@ -100,7 +101,9 @@ export const paymentWizardAtom = atomWithReset<PaymentWizardState>(initialState)
 /**
  * Current step atom
  */
-export const currentStepAtom = atom((get) => get(paymentWizardAtom).currentStep);
+export const currentStepAtom = atom(
+  (get) => get(paymentWizardAtom).currentStep
+);
 
 /**
  * Total amount due from selected invoices
@@ -114,7 +117,10 @@ export const totalDueAtom = atom((get) => {
 
   // Ensure numeric addition (balanceDue may come as string from API)
   // Round to avoid floating point precision issues
-  const sum = state.selectedInvoices.reduce((sum, inv) => sum + Number(inv.balanceDue), 0);
+  const sum = state.selectedInvoices.reduce(
+    (sum, inv) => sum + Number(inv.balanceDue),
+    0
+  );
   return Math.round(sum * 100) / 100;
 });
 
@@ -166,7 +172,11 @@ export const changeDueAtom = atom((get) => {
 
   if (!state.calculationData?.amountGiven) return 0;
   // Round to avoid floating point precision issues
-  return Math.round(Math.max(0, state.calculationData.amountGiven - amountToCollect) * 100) / 100;
+  return (
+    Math.round(
+      Math.max(0, state.calculationData.amountGiven - amountToCollect) * 100
+    ) / 100
+  );
 });
 
 /**
@@ -223,7 +233,9 @@ export const stepValidationAtom = atom((get) => {
 
   return {
     [PaymentWizardStep.SELECT_PAYER]:
-      state.payerType !== null && state.payerId !== null && state.payerInfo !== null,
+      state.payerType !== null &&
+      state.payerId !== null &&
+      state.payerInfo !== null,
 
     [PaymentWizardStep.SELECT_INVOICES]: hasValidInvoiceSelection,
 
@@ -256,7 +268,9 @@ export const setPayerAtom = atom(
       payerId: payload.payerId,
       payerInfo: payload.payerInfo,
       // Auto-set credit to apply based on available credit
-      creditToApply: current.applyCredit ? payload.payerInfo.availableCredit : 0,
+      creditToApply: current.applyCredit
+        ? payload.payerInfo.availableCredit
+        : 0,
     });
   }
 );
@@ -281,19 +295,16 @@ export const setSelectedInvoicesAtom = atom(
 /**
  * Set advance payment mode (Step 2 alternative)
  */
-export const setAdvancePaymentAtom = atom(
-  null,
-  (get, set, amount: number) => {
-    const current = get(paymentWizardAtom);
-    set(paymentWizardAtom, {
-      ...current,
-      selectedInvoiceIds: [],
-      selectedInvoices: [],
-      isAdvancePayment: true,
-      advancePaymentAmount: amount,
-    });
-  }
-);
+export const setAdvancePaymentAtom = atom(null, (get, set, amount: number) => {
+  const current = get(paymentWizardAtom);
+  set(paymentWizardAtom, {
+    ...current,
+    selectedInvoiceIds: [],
+    selectedInvoices: [],
+    isAdvancePayment: true,
+    advancePaymentAmount: amount,
+  });
+});
 
 /**
  * Set payment methods (Step 3)
@@ -326,16 +337,13 @@ export const addPaymentMethodAtom = atom(
 /**
  * Remove a payment method by index
  */
-export const removePaymentMethodAtom = atom(
-  null,
-  (get, set, index: number) => {
-    const current = get(paymentWizardAtom);
-    set(paymentWizardAtom, {
-      ...current,
-      paymentMethods: current.paymentMethods.filter((_, i) => i !== index),
-    });
-  }
-);
+export const removePaymentMethodAtom = atom(null, (get, set, index: number) => {
+  const current = get(paymentWizardAtom);
+  set(paymentWizardAtom, {
+    ...current,
+    paymentMethods: current.paymentMethods.filter((_, i) => i !== index),
+  });
+});
 
 /**
  * Update a payment method amount
@@ -365,9 +373,7 @@ export const toggleApplyCreditAtom = atom(null, (get, set) => {
   set(paymentWizardAtom, {
     ...current,
     applyCredit: newApplyCredit,
-    creditToApply: newApplyCredit
-      ? current.payerInfo?.availableCredit ?? 0
-      : 0,
+    creditToApply: newApplyCredit ? current.payerInfo?.availableCredit ?? 0 : 0,
   });
 });
 
@@ -399,16 +405,13 @@ export const setNotesAtom = atom(null, (get, set, notes: string) => {
 /**
  * Navigate to a step
  */
-export const goToStepAtom = atom(
-  null,
-  (get, set, step: PaymentWizardStep) => {
-    const current = get(paymentWizardAtom);
-    set(paymentWizardAtom, {
-      ...current,
-      currentStep: step,
-    });
-  }
-);
+export const goToStepAtom = atom(null, (get, set, step: PaymentWizardStep) => {
+  const current = get(paymentWizardAtom);
+  set(paymentWizardAtom, {
+    ...current,
+    currentStep: step,
+  });
+});
 
 /**
  * Go to next step
@@ -425,7 +428,9 @@ export const nextStepAtom = atom(null, (get, set) => {
   }
 
   if (nextStep <= PaymentWizardStep.CONFIRMATION) {
-    const newCompletedSteps = current.completedSteps.includes(current.currentStep)
+    const newCompletedSteps = current.completedSteps.includes(
+      current.currentStep
+    )
       ? current.completedSteps
       : [...current.completedSteps, current.currentStep];
 
@@ -462,13 +467,16 @@ export const prevStepAtom = atom(null, (get, set) => {
 /**
  * Set processing state
  */
-export const setProcessingAtom = atom(null, (get, set, isProcessing: boolean) => {
-  const current = get(paymentWizardAtom);
-  set(paymentWizardAtom, {
-    ...current,
-    isProcessing,
-  });
-});
+export const setProcessingAtom = atom(
+  null,
+  (get, set, isProcessing: boolean) => {
+    const current = get(paymentWizardAtom);
+    set(paymentWizardAtom, {
+      ...current,
+      isProcessing,
+    });
+  }
+);
 
 /**
  * Set process result
@@ -478,7 +486,11 @@ export const setProcessResultAtom = atom(
   (
     get,
     set,
-    result: { paymentId: string; paymentNumber: string; receiptNumber?: string } | null
+    result: {
+      paymentId: string;
+      paymentNumber: string;
+      receiptNumber?: string;
+    } | null
   ) => {
     const current = get(paymentWizardAtom);
     set(paymentWizardAtom, {
@@ -517,7 +529,10 @@ export const initializeWithPayerAtom = atom(
       payerType: payload.payerType,
       payerId: payload.payerId,
       payerInfo: payload.payerInfo,
-      creditToApply: payload.payerInfo.availableCredit > 0 ? payload.payerInfo.availableCredit : 0,
+      creditToApply:
+        payload.payerInfo.availableCredit > 0
+          ? payload.payerInfo.availableCredit
+          : 0,
     });
   }
 );

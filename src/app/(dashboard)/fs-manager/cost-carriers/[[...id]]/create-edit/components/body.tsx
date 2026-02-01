@@ -100,157 +100,157 @@ const Body: React.FC<BodyProps> = ({
   return (
     <div className="min-h-0 flex-1 overflow-hidden">
       <SimpleBar className="h-full w-full pb-8 pt-7">
-      <div className="grid grid-cols-1 gap-x-4 gap-y-6 text-gray-700 md:grid-cols-2 ">
-        <Controller
-          control={control}
-          name="branch_id"
-          render={({ field: { onChange, value } }) => (
-            <SelectDropdown
-              returnType="string"
-              name="branch_id"
-              label={t('forms.labels.branch')}
-              placeholder={t('forms.placeholders.selectBranch')}
-              options={utils.branchOption}
-              selectedKeys={value}
-              value={value}
-              onChange={onChange}
-              errorMessage={errors?.branch_id?.message}
-            />
-          )}
-        />
+        <div className="grid grid-cols-1 gap-x-4 gap-y-6 text-gray-700 md:grid-cols-2 ">
+          <Controller
+            control={control}
+            name="branch_id"
+            render={({ field: { onChange, value } }) => (
+              <SelectDropdown
+                returnType="string"
+                name="branch_id"
+                label={t('forms.labels.branch')}
+                placeholder={t('forms.placeholders.selectBranch')}
+                options={utils.branchOption}
+                selectedKeys={value}
+                value={value}
+                onChange={onChange}
+                errorMessage={errors?.branch_id?.message}
+              />
+            )}
+          />
 
-        <Controller
-          control={control}
-          name="payment_method_id"
-          render={({ field: { onChange, value } }) => (
-            <SelectDropdown
-              returnType="string"
-              name="payment_method_id"
-              label={t('forms.labels.paymentMethod')}
-              placeholder={t('forms.placeholders.selectPaymentMethod')}
-              options={utils.paymentOption}
-              selectedKeys={value}
-              value={value}
-              onChange={onChange}
-              errorMessage={errors?.payment_method_id?.message}
-            />
-          )}
-        />
+          <Controller
+            control={control}
+            name="payment_method_id"
+            render={({ field: { onChange, value } }) => (
+              <SelectDropdown
+                returnType="string"
+                name="payment_method_id"
+                label={t('forms.labels.paymentMethod')}
+                placeholder={t('forms.placeholders.selectPaymentMethod')}
+                options={utils.paymentOption}
+                selectedKeys={value}
+                value={value}
+                onChange={onChange}
+                errorMessage={errors?.payment_method_id?.message}
+              />
+            )}
+          />
 
-        <Input
-          maxLength={50}
-          autoComplete="off"
-          type="text"
-          label={t('forms.labels.fullName')}
-          labelClassName="text-sm font-medium"
-          className="col-span-full"
-          placeholder={t('forms.placeholders.enterFullName')}
-          {...register('name')}
-          error={errors?.name?.message}
-          onBlur={() => trigger('name')}
-        />
+          <Input
+            maxLength={50}
+            autoComplete="off"
+            type="text"
+            label={t('forms.labels.fullName')}
+            labelClassName="text-sm font-medium"
+            className="col-span-full"
+            placeholder={t('forms.placeholders.enterFullName')}
+            {...register('name')}
+            error={errors?.name?.message}
+            onBlur={() => trigger('name')}
+          />
 
-        <Input
-          maxLength={50}
-          autoComplete="off"
-          label={t('forms.labels.email')}
-          placeholder={t('forms.placeholders.enterEmail')}
-          {...register('email')}
-          onBlur={() => trigger('email')}
-          error={errors.email?.message as string}
-          className="col-span-full"
-        />
+          <Input
+            maxLength={50}
+            autoComplete="off"
+            label={t('forms.labels.email')}
+            placeholder={t('forms.placeholders.enterEmail')}
+            {...register('email')}
+            onBlur={() => trigger('email')}
+            error={errors.email?.message as string}
+            className="col-span-full"
+          />
 
-        <Controller
-          name="telephone"
-          control={control}
-          render={({ field: { value, onChange } }) => (
-            <PhoneNumber
-              label={t('forms.labels.phone')}
-              country="de"
-              value={value}
-              onChange={onChange}
-              // @ts-ignore
-              error={errors?.telephone?.message as string}
-              onBlur={() => trigger('telephone')}
-            />
-          )}
-        />
+          <Controller
+            name="telephone"
+            control={control}
+            render={({ field: { value, onChange } }) => (
+              <PhoneNumber
+                label={t('forms.labels.phone')}
+                country="de"
+                value={value}
+                onChange={onChange}
+                // @ts-ignore
+                error={errors?.telephone?.message as string}
+                onBlur={() => trigger('telephone')}
+              />
+            )}
+          />
 
-        <Controller
-          name="telephone_office"
-          control={control}
-          render={({ field: { value, onChange } }) => (
-            <PhoneNumber
-              label="Tel. Beruflich (optional)"
-              country="de"
-              value={value}
-              onChange={onChange}
-              onBlur={() => trigger('telephone_office')}
-              // @ts-ignore
-              error={errors?.telephone_office?.message as string}
-            />
-          )}
-        />
+          <Controller
+            name="telephone_office"
+            control={control}
+            render={({ field: { value, onChange } }) => (
+              <PhoneNumber
+                label="Tel. Beruflich (optional)"
+                country="de"
+                value={value}
+                onChange={onChange}
+                onBlur={() => trigger('telephone_office')}
+                // @ts-ignore
+                error={errors?.telephone_office?.message as string}
+              />
+            )}
+          />
 
-        <Input
-          maxLength={80}
-          autoComplete="off"
-          label={t('forms.labels.address')}
-          placeholder={t('forms.placeholders.searchAddress')}
-          {...register('address')}
-          onBlur={() => trigger('address')}
-          error={errors.address?.message as string}
-        />
+          <Input
+            maxLength={80}
+            autoComplete="off"
+            label={t('forms.labels.address')}
+            placeholder={t('forms.placeholders.searchAddress')}
+            {...register('address')}
+            onBlur={() => trigger('address')}
+            error={errors.address?.message as string}
+          />
 
-        <Input
-          maxLength={80}
-          autoComplete="off"
-          label="Adresszusatz (optional)"
-          placeholder="Adresszusatz eingeben"
-          {...register('additional_address')}
-          onBlur={() => trigger('additional_address')}
-          error={errors.additional_address?.message as string}
-        />
+          <Input
+            maxLength={80}
+            autoComplete="off"
+            label="Adresszusatz (optional)"
+            placeholder="Adresszusatz eingeben"
+            {...register('additional_address')}
+            onBlur={() => trigger('additional_address')}
+            error={errors.additional_address?.message as string}
+          />
 
-        <Input
-          label="Postleitzahl"
-          placeholder="Postleitzahl"
-          {...register('postcode')}
-          maxLength={5}
-          onBlur={() => trigger('postcode')}
-          type="number"
-          error={errors.postcode?.message as string}
-        />
+          <Input
+            label="Postleitzahl"
+            placeholder="Postleitzahl"
+            {...register('postcode')}
+            maxLength={5}
+            onBlur={() => trigger('postcode')}
+            type="number"
+            error={errors.postcode?.message as string}
+          />
 
-        <Input
-          maxLength={30}
-          autoComplete="off"
-          label="Stadt"
-          placeholder="Stadt"
-          {...register('city')}
-          onBlur={() => trigger('city')}
-          error={errors.city?.message as string}
-        />
+          <Input
+            maxLength={30}
+            autoComplete="off"
+            label="Stadt"
+            placeholder="Stadt"
+            {...register('city')}
+            onBlur={() => trigger('city')}
+            error={errors.city?.message as string}
+          />
 
-        <Controller
-          control={control}
-          name="info"
-          render={({ field: { onChange, value } }) => (
-            <Textarea
-              name="info"
-              value={value}
-              onChange={onChange}
-              label="Info"
-              onBlur={() => trigger('info')}
-              placeholder="Zusätzliche Informationen"
-              className="col-span-full [&>.ql-container_.ql-editor]:min-h-[100px]"
-              labelClassName="font-medium text-gray-700 dark:text-gray-700 mb-1.5"
-              error={errors?.info?.message as string}
-            />
-          )}
-        />
-      </div>
+          <Controller
+            control={control}
+            name="info"
+            render={({ field: { onChange, value } }) => (
+              <Textarea
+                name="info"
+                value={value}
+                onChange={onChange}
+                label="Info"
+                onBlur={() => trigger('info')}
+                placeholder="Zusätzliche Informationen"
+                className="col-span-full [&>.ql-container_.ql-editor]:min-h-[100px]"
+                labelClassName="font-medium text-gray-700 dark:text-gray-700 mb-1.5"
+                error={errors?.info?.message as string}
+              />
+            )}
+          />
+        </div>
       </SimpleBar>
     </div>
   );

@@ -86,7 +86,9 @@ export const useOpenTemplateModal = () => {
         // Handle instructors error (v5 pattern)
         React.useEffect(() => {
           if (instructorsQuery.error) {
-            showError(t('lessonTemplates.errors.loadInstructors'), { title: t('error') });
+            showError(t('lessonTemplates.errors.loadInstructors'), {
+              title: t('error'),
+            });
           }
         }, [instructorsQuery.error]);
 
@@ -164,7 +166,9 @@ export const useOpenTemplateModal = () => {
             }
 
             // Invalidate queries
-            queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.LESSON_TEMPLATES] });
+            queryClient.invalidateQueries({
+              queryKey: [QUERY_KEYS.LESSON_TEMPLATES],
+            });
             closeModal();
           } catch (error) {
             console.error('Template submission error:', error);
@@ -182,7 +186,9 @@ export const useOpenTemplateModal = () => {
                 />
               ));
             } else {
-              showError(t('lessonTemplates.errors.updateFailed'), { title: t('error') });
+              showError(t('lessonTemplates.errors.updateFailed'), {
+                title: t('error'),
+              });
             }
           }
         };

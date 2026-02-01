@@ -63,7 +63,8 @@ const EventItem: React.FC<EventItemProps> = (props) => {
   };
 
   // Check if event is cancelled
-  const isCancelled = props.event.status === TrainingAppointmentStatus.CANCELLED;
+  const isCancelled =
+    props.event.status === TrainingAppointmentStatus.CANCELLED;
 
   // Get status classes (cancelled, completed, passed)
   const getStatusClasses = () => {
@@ -87,7 +88,8 @@ const EventItem: React.FC<EventItemProps> = (props) => {
         getBackgroundColor(),
         getStatusClasses(),
         // Add striped pattern for pending requests
-        isPending && 'relative overflow-hidden border-2 border-dashed border-amber-700'
+        isPending &&
+          'relative overflow-hidden border-2 border-dashed border-amber-700'
       )}
       style={
         isPending
@@ -123,7 +125,9 @@ const EventItem: React.FC<EventItemProps> = (props) => {
           className={cn(
             "text-xs text-gray-50 before:mr-1 before:content-['•'] dark:text-gray-900"
           )}
-        >{`${formatTime(props.event.start)} - ${formatTime(props.event.end)}`}</p>
+        >{`${formatTime(props.event.start)} - ${formatTime(
+          props.event.end
+        )}`}</p>
       )}
       {props.event.participants && (
         <p

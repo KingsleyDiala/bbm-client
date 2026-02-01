@@ -27,11 +27,7 @@ function NotificationRowSkeleton() {
 /**
  * Skeleton section for notification settings
  */
-function NotificationSectionSkeleton({
-  rows = 1,
-}: {
-  rows?: number;
-}) {
+function NotificationSectionSkeleton({ rows = 1 }: { rows?: number }) {
   return (
     <HorizontalFormBlockWrapper
       title={<Skeleton className="h-5 w-40" />}

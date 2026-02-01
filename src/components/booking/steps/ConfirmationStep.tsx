@@ -104,7 +104,8 @@ export default function ConfirmationStep({ student }: ConfirmationStepProps) {
   const setBookingDetails = useSetAtom(setBookingDetailsAtom);
 
   // Booking submit hook with error message for modal
-  const { submit, isSubmitting, isValid, errorMessage, clearError } = useBookingSubmit(student.id);
+  const { submit, isSubmitting, isValid, errorMessage, clearError } =
+    useBookingSubmit(student.id);
 
   // Store clearError in ref
   const clearErrorRef = useRef(clearError);
@@ -211,7 +212,6 @@ export default function ConfirmationStep({ student }: ConfirmationStepProps) {
 
   return (
     <div className="flex h-full flex-col">
-
       {/* Header */}
       <div className="flex-shrink-0 border-b border-gray-200 px-6 py-4">
         <button

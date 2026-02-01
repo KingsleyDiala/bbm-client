@@ -15,9 +15,7 @@ export function DetailViewHeaderSkeleton({
   showDocumentsButton?: boolean;
 }) {
   return (
-    <div
-      className={cn('flex pb-3 items-center justify-between', className)}
-    >
+    <div className={cn('flex items-center justify-between pb-3', className)}>
       {/* Left side - Name and ID */}
       <div className="flex flex-col justify-center gap-2">
         <Skeleton className="h-8 w-[280px]" />
@@ -29,7 +27,9 @@ export function DetailViewHeaderSkeleton({
         {/* Refresh button */}
         <Skeleton className="h-10 w-10 rounded-md" />
         {/* Documents button (optional) */}
-        {showDocumentsButton && <Skeleton className="h-10 w-[180px] rounded-md" />}
+        {showDocumentsButton && (
+          <Skeleton className="h-10 w-[180px] rounded-md" />
+        )}
         {/* Add button group */}
         <Skeleton className="h-10 w-[140px] rounded-md" />
       </div>
@@ -41,11 +41,15 @@ export function DetailViewHeaderSkeleton({
  * Detail View Footer Skeleton
  * Matches the structure of Footer components
  */
-export function DetailViewFooterSkeleton({ className }: { className?: string }) {
+export function DetailViewFooterSkeleton({
+  className,
+}: {
+  className?: string;
+}) {
   return (
     <div
       className={cn(
-        'flex pt-3 items-center justify-end border-t border-gray-200',
+        'flex items-center justify-end border-t border-gray-200 pt-3',
         className
       )}
     >
@@ -181,7 +185,11 @@ export function BalanceCardSkeleton({ className }: { className?: string }) {
  * Availability Card Skeleton
  * For instructor's availability widget
  */
-export function AvailabilityCardSkeleton({ className }: { className?: string }) {
+export function AvailabilityCardSkeleton({
+  className,
+}: {
+  className?: string;
+}) {
   return (
     <div
       className={cn(
@@ -237,7 +245,10 @@ export function ContentPanelSkeleton({
       {/* Content grid - mimics the 2-3 column layout */}
       <div className="flex flex-wrap gap-6 px-5 py-6">
         {Array.from({ length: rows }).map((_, i) => (
-          <div key={i} className="flex w-[30%] min-w-[300px] items-center gap-2">
+          <div
+            key={i}
+            className="flex w-[30%] min-w-[300px] items-center gap-2"
+          >
             <Skeleton className="h-4 w-[40%]" />
             <Skeleton className="h-4 w-[50%]" />
           </div>
@@ -278,38 +289,38 @@ export function DetailViewBodySkeleton({
     <div className="flex h-full w-full gap-5">
       <SimpleBar className="h-full w-full">
         <div className="flex w-full gap-5 pb-5">
-        {/* Left sidebar */}
-        <div className="hidden w-[350px] flex-shrink-0 xl:block">
-          <div className="flex flex-col items-center gap-5">
-            <ProfileCardSkeleton />
-            {sidebarType === 'instructor' ? (
-              <AvailabilityCardSkeleton />
-            ) : (
-              <BalanceCardSkeleton />
-            )}
-          </div>
-        </div>
-
-        {/* Right content */}
-        <div className="w-full flex-1 xl:w-auto">
-          {/* Mobile view - profile and balance inline */}
-          <div className="mb-5 mt-5 flex h-fit w-full flex-col items-start gap-5 md:flex-row xl:mb-0 xl:hidden">
-            <ProfileCardSkeleton />
-            {sidebarType === 'instructor' ? (
-              <AvailabilityCardSkeleton className="w-full min-w-5" />
-            ) : (
-              <BalanceCardSkeleton className="w-full min-w-5" />
-            )}
+          {/* Left sidebar */}
+          <div className="hidden w-[350px] flex-shrink-0 xl:block">
+            <div className="flex flex-col items-center gap-5">
+              <ProfileCardSkeleton />
+              {sidebarType === 'instructor' ? (
+                <AvailabilityCardSkeleton />
+              ) : (
+                <BalanceCardSkeleton />
+              )}
+            </div>
           </div>
 
-          {/* Content panels */}
-          <div className="flex h-fit w-full flex-col items-center gap-5">
-            {Array.from({ length: contentPanels }).map((_, i) => (
-              <ContentPanelSkeleton key={i} rows={i === 0 ? 8 : 4} />
-            ))}
+          {/* Right content */}
+          <div className="w-full flex-1 xl:w-auto">
+            {/* Mobile view - profile and balance inline */}
+            <div className="mb-5 mt-5 flex h-fit w-full flex-col items-start gap-5 md:flex-row xl:mb-0 xl:hidden">
+              <ProfileCardSkeleton />
+              {sidebarType === 'instructor' ? (
+                <AvailabilityCardSkeleton className="w-full min-w-5" />
+              ) : (
+                <BalanceCardSkeleton className="w-full min-w-5" />
+              )}
+            </div>
+
+            {/* Content panels */}
+            <div className="flex h-fit w-full flex-col items-center gap-5">
+              {Array.from({ length: contentPanels }).map((_, i) => (
+                <ContentPanelSkeleton key={i} rows={i === 0 ? 8 : 4} />
+              ))}
+            </div>
           </div>
         </div>
-      </div>
       </SimpleBar>
     </div>
   );

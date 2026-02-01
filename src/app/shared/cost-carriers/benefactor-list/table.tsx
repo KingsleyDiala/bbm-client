@@ -443,7 +443,10 @@ export default function CourseTable() {
         onRestoreItem: canUpdate ? handleConfirmRestore : undefined,
         onEditCreditLimit: canUpdate ? onEditCreditLimit : undefined,
         onPaymentCollection: canUpdate ? onPaymentCollection : undefined,
-        t: t as (key: string, values?: Record<string, string | number>) => string,
+        t: t as (
+          key: string,
+          values?: Record<string, string | number>
+        ) => string,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

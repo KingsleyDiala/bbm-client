@@ -141,7 +141,9 @@ const Exams: React.FC<{ student?: TStudent }> = (props) => {
                       data={exams ?? []}
                       getColumns={getStudentExamColumns}
                       onEditItem={canManageResults ? handleEditExam : undefined}
-                      onDeleteItem={canScheduleExams ? handleDeleteExam : undefined}
+                      onDeleteItem={
+                        canScheduleExams ? handleDeleteExam : undefined
+                      }
                       canEditItem={canManageResults}
                       canDeleteItem={canScheduleExams}
                     />

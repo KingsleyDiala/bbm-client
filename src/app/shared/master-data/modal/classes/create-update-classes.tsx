@@ -71,7 +71,8 @@ export default function CreateUpdateClassModalView(
         );
       } catch (error: any) {
         const errorMessage =
-          error?.response?.data?.message || 'Fehler beim Erstellen der Klasse! Versuch es noch einmal.';
+          error?.response?.data?.message ||
+          'Fehler beim Erstellen der Klasse! Versuch es noch einmal.';
         showError(errorMessage, { title: tCommon('error') });
       }
     } else {
@@ -92,7 +93,8 @@ export default function CreateUpdateClassModalView(
         );
       } catch (error: any) {
         const errorMessage =
-          error?.response?.data?.message || 'Fehler beim Aktualisieren der Klasse! Versuch es noch einmal.';
+          error?.response?.data?.message ||
+          'Fehler beim Aktualisieren der Klasse! Versuch es noch einmal.';
         showError(errorMessage, { title: tCommon('error') });
       }
     }

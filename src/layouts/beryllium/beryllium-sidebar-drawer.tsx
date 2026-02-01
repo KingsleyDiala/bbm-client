@@ -120,7 +120,8 @@ export default function Sidebar({ className }: { className?: string }) {
                                   {dropdownItem?.name}
                                 </span>
                               </div>
-                              {'badge' in dropdownItem && dropdownItem.badge?.length
+                              {'badge' in dropdownItem &&
+                              dropdownItem.badge?.length
                                 ? getStatusBadge(dropdownItem.badge)
                                 : null}
                             </Link>

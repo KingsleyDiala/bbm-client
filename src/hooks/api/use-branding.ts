@@ -164,10 +164,7 @@ export const useUpdatePaymentSettings = () => {
       });
     },
     onError: (error) => {
-      const message = getErrorMessage(
-        error,
-        t('payments.errors.updateFailed')
-      );
+      const message = getErrorMessage(error, t('payments.errors.updateFailed'));
       showError(message, { title: tCommon('error') });
     },
   });
@@ -191,7 +188,9 @@ export const useTestStripeConnection = () => {
       if (connected) {
         toast.success(t('payments.success.stripeConnected'));
       } else {
-        showError(t('payments.errors.stripeNotConnected'), { title: tCommon('error') });
+        showError(t('payments.errors.stripeNotConnected'), {
+          title: tCommon('error'),
+        });
       }
     },
     onError: (error) => {
@@ -222,7 +221,9 @@ export const useTestPayPalConnection = () => {
       if (connected) {
         toast.success(t('payments.success.paypalConnected'));
       } else {
-        showError(t('payments.errors.paypalNotConnected'), { title: tCommon('error') });
+        showError(t('payments.errors.paypalNotConnected'), {
+          title: tCommon('error'),
+        });
       }
     },
     onError: (error) => {

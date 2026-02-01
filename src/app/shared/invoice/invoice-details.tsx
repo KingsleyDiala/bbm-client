@@ -104,14 +104,18 @@ const getColumns = (t: (key: string) => string) => [
     dataIndex: 'unitPrice',
     key: 'unitPrice',
     width: 200,
-    render: (value: number) => <Text className="font-medium">{formatCurrency(value)}</Text>,
+    render: (value: number) => (
+      <Text className="font-medium">{formatCurrency(value)}</Text>
+    ),
   },
   {
     title: t('total'),
     dataIndex: 'total',
     key: 'total',
     width: 200,
-    render: (value: number) => <Text className="font-medium">{formatCurrency(value)}</Text>,
+    render: (value: number) => (
+      <Text className="font-medium">{formatCurrency(value)}</Text>
+    ),
   },
 ];
 
@@ -135,7 +139,10 @@ function InvoiceDetailsListTable({
   );
 }
 
-const statusColorMap: Record<string, 'success' | 'warning' | 'danger' | 'secondary'> = {
+const statusColorMap: Record<
+  string,
+  'success' | 'warning' | 'danger' | 'secondary'
+> = {
   paid: 'success',
   pending: 'warning',
   overdue: 'danger',
@@ -163,11 +170,7 @@ export default function InvoiceDetails({
   return (
     <div className="w-full rounded-xl border border-gray-200 p-5 text-sm sm:p-6 lg:p-8 2xl:p-10">
       <div className="mb-12 flex flex-col-reverse items-start justify-between md:mb-16 md:flex-row">
-        <Image
-          src={siteConfig.logo}
-          alt={siteConfig.title}
-          priority
-        />
+        <Image src={siteConfig.logo} alt={siteConfig.title} priority />
         <div className="mb-4 md:mb-0">
           <Badge
             variant="flat"
@@ -192,19 +195,25 @@ export default function InvoiceDetails({
               <Text className="mb-1.5 text-sm font-semibold uppercase">
                 {sender.name}
               </Text>
-              {sender.contact && <Text className="mb-1.5">{sender.contact}</Text>}
+              {sender.contact && (
+                <Text className="mb-1.5">{sender.contact}</Text>
+              )}
               {sender.address && (
                 <Text className="mb-1.5 whitespace-pre-line">
                   {sender.address}
                 </Text>
               )}
-              {sender.phone && <Text className="mb-4 sm:mb-6 md:mb-8">{sender.phone}</Text>}
+              {sender.phone && (
+                <Text className="mb-4 sm:mb-6 md:mb-8">{sender.phone}</Text>
+              )}
             </>
           ) : (
             <Text className="mb-1.5 italic text-gray-400">-</Text>
           )}
           <div>
-            <Text className="mb-2 text-sm font-semibold">{t('details.creationDate')}</Text>
+            <Text className="mb-2 text-sm font-semibold">
+              {t('details.creationDate')}
+            </Text>
             <Text>{creationDate}</Text>
           </div>
         </div>
@@ -218,13 +227,17 @@ export default function InvoiceDetails({
               <Text className="mb-1.5 text-sm font-semibold uppercase">
                 {customer.name}
               </Text>
-              {customer.contact && <Text className="mb-1.5">{customer.contact}</Text>}
+              {customer.contact && (
+                <Text className="mb-1.5">{customer.contact}</Text>
+              )}
               {customer.address && (
                 <Text className="mb-1.5 whitespace-pre-line">
                   {customer.address}
                 </Text>
               )}
-              {customer.phone && <Text className="mb-4 sm:mb-6 md:mb-8">{customer.phone}</Text>}
+              {customer.phone && (
+                <Text className="mb-4 sm:mb-6 md:mb-8">{customer.phone}</Text>
+              )}
             </>
           ) : (
             <Text className="mb-1.5 italic text-gray-400">-</Text>

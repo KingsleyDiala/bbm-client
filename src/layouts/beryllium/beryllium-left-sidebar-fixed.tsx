@@ -128,10 +128,7 @@ export default function BerylliumLeftSidebarFixed() {
   }, [permissions, account]);
 
   useEffect(() => {
-    const activeMenuIndex = getActiveMainMenuIndex(
-      pathname,
-      filteredMenuItems
-    );
+    const activeMenuIndex = getActiveMainMenuIndex(pathname, filteredMenuItems);
     if (filteredMenuItems[activeMenuIndex]) {
       setMenuItems(filteredMenuItems[activeMenuIndex]);
     }

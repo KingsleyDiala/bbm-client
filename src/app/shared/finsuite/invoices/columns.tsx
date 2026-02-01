@@ -155,13 +155,7 @@ export const getColumns = ({
 
       const email = row.student?.email || row.benefactor?.email || '';
 
-      return (
-        <AvatarCard
-          src=""
-          name={displayName}
-          description={email}
-        />
-      );
+      return <AvatarCard src="" name={displayName} description={email} />;
     },
   },
   {

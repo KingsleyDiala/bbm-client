@@ -56,7 +56,7 @@ export default function MarkPaidModal({
   const handleSubmit = async () => {
     if (!paymentMethod) {
       showError(t('errors.paymentMethodRequired'), {
-        title: t('error')
+        title: t('error'),
       });
       return;
     }
@@ -64,7 +64,7 @@ export default function MarkPaidModal({
     const amountNum = parseFloat(amount);
     if (isNaN(amountNum) || amountNum <= 0) {
       showError(t('errors.invalidAmount'), {
-        title: t('error')
+        title: t('error'),
       });
       return;
     }
@@ -95,10 +95,10 @@ export default function MarkPaidModal({
         error instanceof AxiosError
           ? error.response?.data?.message || error.message
           : error instanceof Error
-            ? error.message
-            : t('errors.markPaidFailed');
+          ? error.message
+          : t('errors.markPaidFailed');
       showError(errorMessage, {
-        title: t('error')
+        title: t('error'),
       });
     } finally {
       setIsLoading(false);

@@ -79,9 +79,12 @@ export default function StudentsTable() {
   React.useEffect(() => {
     if (apiRequest.error) {
       const errorMessage =
-        (apiRequest.error as Error).message || t('studentEntries.studentLoadError');
+        (apiRequest.error as Error).message ||
+        t('studentEntries.studentLoadError');
       store.setStudentError((apiRequest.error as Error).message);
-      showError(`${t('studentEntries.studentLoadFailure')}: ${errorMessage}`, { title: t('error') });
+      showError(`${t('studentEntries.studentLoadFailure')}: ${errorMessage}`, {
+        title: t('error'),
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [apiRequest.error, showError]);
@@ -109,10 +112,7 @@ export default function StudentsTable() {
   return (
     <>
       {students && (
-        <StudentsList
-          isLoading={apiRequest.isLoading}
-          students={students}
-        />
+        <StudentsList isLoading={apiRequest.isLoading} students={students} />
       )}
     </>
   );
@@ -399,19 +399,22 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
     [tableData, store, closeModal, t, showError]
   );
 
-  const onDeleteItem = useCallback(async (id: string) => {
-    try {
-      await studentApi.deleteStudent(id);
-      store.removeStudent(id);
-      handleDelete(id);
-      closeModal();
-      toast.success(t('toast.success.deleted'));
-    } catch (error) {
-      showError(t('toast.errors.deleteError'), { title: t('error') });
-      console.error(error);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showError]);
+  const onDeleteItem = useCallback(
+    async (id: string) => {
+      try {
+        await studentApi.deleteStudent(id);
+        store.removeStudent(id);
+        handleDelete(id);
+        closeModal();
+        toast.success(t('toast.success.deleted'));
+      } catch (error) {
+        showError(t('toast.errors.deleteError'), { title: t('error') });
+        console.error(error);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    [showError]
+  );
 
   const handleCopyToClipboard = (value: string) => {
     copyToClipboard(value);

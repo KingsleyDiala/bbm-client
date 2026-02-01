@@ -51,10 +51,11 @@ export default function TestCenterSection({ params }: TestCenterSectionProps) {
   }
 
   // Prepare mini chart data
-  const miniChartData = data.pass_rate_trend?.slice(-7).map((item) => ({
-    name: item.month,
-    value: item.pass_rate,
-  })) || [];
+  const miniChartData =
+    data.pass_rate_trend?.slice(-7).map((item) => ({
+      name: item.month,
+      value: item.pass_rate,
+    })) || [];
 
   return (
     <div className="@container">
@@ -85,7 +86,7 @@ export default function TestCenterSection({ params }: TestCenterSectionProps) {
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -112,7 +113,7 @@ export default function TestCenterSection({ params }: TestCenterSectionProps) {
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -121,8 +122,11 @@ export default function TestCenterSection({ params }: TestCenterSectionProps) {
             rounded="lg"
             metricClassName={cn(
               'text-2xl mt-1',
-              data.totals.overall_pass_rate >= 70 ? 'text-green-600' :
-              data.totals.overall_pass_rate >= 50 ? 'text-amber-600' : 'text-red-600'
+              data.totals.overall_pass_rate >= 70
+                ? 'text-green-600'
+                : data.totals.overall_pass_rate >= 50
+                ? 'text-amber-600'
+                : 'text-red-600'
             )}
             info={
               <Text className="mt-4 max-w-[150px] text-sm text-gray-500">
@@ -143,7 +147,7 @@ export default function TestCenterSection({ params }: TestCenterSectionProps) {
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -170,32 +174,40 @@ export default function TestCenterSection({ params }: TestCenterSectionProps) {
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
         </div>
 
         {/* Passed/Failed Summary */}
         <div className="grid grid-cols-2 gap-5 @xl:grid-cols-4 3xl:gap-8">
           <div className="rounded-lg bg-green-50 p-4 text-center">
-            <Text className="text-sm text-green-600">{t('testCenters.summary.passed')}</Text>
+            <Text className="text-sm text-green-600">
+              {t('testCenters.summary.passed')}
+            </Text>
             <Text className="text-2xl font-semibold text-green-700">
               {data.totals.total_passed.toLocaleString('de-DE')}
             </Text>
           </div>
           <div className="rounded-lg bg-red-50 p-4 text-center">
-            <Text className="text-sm text-red-600">{t('testCenters.summary.failed')}</Text>
+            <Text className="text-sm text-red-600">
+              {t('testCenters.summary.failed')}
+            </Text>
             <Text className="text-2xl font-semibold text-red-700">
               {data.totals.total_failed.toLocaleString('de-DE')}
             </Text>
           </div>
           <div className="rounded-lg bg-blue-50 p-4 text-center">
-            <Text className="text-sm text-blue-600">{t('testCenters.summary.totalCenters')}</Text>
+            <Text className="text-sm text-blue-600">
+              {t('testCenters.summary.totalCenters')}
+            </Text>
             <Text className="text-2xl font-semibold text-blue-700">
               {data.totals.total_centers}
             </Text>
           </div>
           <div className="rounded-lg bg-amber-50 p-4 text-center">
-            <Text className="text-sm text-amber-600">{t('testCenters.summary.totalExams')}</Text>
+            <Text className="text-sm text-amber-600">
+              {t('testCenters.summary.totalExams')}
+            </Text>
             <Text className="text-2xl font-semibold text-amber-700">
               {data.totals.total_exams.toLocaleString('de-DE')}
             </Text>
@@ -220,7 +232,12 @@ export default function TestCenterSection({ params }: TestCenterSectionProps) {
                   margin={{ left: 10 }}
                   className="[&_.recharts-cartesian-axis-tick-value]:fill-gray-500"
                 >
-                  <XAxis type="number" axisLine={false} tickLine={false} domain={[0, 100]} />
+                  <XAxis
+                    type="number"
+                    axisLine={false}
+                    tickLine={false}
+                    domain={[0, 100]}
+                  />
                   <YAxis
                     dataKey="name"
                     type="category"
@@ -247,8 +264,10 @@ export default function TestCenterSection({ params }: TestCenterSectionProps) {
             title={t('testCenters.byType.title')}
             description={
               <>
-                <Badge renderAsDot className="me-0.5 bg-[#3872FA]" /> {t('testCenters.byType.theory')}
-                <Badge renderAsDot className="me-0.5 ms-4 bg-[#10B981]" /> {t('testCenters.byType.practical')}
+                <Badge renderAsDot className="me-0.5 bg-[#3872FA]" />{' '}
+                {t('testCenters.byType.theory')}
+                <Badge renderAsDot className="me-0.5 ms-4 bg-[#10B981]" />{' '}
+                {t('testCenters.byType.practical')}
               </>
             }
             descriptionClassName="text-gray-500 mt-1.5"
@@ -263,7 +282,12 @@ export default function TestCenterSection({ params }: TestCenterSectionProps) {
                   margin={{ left: 10 }}
                   className="[&_.recharts-cartesian-axis-tick-value]:fill-gray-500"
                 >
-                  <XAxis type="number" axisLine={false} tickLine={false} domain={[0, 100]} />
+                  <XAxis
+                    type="number"
+                    axisLine={false}
+                    tickLine={false}
+                    domain={[0, 100]}
+                  />
                   <YAxis
                     dataKey="center_name"
                     type="category"
@@ -291,8 +315,10 @@ export default function TestCenterSection({ params }: TestCenterSectionProps) {
           title={t('testCenters.trend.title')}
           description={
             <>
-              <Badge renderAsDot className="me-0.5 bg-[#10B981]" /> {t('testCenters.trend.passRate')}
-              <Badge renderAsDot className="me-0.5 ms-4 bg-[#3872FA]" /> {t('testCenters.trend.total')}
+              <Badge renderAsDot className="me-0.5 bg-[#10B981]" />{' '}
+              {t('testCenters.trend.passRate')}
+              <Badge renderAsDot className="me-0.5 ms-4 bg-[#3872FA]" />{' '}
+              {t('testCenters.trend.total')}
             </>
           }
           descriptionClassName="text-gray-500 mt-1.5 mb-3"
@@ -306,14 +332,34 @@ export default function TestCenterSection({ params }: TestCenterSectionProps) {
                 className="[&_.recharts-cartesian-axis-tick-value]:fill-gray-500"
               >
                 <defs>
-                  <linearGradient id="passRateGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10B981" className="[stop-opacity:0.15]" />
+                  <linearGradient
+                    id="passRateGradient"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="5%"
+                      stopColor="#10B981"
+                      className="[stop-opacity:0.15]"
+                    />
                     <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="month" axisLine={false} tickLine={false} />
-                <YAxis yAxisId="left" axisLine={false} tickLine={false} domain={[0, 100]} />
-                <YAxis yAxisId="right" orientation="right" axisLine={false} tickLine={false} />
+                <YAxis
+                  yAxisId="left"
+                  axisLine={false}
+                  tickLine={false}
+                  domain={[0, 100]}
+                />
+                <YAxis
+                  yAxisId="right"
+                  orientation="right"
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <Tooltip content={<CustomTooltip />} />
                 <Area
                   yAxisId="left"
@@ -349,28 +395,49 @@ export default function TestCenterSection({ params }: TestCenterSectionProps) {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-200">
-                  <th className="pb-3 font-medium">{t('testCenters.centerTable.name')}</th>
-                  <th className="pb-3 font-medium">{t('testCenters.centerTable.city')}</th>
-                  <th className="pb-3 text-right font-medium">{t('testCenters.centerTable.totalExams')}</th>
-                  <th className="pb-3 text-right font-medium">{t('testCenters.centerTable.passed')}</th>
-                  <th className="pb-3 text-right font-medium">{t('testCenters.centerTable.failed')}</th>
-                  <th className="pb-3 text-right font-medium">{t('testCenters.centerTable.passRate')}</th>
+                  <th className="pb-3 font-medium">
+                    {t('testCenters.centerTable.name')}
+                  </th>
+                  <th className="pb-3 font-medium">
+                    {t('testCenters.centerTable.city')}
+                  </th>
+                  <th className="pb-3 text-right font-medium">
+                    {t('testCenters.centerTable.totalExams')}
+                  </th>
+                  <th className="pb-3 text-right font-medium">
+                    {t('testCenters.centerTable.passed')}
+                  </th>
+                  <th className="pb-3 text-right font-medium">
+                    {t('testCenters.centerTable.failed')}
+                  </th>
+                  <th className="pb-3 text-right font-medium">
+                    {t('testCenters.centerTable.passRate')}
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {data.test_centers?.map((center) => (
-                  <tr key={center.center_id} className="border-b border-gray-100">
+                  <tr
+                    key={center.center_id}
+                    className="border-b border-gray-100"
+                  >
                     <td className="py-3">{center.name}</td>
                     <td className="py-3 text-gray-500">{center.city}</td>
                     <td className="py-3 text-right">{center.total_exams}</td>
-                    <td className="py-3 text-right text-green-600">{center.passed}</td>
-                    <td className="py-3 text-right text-red-600">{center.failed}</td>
+                    <td className="py-3 text-right text-green-600">
+                      {center.passed}
+                    </td>
+                    <td className="py-3 text-right text-red-600">
+                      {center.failed}
+                    </td>
                     <td className="py-3 text-right">
                       <Badge
                         className={cn(
-                          center.pass_rate >= 70 ? 'bg-green-100 text-green-700' :
-                          center.pass_rate >= 50 ? 'bg-amber-100 text-amber-700' :
-                          'bg-red-100 text-red-700'
+                          center.pass_rate >= 70
+                            ? 'bg-green-100 text-green-700'
+                            : center.pass_rate >= 50
+                            ? 'bg-amber-100 text-amber-700'
+                            : 'bg-red-100 text-red-700'
                         )}
                       >
                         {center.pass_rate.toFixed(1)}%
@@ -389,7 +456,12 @@ export default function TestCenterSection({ params }: TestCenterSectionProps) {
 
 function LoadingSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn('rounded-lg border border-gray-200 bg-gray-0 p-4', className)}>
+    <div
+      className={cn(
+        'rounded-lg border border-gray-200 bg-gray-0 p-4',
+        className
+      )}
+    >
       <Skeleton className="mb-4 h-5 w-32" />
       <Skeleton className="h-[200px] w-full" />
     </div>

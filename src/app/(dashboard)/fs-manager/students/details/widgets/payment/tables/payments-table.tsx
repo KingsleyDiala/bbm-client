@@ -130,7 +130,7 @@ export default function PaymentTable({
         openModal(
           <InvoiceViewContent
             invoice={invoiceWithRelations as any}
-            onClose={() => {}}  // InvoiceViewContent already handles closing via its own closeModal
+            onClose={() => {}} // InvoiceViewContent already handles closing via its own closeModal
           />,
           {
             size: '4xl',
@@ -153,7 +153,9 @@ export default function PaymentTable({
           onSuccess={() => {
             // Invalidate queries to refresh the transaction list
             if (data.student_id) {
-              invalidateQuery.invalidateQueries({ queryKey: [data.student_id] });
+              invalidateQuery.invalidateQueries({
+                queryKey: [data.student_id],
+              });
             }
           }}
         />,

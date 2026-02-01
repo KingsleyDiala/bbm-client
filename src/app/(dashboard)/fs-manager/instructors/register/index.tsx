@@ -52,7 +52,10 @@ import compareObjects from '@/utils/compare-objects';
 import { useQueryClient } from '@tanstack/react-query';
 import { externalAPI } from '@/utils/api';
 import { QUERY_KEYS } from '@/config/query-config';
-import { featuredImageApi, TFeaturedImage } from '@/data/api/featured-image-api';
+import {
+  featuredImageApi,
+  TFeaturedImage,
+} from '@/data/api/featured-image-api';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 
 // Step icons mapping
@@ -340,7 +343,9 @@ export default function InstructorRegistrationForm({
     onSuccess: (data) => {
       if (instructor) {
         instructorStore.updateInstructor(data);
-        queryClient.invalidateQueries({ queryKey: ['instructor', instructor.id] });
+        queryClient.invalidateQueries({
+          queryKey: ['instructor', instructor.id],
+        });
         toast.success(t('form.success.updated'));
       } else {
         instructorStore.addInstructor(data);

@@ -375,7 +375,8 @@ export const getColumns = ({
               {
                 title: t?.('table.columns.view') || 'View',
                 description:
-                  t?.('table.columns.viewInstructor') || 'View instructor details',
+                  t?.('table.columns.viewInstructor') ||
+                  'View instructor details',
                 startContent: (
                   <HiOutlineEye className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
                 ),

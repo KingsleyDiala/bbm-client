@@ -91,7 +91,9 @@ export function DocumentSignQRModalContent({
           // Only show error once
           if (!hasExpiredRef.current) {
             hasExpiredRef.current = true;
-            showError(t('studentDocuments.qrExpired') || 'QR code expired', { title: t('error') });
+            showError(t('studentDocuments.qrExpired') || 'QR code expired', {
+              title: t('error'),
+            });
             // Defer onClose to avoid setState during render warning
             setTimeout(() => onClose(), 0);
           }

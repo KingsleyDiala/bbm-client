@@ -52,7 +52,9 @@ interface UseRecurringSchedulesOptions {
 /**
  * Hook to fetch all recurring schedules
  */
-export const useRecurringSchedules = (options: UseRecurringSchedulesOptions) => {
+export const useRecurringSchedules = (
+  options: UseRecurringSchedulesOptions
+) => {
   return useQuery<ListRecurringSchedulesResponse['data'], Error>({
     queryKey: [QUERY_KEYS.STANDALONE_RECURRING, options],
     queryFn: async () => {
@@ -72,7 +74,11 @@ export const useRecurringSchedule = (
   businessId: string
 ) => {
   return useQuery<GetRecurringScheduleResponse['data'], Error>({
-    queryKey: [QUERY_KEYS.STANDALONE_RECURRING_SCHEDULE, scheduleId, businessId],
+    queryKey: [
+      QUERY_KEYS.STANDALONE_RECURRING_SCHEDULE,
+      scheduleId,
+      businessId,
+    ],
     queryFn: async () => {
       if (!scheduleId) throw new Error('Schedule ID is required');
       const response = await recurringApiHelper.getById(scheduleId, businessId);
@@ -224,7 +230,10 @@ export const usePauseRecurringSchedule = () => {
       return response.data;
     },
     onSuccess: (response, { scheduleId }) => {
-      const message = getSuccessMessage(response, t('recurring.success.paused'));
+      const message = getSuccessMessage(
+        response,
+        t('recurring.success.paused')
+      );
       toast.success(message);
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.STANDALONE_RECURRING],

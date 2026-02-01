@@ -99,15 +99,22 @@ const useContactStore = create<ContactStateType>((set, get) => ({
   setIsLoading: (isLoading) => set({ isLoading }),
   setError: (error) => set({ error }),
 
-  setSelectedContactId: (id) => set({ selectedContactId: id, isDetailOpen: !!id }),
+  setSelectedContactId: (id) =>
+    set({ selectedContactId: id, isDetailOpen: !!id }),
   setSelectedContact: (contact) => set({ selectedContact: contact }),
-  clearSelection: () => set({ selectedContactId: null, selectedContact: null, isDetailOpen: false }),
+  clearSelection: () =>
+    set({
+      selectedContactId: null,
+      selectedContact: null,
+      isDetailOpen: false,
+    }),
 
   setFilters: (newFilters) =>
     set((state) => ({
       filters: { ...state.filters, ...newFilters },
     })),
-  resetFilters: () => set({ filters: defaultFilters, searchQuery: '', activeLetter: null }),
+  resetFilters: () =>
+    set({ filters: defaultFilters, searchQuery: '', activeLetter: null }),
   setSearchQuery: (query) =>
     set((state) => ({
       searchQuery: query,
@@ -148,8 +155,10 @@ const useContactStore = create<ContactStateType>((set, get) => ({
   removeContact: (id) =>
     set((state) => ({
       contacts: state.contacts.filter((c) => c.id !== id),
-      selectedContactId: state.selectedContactId === id ? null : state.selectedContactId,
-      selectedContact: state.selectedContact?.id === id ? null : state.selectedContact,
+      selectedContactId:
+        state.selectedContactId === id ? null : state.selectedContactId,
+      selectedContact:
+        state.selectedContact?.id === id ? null : state.selectedContact,
       isDetailOpen: state.selectedContactId === id ? false : state.isDetailOpen,
     })),
   removeContacts: (ids) =>

@@ -384,13 +384,18 @@ export default function ConfirmationStep() {
           {isSmartTopUp && advancePreview ? (
             <>
               {/* Total being paid towards invoices (payment amount minus remaining credit) */}
-              {(advancePreview.paymentAmount - advancePreview.remainingCredit) > 0 && (
+              {advancePreview.paymentAmount - advancePreview.remainingCredit >
+                0 && (
                 <div className="flex items-center justify-between">
                   <span className="text-gray-500">
                     {t('invoices.smartTopUp.totalOutstanding')}
                   </span>
                   <span className="text-gray-900">
-                    {Number(advancePreview.paymentAmount - advancePreview.remainingCredit).toFixed(2)} €
+                    {Number(
+                      advancePreview.paymentAmount -
+                        advancePreview.remainingCredit
+                    ).toFixed(2)}{' '}
+                    €
                   </span>
                 </div>
               )}
@@ -398,7 +403,9 @@ export default function ConfirmationStep() {
               {advancePreview.remainingCredit > 0 && (
                 <div className="flex items-center justify-between text-green-600">
                   <span>{t('invoices.smartTopUp.remainingCredit')}</span>
-                  <span>+{Number(advancePreview.remainingCredit).toFixed(2)} €</span>
+                  <span>
+                    +{Number(advancePreview.remainingCredit).toFixed(2)} €
+                  </span>
                 </div>
               )}
             </>

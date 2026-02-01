@@ -30,7 +30,8 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
   const tCommon = useTranslations('common');
 
   // Check if document is archived - either by archived_at timestamp OR by ARCHIVED status
-  const isArchived = Boolean(document.archived_at) || document.status === 'ARCHIVED';
+  const isArchived =
+    Boolean(document.archived_at) || document.status === 'ARCHIVED';
 
   // Check if document can be signed using signature counts
   // A document can be signed if required_signatures_count > completed_signatures_count
@@ -38,9 +39,15 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
   // This correctly accounts for:
   // - Documents that only have drivingSchool placeholders (auto-embedded, not user-signable)
   // - Guardian signatures when student has no guardians
-  const requiredCount = isArchived ? 0 : (document.required_signatures_count ?? (document.signature_required ? 1 : 0));
-  const completedCount = document.completed_signatures_count ?? (document.status === 'SIGNED' ? requiredCount : 0);
-  const canBeSigned = !isArchived && requiredCount > 0 && completedCount < requiredCount;
+  const requiredCount = isArchived
+    ? 0
+    : document.required_signatures_count ??
+      (document.signature_required ? 1 : 0);
+  const completedCount =
+    document.completed_signatures_count ??
+    (document.status === 'SIGNED' ? requiredCount : 0);
+  const canBeSigned =
+    !isArchived && requiredCount > 0 && completedCount < requiredCount;
 
   return (
     <div
@@ -60,7 +67,12 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <Text className={cn('truncate font-medium', isArchived ? 'text-gray-500' : 'text-gray-900')}>
+          <Text
+            className={cn(
+              'truncate font-medium',
+              isArchived ? 'text-gray-500' : 'text-gray-900'
+            )}
+          >
             {document.document_name}
           </Text>
           <div className="mt-1 flex items-center space-x-5">

@@ -123,16 +123,20 @@ export function useNotificationPreferences(): UseNotificationPreferencesReturn {
 
   // Update preferences mutation
   const updateMutation = useMutation({
-    mutationFn: (data: NotificationPreferencesUpdate) => updateNotificationPreferences(data),
+    mutationFn: (data: NotificationPreferencesUpdate) =>
+      updateNotificationPreferences(data),
     // Optimistic update
     onMutate: async (newData) => {
       // Cancel any outgoing refetches
-      await queryClient.cancelQueries({ queryKey: NOTIFICATION_PREFERENCE_KEYS.preferences() });
+      await queryClient.cancelQueries({
+        queryKey: NOTIFICATION_PREFERENCE_KEYS.preferences(),
+      });
 
       // Snapshot the previous value
-      const previousPreferences = queryClient.getQueryData<NotificationPreferences>(
-        NOTIFICATION_PREFERENCE_KEYS.preferences()
-      );
+      const previousPreferences =
+        queryClient.getQueryData<NotificationPreferences>(
+          NOTIFICATION_PREFERENCE_KEYS.preferences()
+        );
 
       // Optimistically update the cache
       if (previousPreferences) {
@@ -172,12 +176,15 @@ export function useNotificationPreferences(): UseNotificationPreferencesReturn {
           context.previousPreferences
         );
       }
-      const message = error?.response?.data?.message || error?.message || t('saveError');
+      const message =
+        error?.response?.data?.message || error?.message || t('saveError');
       showError(message, { title: t('error') });
     },
     onSettled: () => {
       // Refetch to ensure consistency
-      queryClient.invalidateQueries({ queryKey: NOTIFICATION_PREFERENCE_KEYS.preferences() });
+      queryClient.invalidateQueries({
+        queryKey: NOTIFICATION_PREFERENCE_KEYS.preferences(),
+      });
     },
   });
 

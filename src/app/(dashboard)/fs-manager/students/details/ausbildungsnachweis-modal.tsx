@@ -61,7 +61,9 @@ const AusbildungsnachweisModal = ({
     if (!classesData || classesData.length === 0) return;
 
     if (preSelectedClassId) {
-      const matchingClass = classesData.find((c) => c.id === preSelectedClassId);
+      const matchingClass = classesData.find(
+        (c) => c.id === preSelectedClassId
+      );
       if (matchingClass) {
         setSelectedClassId(matchingClass.id);
       }
@@ -117,7 +119,9 @@ const AusbildungsnachweisModal = ({
 
   const handleGenerate = () => {
     if (!selectedClassId) {
-      showError(tCommon('ausbildungsnachweis.selectClassFirst'), { title: tCommon('error') });
+      showError(tCommon('ausbildungsnachweis.selectClassFirst'), {
+        title: tCommon('error'),
+      });
       return;
     }
     generateMutation.mutate();

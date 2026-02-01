@@ -48,7 +48,10 @@ export default function RatingFilter({
       </Title>
       <div className="flex flex-col space-y-3.5 pt-5">
         {ratingData?.map((item: any) => (
-          <div key={`${item.name}-key-${item.id}`} className="flex items-center justify-between">
+          <div
+            key={`${item.name}-key-${item.id}`}
+            className="flex items-center justify-between"
+          >
             <CheckboxComponent
               label=""
               checked={values.includes(item.id.toString())}
@@ -61,7 +64,7 @@ export default function RatingFilter({
                 }
               }}
             />
-            <div className="flex flex-1 items-center justify-between ms-2">
+            <div className="ms-2 flex flex-1 items-center justify-between">
               {getRating(item.id)}
               <span className="text-xs opacity-80">({item.products})</span>
             </div>

@@ -73,7 +73,9 @@ export default function PaymentTable({
         // Remove from table
         handleDelete(props.transaction_id);
 
-        invalidateQuery.invalidateQueries({ queryKey: [QUERY_KEYS.BENEFACTORS] });
+        invalidateQuery.invalidateQueries({
+          queryKey: [QUERY_KEYS.BENEFACTORS],
+        });
 
         // close prompt
         closeModal();

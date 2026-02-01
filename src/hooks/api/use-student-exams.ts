@@ -105,7 +105,9 @@ export const useCreateStudentExam = () => {
         })
       );
       // Invalidate related queries
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT_EXAMS, studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT_EXAMS, studentId],
+      });
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.STUDENT_EXAM_STATS, studentId],
       });
@@ -144,7 +146,9 @@ export const useUpdateStudentExam = () => {
         })
       );
       // Invalidate related queries
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT_EXAMS, studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT_EXAMS, studentId],
+      });
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.STUDENT_EXAMS, studentId, examId],
       });
@@ -177,7 +181,9 @@ export const useDeleteStudentExam = () => {
     onSuccess: (_, { studentId }) => {
       toast.success(t('toast.success.deleted'));
       // Invalidate related queries
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT_EXAMS, studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT_EXAMS, studentId],
+      });
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.STUDENT_EXAM_STATS, studentId],
       });

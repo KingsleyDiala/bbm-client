@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useMemo,
+} from 'react';
 import { useParams } from 'next/navigation';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { TInstructor } from 'store/fs-manager/types';
@@ -39,7 +45,8 @@ const InstructorDetailHeader = (props: {
   const { isOpen, onOpen, onClose, onOpenChange } = useDisclosure();
 
   // RBAC: Check permissions for instructor actions
-  const { canUpdate: canUpdateInstructor } = useEntityPermissions('instructors');
+  const { canUpdate: canUpdateInstructor } =
+    useEntityPermissions('instructors');
   const { can } = useAuth();
   const canManageSchedule = can.hasPermission(PERMISSIONS.MANAGE_SCHEDULE);
   const canManageBookings = can.hasPermission(PERMISSIONS.MANAGE_BOOKINGS);
@@ -180,7 +187,8 @@ const InstructorDetailHeader = (props: {
   ]);
 
   // Check if user has any action permissions
-  const hasAnyActionPermission = canManageBookings || canManageSchedule || canUpdateInstructor;
+  const hasAnyActionPermission =
+    canManageBookings || canManageSchedule || canUpdateInstructor;
 
   if (!instructor || props.isLoading) {
     return <DetailViewHeaderSkeleton />;

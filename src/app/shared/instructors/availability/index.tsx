@@ -94,7 +94,9 @@ const UpdateAvailability: React.FC<IUpdateAvailability> = (props) => {
       toast.success(t('table.columns.availabilityUpdateSuccess'));
       props.onClose();
     } catch (error) {
-      showError(t('table.columns.availabilityUpdateError'), { title: t('error') });
+      showError(t('table.columns.availabilityUpdateError'), {
+        title: t('error'),
+      });
     }
   };
 

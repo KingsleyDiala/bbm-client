@@ -122,16 +122,17 @@ export const useSendReminder = () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.PAYMENT_REMINDERS, invoiceId],
       });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.OVERDUE_INVOICES] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.OVERDUE_INVOICES],
+      });
       if (studentId) {
-        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CAN_BOOK, studentId] });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.CAN_BOOK, studentId],
+        });
       }
     },
     onError: (error) => {
-      const message = getErrorMessage(
-        error,
-        t('reminders.errors.sendFailed')
-      );
+      const message = getErrorMessage(error, t('reminders.errors.sendFailed'));
       showError(message, { title: tCommon('error') });
       console.error('Error sending payment reminder:', message);
     },
@@ -156,10 +157,16 @@ export const useClearRestriction = () => {
       toast.success(t('reminders.success.restrictionCleared'));
 
       // Invalidate related queries
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CAN_BOOK, studentId] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.OVERDUE_INVOICES] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.CAN_BOOK, studentId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.OVERDUE_INVOICES],
+      });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT, studentId],
+      });
     },
     onError: (error) => {
       const message = getErrorMessage(

@@ -1,6 +1,12 @@
 'use client';
 
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  ReactNode,
+} from 'react';
 import BlockedTransactionModal from '@/app/shared/finsuite/reconciliation/blocked-transaction-modal';
 import { BlockedTransactionError } from '@/types/reconciliation';
 
@@ -9,7 +15,10 @@ import { BlockedTransactionError } from '@/types/reconciliation';
 // ============================================================================
 
 interface BlockedTransactionContextValue {
-  showBlockedTransaction: (error: BlockedTransactionError, onRetry?: () => void) => void;
+  showBlockedTransaction: (
+    error: BlockedTransactionError,
+    onRetry?: () => void
+  ) => void;
   hideBlockedTransaction: () => void;
   isBlocked: boolean;
 }
@@ -18,13 +27,18 @@ interface BlockedTransactionContextValue {
 // CONTEXT
 // ============================================================================
 
-const BlockedTransactionContext = createContext<BlockedTransactionContextValue | null>(null);
+const BlockedTransactionContext =
+  createContext<BlockedTransactionContextValue | null>(null);
 
 // ============================================================================
 // PROVIDER
 // ============================================================================
 
-export function BlockedTransactionProvider({ children }: { children: ReactNode }) {
+export function BlockedTransactionProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const [error, setError] = useState<BlockedTransactionError | null>(null);
   const [onRetry, setOnRetry] = useState<(() => void) | undefined>(undefined);
 

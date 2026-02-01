@@ -110,7 +110,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const canRefresh = useCallback(() => {
     if (lastRefreshRef.current === null) return true;
     const timeSinceLastRefresh = Date.now() - lastRefreshRef.current;
-    return timeSinceLastRefresh >= PERMISSION_REFRESH_CONFIG.MIN_REFRESH_INTERVAL_MS;
+    return (
+      timeSinceLastRefresh >= PERMISSION_REFRESH_CONFIG.MIN_REFRESH_INTERVAL_MS
+    );
   }, []);
 
   /**
@@ -165,7 +167,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const delay =
             VALIDATION_RETRY_CONFIG.INITIAL_DELAY_MS * Math.pow(2, retryCount);
           console.log(
-            `[Auth Context] Race condition on validate, retrying in ${delay}ms (attempt ${retryCount + 1}/${VALIDATION_RETRY_CONFIG.MAX_RETRIES})`
+            `[Auth Context] Race condition on validate, retrying in ${delay}ms (attempt ${
+              retryCount + 1
+            }/${VALIDATION_RETRY_CONFIG.MAX_RETRIES})`
           );
           await sleep(delay);
           return validateAuth(retryCount + 1);
@@ -186,13 +190,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const delay =
           VALIDATION_RETRY_CONFIG.INITIAL_DELAY_MS * Math.pow(2, retryCount);
         console.log(
-          `[Auth Context] Network error on validate, retrying in ${delay}ms (attempt ${retryCount + 1}/${VALIDATION_RETRY_CONFIG.MAX_RETRIES})`
+          `[Auth Context] Network error on validate, retrying in ${delay}ms (attempt ${
+            retryCount + 1
+          }/${VALIDATION_RETRY_CONFIG.MAX_RETRIES})`
         );
         await sleep(delay);
         return validateAuth(retryCount + 1);
       }
 
-      console.error('[Auth Context] validateAuth - max retries exceeded:', error);
+      console.error(
+        '[Auth Context] validateAuth - max retries exceeded:',
+        error
+      );
       // Handle network issues silently in production after retries exhausted
       return null;
     }
@@ -321,7 +330,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       clearTimeout(timeoutId);
 
       if (response.ok) {
-        const result = (await response.json()) as { success?: boolean; data?: { sessions_revoked?: number } };
+        const result = (await response.json()) as {
+          success?: boolean;
+          data?: { sessions_revoked?: number };
+        };
         // Verify backend confirmed revocation
         if (result.success && result.data?.sessions_revoked !== undefined) {
           console.log(

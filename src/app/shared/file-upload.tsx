@@ -54,8 +54,12 @@ export default function FileUpload({
           return;
         }
 
-        await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
-        await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_ANALYTICS] });
+        await queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.FILES_QUERY],
+        });
+        await queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.FILES_ANALYTICS],
+        });
         toast.success(
           <Text as="b">
             {responseData.message || t('fileUpload.uploadSuccess')}

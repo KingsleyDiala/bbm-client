@@ -30,13 +30,41 @@ interface CategoryConfig {
 }
 
 const categoryIcons: CategoryConfig[] = [
-  { key: 'gettingStarted', icon: <PiRocket className="h-5 w-5" />, color: 'text-blue-600' },
-  { key: 'students', icon: <PiUsers className="h-5 w-5" />, color: 'text-green-600' },
-  { key: 'instructors', icon: <PiChalkboardTeacher className="h-5 w-5" />, color: 'text-purple-600' },
-  { key: 'scheduling', icon: <PiCalendar className="h-5 w-5" />, color: 'text-orange-600' },
-  { key: 'invoicing', icon: <PiReceipt className="h-5 w-5" />, color: 'text-red-600' },
-  { key: 'settings', icon: <PiGear className="h-5 w-5" />, color: 'text-gray-600' },
-  { key: 'account', icon: <PiUser className="h-5 w-5" />, color: 'text-indigo-600' },
+  {
+    key: 'gettingStarted',
+    icon: <PiRocket className="h-5 w-5" />,
+    color: 'text-blue-600',
+  },
+  {
+    key: 'students',
+    icon: <PiUsers className="h-5 w-5" />,
+    color: 'text-green-600',
+  },
+  {
+    key: 'instructors',
+    icon: <PiChalkboardTeacher className="h-5 w-5" />,
+    color: 'text-purple-600',
+  },
+  {
+    key: 'scheduling',
+    icon: <PiCalendar className="h-5 w-5" />,
+    color: 'text-orange-600',
+  },
+  {
+    key: 'invoicing',
+    icon: <PiReceipt className="h-5 w-5" />,
+    color: 'text-red-600',
+  },
+  {
+    key: 'settings',
+    icon: <PiGear className="h-5 w-5" />,
+    color: 'text-gray-600',
+  },
+  {
+    key: 'account',
+    icon: <PiUser className="h-5 w-5" />,
+    color: 'text-indigo-600',
+  },
 ];
 
 interface AccordionItemProps {
@@ -46,7 +74,12 @@ interface AccordionItemProps {
   onToggle: () => void;
 }
 
-function AccordionItem({ question, answer, isOpen, onToggle }: AccordionItemProps) {
+function AccordionItem({
+  question,
+  answer,
+  isOpen,
+  onToggle,
+}: AccordionItemProps) {
   return (
     <div className="border-b border-gray-200 last:border-b-0">
       <button

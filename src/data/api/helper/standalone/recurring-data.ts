@@ -75,7 +75,8 @@ export interface RecurringScheduleWithItems extends RecurringSchedule {
   items: RecurringScheduleItem[];
 }
 
-export interface RecurringScheduleWithRelations extends RecurringScheduleWithItems {
+export interface RecurringScheduleWithRelations
+  extends RecurringScheduleWithItems {
   customer: {
     id: string;
     display_name: string;
@@ -294,7 +295,9 @@ export const recurringApiHelper = {
       page?: number;
       limit?: number;
     }
-  ): Promise<AxiosResponse<ApiResponse<{ invoices: unknown[]; total: number }>>> => {
+  ): Promise<
+    AxiosResponse<ApiResponse<{ invoices: unknown[]; total: number }>>
+  > => {
     return apiClient.get(`${BASE_URL}/${scheduleId}/invoices`, {
       params: { business_id: businessId, ...params },
     });

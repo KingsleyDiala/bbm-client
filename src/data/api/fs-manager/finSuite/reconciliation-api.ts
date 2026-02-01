@@ -32,7 +32,11 @@ const reconciliationApi = {
     status: DiscrepancyStatus,
     resolutionNotes?: string
   ) =>
-    reconciliationApiHelper.bulkUpdateDiscrepancies(ids, status, resolutionNotes),
+    reconciliationApiHelper.bulkUpdateDiscrepancies(
+      ids,
+      status,
+      resolutionNotes
+    ),
 
   // Reconciliation Runs
   triggerReconciliation: () => reconciliationApiHelper.triggerReconciliation(),

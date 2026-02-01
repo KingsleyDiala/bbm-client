@@ -30,7 +30,9 @@ const AppProviders = ({ children }: { children: React.ReactNode }) => {
           onError: (error, _variables, _context, mutation) => {
             // Log mutation errors for debugging
             console.error(
-              `[Mutation Error] ${mutation.options.mutationKey?.join('/') || 'unknown'}: ${error.message}`
+              `[Mutation Error] ${
+                mutation.options.mutationKey?.join('/') || 'unknown'
+              }: ${error.message}`
             );
           },
         }),

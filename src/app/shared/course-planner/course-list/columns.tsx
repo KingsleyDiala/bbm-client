@@ -440,9 +440,7 @@ export const getColumns = ({
           {
             title: t('table.columns.viewDetails'),
             description: t('table.columns.viewDetailsDescription'),
-            startContent: (
-              <PiEye className={cn(iconClasses, 'h-6 w-6')} />
-            ),
+            startContent: <PiEye className={cn(iconClasses, 'h-6 w-6')} />,
             onClick: () => onViewDetails(row),
             color: 'primary' as const,
           },
@@ -450,22 +448,22 @@ export const getColumns = ({
           {
             title: t('table.columns.viewHistory'),
             description: t('table.columns.viewHistoryDesc'),
-            startContent: (
-              <MdHistory className={cn(iconClasses, 'h-6 w-6')} />
-            ),
+            startContent: <MdHistory className={cn(iconClasses, 'h-6 w-6')} />,
             onClick: () => onViewHistory(row),
             color: 'primary' as const,
           },
         ];
 
         // Add lesson - only if handler provided (permission check) and protection allows
-        if (onAddLesson && protection.canAddLesson && row.status !== 'ARCHIVED') {
+        if (
+          onAddLesson &&
+          protection.canAddLesson &&
+          row.status !== 'ARCHIVED'
+        ) {
           actionItems.push({
             title: t('table.columns.addLesson'),
             description: t('table.columns.addLessonDescription'),
-            startContent: (
-              <PiPlus className={cn(iconClasses, 'h-6 w-6')} />
-            ),
+            startContent: <PiPlus className={cn(iconClasses, 'h-6 w-6')} />,
             onClick: () => onAddLesson(row),
             color: 'primary' as const,
           });
@@ -476,9 +474,7 @@ export const getColumns = ({
           actionItems.push({
             title: t('table.columns.editCourse'),
             description: t('table.columns.editCourseDescription'),
-            startContent: (
-              <PencilIcon className={cn(iconClasses, 'h-6 w-6')} />
-            ),
+            startContent: <PencilIcon className={cn(iconClasses, 'h-6 w-6')} />,
             onClick: () => onUpdate(row),
             color: 'primary' as const,
           });
@@ -488,22 +484,16 @@ export const getColumns = ({
         if (onArchiveItem && onRestoreItem) {
           actionItems.push({
             onClick: () =>
-              !row.archived_at
-                ? onArchiveItem(row.id)
-                : onRestoreItem(row.id),
+              !row.archived_at ? onArchiveItem(row.id) : onRestoreItem(row.id),
             color: 'warning' as const,
             title: !row.archived_at ? t('archive') : t('restore'),
             description: !row.archived_at
               ? t('table.columns.archiveCourse')
               : t('table.columns.restoreCourse'),
             startContent: !row.archived_at ? (
-              <IoArchiveOutline
-                className={cn(iconClasses, 'text-warning')}
-              />
+              <IoArchiveOutline className={cn(iconClasses, 'text-warning')} />
             ) : (
-              <MdSettingsBackupRestore
-                className={cn(iconClasses, 'h-6 w-6')}
-              />
+              <MdSettingsBackupRestore className={cn(iconClasses, 'h-6 w-6')} />
             ),
           });
         }
@@ -518,12 +508,9 @@ export const getColumns = ({
                 ? t(protection.lockReasonKey as any)
                 : t('table.columns.deleteCourse'),
             startContent: (
-              <TrashIcon
-                className={cn(iconClasses, 'h-6 w-6 text-danger')}
-              />
+              <TrashIcon className={cn(iconClasses, 'h-6 w-6 text-danger')} />
             ),
-            onClick: () =>
-              protection.canDelete && onDeleteItem(row.id),
+            onClick: () => protection.canDelete && onDeleteItem(row.id),
             className: 'text-danger',
             color: 'danger' as const,
           });

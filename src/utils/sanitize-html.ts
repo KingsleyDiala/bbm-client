@@ -1,4 +1,4 @@
-import DOMPurify from "dompurify";
+import DOMPurify from 'dompurify';
 
 /**
  * Extended allowed tags for rich content including tables and images
@@ -7,70 +7,70 @@ import DOMPurify from "dompurify";
  */
 const ALLOWED_TAGS = [
   // Text formatting
-  "p",
-  "br",
-  "strong",
-  "b",
-  "em",
-  "i",
-  "u",
-  "s",
-  "strike",
-  "span",
+  'p',
+  'br',
+  'strong',
+  'b',
+  'em',
+  'i',
+  'u',
+  's',
+  'strike',
+  'span',
   // Headings
-  "h1",
-  "h2",
-  "h3",
-  "h4",
-  "h5",
-  "h6",
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
   // Lists
-  "ul",
-  "ol",
-  "li",
+  'ul',
+  'ol',
+  'li',
   // Links & media
-  "a",
-  "img",
+  'a',
+  'img',
   // Tables
-  "table",
-  "thead",
-  "tbody",
-  "tfoot",
-  "tr",
-  "th",
-  "td",
-  "caption",
-  "colgroup",
-  "col",
+  'table',
+  'thead',
+  'tbody',
+  'tfoot',
+  'tr',
+  'th',
+  'td',
+  'caption',
+  'colgroup',
+  'col',
   // Blocks
-  "blockquote",
-  "code",
-  "pre",
-  "div",
-  "hr",
+  'blockquote',
+  'code',
+  'pre',
+  'div',
+  'hr',
   // Definition lists
-  "dl",
-  "dt",
-  "dd",
+  'dl',
+  'dt',
+  'dd',
 ];
 
 /**
  * Allowed attributes - restricted set to prevent XSS via event handlers
  */
 const ALLOWED_ATTR = [
-  "href",
-  "target",
-  "rel",
-  "class",
-  "style",
-  "src", // For img tags
-  "alt",
-  "title",
-  "width",
-  "height",
-  "colspan",
-  "rowspan",
-  "scope",
+  'href',
+  'target',
+  'rel',
+  'class',
+  'style',
+  'src', // For img tags
+  'alt',
+  'title',
+  'width',
+  'height',
+  'colspan',
+  'rowspan',
+  'scope',
 ];
 
 /**
@@ -87,7 +87,7 @@ const ALLOWED_ATTR = [
 export function sanitizeHtml(html: string): string {
   // SSR fallback - DOMPurify requires window/document
   // Content will be sanitized on client hydration
-  if (typeof window === "undefined") {
+  if (typeof window === 'undefined') {
     return html;
   }
 
@@ -95,9 +95,17 @@ export function sanitizeHtml(html: string): string {
     ALLOWED_TAGS,
     ALLOWED_ATTR,
     ALLOW_DATA_ATTR: false,
-    ADD_ATTR: ["target"], // Allow target="_blank" on links
-    FORBID_TAGS: ["script", "object", "embed", "form", "input", "button", "iframe"],
-    FORBID_ATTR: ["onerror", "onload", "onclick", "onmouseover", "onmouseout"],
+    ADD_ATTR: ['target'], // Allow target="_blank" on links
+    FORBID_TAGS: [
+      'script',
+      'object',
+      'embed',
+      'form',
+      'input',
+      'button',
+      'iframe',
+    ],
+    FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover', 'onmouseout'],
   });
 }
 

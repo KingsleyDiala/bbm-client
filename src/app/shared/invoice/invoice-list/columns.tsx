@@ -170,11 +170,7 @@ export const getColumns = ({
       const customerEmail = row.customer?.email || '';
 
       return (
-        <AvatarCard
-          src=""
-          name={customerName}
-          description={customerEmail}
-        />
+        <AvatarCard src="" name={customerName} description={customerEmail} />
       );
     },
   },

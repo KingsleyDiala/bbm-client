@@ -4,47 +4,47 @@
 
 // Enums matching backend Prisma enums
 export enum DiscrepancyEntityType {
-  STUDENT = "STUDENT",
-  BENEFACTOR = "BENEFACTOR",
-  INVOICE = "INVOICE",
-  APPOINTMENT = "APPOINTMENT",
+  STUDENT = 'STUDENT',
+  BENEFACTOR = 'BENEFACTOR',
+  INVOICE = 'INVOICE',
+  APPOINTMENT = 'APPOINTMENT',
 }
 
 export enum DiscrepancyType {
-  BALANCE_MISMATCH = "BALANCE_MISMATCH",
-  INVOICE_BALANCE_MISMATCH = "INVOICE_BALANCE_MISMATCH",
-  APPOINTMENT_PRICE_ERROR = "APPOINTMENT_PRICE_ERROR",
-  LEDGER_CHAIN_BROKEN = "LEDGER_CHAIN_BROKEN",
-  MISSING_LEDGER_ENTRY = "MISSING_LEDGER_ENTRY",
-  ORPHAN_LEDGER_ENTRY = "ORPHAN_LEDGER_ENTRY",
+  BALANCE_MISMATCH = 'BALANCE_MISMATCH',
+  INVOICE_BALANCE_MISMATCH = 'INVOICE_BALANCE_MISMATCH',
+  APPOINTMENT_PRICE_ERROR = 'APPOINTMENT_PRICE_ERROR',
+  LEDGER_CHAIN_BROKEN = 'LEDGER_CHAIN_BROKEN',
+  MISSING_LEDGER_ENTRY = 'MISSING_LEDGER_ENTRY',
+  ORPHAN_LEDGER_ENTRY = 'ORPHAN_LEDGER_ENTRY',
 }
 
 export enum DiscrepancyStatus {
-  PENDING = "PENDING",
-  UNDER_REVIEW = "UNDER_REVIEW",
-  RESOLVED = "RESOLVED",
-  ACKNOWLEDGED = "ACKNOWLEDGED",
-  FALSE_POSITIVE = "FALSE_POSITIVE",
+  PENDING = 'PENDING',
+  UNDER_REVIEW = 'UNDER_REVIEW',
+  RESOLVED = 'RESOLVED',
+  ACKNOWLEDGED = 'ACKNOWLEDGED',
+  FALSE_POSITIVE = 'FALSE_POSITIVE',
 }
 
 export enum ReconciliationRunStatus {
-  RUNNING = "RUNNING",
-  COMPLETED = "COMPLETED",
-  COMPLETED_WITH_ERRORS = "COMPLETED_WITH_ERRORS",
-  FAILED = "FAILED",
+  RUNNING = 'RUNNING',
+  COMPLETED = 'COMPLETED',
+  COMPLETED_WITH_ERRORS = 'COMPLETED_WITH_ERRORS',
+  FAILED = 'FAILED',
 }
 
 export enum ReconciliationRunType {
-  FULL = "FULL",
-  QUICK = "QUICK",
-  ONE_TIME_MIGRATION = "ONE_TIME_MIGRATION",
+  FULL = 'FULL',
+  QUICK = 'QUICK',
+  ONE_TIME_MIGRATION = 'ONE_TIME_MIGRATION',
 }
 
 export enum ReconciliationTrigger {
-  SCHEDULED = "SCHEDULED",
-  MANUAL = "MANUAL",
-  TRANSACTION = "TRANSACTION",
-  MIGRATION = "MIGRATION",
+  SCHEDULED = 'SCHEDULED',
+  MANUAL = 'MANUAL',
+  TRANSACTION = 'TRANSACTION',
+  MIGRATION = 'MIGRATION',
 }
 
 // ============================================
@@ -269,7 +269,7 @@ export interface DashboardResponse {
 // ============================================
 
 export interface BlockedTransactionError {
-  entityType: "student" | "benefactor";
+  entityType: 'student' | 'benefactor';
   entityId: string;
   stored: string;
   calculated: string;
@@ -284,7 +284,13 @@ export interface ReconciliationProgress {
   entitiesChecked: number;
   estimatedTotal: number;
   discrepanciesFound: number;
-  currentPhase: "students" | "benefactors" | "invoices" | "appointments" | "ledger" | "completed";
+  currentPhase:
+    | 'students'
+    | 'benefactors'
+    | 'invoices'
+    | 'appointments'
+    | 'ledger'
+    | 'completed';
   percentComplete: number;
 }
 
@@ -293,24 +299,24 @@ export interface ReconciliationProgress {
 // ============================================
 
 export enum LedgerEntryType {
-  INVOICE_ISSUED = "INVOICE_ISSUED",
-  PAYMENT_RECEIVED = "PAYMENT_RECEIVED",
-  CREDIT_NOTE_APPLIED = "CREDIT_NOTE_APPLIED",
-  CREDIT_TOP_UP = "CREDIT_TOP_UP",
-  CREDIT_DEDUCTION = "CREDIT_DEDUCTION",
-  ADJUSTMENT_CREDIT = "ADJUSTMENT_CREDIT",
-  ADJUSTMENT_DEBIT = "ADJUSTMENT_DEBIT",
-  REFUND_ISSUED = "REFUND_ISSUED",
-  VOID_REVERSAL = "VOID_REVERSAL",
+  INVOICE_ISSUED = 'INVOICE_ISSUED',
+  PAYMENT_RECEIVED = 'PAYMENT_RECEIVED',
+  CREDIT_NOTE_APPLIED = 'CREDIT_NOTE_APPLIED',
+  CREDIT_TOP_UP = 'CREDIT_TOP_UP',
+  CREDIT_DEDUCTION = 'CREDIT_DEDUCTION',
+  ADJUSTMENT_CREDIT = 'ADJUSTMENT_CREDIT',
+  ADJUSTMENT_DEBIT = 'ADJUSTMENT_DEBIT',
+  REFUND_ISSUED = 'REFUND_ISSUED',
+  VOID_REVERSAL = 'VOID_REVERSAL',
 }
 
 export enum LedgerReferenceType {
-  INVOICE = "INVOICE",
-  PAYMENT_RECORD = "PAYMENT_RECORD",
-  CREDIT_TRANSACTION = "CREDIT_TRANSACTION",
-  CREDIT_NOTE = "CREDIT_NOTE",
-  ADJUSTMENT = "ADJUSTMENT",
-  APPOINTMENT = "APPOINTMENT",
+  INVOICE = 'INVOICE',
+  PAYMENT_RECORD = 'PAYMENT_RECORD',
+  CREDIT_TRANSACTION = 'CREDIT_TRANSACTION',
+  CREDIT_NOTE = 'CREDIT_NOTE',
+  ADJUSTMENT = 'ADJUSTMENT',
+  APPOINTMENT = 'APPOINTMENT',
 }
 
 export interface FinancialLedgerEntry {

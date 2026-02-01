@@ -64,7 +64,9 @@ interface UseStandaloneInvoicesResult {
 /**
  * Hook to fetch all standalone invoices
  */
-export const useStandaloneInvoices = (options: UseStandaloneInvoicesOptions) => {
+export const useStandaloneInvoices = (
+  options: UseStandaloneInvoicesOptions
+) => {
   return useQuery<UseStandaloneInvoicesResult, Error>({
     queryKey: [QUERY_KEYS.STANDALONE_INVOICES, options],
     queryFn: async () => {
@@ -312,7 +314,10 @@ export const useCreateStandaloneCreditNote = () => {
       return response.data;
     },
     onSuccess: (response, { invoiceId }) => {
-      const message = getSuccessMessage(response, t('success.creditNoteCreated'));
+      const message = getSuccessMessage(
+        response,
+        t('success.creditNoteCreated')
+      );
       toast.success(message);
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.STANDALONE_INVOICES],

@@ -158,16 +158,21 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
       }
       prevStudentIdRef.current = studentId;
     }
-  }, [student.data, studentId, props.isUpdate, props.appointment?.class?.id, methods]);
+  }, [
+    student.data,
+    studentId,
+    props.isUpdate,
+    props.appointment?.class?.id,
+    methods,
+  ]);
 
   // Handle error with useEffect (TanStack Query v5 pattern)
   useEffect(() => {
     if (student.error && !hasShownErrorRef.current) {
       hasShownErrorRef.current = true;
-      showError(
-        t('toast.errors.studentDataFetch' as any),
-        { title: t('error') }
-      );
+      showError(t('toast.errors.studentDataFetch' as any), {
+        title: t('error'),
+      });
     }
     if (!student.error) {
       hasShownErrorRef.current = false;

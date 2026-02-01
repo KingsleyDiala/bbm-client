@@ -131,8 +131,11 @@ const StudentDocumentsWidget: React.FC<StudentDocumentsWidgetProps> = ({
       // Check if document is archived - either by archived_at timestamp OR by ARCHIVED status
       if (d.archived_at || d.status === 'ARCHIVED') return false;
       // Use API-provided counts (fallback to old logic for backward compatibility)
-      const requiredCount = d.required_signatures_count ?? (d.signature_required ? 1 : 0);
-      const completedCount = d.completed_signatures_count ?? (d.status === 'SIGNED' ? requiredCount : 0);
+      const requiredCount =
+        d.required_signatures_count ?? (d.signature_required ? 1 : 0);
+      const completedCount =
+        d.completed_signatures_count ??
+        (d.status === 'SIGNED' ? requiredCount : 0);
       return requiredCount > 0 && completedCount < requiredCount;
     }).length;
     return { total, signed, needsSignature };
@@ -182,10 +185,17 @@ const StudentDocumentsWidget: React.FC<StudentDocumentsWidgetProps> = ({
       // A document can be signed if required_signatures_count > completed_signatures_count
       // Archived documents can NEVER be signed
       // Check if document is archived - either by archived_at timestamp OR by ARCHIVED status
-      const isArchived = Boolean(document.archived_at) || document.status === 'ARCHIVED';
-      const requiredCount = isArchived ? 0 : (document.required_signatures_count ?? (document.signature_required ? 1 : 0));
-      const completedCount = document.completed_signatures_count ?? (document.status === 'SIGNED' ? requiredCount : 0);
-      const canBeSigned = !isArchived && requiredCount > 0 && completedCount < requiredCount;
+      const isArchived =
+        Boolean(document.archived_at) || document.status === 'ARCHIVED';
+      const requiredCount = isArchived
+        ? 0
+        : document.required_signatures_count ??
+          (document.signature_required ? 1 : 0);
+      const completedCount =
+        document.completed_signatures_count ??
+        (document.status === 'SIGNED' ? requiredCount : 0);
+      const canBeSigned =
+        !isArchived && requiredCount > 0 && completedCount < requiredCount;
 
       // Callback to refresh document URL (called after signing)
       const onRefreshDocument = async (): Promise<string | null> => {
@@ -388,11 +398,19 @@ const StudentDocumentsWidget: React.FC<StudentDocumentsWidgetProps> = ({
                           documentIds={documents
                             .filter((d) => {
                               // Check if document is archived - either by archived_at timestamp OR by ARCHIVED status
-                              if (d.archived_at || d.status === 'ARCHIVED') return false;
+                              if (d.archived_at || d.status === 'ARCHIVED')
+                                return false;
                               // Use signature counts to determine if document needs signing
-                              const requiredCount = d.required_signatures_count ?? (d.signature_required ? 1 : 0);
-                              const completedCount = d.completed_signatures_count ?? (d.status === 'SIGNED' ? requiredCount : 0);
-                              return requiredCount > 0 && completedCount < requiredCount;
+                              const requiredCount =
+                                d.required_signatures_count ??
+                                (d.signature_required ? 1 : 0);
+                              const completedCount =
+                                d.completed_signatures_count ??
+                                (d.status === 'SIGNED' ? requiredCount : 0);
+                              return (
+                                requiredCount > 0 &&
+                                completedCount < requiredCount
+                              );
                             })
                             .map((d) => d.id)}
                         />,

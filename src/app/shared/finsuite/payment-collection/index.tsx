@@ -67,7 +67,9 @@ export default function PaymentCollectionWizard() {
   );
 
   // Get current step index in visible steps
-  const currentStepIndex = visibleSteps.findIndex((s) => s.step === currentStep);
+  const currentStepIndex = visibleSteps.findIndex(
+    (s) => s.step === currentStep
+  );
 
   // Check if current step is valid
   const isCurrentStepValid = validation[currentStep];
@@ -98,7 +100,8 @@ export default function PaymentCollectionWizard() {
               const isCompleted = state.completedSteps.includes(stepInfo.step);
               const stepNumber = index + 1;
               // Can only click to go back (to completed steps or earlier steps)
-              const canNavigateTo = index < currentStepIndex && !state.isProcessing;
+              const canNavigateTo =
+                index < currentStepIndex && !state.isProcessing;
 
               const handleStepClick = () => {
                 if (canNavigateTo) {
@@ -118,7 +121,10 @@ export default function PaymentCollectionWizard() {
                     role={canNavigateTo ? 'button' : undefined}
                     tabIndex={canNavigateTo ? 0 : undefined}
                     onKeyDown={(e) => {
-                      if (canNavigateTo && (e.key === 'Enter' || e.key === ' ')) {
+                      if (
+                        canNavigateTo &&
+                        (e.key === 'Enter' || e.key === ' ')
+                      ) {
                         e.preventDefault();
                         handleStepClick();
                       }
@@ -128,8 +134,12 @@ export default function PaymentCollectionWizard() {
                       className={cn(
                         'flex h-10 w-10 items-center justify-center rounded-full border-2 text-sm font-semibold transition-all',
                         isActive && 'border-primary bg-primary text-gray-0',
-                        isCompleted && !isActive && 'border-green-500 bg-green-500 text-gray-0',
-                        !isActive && !isCompleted && 'border-gray-300 bg-gray-0 text-gray-500',
+                        isCompleted &&
+                          !isActive &&
+                          'border-green-500 bg-green-500 text-gray-0',
+                        !isActive &&
+                          !isCompleted &&
+                          'border-gray-300 bg-gray-0 text-gray-500',
                         canNavigateTo && 'hover:scale-110 hover:shadow-md'
                       )}
                     >
@@ -156,7 +166,9 @@ export default function PaymentCollectionWizard() {
                     <div
                       className={cn(
                         'mx-2 h-0.5 flex-1',
-                        index < currentStepIndex ? 'bg-green-500' : 'bg-gray-200'
+                        index < currentStepIndex
+                          ? 'bg-green-500'
+                          : 'bg-gray-200'
                       )}
                     />
                   )}
@@ -178,7 +190,10 @@ export default function PaymentCollectionWizard() {
           <Button
             variant="outline"
             onClick={() => goPrev()}
-            disabled={currentStep === PaymentWizardStep.SELECT_PAYER || state.isProcessing}
+            disabled={
+              currentStep === PaymentWizardStep.SELECT_PAYER ||
+              state.isProcessing
+            }
             className="gap-2"
           >
             <PiCaretLeft className="h-4 w-4" />

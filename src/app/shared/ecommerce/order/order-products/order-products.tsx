@@ -76,7 +76,11 @@ export const getColumns = ({ onDeleteItem }: Columns) => [
     width: 28,
     render: () => (
       <div className="inline-flex w-9 justify-end">
-        <CheckboxComponent checked={false} value={false} className="cursor-pointer" />
+        <CheckboxComponent
+          checked={false}
+          value={false}
+          className="cursor-pointer"
+        />
       </div>
     ),
   },

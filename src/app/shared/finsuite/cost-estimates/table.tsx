@@ -87,23 +87,26 @@ const CostEstimatesTable = ({ className }: CostEstimateTableProps) => {
     },
   });
 
-  const onPreviewPdf = useCallback(async (estimate: CostEstimate) => {
-    setPreviewingEstimateId(estimate.id);
-    try {
-      const pdfUrl = await getCostEstimatePdfUrl(estimate.id);
-      // Open PDF in new tab
-      window.open(pdfUrl, '_blank');
-    } catch (error: any) {
-      showError(
-        error?.response?.data?.message ||
-          error?.message ||
-          t('errors.pdfGenerationFailed'),
-        { title: t('errors.title') }
-      );
-    } finally {
-      setPreviewingEstimateId(null);
-    }
-  }, [t, showError]);
+  const onPreviewPdf = useCallback(
+    async (estimate: CostEstimate) => {
+      setPreviewingEstimateId(estimate.id);
+      try {
+        const pdfUrl = await getCostEstimatePdfUrl(estimate.id);
+        // Open PDF in new tab
+        window.open(pdfUrl, '_blank');
+      } catch (error: any) {
+        showError(
+          error?.response?.data?.message ||
+            error?.message ||
+            t('errors.pdfGenerationFailed'),
+          { title: t('errors.title') }
+        );
+      } finally {
+        setPreviewingEstimateId(null);
+      }
+    },
+    [t, showError]
+  );
 
   const onDownloadPdf = useCallback(
     (estimateId: string, estimateNumber: string) => {
@@ -135,16 +138,15 @@ const CostEstimatesTable = ({ className }: CostEstimateTableProps) => {
 
   const onSendEmail = useCallback(
     (estimate: CostEstimate) => {
-      openModal(
-        <SendEmailModal estimate={estimate} onClose={closeModal} />
-      );
+      openModal(<SendEmailModal estimate={estimate} onClose={closeModal} />);
     },
     [openModal, closeModal]
   );
 
   const onDelete = useCallback(
     (estimate: CostEstimate) => {
-      const estimateNumber = estimate.estimate_number_formatted || `#${estimate.estimate_number}`;
+      const estimateNumber =
+        estimate.estimate_number_formatted || `#${estimate.estimate_number}`;
 
       openModal(
         <DeleteConfirmationModal
@@ -183,11 +185,7 @@ const CostEstimatesTable = ({ className }: CostEstimateTableProps) => {
   // ============================================================================
 
   const applyFilters = useCallback(
-    (
-      data: CostEstimate[],
-      filters: FilterState,
-      searchTerm: string
-    ) => {
+    (data: CostEstimate[], filters: FilterState, searchTerm: string) => {
       return data.filter((estimate) => {
         // Filter by status (multi-select)
         const statusFilter = filters.status?.value;

@@ -139,7 +139,8 @@ export interface StandaloneInvoiceCustomerFull {
   vat_number: string | null;
 }
 
-export interface StandaloneInvoiceWithRelations extends StandaloneInvoiceWithItems {
+export interface StandaloneInvoiceWithRelations
+  extends StandaloneInvoiceWithItems {
   customer: StandaloneInvoiceCustomer;
   business: {
     id: string;

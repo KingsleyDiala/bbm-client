@@ -127,10 +127,10 @@ export default function StepReview({
     <div className={cn('space-y-6', className)}>
       {/* Section Header */}
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-900">{t('review.title')}</h3>
-        <p className="mt-1 text-sm text-gray-500">
-          {t('review.description')}
-        </p>
+        <h3 className="text-lg font-semibold text-gray-900">
+          {t('review.title')}
+        </h3>
+        <p className="mt-1 text-sm text-gray-500">{t('review.description')}</p>
       </div>
 
       {/* Review Sections */}
@@ -171,12 +171,30 @@ export default function StepReview({
           onEdit={handleEdit}
           editLabel={t('review.edit')}
         >
-          <ReviewField label={t('review.email')} value={formData.contact?.email} />
-          <ReviewField label={t('review.phone')} value={formData.contact?.phone} />
-          <ReviewField label={t('review.address')} value={formData.contact?.address} />
-          <ReviewField label={t('review.postcode')} value={formData.contact?.postcode} />
-          <ReviewField label={t('review.city')} value={formData.contact?.city} />
-          <ReviewField label={t('review.country')} value={formData.contact?.country} />
+          <ReviewField
+            label={t('review.email')}
+            value={formData.contact?.email}
+          />
+          <ReviewField
+            label={t('review.phone')}
+            value={formData.contact?.phone}
+          />
+          <ReviewField
+            label={t('review.address')}
+            value={formData.contact?.address}
+          />
+          <ReviewField
+            label={t('review.postcode')}
+            value={formData.contact?.postcode}
+          />
+          <ReviewField
+            label={t('review.city')}
+            value={formData.contact?.city}
+          />
+          <ReviewField
+            label={t('review.country')}
+            value={formData.contact?.country}
+          />
         </ReviewSection>
 
         {/* Access Info */}
@@ -200,9 +218,7 @@ export default function StepReview({
           />
           <ReviewField
             label={t('review.password')}
-            value={
-              formData.access?.temporary_password ? '••••••••' : undefined
-            }
+            value={formData.access?.temporary_password ? '••••••••' : undefined}
           />
         </ReviewSection>
       </div>

@@ -100,7 +100,9 @@ export default function HeliumSidebar({ className }: { className?: string }) {
                             // This ensures FinSuite stays highlighted when on /fs-manager/finsuite/invoices
                             const isChildActive =
                               pathname === (dropdownItem?.href as string) ||
-                              pathname.startsWith((dropdownItem?.href as string) + '/');
+                              pathname.startsWith(
+                                (dropdownItem?.href as string) + '/'
+                              );
 
                             return (
                               <Link
@@ -126,7 +128,8 @@ export default function HeliumSidebar({ className }: { className?: string }) {
                                     {dropdownItem?.name}
                                   </span>
                                 </div>
-                                {'badge' in dropdownItem && dropdownItem.badge?.length
+                                {'badge' in dropdownItem &&
+                                dropdownItem.badge?.length
                                   ? getStatusBadge(dropdownItem.badge)
                                   : null}
                               </Link>

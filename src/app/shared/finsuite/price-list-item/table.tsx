@@ -54,10 +54,9 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
   // Handle error (v5 pattern)
   useEffect(() => {
     if (priceListItems.error) {
-      showError(
-        tCommon('toast.errors.loadFailed'),
-        { title: tCommon('error') }
-      );
+      showError(tCommon('toast.errors.loadFailed'), {
+        title: tCommon('error'),
+      });
     }
   }, [priceListItems.error, tCommon, showError]);
 
@@ -93,10 +92,9 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
           { title: tCommon('error') }
         );
       } else {
-        showError(
-          tCommon('toast.errors.archiveFailed'),
-          { title: tCommon('error') }
-        );
+        showError(tCommon('toast.errors.archiveFailed'), {
+          title: tCommon('error'),
+        });
       }
     }
   };
@@ -118,10 +116,9 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
           { title: tCommon('error') }
         );
       } else {
-        showError(
-          tCommon('toast.errors.restoreFailed'),
-          { title: tCommon('error') }
-        );
+        showError(tCommon('toast.errors.restoreFailed'), {
+          title: tCommon('error'),
+        });
       }
     }
   };
@@ -151,10 +148,9 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
                   { title: tCommon('error') }
                 );
               } else {
-                showError(
-                  tCommon('toast.errors.deleteFailed'),
-                  { title: tCommon('error') }
-                );
+                showError(tCommon('toast.errors.deleteFailed'), {
+                  title: tCommon('error'),
+                });
               }
             }
           }}

@@ -76,8 +76,7 @@ export default function SignInForm() {
                 case 'ACCOUNT_LOCKED':
                   // Use the message from the API which includes the lockout duration
                   setAuthError(
-                    result.message ||
-                      authT('pages.signIn.errors.accountLocked')
+                    result.message || authT('pages.signIn.errors.accountLocked')
                   );
                   break;
                 default:

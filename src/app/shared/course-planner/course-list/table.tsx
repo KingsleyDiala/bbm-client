@@ -183,50 +183,59 @@ export default function CourseTable() {
     },
   });
 
-  const onDeleteItem = useCallback(async (id: string) => {
-    try {
-      await courseApi.deleteCourse(id);
-      store.removeCourse(id);
-      handleDelete(id);
-      toast.success('Kurs gelöscht');
-    } catch (error) {
-      showError(t('dialogs.errors.deleteError'), {
-        title: t('error'),
-      });
-      console.error(error);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showError, t]);
+  const onDeleteItem = useCallback(
+    async (id: string) => {
+      try {
+        await courseApi.deleteCourse(id);
+        store.removeCourse(id);
+        handleDelete(id);
+        toast.success('Kurs gelöscht');
+      } catch (error) {
+        showError(t('dialogs.errors.deleteError'), {
+          title: t('error'),
+        });
+        console.error(error);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    [showError, t]
+  );
 
-  const onArchiveItem = useCallback(async (id: string) => {
-    try {
-      const response = await courseApi.update(id, {
-        archived_at: toISODateFormat(new Date().toISOString()),
-        status: 'ARCHIVED',
-      });
-      store.updateCourse(response.data.data);
-      toast.success('Kurs erfolgreich archiviert');
-    } catch (error) {
-      showError(t('dialogs.errors.archiveError'), {
-        title: t('error'),
-      });
-    }
-  }, [showError, t]);
+  const onArchiveItem = useCallback(
+    async (id: string) => {
+      try {
+        const response = await courseApi.update(id, {
+          archived_at: toISODateFormat(new Date().toISOString()),
+          status: 'ARCHIVED',
+        });
+        store.updateCourse(response.data.data);
+        toast.success('Kurs erfolgreich archiviert');
+      } catch (error) {
+        showError(t('dialogs.errors.archiveError'), {
+          title: t('error'),
+        });
+      }
+    },
+    [showError, t]
+  );
 
-  const onRestoreItem = useCallback(async (id: string) => {
-    try {
-      const response = await courseApi.update(id, {
-        archived_at: null,
-        status: 'UPCOMING',
-      });
-      store.updateCourse(response.data.data);
-      toast.success('Kurs erfolgreich wiederhergestellt');
-    } catch (error) {
-      showError(t('dialogs.errors.restoreError'), {
-        title: t('error'),
-      });
-    }
-  }, [showError, t]);
+  const onRestoreItem = useCallback(
+    async (id: string) => {
+      try {
+        const response = await courseApi.update(id, {
+          archived_at: null,
+          status: 'UPCOMING',
+        });
+        store.updateCourse(response.data.data);
+        toast.success('Kurs erfolgreich wiederhergestellt');
+      } catch (error) {
+        showError(t('dialogs.errors.restoreError'), {
+          title: t('error'),
+        });
+      }
+    },
+    [showError, t]
+  );
 
   const onCourseInfo = (lessons: TLesson[], course: TTrainingCourse) => {
     openModal(

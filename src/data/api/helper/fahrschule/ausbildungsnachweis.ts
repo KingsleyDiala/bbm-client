@@ -1,5 +1,5 @@
-import { accountApi } from "@/utils/api-core";
-import type { AxiosResponse } from "axios";
+import { accountApi } from '@/utils/api-core';
+import type { AxiosResponse } from 'axios';
 import type {
   TGenerateAusbildungsnachweisParams,
   TSendAusbildungsnachweisParams,
@@ -7,8 +7,8 @@ import type {
   TAusbildungsnachweisDataResponse,
   TAusbildungsnachweisPreviewResponse,
   TSendAusbildungsnachweisResponse,
-} from "@/types/ausbildungsnachweis";
-import apiClient from "@/lib/api-client";
+} from '@/types/ausbildungsnachweis';
+import apiClient from '@/lib/api-client';
 
 /**
  * Ausbildungsnachweis (Training Record) API Helper
@@ -58,7 +58,7 @@ const ausbildungsnachweisHelper = {
       `/fahrschule/students/${studentId}/ausbildungsnachweis`,
       params,
       {
-        responseType: "blob",
+        responseType: 'blob',
       }
     );
     return response;

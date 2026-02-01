@@ -8,11 +8,11 @@
  */
 export function formatCurrency(
   value: number,
-  currency = "EUR",
-  locale = "de-DE"
+  currency = 'EUR',
+  locale = 'de-DE'
 ): string {
   return new Intl.NumberFormat(locale, {
-    style: "currency",
+    style: 'currency',
     currency,
   }).format(value);
 }
@@ -29,7 +29,7 @@ export function formatCurrency(
  */
 export function formatCurrencyValue(
   value: number,
-  locale = "de-DE",
+  locale = 'de-DE',
   minDecimals = 2,
   maxDecimals = 2
 ): string {

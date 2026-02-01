@@ -175,27 +175,29 @@ export const useUpdateCoupon = () => {
   const queryClient = useQueryClient();
   const { showError } = useFeedbackModal();
 
-  return useMutation<TCoupon, Error, { id: string; data: UpdateCouponRequest }>({
-    mutationFn: async ({ id, data }) => {
-      const response = await couponApiHelper.update(id, data);
-      return response.data.data || response.data;
-    },
-    onSuccess: (response, { id }) => {
-      const message = getSuccessMessage(
-        response as any,
-        t('success.balanceUpdated')
-      );
-      toast.success(message);
+  return useMutation<TCoupon, Error, { id: string; data: UpdateCouponRequest }>(
+    {
+      mutationFn: async ({ id, data }) => {
+        const response = await couponApiHelper.update(id, data);
+        return response.data.data || response.data;
+      },
+      onSuccess: (response, { id }) => {
+        const message = getSuccessMessage(
+          response as any,
+          t('success.balanceUpdated')
+        );
+        toast.success(message);
 
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COUPONS] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COUPONS, id] });
-    },
-    onError: (error) => {
-      const message = getErrorMessage(error, t('errors.fetchFailed'));
-      showError(message, { title: t('error') });
-      console.error('Error updating coupon:', message);
-    },
-  });
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COUPONS] });
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COUPONS, id] });
+      },
+      onError: (error) => {
+        const message = getErrorMessage(error, t('errors.fetchFailed'));
+        showError(message, { title: t('error') });
+        console.error('Error updating coupon:', message);
+      },
+    }
+  );
 };
 
 /**

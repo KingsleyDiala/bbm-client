@@ -79,7 +79,9 @@ export interface DurationValidationResult {
  * @param lessonType - The lesson type string (e.g., 'NORMAL', 'HIGHWAY')
  * @returns Duration constraints { min, max }
  */
-export function getDurationConstraints(lessonType?: string): DurationConstraints {
+export function getDurationConstraints(
+  lessonType?: string
+): DurationConstraints {
   if (!lessonType) {
     return DEFAULT_CONSTRAINTS;
   }
@@ -134,7 +136,10 @@ export function validateAndAdjustDuration(
  * @param lessonType - Lesson type string
  * @returns Whether the duration is within valid range
  */
-export function isDurationValid(durationMins: number, lessonType?: string): boolean {
+export function isDurationValid(
+  durationMins: number,
+  lessonType?: string
+): boolean {
   const constraints = getDurationConstraints(lessonType);
   return durationMins >= constraints.min && durationMins <= constraints.max;
 }
@@ -147,7 +152,10 @@ export function isDurationValid(durationMins: number, lessonType?: string): bool
  * @param unitDuration - Duration per unit (default 45 minutes)
  * @returns Number of units
  */
-export function calculateUnits(durationMins: number, unitDuration: number = 45): number {
+export function calculateUnits(
+  durationMins: number,
+  unitDuration: number = 45
+): number {
   return Math.max(1, Math.round(durationMins / unitDuration));
 }
 
@@ -158,10 +166,15 @@ export function calculateUnits(durationMins: number, unitDuration: number = 45):
  * @param durationMins - Duration in minutes
  * @returns End time in HH:mm format
  */
-export function calculateEndTime(startTime: string, durationMins: number): string {
+export function calculateEndTime(
+  startTime: string,
+  durationMins: number
+): string {
   const [hours, minutes] = startTime.split(':').map(Number);
   const totalMinutes = hours * 60 + minutes + durationMins;
   const endHours = Math.floor(totalMinutes / 60) % 24;
   const endMinutes = totalMinutes % 60;
-  return `${endHours.toString().padStart(2, '0')}:${endMinutes.toString().padStart(2, '0')}`;
+  return `${endHours.toString().padStart(2, '0')}:${endMinutes
+    .toString()
+    .padStart(2, '0')}`;
 }

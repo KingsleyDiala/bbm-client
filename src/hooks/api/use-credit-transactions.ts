@@ -135,13 +135,19 @@ export const useTopUp = () => {
       toast.success(message);
 
       // Invalidate related queries
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT_BALANCE, studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT_BALANCE, studentId],
+      });
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS, studentId],
       });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CAN_BOOK, studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.CAN_BOOK, studentId],
+      });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT, studentId],
+      });
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.topUpFailed'));
@@ -174,13 +180,19 @@ export const useDeduct = () => {
       toast.success(message);
 
       // Invalidate related queries
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT_BALANCE, studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT_BALANCE, studentId],
+      });
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS, studentId],
       });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CAN_BOOK, studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.CAN_BOOK, studentId],
+      });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT, studentId],
+      });
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.deductFailed'));
@@ -216,13 +228,19 @@ export const useRefund = () => {
       toast.success(message);
 
       // Invalidate related queries
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT_BALANCE, studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT_BALANCE, studentId],
+      });
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS, studentId],
       });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CAN_BOOK, studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.CAN_BOOK, studentId],
+      });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT, studentId],
+      });
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.refundFailed'));
@@ -268,8 +286,12 @@ export const useRecordInvoicePayment = () => {
         queryClient.invalidateQueries({
           queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS, studentId],
         });
-        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CAN_BOOK, studentId] });
-        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, studentId] });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.CAN_BOOK, studentId],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.STUDENT, studentId],
+        });
       }
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
     },
@@ -332,8 +354,12 @@ export const useCreateCreditTransaction = () => {
         queryClient.invalidateQueries({
           queryKey: [QUERY_KEYS.STUDENT_BALANCE, studentId],
         });
-        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CAN_BOOK, studentId] });
-        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, studentId] });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.CAN_BOOK, studentId],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.STUDENT, studentId],
+        });
       }
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
     },
@@ -374,8 +400,12 @@ export const useUpdateCreditTransaction = () => {
         queryClient.invalidateQueries({
           queryKey: [QUERY_KEYS.STUDENT_BALANCE, studentId],
         });
-        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CAN_BOOK, studentId] });
-        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, studentId] });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.CAN_BOOK, studentId],
+        });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.STUDENT, studentId],
+        });
       }
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
     },
@@ -410,7 +440,9 @@ export const useDeleteCreditTransaction = () => {
         queryClient.invalidateQueries({
           queryKey: [QUERY_KEYS.STUDENT_BALANCE, studentId],
         });
-        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CAN_BOOK, studentId] });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.CAN_BOOK, studentId],
+        });
       }
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
     },

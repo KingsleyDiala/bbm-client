@@ -17,10 +17,12 @@ export default function AnalyticsDashboardView() {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  const branches = branchesData?.data?.map((branch: { id: string; name: string }) => ({
-    id: branch.id,
-    name: branch.name,
-  }));
+  const branches = branchesData?.data?.map(
+    (branch: { id: string; name: string }) => ({
+      id: branch.id,
+      name: branch.name,
+    })
+  );
 
   return (
     <div className="@container">

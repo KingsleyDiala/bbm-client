@@ -86,7 +86,9 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
         );
         benefactorStore.updateBenefactor(response.data);
         // Invalidate the benefactor query to refresh the details view
-        await queryClient.invalidateQueries({ queryKey: ['benefactor', benefactor.id] });
+        await queryClient.invalidateQueries({
+          queryKey: ['benefactor', benefactor.id],
+        });
         toast.success(t('operations.benefactor.updateSuccess'));
         props.onClose
           ? props.onClose()

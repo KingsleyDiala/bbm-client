@@ -95,33 +95,36 @@ const TrainingHoursTable = ({
   );
 
   // Handle delete
-  const onDelete = useCallback(async (id: string) => {
-    openModal(
-      <DeleteConfirmationModal
-        title={t('dialogs.buttons.delete')}
-        description={t('dialogs.confirmations.deletePermanent')}
-        itemName={`ID: ${id}`}
-        onConfirm={async () => {
-          try {
-            await trainingHourApi.update(id, {
-              deleted_at: new Date().toISOString(),
-            });
-            store.removeTrainingHour(id);
-            toast.success(t('toast.success.deleted'));
-            closeModal();
-          } catch (error) {
-            showError(t('toast.errors.deleteFailed'), { title: t('error') });
-          }
-        }}
-        onClose={closeModal}
-      />,
-      {
-        size: 'md',
-        isDismissible: true,
-        isOpen: true,
-      }
-    );
-  }, [openModal, closeModal, store, t]);
+  const onDelete = useCallback(
+    async (id: string) => {
+      openModal(
+        <DeleteConfirmationModal
+          title={t('dialogs.buttons.delete')}
+          description={t('dialogs.confirmations.deletePermanent')}
+          itemName={`ID: ${id}`}
+          onConfirm={async () => {
+            try {
+              await trainingHourApi.update(id, {
+                deleted_at: new Date().toISOString(),
+              });
+              store.removeTrainingHour(id);
+              toast.success(t('toast.success.deleted'));
+              closeModal();
+            } catch (error) {
+              showError(t('toast.errors.deleteFailed'), { title: t('error') });
+            }
+          }}
+          onClose={closeModal}
+        />,
+        {
+          size: 'md',
+          isDismissible: true,
+          isOpen: true,
+        }
+      );
+    },
+    [openModal, closeModal, store, t]
+  );
 
   // Handle restore
   const onRestore = useCallback(async (id: string) => {

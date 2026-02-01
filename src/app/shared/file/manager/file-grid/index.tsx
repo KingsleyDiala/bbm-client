@@ -123,8 +123,12 @@ export default function FileGrid(props: FileGridProps) {
       }
 
       handleDelete(file.id);
-      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
-      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_ANALYTICS] });
+      await queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.FILES_QUERY],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.FILES_ANALYTICS],
+      });
       closeModal();
       toast.success(responseData.message || t('toast.success.fileDeleted'));
     } catch (error) {
@@ -167,7 +171,9 @@ export default function FileGrid(props: FileGridProps) {
   const onAddToFeaturedImage = async (file: TFile) => {
     try {
       await featuredImageApi.create({ file_id: file.id });
-      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
+      await queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.FILES_QUERY],
+      });
       toast.success(t('toast.success.addedToFeatured'));
     } catch (error) {
       showError(t('toast.errors.addToFeatured'), {
@@ -191,7 +197,9 @@ export default function FileGrid(props: FileGridProps) {
         return;
       }
       await featuredImageApi.delete(featured.id as string);
-      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
+      await queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.FILES_QUERY],
+      });
       toast.success(t('toast.success.removedFromFeatured'));
     } catch (error) {
       showError(t('toast.errors.removeFromFeatured'), {

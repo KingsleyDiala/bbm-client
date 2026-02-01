@@ -10,7 +10,10 @@ import type { CreateDocumentTemplateForm } from '../schema';
 import { SimpleEditor } from '@/components/tiptap-templates/simple/simple-editor';
 
 // Use a more flexible translation function type that accepts dynamic keys
-type FlexibleTranslationFn = (key: string, options?: Record<string, unknown>) => string;
+type FlexibleTranslationFn = (
+  key: string,
+  options?: Record<string, unknown>
+) => string;
 
 interface ContentStepProps {
   control: Control<CreateDocumentTemplateForm>;

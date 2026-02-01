@@ -151,7 +151,9 @@ export default function StepTwo() {
 
   useEffect(() => {
     if (errors.indoorAmenities) {
-      showError(errors.indoorAmenities.message as string, { title: t('error') });
+      showError(errors.indoorAmenities.message as string, {
+        title: t('error'),
+      });
     }
   }, [errors, showError, t]);
 

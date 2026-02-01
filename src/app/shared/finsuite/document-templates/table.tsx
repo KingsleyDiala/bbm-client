@@ -63,7 +63,10 @@ const DocumentTemplateTable = ({
   const { can } = useAuth();
   const { t: tCommon } = useCommonTranslation();
   // Cast t to accept any string key for dynamic translation keys
-  const t = tCommon as (key: string, options?: Record<string, unknown>) => string;
+  const t = tCommon as (
+    key: string,
+    options?: Record<string, unknown>
+  ) => string;
   const { closeModal, openModal } = useStackedModal();
   const { showError } = useFeedbackModal();
 
@@ -242,14 +245,22 @@ const DocumentTemplateTable = ({
       // Provide specific error messages based on status code
       if (isAxiosError(error)) {
         if (error.response?.status === 401) {
-          showError(t('informationBanners.sessionExpired'), { title: t('error') });
+          showError(t('informationBanners.sessionExpired'), {
+            title: t('error'),
+          });
         } else if (error.response?.status === 403) {
-          showError(t('table.documentTemplates.noPermissionView'), { title: t('error') });
+          showError(t('table.documentTemplates.noPermissionView'), {
+            title: t('error'),
+          });
         } else {
-          showError(t('table.documentTemplates.loadFailed'), { title: t('error') });
+          showError(t('table.documentTemplates.loadFailed'), {
+            title: t('error'),
+          });
         }
       } else {
-        showError(t('table.documentTemplates.loadFailed'), { title: t('error') });
+        showError(t('table.documentTemplates.loadFailed'), {
+          title: t('error'),
+        });
       }
     }
   }, [templatesQuery.error, t, showError]);
@@ -307,7 +318,9 @@ const DocumentTemplateTable = ({
   const onToggleStatus = useCallback(
     async (template: TDocumentTemplate) => {
       if (!canUpdate) {
-        showError(t('table.documentTemplates.noPermissionUpdate'), { title: t('error') });
+        showError(t('table.documentTemplates.noPermissionUpdate'), {
+          title: t('error'),
+        });
         return;
       }
 
@@ -317,13 +330,17 @@ const DocumentTemplateTable = ({
 
       // Cannot reactivate archived templates
       if (template.status === TDocumentTemplateStatus.ARCHIVED) {
-        showError(t('table.documentTemplates.cannotReactivateArchived'), { title: t('error') });
+        showError(t('table.documentTemplates.cannotReactivateArchived'), {
+          title: t('error'),
+        });
         return;
       }
 
       // Only allow status changes for ACTIVE, INACTIVE, and DRAFT templates
       if (!isActive && !isInactive && !isDraft) {
-        showError(t('table.documentTemplates.invalidStatusForToggle'), { title: t('error') });
+        showError(t('table.documentTemplates.invalidStatusForToggle'), {
+          title: t('error'),
+        });
         return;
       }
 
@@ -357,16 +374,22 @@ const DocumentTemplateTable = ({
         onConfirm: async () => {
           try {
             await config.apiCall();
-            await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATES] });
+            await queryClient.invalidateQueries({
+              queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATES],
+            });
             closeModal();
             toast.success(config.successMessage);
           } catch (error) {
             // Provide specific error messages based on status code
             if (isAxiosError(error)) {
               if (error.response?.status === 401) {
-                showError(t('informationBanners.sessionExpired'), { title: t('error') });
+                showError(t('informationBanners.sessionExpired'), {
+                  title: t('error'),
+                });
               } else if (error.response?.status === 403) {
-                showError(t('table.documentTemplates.noPermissionUpdate'), { title: t('error') });
+                showError(t('table.documentTemplates.noPermissionUpdate'), {
+                  title: t('error'),
+                });
               } else if (error.response?.status === 400) {
                 // Handle specific 400 errors for reactivate/disable/activate
                 const errorMessage =
@@ -375,10 +398,14 @@ const DocumentTemplateTable = ({
                     : t('table.documentTemplates.reactivateFailed');
                 showError(errorMessage, { title: t('error') });
               } else {
-                showError(t('table.documentTemplates.updateFailed'), { title: t('error') });
+                showError(t('table.documentTemplates.updateFailed'), {
+                  title: t('error'),
+                });
               }
             } else {
-              showError(t('table.documentTemplates.updateFailed'), { title: t('error') });
+              showError(t('table.documentTemplates.updateFailed'), {
+                title: t('error'),
+              });
             }
           }
         },
@@ -386,7 +413,6 @@ const DocumentTemplateTable = ({
     },
     [canUpdate, queryClient, t, showConfirmationModal, closeModal, showError]
   );
-
 
   // Memoize the data to prevent unnecessary re-renders
   const templateData = React.useMemo(() => {
@@ -424,7 +450,9 @@ const DocumentTemplateTable = ({
   const handleOpenBulkRegenerateModal = useCallback(
     (template: TDocumentTemplate) => {
       if (!canUpdate) {
-        showError(t('table.documentTemplates.noPermissionUpdate'), { title: t('error') });
+        showError(t('table.documentTemplates.noPermissionUpdate'), {
+          title: t('error'),
+        });
         return;
       }
 
@@ -521,7 +549,8 @@ const DocumentTemplateTable = ({
       {
         key: 'status',
         header: t('table.documentTemplates.status'),
-        formatter: (value) => t(`table.documentTemplates.${value.toLowerCase()}`),
+        formatter: (value) =>
+          t(`table.documentTemplates.${value.toLowerCase()}`),
       },
       {
         key: 'priority',
@@ -574,7 +603,9 @@ const DocumentTemplateTable = ({
   const handleExport = useCallback(
     (format: ExportFormat) => {
       if (selectedTemplates.length === 0) {
-        showError(t('table.documentTemplates.noDataToExport'), { title: t('error') });
+        showError(t('table.documentTemplates.noDataToExport'), {
+          title: t('error'),
+        });
         return;
       }
 
@@ -599,19 +630,27 @@ const DocumentTemplateTable = ({
   const handleBulkStatusChange = useCallback(
     async (status: TDocumentTemplateStatus) => {
       if (!canUpdate) {
-        showError(t('table.documentTemplates.noPermissionUpdate'), { title: t('error') });
+        showError(t('table.documentTemplates.noPermissionUpdate'), {
+          title: t('error'),
+        });
         return;
       }
 
       if (selectedRowKeys.length === 0) {
-        showError(t('table.documentTemplates.bulk.noTemplatesSelected'), { title: t('error') });
+        showError(t('table.documentTemplates.bulk.noTemplatesSelected'), {
+          title: t('error'),
+        });
         return;
       }
 
       const statusLabels: Record<TDocumentTemplateStatus, string> = {
         [TDocumentTemplateStatus.ACTIVE]: t('table.documentTemplates.active'),
-        [TDocumentTemplateStatus.INACTIVE]: t('table.documentTemplates.inactive'),
-        [TDocumentTemplateStatus.ARCHIVED]: t('table.documentTemplates.archived'),
+        [TDocumentTemplateStatus.INACTIVE]: t(
+          'table.documentTemplates.inactive'
+        ),
+        [TDocumentTemplateStatus.ARCHIVED]: t(
+          'table.documentTemplates.archived'
+        ),
         [TDocumentTemplateStatus.DRAFT]: t('table.documentTemplates.draft'),
       };
 
@@ -643,9 +682,13 @@ const DocumentTemplateTable = ({
           } catch (error) {
             if (isAxiosError(error)) {
               if (error.response?.status === 401) {
-                showError(t('informationBanners.sessionExpired'), { title: t('error') });
+                showError(t('informationBanners.sessionExpired'), {
+                  title: t('error'),
+                });
               } else if (error.response?.status === 403) {
-                showError(t('table.documentTemplates.noPermissionUpdate'), { title: t('error') });
+                showError(t('table.documentTemplates.noPermissionUpdate'), {
+                  title: t('error'),
+                });
               } else {
                 showError(
                   error.response?.data?.message ||
@@ -654,24 +697,38 @@ const DocumentTemplateTable = ({
                 );
               }
             } else {
-              showError(t('table.documentTemplates.bulk.statusChangeFailed'), { title: t('error') });
+              showError(t('table.documentTemplates.bulk.statusChangeFailed'), {
+                title: t('error'),
+              });
             }
           }
         },
       });
     },
-    [canUpdate, selectedRowKeys, queryClient, t, showConfirmationModal, closeModal, showError]
+    [
+      canUpdate,
+      selectedRowKeys,
+      queryClient,
+      t,
+      showConfirmationModal,
+      closeModal,
+      showError,
+    ]
   );
 
   // Open bulk assign branches modal
   const handleOpenAssignBranchesModal = useCallback(() => {
     if (!canUpdate) {
-      showError(t('table.documentTemplates.noPermissionUpdate'), { title: t('error') });
+      showError(t('table.documentTemplates.noPermissionUpdate'), {
+        title: t('error'),
+      });
       return;
     }
 
     if (selectedRowKeys.length === 0) {
-      showError(t('table.documentTemplates.bulk.noTemplatesSelected'), { title: t('error') });
+      showError(t('table.documentTemplates.bulk.noTemplatesSelected'), {
+        title: t('error'),
+      });
       return;
     }
 

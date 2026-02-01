@@ -49,9 +49,16 @@ const STATUS_COLOR_CLASSES: Record<string, string> = {
   CANCELLED: 'bg-[#6B7280]',
 };
 
-const PAYMENT_COLOR_CLASSES = ['bg-[#3872FA]', 'bg-[#10B981]', 'bg-[#F59E0B]', 'bg-[#8B5CF6]'];
+const PAYMENT_COLOR_CLASSES = [
+  'bg-[#3872FA]',
+  'bg-[#10B981]',
+  'bg-[#F59E0B]',
+  'bg-[#8B5CF6]',
+];
 
-export default function FinancialAnalyticsSection({ params }: FinancialAnalyticsSectionProps) {
+export default function FinancialAnalyticsSection({
+  params,
+}: FinancialAnalyticsSectionProps) {
   const t = useTranslations('analytics');
   const { data, isLoading, error } = useFinancialAnalytics(params);
 
@@ -68,7 +75,10 @@ export default function FinancialAnalyticsSection({ params }: FinancialAnalytics
       <div className="space-y-6">
         <div className="grid grid-cols-1 gap-5 @xl:grid-cols-2 @6xl:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="rounded-lg border border-gray-200 bg-gray-0 p-5">
+            <div
+              key={i}
+              className="rounded-lg border border-gray-200 bg-gray-0 p-5"
+            >
               <Skeleton className="mb-3 h-4 w-24" />
               <Skeleton className="mb-4 h-8 w-32" />
               <Skeleton className="h-4 w-20" />
@@ -92,11 +102,15 @@ export default function FinancialAnalyticsSection({ params }: FinancialAnalytics
   }
 
   // Generate sparkline data
-  const generateSparkline = (baseValue: number, trend: 'up' | 'down' | 'flat' = 'up') => {
+  const generateSparkline = (
+    baseValue: number,
+    trend: 'up' | 'down' | 'flat' = 'up'
+  ) => {
     const result = [];
     let current = baseValue * 0.6;
     for (let i = 0; i < 12; i++) {
-      const change = (Math.random() - (trend === 'down' ? 0.6 : 0.4)) * baseValue * 0.1;
+      const change =
+        (Math.random() - (trend === 'down' ? 0.6 : 0.4)) * baseValue * 0.1;
       current = Math.max(0, current + change);
       result.push({ value: Math.round(current) });
     }
@@ -152,16 +166,30 @@ export default function FinancialAnalyticsSection({ params }: FinancialAnalytics
                 metric={card.value}
                 metricClassName="text-xl font-bold"
                 rounded="lg"
-                className="@container bg-gray-50"
+                className="bg-gray-50 @container"
                 chartClassName="w-28"
                 chart={
                   <div className="h-10 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={card.sparkline} margin={{ left: -20 }}>
                         <defs>
-                          <linearGradient id={`gradient-financial-${card.id}`} x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor={card.color} stopOpacity={0.2} />
-                            <stop offset="95%" stopColor={card.color} stopOpacity={0} />
+                          <linearGradient
+                            id={`gradient-financial-${card.id}`}
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2="1"
+                          >
+                            <stop
+                              offset="5%"
+                              stopColor={card.color}
+                              stopOpacity={0.2}
+                            />
+                            <stop
+                              offset="95%"
+                              stopColor={card.color}
+                              stopOpacity={0}
+                            />
                           </linearGradient>
                         </defs>
                         <Area
@@ -210,10 +238,15 @@ export default function FinancialAnalyticsSection({ params }: FinancialAnalytics
                   <span key={item.status} className="inline-flex items-center">
                     <Badge
                       renderAsDot
-                      className={cn('me-0.5', STATUS_COLOR_CLASSES[item.status] || 'bg-[#94A3B8]')}
-                    />
-                    {' '}{item.status}
-                    {index < data.by_status.length - 1 && <span className="mx-2">|</span>}
+                      className={cn(
+                        'me-0.5',
+                        STATUS_COLOR_CLASSES[item.status] || 'bg-[#94A3B8]'
+                      )}
+                    />{' '}
+                    {item.status}
+                    {index < data.by_status.length - 1 && (
+                      <span className="mx-2">|</span>
+                    )}
                   </span>
                 ))}
               </>
@@ -253,7 +286,9 @@ export default function FinancialAnalyticsSection({ params }: FinancialAnalytics
                       return (
                         <div className="rounded-lg border border-gray-200 bg-gray-0 p-3 shadow-lg">
                           <p className="font-medium">{item.name}</p>
-                          <p className="text-sm text-gray-500">{formatCurrency(item.value as number)}</p>
+                          <p className="text-sm text-gray-500">
+                            {formatCurrency(item.value as number)}
+                          </p>
                         </div>
                       );
                     }}
@@ -269,13 +304,23 @@ export default function FinancialAnalyticsSection({ params }: FinancialAnalytics
             description={
               <>
                 {data.by_payment_type.map((item, index) => (
-                  <span key={item.payment_type} className="inline-flex items-center">
+                  <span
+                    key={item.payment_type}
+                    className="inline-flex items-center"
+                  >
                     <Badge
                       renderAsDot
-                      className={cn('me-0.5', PAYMENT_COLOR_CLASSES[index % PAYMENT_COLOR_CLASSES.length])}
-                    />
-                    {' '}{item.payment_type}
-                    {index < data.by_payment_type.length - 1 && <span className="mx-2">|</span>}
+                      className={cn(
+                        'me-0.5',
+                        PAYMENT_COLOR_CLASSES[
+                          index % PAYMENT_COLOR_CLASSES.length
+                        ]
+                      )}
+                    />{' '}
+                    {item.payment_type}
+                    {index < data.by_payment_type.length - 1 && (
+                      <span className="mx-2">|</span>
+                    )}
                   </span>
                 ))}
               </>
@@ -291,12 +336,22 @@ export default function FinancialAnalyticsSection({ params }: FinancialAnalytics
                   className="[&_.recharts-cartesian-axis-tick-value]:fill-gray-500"
                 >
                   <defs>
-                    <linearGradient id="paymentTypeGradient" x1="0" y1="0" x2="0" y2="1">
+                    <linearGradient
+                      id="paymentTypeGradient"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
                       <stop offset="0%" stopColor="#60A5FA" />
                       <stop offset="100%" stopColor="#3B82F6" />
                     </linearGradient>
                   </defs>
-                  <XAxis dataKey="payment_type" axisLine={false} tickLine={false} />
+                  <XAxis
+                    dataKey="payment_type"
+                    axisLine={false}
+                    tickLine={false}
+                  />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
@@ -309,7 +364,9 @@ export default function FinancialAnalyticsSection({ params }: FinancialAnalytics
                       return (
                         <div className="rounded-lg border border-gray-200 bg-gray-0 p-3 shadow-lg">
                           <p className="font-medium">{label}</p>
-                          <p className="text-sm text-gray-500">{formatCurrency(item.value as number)}</p>
+                          <p className="text-sm text-gray-500">
+                            {formatCurrency(item.value as number)}
+                          </p>
                         </div>
                       );
                     }}
@@ -331,8 +388,10 @@ export default function FinancialAnalyticsSection({ params }: FinancialAnalytics
           title={t('financial.revenueTrend.title')}
           description={
             <>
-              <Badge renderAsDot className="me-0.5 bg-[#3872FA]" /> {t('overview.kpis.revenue')}
-              <Badge renderAsDot className="me-0.5 ms-4 bg-[#10B981]" /> {t('charts.trend')}
+              <Badge renderAsDot className="me-0.5 bg-[#3872FA]" />{' '}
+              {t('overview.kpis.revenue')}
+              <Badge renderAsDot className="me-0.5 ms-4 bg-[#10B981]" />{' '}
+              {t('charts.trend')}
             </>
           }
           descriptionClassName="text-gray-500 mt-1.5 mb-3"
@@ -346,8 +405,18 @@ export default function FinancialAnalyticsSection({ params }: FinancialAnalytics
                 className="[&_.recharts-cartesian-axis-tick-value]:fill-gray-500 [&_.recharts-cartesian-axis.yAxis]:-translate-y-3"
               >
                 <defs>
-                  <linearGradient id="revenueTrendGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3872FA" className="[stop-opacity:0.25]" />
+                  <linearGradient
+                    id="revenueTrendGradient"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="5%"
+                      stopColor="#3872FA"
+                      className="[stop-opacity:0.25]"
+                    />
                     <stop offset="95%" stopColor="#3872FA" stopOpacity={0} />
                   </linearGradient>
                 </defs>
@@ -364,7 +433,10 @@ export default function FinancialAnalyticsSection({ params }: FinancialAnalytics
                       <div className="rounded-lg border border-gray-200 bg-gray-0 p-3 shadow-lg">
                         <p className="mb-2 font-medium">{label}</p>
                         {payload.map((item: any) => (
-                          <p key={item.dataKey} className="text-sm text-gray-600">
+                          <p
+                            key={item.dataKey}
+                            className="text-sm text-gray-600"
+                          >
                             <span
                               className="mr-2 inline-block h-2 w-2 rounded-full"
                               style={{ backgroundColor: item.color }}
@@ -401,8 +473,10 @@ export default function FinancialAnalyticsSection({ params }: FinancialAnalytics
           title={t('financial.creditTransactions.title')}
           description={
             <>
-              <Badge renderAsDot className="me-0.5 bg-[#10B981]" /> {t('financial.creditTransactions.credit')}
-              <Badge renderAsDot className="me-0.5 ms-4 bg-[#3872FA]" /> {t('financial.creditTransactions.debit')}
+              <Badge renderAsDot className="me-0.5 bg-[#10B981]" />{' '}
+              {t('financial.creditTransactions.credit')}
+              <Badge renderAsDot className="me-0.5 ms-4 bg-[#3872FA]" />{' '}
+              {t('financial.creditTransactions.debit')}
             </>
           }
           descriptionClassName="text-gray-500 mt-1.5"
@@ -419,11 +493,23 @@ export default function FinancialAnalyticsSection({ params }: FinancialAnalytics
                   className="[&_.recharts-cartesian-axis-tick-value]:fill-gray-500"
                 >
                   <defs>
-                    <linearGradient id="creditGradient" x1="0" y1="0" x2="1" y2="0">
+                    <linearGradient
+                      id="creditGradient"
+                      x1="0"
+                      y1="0"
+                      x2="1"
+                      y2="0"
+                    >
                       <stop offset="0%" stopColor="#34D399" />
                       <stop offset="100%" stopColor="#10B981" />
                     </linearGradient>
-                    <linearGradient id="debitGradient" x1="0" y1="0" x2="1" y2="0">
+                    <linearGradient
+                      id="debitGradient"
+                      x1="0"
+                      y1="0"
+                      x2="1"
+                      y2="0"
+                    >
                       <stop offset="0%" stopColor="#60A5FA" />
                       <stop offset="100%" stopColor="#3B82F6" />
                     </linearGradient>
@@ -448,20 +534,22 @@ export default function FinancialAnalyticsSection({ params }: FinancialAnalytics
                       return (
                         <div className="rounded-lg border border-gray-200 bg-gray-0 p-3 shadow-lg">
                           <p className="font-medium">{label}</p>
-                          <p className="text-sm text-gray-500">{formatCurrency(item.value as number)}</p>
+                          <p className="text-sm text-gray-500">
+                            {formatCurrency(item.value as number)}
+                          </p>
                         </div>
                       );
                     }}
                   />
-                  <Bar
-                    dataKey="total"
-                    radius={[0, 6, 6, 0]}
-                    barSize={24}
-                  >
+                  <Bar dataKey="total" radius={[0, 6, 6, 0]} barSize={24}>
                     {data.credit_transactions.map((entry, index) => (
                       <Cell
                         key={`cell-${index}`}
-                        fill={entry.type.includes('CREDIT') ? 'url(#creditGradient)' : 'url(#debitGradient)'}
+                        fill={
+                          entry.type.includes('CREDIT')
+                            ? 'url(#creditGradient)'
+                            : 'url(#debitGradient)'
+                        }
                       />
                     ))}
                   </Bar>
@@ -477,7 +565,12 @@ export default function FinancialAnalyticsSection({ params }: FinancialAnalytics
 
 function LoadingSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn('rounded-lg border border-gray-200 bg-gray-0 p-4', className)}>
+    <div
+      className={cn(
+        'rounded-lg border border-gray-200 bg-gray-0 p-4',
+        className
+      )}
+    >
       <Skeleton className="mb-4 h-5 w-32" />
       <Skeleton className="h-[200px] w-full" />
     </div>

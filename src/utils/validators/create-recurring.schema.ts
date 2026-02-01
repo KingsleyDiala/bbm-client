@@ -23,7 +23,10 @@ export const recurringScheduleFormSchema = z
     frequency: z.nativeEnum(RecurrenceFrequency, {
       required_error: 'Frequency is required',
     }),
-    interval: z.coerce.number().min(1, { message: 'Interval must be at least 1' }).default(1),
+    interval: z.coerce
+      .number()
+      .min(1, { message: 'Interval must be at least 1' })
+      .default(1),
     startDate: z.date({
       required_error: 'Start date is required',
     }),
@@ -104,7 +107,10 @@ export const recurringScheduleFormSchema = z
   );
 
 // generate form types from zod validation schema
-export type RecurringScheduleFormInput = z.infer<typeof recurringScheduleFormSchema>;
+export type RecurringScheduleFormInput = z.infer<
+  typeof recurringScheduleFormSchema
+>;
 
 // Helper type for line items
-export type RecurringScheduleLineItem = RecurringScheduleFormInput['items'][number];
+export type RecurringScheduleLineItem =
+  RecurringScheduleFormInput['items'][number];

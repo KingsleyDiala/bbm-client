@@ -24,10 +24,19 @@ import {
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Loader } from '@/components/ui/loader';
-import { useContact, useDeleteContact, useToggleFavorite, useContactLinkedCustomers } from '@/hooks/api/use-contacts';
+import {
+  useContact,
+  useDeleteContact,
+  useToggleFavorite,
+  useContactLinkedCustomers,
+} from '@/hooks/api/use-contacts';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
-import type { TContactEmail, TContactPhone, TLinkedCustomer } from '@/data/api/helper/fahrschule/contact';
+import type {
+  TContactEmail,
+  TContactPhone,
+  TLinkedCustomer,
+} from '@/data/api/helper/fahrschule/contact';
 
 interface ContactDetailProps {
   contactId: string;
@@ -48,7 +57,8 @@ export default function ContactDetail({
 
   // Queries & Mutations
   const { data: contact, isLoading, isError } = useContact(contactId);
-  const { data: linkedCustomers, isLoading: isLoadingCustomers } = useContactLinkedCustomers(contactId);
+  const { data: linkedCustomers, isLoading: isLoadingCustomers } =
+    useContactLinkedCustomers(contactId);
   const deleteMutation = useDeleteContact();
   const toggleFavoriteMutation = useToggleFavorite();
   const showConfirmation = useConfirmationModal();
@@ -97,8 +107,11 @@ export default function ContactDetail({
   }
 
   const fullName = `${contact.first_name} ${contact.last_name}`;
-  const initials = `${contact.first_name.charAt(0)}${contact.last_name.charAt(0)}`.toUpperCase();
-  const hasAddress = contact.street || contact.city || contact.postal_code || contact.country;
+  const initials = `${contact.first_name.charAt(0)}${contact.last_name.charAt(
+    0
+  )}`.toUpperCase();
+  const hasAddress =
+    contact.street || contact.city || contact.postal_code || contact.country;
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
@@ -295,7 +308,9 @@ export default function ContactDetail({
                     className="flex items-center gap-2 rounded-lg bg-gray-100 px-3 py-2 text-sm"
                   >
                     <span className="font-medium">
-                      {t(`relationshipTypes.${link.relationship_type.toLowerCase()}`)}
+                      {t(
+                        `relationshipTypes.${link.relationship_type.toLowerCase()}`
+                      )}
                     </span>
                     {link.is_primary && (
                       <span className="rounded bg-primary-lighter px-1.5 py-0.5 text-xs text-primary">
@@ -404,7 +419,11 @@ interface LinkedCustomersSectionProps {
   t: (key: string) => string;
 }
 
-function LinkedCustomersSection({ customers, isLoading, t }: LinkedCustomersSectionProps) {
+function LinkedCustomersSection({
+  customers,
+  isLoading,
+  t,
+}: LinkedCustomersSectionProps) {
   if (isLoading) {
     return (
       <InfoSection icon={PiReceipt} title={t('detail.linkedCustomers')}>
@@ -427,20 +446,20 @@ function LinkedCustomersSection({ customers, isLoading, t }: LinkedCustomersSect
             key={customer.id}
             className="flex items-center justify-between gap-2 rounded-lg bg-gray-100 px-3 py-2 text-sm"
           >
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex min-w-0 items-center gap-2">
               <PiUser className="h-4 w-4 flex-shrink-0 text-gray-500" />
               <div className="min-w-0">
-                <span className="font-medium text-gray-900 truncate block">
+                <span className="block truncate font-medium text-gray-900">
                   {customer.name}
                 </span>
                 {customer.email && (
-                  <span className="text-xs text-gray-500 truncate block">
+                  <span className="block truncate text-xs text-gray-500">
                     {customer.email}
                   </span>
                 )}
               </div>
             </div>
-            <div className="flex items-center gap-2 flex-shrink-0">
+            <div className="flex flex-shrink-0 items-center gap-2">
               <span className="rounded bg-gray-200 px-1.5 py-0.5 text-xs text-gray-600">
                 {t(`entityTypes.${customer.customer_type.toLowerCase()}`)}
               </span>

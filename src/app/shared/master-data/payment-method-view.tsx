@@ -62,7 +62,8 @@ export default function PaymentMethodView() {
       );
     } catch (error: any) {
       const errorMessage =
-        error?.response?.data?.message || 'Fehler beim Aktualisieren der Zahlungsmethode! Erneut versuchen';
+        error?.response?.data?.message ||
+        'Fehler beim Aktualisieren der Zahlungsmethode! Erneut versuchen';
       showError(errorMessage, { title: 'Fehler' });
     }
   };

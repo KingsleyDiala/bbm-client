@@ -80,7 +80,9 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
   // Handle error (v5 pattern)
   React.useEffect(() => {
     if (courseQuery.error) {
-      showError(t('studentWidgets.appointments.loadingError'), { title: commonT('error') });
+      showError(t('studentWidgets.appointments.loadingError'), {
+        title: commonT('error'),
+      });
     }
   }, [courseQuery.error, t, showError, commonT]);
 

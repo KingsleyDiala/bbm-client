@@ -55,7 +55,9 @@ export default function InvoiceListPage() {
           <ExportButton
             data={invoices}
             fileName="invoice_data"
-            header={`ID,${t('form.name')},${t('table.email')},${t('dueDate')},${t('amount')},${t('status')}`}
+            header={`ID,${t('form.name')},${t('table.email')},${t(
+              'dueDate'
+            )},${t('amount')},${t('status')}`}
           />
           <Link href={routes.invoice.create} className="w-full @lg:w-auto">
             <Button color="primary" tag="span" className="w-full @lg:w-auto">

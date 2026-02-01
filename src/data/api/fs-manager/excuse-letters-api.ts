@@ -1,12 +1,12 @@
-import excuseLettersHelper from "../helper/fahrschule/excuse-letters";
-import type { AxiosResponse } from "axios";
+import excuseLettersHelper from '../helper/fahrschule/excuse-letters';
+import type { AxiosResponse } from 'axios';
 import type {
   TGenerateExcuseLetterParams,
   TSendExcuseLetterParams,
   TExcuseLetterAppointmentsResponse,
   TExcuseLetterPreviewResponse,
   TSendExcuseLetterResponse,
-} from "@/types/excuse-letters";
+} from '@/types/excuse-letters';
 
 /**
  * Get available appointments for generating excuse letters
@@ -42,7 +42,7 @@ const downloadPDF = async (
   const response = await generatePDF(studentId, params);
 
   // Get filename from Content-Disposition header or generate one
-  const contentDisposition = response.headers["content-disposition"];
+  const contentDisposition = response.headers['content-disposition'];
   let filename = `Entschuldigungsschreiben_${studentName || studentId}.pdf`;
 
   if (contentDisposition) {
@@ -53,9 +53,9 @@ const downloadPDF = async (
   }
 
   // Create blob URL and trigger download
-  const blob = new Blob([response.data], { type: "application/pdf" });
+  const blob = new Blob([response.data], { type: 'application/pdf' });
   const url = window.URL.createObjectURL(blob);
-  const link = document.createElement("a");
+  const link = document.createElement('a');
   link.href = url;
   link.download = filename;
   document.body.appendChild(link);
@@ -94,10 +94,10 @@ const downloadFromBase64 = (base64: string, filename: string): void => {
     byteNumbers[i] = byteCharacters.charCodeAt(i);
   }
   const byteArray = new Uint8Array(byteNumbers);
-  const blob = new Blob([byteArray], { type: "application/pdf" });
+  const blob = new Blob([byteArray], { type: 'application/pdf' });
 
   const url = window.URL.createObjectURL(blob);
-  const link = document.createElement("a");
+  const link = document.createElement('a');
   link.href = url;
   link.download = filename;
   document.body.appendChild(link);
@@ -117,17 +117,17 @@ const printFromBase64 = (base64: string): void => {
     byteNumbers[i] = byteCharacters.charCodeAt(i);
   }
   const byteArray = new Uint8Array(byteNumbers);
-  const blob = new Blob([byteArray], { type: "application/pdf" });
+  const blob = new Blob([byteArray], { type: 'application/pdf' });
   const blobUrl = window.URL.createObjectURL(blob);
 
   // Create a hidden iframe with blob URL (same-origin, so we can access contentWindow)
-  const iframe = document.createElement("iframe");
-  iframe.style.position = "fixed";
-  iframe.style.right = "0";
-  iframe.style.bottom = "0";
-  iframe.style.width = "0";
-  iframe.style.height = "0";
-  iframe.style.border = "none";
+  const iframe = document.createElement('iframe');
+  iframe.style.position = 'fixed';
+  iframe.style.right = '0';
+  iframe.style.bottom = '0';
+  iframe.style.width = '0';
+  iframe.style.height = '0';
+  iframe.style.border = 'none';
   iframe.src = blobUrl;
 
   document.body.appendChild(iframe);

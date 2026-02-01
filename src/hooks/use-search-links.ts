@@ -3,7 +3,10 @@
 import { useMemo } from 'react';
 import { routes } from '@/config/routes';
 import useAuth from '@/hooks/use-auth';
-import { useNavigationTranslation, useCommonTranslation } from '@/hooks/use-translation';
+import {
+  useNavigationTranslation,
+  useCommonTranslation,
+} from '@/hooks/use-translation';
 import { isMenuItemAccessible } from '@/utils/permission-matcher';
 
 /**
@@ -105,7 +108,13 @@ export function useSearchLinks(): SearchLinkItem[] {
       {
         translationKey: 'fsManager.calendar',
         href: routes.fsManager.calendar,
-        aliases: ['kalender', 'calendar', 'termine', 'appointments', 'schedule'],
+        aliases: [
+          'kalender',
+          'calendar',
+          'termine',
+          'appointments',
+          'schedule',
+        ],
       },
       // Cost Carriers
       {
@@ -117,26 +126,51 @@ export function useSearchLinks(): SearchLinkItem[] {
       {
         translationKey: 'fsManager.examPlanner',
         href: routes.fsManager.examPlanner.index,
-        aliases: ['prüfungsplaner', 'exam planner', 'prüfungen', 'exams', 'tests'],
+        aliases: [
+          'prüfungsplaner',
+          'exam planner',
+          'prüfungen',
+          'exams',
+          'tests',
+        ],
       },
       // Course Planner
       {
         translationKey: 'fsManager.coursePlanner',
         href: routes.fsManager.coursePlanner.index,
-        aliases: ['kursplanner', 'course planner', 'kurse', 'courses', 'theory'],
+        aliases: [
+          'kursplanner',
+          'course planner',
+          'kurse',
+          'courses',
+          'theory',
+        ],
       },
       // Contacts (Standalone App)
       {
         translationKey: 'contacts',
         href: routes.contacts.index,
-        aliases: ['kontakte', 'contacts', 'adressbuch', 'address book', 'personen', 'people'],
+        aliases: [
+          'kontakte',
+          'contacts',
+          'adressbuch',
+          'address book',
+          'personen',
+          'people',
+        ],
       },
 
       // === FINSUITE SECTION ===
       {
         translationKey: 'fsManager.finSuite',
         href: routes.fsManager.finSuite.index,
-        aliases: ['finsuite', 'finanzen', 'finance', 'accounting', 'buchhaltung'],
+        aliases: [
+          'finsuite',
+          'finanzen',
+          'finance',
+          'accounting',
+          'buchhaltung',
+        ],
       },
       {
         translationKey: 'search.priceList',
@@ -161,7 +195,12 @@ export function useSearchLinks(): SearchLinkItem[] {
       {
         translationKey: 'search.overdueInvoices',
         href: routes.fsManager.finSuite.overdueInvoices,
-        aliases: ['offene rechnungen', 'overdue invoices', 'outstanding', 'ausstehend'],
+        aliases: [
+          'offene rechnungen',
+          'overdue invoices',
+          'outstanding',
+          'ausstehend',
+        ],
       },
 
       // === MASTER DATA SECTION ===
@@ -184,13 +223,23 @@ export function useSearchLinks(): SearchLinkItem[] {
       {
         translationKey: 'pageHeaders.classes',
         href: routes.fsManager.masterData.classes.index,
-        aliases: ['klassen', 'classes', 'führerscheinklassen', 'license classes'],
+        aliases: [
+          'klassen',
+          'classes',
+          'führerscheinklassen',
+          'license classes',
+        ],
       },
       // Payment Methods
       {
         translationKey: 'pageHeaders.paymentMethods',
         href: routes.fsManager.masterData.paymentMethods.index,
-        aliases: ['zahlungsarten', 'payment methods', 'zahlungsmethoden', 'payments'],
+        aliases: [
+          'zahlungsarten',
+          'payment methods',
+          'zahlungsmethoden',
+          'payments',
+        ],
       },
       // TÜV
       {
@@ -202,7 +251,12 @@ export function useSearchLinks(): SearchLinkItem[] {
       {
         translationKey: 'pageHeaders.lessonTemplates',
         href: routes.fsManager.masterData.lessonTemplates.index,
-        aliases: ['unterrichtsvorlagen', 'lesson templates', 'vorlagen', 'templates'],
+        aliases: [
+          'unterrichtsvorlagen',
+          'lesson templates',
+          'vorlagen',
+          'templates',
+        ],
       },
       // Credit Rules
       {
@@ -214,7 +268,12 @@ export function useSearchLinks(): SearchLinkItem[] {
       {
         translationKey: 'pageHeaders.companySettings',
         href: routes.fsManager.masterData.companySettings.index,
-        aliases: ['unternehmen', 'company settings', 'firmeneinstellungen', 'company'],
+        aliases: [
+          'unternehmen',
+          'company settings',
+          'firmeneinstellungen',
+          'company',
+        ],
       },
 
       // === ACCOUNT SECTION ===
@@ -225,33 +284,64 @@ export function useSearchLinks(): SearchLinkItem[] {
       {
         translationKey: 'search.personalInformation',
         href: routes.account.personalInformation,
-        aliases: ['persönliche informationen', 'personal information', 'profil', 'profile'],
+        aliases: [
+          'persönliche informationen',
+          'personal information',
+          'profil',
+          'profile',
+        ],
       },
       {
         translationKey: 'search.profileSettings',
         href: routes.account.profileSettings,
-        aliases: ['kontoeinstellungen', 'account settings', 'profile settings', 'einstellungen'],
+        aliases: [
+          'kontoeinstellungen',
+          'account settings',
+          'profile settings',
+          'einstellungen',
+        ],
       },
       {
         translationKey: 'search.rolesPermissions',
         href: routes.account.rolePermission,
-        aliases: ['benutzer', 'users', 'rollen', 'roles', 'berechtigungen', 'permissions'],
+        aliases: [
+          'benutzer',
+          'users',
+          'rollen',
+          'roles',
+          'berechtigungen',
+          'permissions',
+        ],
       },
 
       // === SETTINGS SECTION ===
       {
         translationKey: 'sectionLabels.settings',
-        aliases: ['einstellungen', 'settings', 'konfiguration', 'configuration'],
+        aliases: [
+          'einstellungen',
+          'settings',
+          'konfiguration',
+          'configuration',
+        ],
       },
       {
         translationKey: 'search.appSettings',
         href: routes.settings.index,
-        aliases: ['app-einstellungen', 'app settings', 'anwendungseinstellungen'],
+        aliases: [
+          'app-einstellungen',
+          'app settings',
+          'anwendungseinstellungen',
+        ],
       },
       {
         translationKey: 'settings.dataRetention',
         href: routes.settings.dataRetention,
-        aliases: ['datenaufbewahrung', 'data retention', 'datenspeicherung', 'gdpr'],
+        aliases: [
+          'datenaufbewahrung',
+          'data retention',
+          'datenspeicherung',
+          'gdpr',
+        ],
       },
     ];
 
@@ -296,7 +386,10 @@ export function useSearchLinks(): SearchLinkItem[] {
         currentSectionHasItems = false;
       } else {
         // Check if user has permission to access this route
-        if (config.href && isMenuItemAccessible(config.href, permissions, account)) {
+        if (
+          config.href &&
+          isMenuItemAccessible(config.href, permissions, account)
+        ) {
           // If this is the first accessible item after a section label, add the label
           if (pendingSectionLabel && !currentSectionHasItems) {
             links.push(pendingSectionLabel);
@@ -341,7 +434,11 @@ export function filterSearchLinks(
     }
 
     // Check aliases
-    if (item.aliases?.some((alias) => alias.toLowerCase().includes(normalizedSearch))) {
+    if (
+      item.aliases?.some((alias) =>
+        alias.toLowerCase().includes(normalizedSearch)
+      )
+    ) {
       return true;
     }
 

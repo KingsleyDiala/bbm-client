@@ -135,8 +135,11 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
       const isArchived = Boolean(doc.archived_at) || doc.status === 'ARCHIVED';
       if (isArchived) return false;
       // Use signature counts for accurate determination
-      const requiredCount = doc.required_signatures_count ?? (doc.signature_required ? 1 : 0);
-      const completedCount = doc.completed_signatures_count ?? (doc.status === 'SIGNED' ? requiredCount : 0);
+      const requiredCount =
+        doc.required_signatures_count ?? (doc.signature_required ? 1 : 0);
+      const completedCount =
+        doc.completed_signatures_count ??
+        (doc.status === 'SIGNED' ? requiredCount : 0);
       return requiredCount > 0 && completedCount < requiredCount;
     }).length;
   }, [documents]);
@@ -168,7 +171,9 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
 
   const handleViewDocument = async (document: TStudentDocument) => {
     if (!document.pdf_file_id) {
-      showError(t('studentDocuments.noFileForViewing'), { title: tCommon('error') });
+      showError(t('studentDocuments.noFileForViewing'), {
+        title: tCommon('error'),
+      });
       return;
     }
 
@@ -183,9 +188,12 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
       // The backend keeps status as 'GENERATED' until all signatures are collected
       // Archived documents can NEVER be signed
       // Check if document is archived - either by archived_at timestamp OR by ARCHIVED status
-      const isArchived = Boolean(document.archived_at) || document.status === 'ARCHIVED';
+      const isArchived =
+        Boolean(document.archived_at) || document.status === 'ARCHIVED';
       const canBeSigned =
-        !isArchived && document.signature_required && document.status !== 'SIGNED';
+        !isArchived &&
+        document.signature_required &&
+        document.status !== 'SIGNED';
 
       // Callback to refresh document URL (called after signing)
       const onRefreshDocument = async (): Promise<string | null> => {
@@ -210,8 +218,8 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
             Array.isArray(actualData.documents)
               ? (actualData.documents as TStudentDocument[])
               : Array.isArray(refreshedData)
-                ? (refreshedData as TStudentDocument[])
-                : [];
+              ? (refreshedData as TStudentDocument[])
+              : [];
 
           // Find the updated document
           const updatedDoc = refreshedDocuments.find(
@@ -273,7 +281,9 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
 
   const handleDownloadDocument = async (document: TStudentDocument) => {
     if (!document.pdf_file_id) {
-      showError(t('studentDocuments.noFileForDownload'), { title: tCommon('error') });
+      showError(t('studentDocuments.noFileForDownload'), {
+        title: tCommon('error'),
+      });
       return;
     }
 

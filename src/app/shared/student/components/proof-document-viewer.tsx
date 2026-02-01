@@ -30,7 +30,9 @@ export default function ProofDocumentViewer({
         setPreviewUrl(signedUrl);
       } catch (error) {
         console.error('Failed to load proof document:', error);
-        showError(t('studentClassManagement.errors.failedToLoadFile'), { title: t('error') });
+        showError(t('studentClassManagement.errors.failedToLoadFile'), {
+          title: t('error'),
+        });
       } finally {
         setIsLoading(false);
       }

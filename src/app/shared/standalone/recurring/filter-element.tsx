@@ -54,7 +54,11 @@ export default function FilterElement({
       name: getStatusLabel(RecurringScheduleStatus.ACTIVE),
       label: (
         <div className="flex items-center">
-          <Badge variant="flat" color={STATUS_COLORS[RecurringScheduleStatus.ACTIVE]} renderAsDot />
+          <Badge
+            variant="flat"
+            color={STATUS_COLORS[RecurringScheduleStatus.ACTIVE]}
+            renderAsDot
+          />
           <Text className="ms-2 font-medium">
             {getStatusLabel(RecurringScheduleStatus.ACTIVE)}
           </Text>
@@ -66,7 +70,11 @@ export default function FilterElement({
       name: getStatusLabel(RecurringScheduleStatus.PAUSED),
       label: (
         <div className="flex items-center">
-          <Badge variant="flat" color={STATUS_COLORS[RecurringScheduleStatus.PAUSED]} renderAsDot />
+          <Badge
+            variant="flat"
+            color={STATUS_COLORS[RecurringScheduleStatus.PAUSED]}
+            renderAsDot
+          />
           <Text className="ms-2 font-medium">
             {getStatusLabel(RecurringScheduleStatus.PAUSED)}
           </Text>
@@ -78,7 +86,11 @@ export default function FilterElement({
       name: getStatusLabel(RecurringScheduleStatus.CANCELLED),
       label: (
         <div className="flex items-center">
-          <Badge variant="flat" color={STATUS_COLORS[RecurringScheduleStatus.CANCELLED]} renderAsDot />
+          <Badge
+            variant="flat"
+            color={STATUS_COLORS[RecurringScheduleStatus.CANCELLED]}
+            renderAsDot
+          />
           <Text className="ms-2 font-medium">
             {getStatusLabel(RecurringScheduleStatus.CANCELLED)}
           </Text>
@@ -90,7 +102,11 @@ export default function FilterElement({
       name: getStatusLabel(RecurringScheduleStatus.COMPLETED),
       label: (
         <div className="flex items-center">
-          <Badge variant="flat" color={STATUS_COLORS[RecurringScheduleStatus.COMPLETED]} renderAsDot />
+          <Badge
+            variant="flat"
+            color={STATUS_COLORS[RecurringScheduleStatus.COMPLETED]}
+            renderAsDot
+          />
           <Text className="ms-2 font-medium">
             {getStatusLabel(RecurringScheduleStatus.COMPLETED)}
           </Text>

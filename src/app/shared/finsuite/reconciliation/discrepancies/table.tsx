@@ -142,7 +142,14 @@ const DiscrepanciesTable = ({ className }: DiscrepanciesTableProps) => {
         );
       }, 150);
     },
-    [openModal, closeModal, handleResolveSubmit, urlDiscrepancyId, router, pathname]
+    [
+      openModal,
+      closeModal,
+      handleResolveSubmit,
+      urlDiscrepancyId,
+      router,
+      pathname,
+    ]
   );
 
   // ============================================================================

@@ -2,10 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Text, Title } from '@/components/ui/text';
-import {
-  Notification,
-  isDeletionRequestMetadata,
-} from '@/types/notifications';
+import { Notification, isDeletionRequestMetadata } from '@/types/notifications';
 import { PiX, PiWarning, PiTrash } from 'react-icons/pi';
 import cn from '@/utils/class-names';
 
@@ -43,7 +40,7 @@ export default function ConfirmActionModal({
   return (
     <div className="p-6">
       {/* Icon */}
-      <div className="flex justify-center mb-4">
+      <div className="mb-4 flex justify-center">
         <div
           className={cn(
             'flex h-14 w-14 items-center justify-center rounded-full',
@@ -55,21 +52,21 @@ export default function ConfirmActionModal({
       </div>
 
       {/* Title */}
-      <Title as="h3" className="text-center text-lg font-semibold mb-2">
+      <Title as="h3" className="mb-2 text-center text-lg font-semibold">
         {isApprove
           ? t('confirmModal.approveTitle')
           : t('confirmModal.rejectTitle')}
       </Title>
 
       {/* Description */}
-      <Text className="text-center text-gray-600 mb-4">
+      <Text className="mb-4 text-center text-gray-600">
         {isApprove
           ? t('confirmModal.approveDescription')
           : t('confirmModal.rejectDescription')}
       </Text>
 
       {/* User Info Card */}
-      <div className="bg-gray-50 rounded-lg p-4 mb-6">
+      <div className="mb-6 rounded-lg bg-gray-50 p-4">
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div>
             <span className="text-gray-500">{t('confirmModal.name')}:</span>
@@ -92,15 +89,19 @@ export default function ConfirmActionModal({
             </span>
           </div>
           <div>
-            <span className="text-gray-500">{t('confirmModal.requestDate')}:</span>
+            <span className="text-gray-500">
+              {t('confirmModal.requestDate')}:
+            </span>
             <span className="ml-2 font-medium text-gray-900">
               {metadata.requestDate}
             </span>
           </div>
         </div>
         {metadata.reason && (
-          <div className="mt-3 pt-3 border-t border-gray-200">
-            <span className="text-gray-500 text-sm">{t('confirmModal.reason')}:</span>
+          <div className="mt-3 border-t border-gray-200 pt-3">
+            <span className="text-sm text-gray-500">
+              {t('confirmModal.reason')}:
+            </span>
             <p className="mt-1 text-sm text-gray-700">{metadata.reason}</p>
           </div>
         )}
@@ -108,8 +109,8 @@ export default function ConfirmActionModal({
 
       {/* Warning for approval */}
       {isApprove && (
-        <div className="flex items-start gap-3 bg-red-50 border border-red-200 rounded-lg p-3 mb-6">
-          <PiWarning className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
+        <div className="mb-6 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3">
+          <PiWarning className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-500" />
           <Text className="text-sm text-red-700">
             {t('confirmModal.approveWarning')}
           </Text>
@@ -117,12 +118,8 @@ export default function ConfirmActionModal({
       )}
 
       {/* Actions */}
-      <div className="flex gap-3 justify-end">
-        <Button
-          variant="outline"
-          onClick={onCancel}
-          disabled={isLoading}
-        >
+      <div className="flex justify-end gap-3">
+        <Button variant="outline" onClick={onCancel} disabled={isLoading}>
           {t('confirmModal.cancel')}
         </Button>
         <Button

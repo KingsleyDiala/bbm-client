@@ -22,8 +22,14 @@ export const getVehicleStatusOptions = (t: any) => [
   { name: t('vehicleStatuses.inMaintenance'), value: 'inMaintenance' },
   { name: t('vehicleStatuses.outOfService'), value: 'outOfService' },
   { name: t('vehicleStatuses.reserved'), value: 'reserved' },
-  { name: t('vehicleStatuses.waitingForApproval'), value: 'waitingForApproval' },
-  { name: t('vehicleStatuses.pendingMaintenance'), value: 'pendingMaintenance' },
+  {
+    name: t('vehicleStatuses.waitingForApproval'),
+    value: 'waitingForApproval',
+  },
+  {
+    name: t('vehicleStatuses.pendingMaintenance'),
+    value: 'pendingMaintenance',
+  },
   { name: t('vehicleStatuses.damaged'), value: 'damaged' },
   { name: t('vehicleStatuses.archived'), value: 'archived' },
 ];

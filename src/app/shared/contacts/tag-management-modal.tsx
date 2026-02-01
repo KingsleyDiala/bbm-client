@@ -246,9 +246,7 @@ function TagRow({ tag, onEdit, onDelete, isDeleting, disabled }: TagRowProps) {
         />
         <span className="font-medium text-gray-900">{tag.name}</span>
         {tag.contactCount !== undefined && tag.contactCount > 0 && (
-          <span className="text-sm text-gray-500">
-            ({tag.contactCount})
-          </span>
+          <span className="text-sm text-gray-500">({tag.contactCount})</span>
         )}
       </div>
       <div className="flex items-center gap-1">

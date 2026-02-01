@@ -1,5 +1,5 @@
-import { accountApi } from "@/utils/api-core";
-import { AxiosResponse } from "axios";
+import { accountApi } from '@/utils/api-core';
+import { AxiosResponse } from 'axios';
 
 // Type for Permission
 export type TPermission = {
@@ -82,7 +82,7 @@ export type TAssignRoleResponse = {
 export const rolesApi = {
   // Get all roles with permissions and user counts
   getAll: async (): Promise<AxiosResponse<TRolesResponse>> => {
-    const response = await accountApi.get("/roles");
+    const response = await accountApi.get('/roles');
     return response;
   },
 
@@ -96,7 +96,7 @@ export const rolesApi = {
   create: async (
     data: TCreateRoleData
   ): Promise<AxiosResponse<TRoleResponse>> => {
-    const response = await accountApi.post("/roles", data);
+    const response = await accountApi.post('/roles', data);
     return response;
   },
 
@@ -119,7 +119,7 @@ export const rolesApi = {
   getPermissions: async (
     grouped: boolean = true
   ): Promise<AxiosResponse<TPermissionsResponse>> => {
-    const response = await accountApi.get("/roles/permissions", {
+    const response = await accountApi.get('/roles/permissions', {
       grouped: grouped.toString(),
     });
     return response;
@@ -129,7 +129,7 @@ export const rolesApi = {
   assignRole: async (
     data: TAssignRoleData
   ): Promise<AxiosResponse<TAssignRoleResponse>> => {
-    const response = await accountApi.post("/roles/assign", data);
+    const response = await accountApi.post('/roles/assign', data);
     return response;
   },
 
@@ -137,7 +137,7 @@ export const rolesApi = {
   unassignRole: async (
     data: TAssignRoleData
   ): Promise<AxiosResponse<TDeleteResponse>> => {
-    const response = await accountApi.post("/roles/remove", data);
+    const response = await accountApi.post('/roles/remove', data);
     return response;
   },
 };

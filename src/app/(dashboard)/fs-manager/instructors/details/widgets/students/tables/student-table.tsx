@@ -87,7 +87,8 @@ export default function StudentsTable({
   const { showError } = useFeedbackModal();
 
   // RBAC: Check permission for instructor update (unassign requires update permission)
-  const { canUpdate: canUpdateInstructor } = useEntityPermissions('instructors');
+  const { canUpdate: canUpdateInstructor } =
+    useEntityPermissions('instructors');
 
   // Create badge component at top level to avoid hooks violations in column definitions
   const newBadge = <TableNewBadge text="Neu" />;

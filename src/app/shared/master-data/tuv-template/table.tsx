@@ -54,7 +54,9 @@ const TuvTable = ({
     },
     onError: (error: any) => {
       showError(
-        error?.response?.data?.message || error?.message || t('tuv.errors.deleteFailed'),
+        error?.response?.data?.message ||
+          error?.message ||
+          t('tuv.errors.deleteFailed'),
         { title: t('error') }
       );
     },

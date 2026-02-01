@@ -68,7 +68,9 @@ const ClassTable = ({
             closeModal();
           } catch (error: any) {
             showError(
-              error?.response?.data?.message || error?.message || 'Fehler beim Löschen der Klasse! Versuch es noch einmal.',
+              error?.response?.data?.message ||
+                error?.message ||
+                'Fehler beim Löschen der Klasse! Versuch es noch einmal.',
               { title: t('error') }
             );
           }

@@ -13,7 +13,9 @@ export interface FsManagerStateType {
 const getInitialCalendarMode = (): CalendarMode => {
   if (typeof window !== 'undefined') {
     try {
-      const stored = localStorage.getItem(LOCAL_STORAGE_KEYS.FS_MANAGER_CALENDAR_MODE);
+      const stored = localStorage.getItem(
+        LOCAL_STORAGE_KEYS.FS_MANAGER_CALENDAR_MODE
+      );
       if (stored === 'vehicle' || stored === 'instructor') return stored;
     } catch {
       // localStorage may throw in private browsing

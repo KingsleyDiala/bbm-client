@@ -126,7 +126,9 @@ export default function FormFields(props: SelectFieldsProps) {
   // Handle available vehicles query success/error
   React.useEffect(() => {
     if (availableVehicleQuery.data) {
-      const available = availableVehicleQuery.data?.map((vehicle) => vehicle.id);
+      const available = availableVehicleQuery.data?.map(
+        (vehicle) => vehicle.id
+      );
       const selectOptions = instructor?.vehicles
         ?.filter((vehicle) => !available.includes(vehicle.id))
         .map((vehicle) => vehicle.id);

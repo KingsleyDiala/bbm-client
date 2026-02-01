@@ -191,7 +191,11 @@ export default function ProductDetailView({
                 </Badge>
                 <Badge
                   variant="flat"
-                  color={product.status === ProductStatus.ACTIVE ? 'success' : 'secondary'}
+                  color={
+                    product.status === ProductStatus.ACTIVE
+                      ? 'success'
+                      : 'secondary'
+                  }
                 >
                   {product.status === ProductStatus.ACTIVE
                     ? t('product.active')

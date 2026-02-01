@@ -19,7 +19,9 @@ interface UseBankAccountPresetsOptions {
 /**
  * Hook to fetch all bank account presets for a business
  */
-export const useBankAccountPresets = (options: UseBankAccountPresetsOptions) => {
+export const useBankAccountPresets = (
+  options: UseBankAccountPresetsOptions
+) => {
   return useQuery<BankAccountPreset[], Error>({
     queryKey: [QUERY_KEYS.STANDALONE_BANK_ACCOUNT_PRESETS, options],
     queryFn: async () => {
@@ -59,7 +61,10 @@ export const useBankAccountPreset = (
     queryKey: [QUERY_KEYS.STANDALONE_BANK_ACCOUNT_PRESET, presetId, businessId],
     queryFn: async () => {
       if (!presetId) throw new Error('Preset ID is required');
-      const response = await bankAccountPresetApiHelper.getById(presetId, businessId);
+      const response = await bankAccountPresetApiHelper.getById(
+        presetId,
+        businessId
+      );
       return response.data.data;
     },
     enabled: !!presetId && !!businessId,
@@ -140,7 +145,10 @@ export const useDeleteBankAccountPreset = () => {
       presetId: string;
       businessId: string;
     }) => {
-      const response = await bankAccountPresetApiHelper.delete(presetId, businessId);
+      const response = await bankAccountPresetApiHelper.delete(
+        presetId,
+        businessId
+      );
       return response.data;
     },
     onSuccess: async () => {

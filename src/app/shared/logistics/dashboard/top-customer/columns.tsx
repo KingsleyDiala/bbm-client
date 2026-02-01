@@ -31,7 +31,9 @@ export const getColumns = ({
           value={false}
           label="Id"
           className="cursor-pointer"
-          {...(onChecked && { onChange: (checked: boolean) => onChecked(checked, row.id) })}
+          {...(onChecked && {
+            onChange: (checked: boolean) => onChecked(checked, row.id),
+          })}
         />
       </div>
     ),

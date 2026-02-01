@@ -185,10 +185,9 @@ const ImportModalContent: React.FC<ImportModalContentProps> = ({
     onError: (error: any) => {
       console.error('Import error:', error);
       setProgress(0);
-      showError(
-        error?.message || (t('lessons.importError') as string),
-        { title: t('error') }
-      );
+      showError(error?.message || (t('lessons.importError') as string), {
+        title: t('error'),
+      });
     },
   });
 

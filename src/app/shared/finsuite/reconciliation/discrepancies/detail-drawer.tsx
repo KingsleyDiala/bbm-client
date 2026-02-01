@@ -153,9 +153,12 @@ export default function DiscrepancyDetailDrawer({
                       {t(`entityTypes.${discrepancy.entity_type}`)}
                     </Text>
                     <Text className="text-sm text-gray-500">
-                      {discrepancy.entity_type === DiscrepancyEntityType.INVOICE &&
+                      {discrepancy.entity_type ===
+                        DiscrepancyEntityType.INVOICE &&
                       discrepancy.context_data?.invoiceNumber
-                        ? `${t('detail.invoiceNumber')}: ${discrepancy.context_data.invoiceNumber}`
+                        ? `${t('detail.invoiceNumber')}: ${
+                            discrepancy.context_data.invoiceNumber
+                          }`
                         : `ID: ${discrepancy.entity_id}`}
                     </Text>
                   </div>
@@ -163,7 +166,8 @@ export default function DiscrepancyDetailDrawer({
                 {discrepancy.context_data && (
                   <div className="mt-3 space-y-1 border-t border-gray-200 pt-3">
                     {/* Student-specific details */}
-                    {discrepancy.entity_type === DiscrepancyEntityType.STUDENT && (
+                    {discrepancy.entity_type ===
+                      DiscrepancyEntityType.STUDENT && (
                       <>
                         {discrepancy.context_data.studentName && (
                           <Text className="text-sm text-gray-600">
@@ -198,7 +202,8 @@ export default function DiscrepancyDetailDrawer({
                       </>
                     )}
                     {/* Benefactor-specific details */}
-                    {discrepancy.entity_type === DiscrepancyEntityType.BENEFACTOR && (
+                    {discrepancy.entity_type ===
+                      DiscrepancyEntityType.BENEFACTOR && (
                       <>
                         {discrepancy.context_data.benefactorName && (
                           <Text className="text-sm text-gray-600">
@@ -233,7 +238,8 @@ export default function DiscrepancyDetailDrawer({
                       </>
                     )}
                     {/* Invoice-specific details */}
-                    {discrepancy.entity_type === DiscrepancyEntityType.INVOICE && (
+                    {discrepancy.entity_type ===
+                      DiscrepancyEntityType.INVOICE && (
                       <>
                         {discrepancy.context_data.studentName && (
                           <Text className="text-sm text-gray-600">

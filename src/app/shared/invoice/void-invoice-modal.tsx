@@ -46,7 +46,7 @@ export default function VoidInvoiceModal({
   const handleSubmit = async () => {
     if (!reason.trim()) {
       showError(t('errors.voidReasonRequired'), {
-        title: t('error')
+        title: t('error'),
       });
       return;
     }
@@ -80,10 +80,10 @@ export default function VoidInvoiceModal({
         error instanceof AxiosError
           ? error.response?.data?.message || error.message
           : error instanceof Error
-            ? error.message
-            : t('errors.voidFailed');
+          ? error.message
+          : t('errors.voidFailed');
       showError(errorMessage, {
-        title: t('error')
+        title: t('error'),
       });
     } finally {
       setIsLoading(false);

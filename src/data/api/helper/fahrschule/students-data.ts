@@ -122,7 +122,9 @@ const studentApiHelper = {
   getSignatureStatus: async (
     studentId: string,
     documentId: string
-  ): Promise<AxiosResponse<{ success: boolean; data: DocumentSignatureStatusResponse }>> => {
+  ): Promise<
+    AxiosResponse<{ success: boolean; data: DocumentSignatureStatusResponse }>
+  > => {
     const response = await accountApi.get(
       `/fahrschule/students/${studentId}/documents/${documentId}/signature-status`
     );
@@ -192,7 +194,9 @@ const studentApiHelper = {
   generateDocumentSignSession: async (params: {
     student_id: string;
     document_ids?: string[];
-  }): Promise<AxiosResponse<{ data: { token: string; expires_at: string } }>> => {
+  }): Promise<
+    AxiosResponse<{ data: { token: string; expires_at: string } }>
+  > => {
     const response = await apiClient.post('/document-sign-sessions', params);
     return response;
   },

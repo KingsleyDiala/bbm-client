@@ -103,9 +103,7 @@ export function useActiveSessions(): UseActiveSessionsReturn {
     },
     onError: (error: any) => {
       showError(
-        error?.response?.data?.message ||
-          error?.message ||
-          t('revokeError'),
+        error?.response?.data?.message || error?.message || t('revokeError'),
         { title: t('error') }
       );
     },
@@ -124,9 +122,7 @@ export function useActiveSessions(): UseActiveSessionsReturn {
     },
     onError: (error: any) => {
       showError(
-        error?.response?.data?.message ||
-          error?.message ||
-          t('revokeError'),
+        error?.response?.data?.message || error?.message || t('revokeError'),
         { title: t('error') }
       );
     },

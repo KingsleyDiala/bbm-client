@@ -40,7 +40,11 @@ export default function SearchList({ onClose }: { onClose?: () => void }) {
       }
 
       // Check aliases
-      if (item.aliases?.some((alias) => alias.toLowerCase().includes(normalizedSearch))) {
+      if (
+        item.aliases?.some((alias) =>
+          alias.toLowerCase().includes(normalizedSearch)
+        )
+      ) {
         return true;
       }
 
@@ -149,7 +153,7 @@ export default function SearchList({ onClose }: { onClose?: () => void }) {
                 <Link
                   href={item.href}
                   onClick={onClose}
-                  className="relative my-0.5 flex items-center rounded-lg px-3 py-2 text-sm hover:bg-gray-100 focus:outline-none focus-visible:bg-gray-100 hover:bg-gray-0/50 hover:backdrop-blur-lg"
+                  className="relative my-0.5 flex items-center rounded-lg px-3 py-2 text-sm hover:bg-gray-0/50 hover:bg-gray-100 hover:backdrop-blur-lg focus:outline-none focus-visible:bg-gray-100"
                 >
                   <span className="inline-flex items-center justify-center rounded-md border border-gray-300 p-2 text-gray-500">
                     <PiFileTextDuotone className="h-5 w-5" />
@@ -159,9 +163,7 @@ export default function SearchList({ onClose }: { onClose?: () => void }) {
                     <span className="font-medium capitalize text-gray-900 dark:text-gray-700">
                       {item.name}
                     </span>
-                    <span className="text-gray-500">
-                      {item.href}
-                    </span>
+                    <span className="text-gray-500">{item.href}</span>
                   </span>
                 </Link>
               ) : (

@@ -94,7 +94,9 @@ export const useAddLineItem = () => {
         queryKey: [QUERY_KEYS.INVOICE_LINE_ITEMS, invoiceId],
       });
       // Invalidate invoices to refresh totals
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS],
+      });
       if (studentId) {
         queryClient.invalidateQueries({
           queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS, studentId],
@@ -147,7 +149,9 @@ export const useUpdateLineItem = () => {
           queryKey: [QUERY_KEYS.INVOICE_LINE_ITEMS, invoiceId],
         });
       }
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS],
+      });
       if (studentId) {
         queryClient.invalidateQueries({
           queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS, studentId],
@@ -193,7 +197,9 @@ export const useDeleteLineItem = () => {
           queryKey: [QUERY_KEYS.INVOICE_LINE_ITEMS, invoiceId],
         });
       }
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS],
+      });
       if (studentId) {
         queryClient.invalidateQueries({
           queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS, studentId],

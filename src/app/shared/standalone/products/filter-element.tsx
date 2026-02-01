@@ -74,8 +74,15 @@ export default function ProductFilterElement({
         name: t('product.status.ACTIVE'),
         label: (
           <div className="flex items-center">
-            <Badge color={getStatusBadgeColor(ProductStatus.ACTIVE)} renderAsDot />
-            <Text className={`ms-2 font-medium ${getStatusTextColor(ProductStatus.ACTIVE)}`}>
+            <Badge
+              color={getStatusBadgeColor(ProductStatus.ACTIVE)}
+              renderAsDot
+            />
+            <Text
+              className={`ms-2 font-medium ${getStatusTextColor(
+                ProductStatus.ACTIVE
+              )}`}
+            >
               {t('product.status.ACTIVE')}
             </Text>
           </div>
@@ -86,8 +93,15 @@ export default function ProductFilterElement({
         name: t('product.status.INACTIVE'),
         label: (
           <div className="flex items-center">
-            <Badge color={getStatusBadgeColor(ProductStatus.INACTIVE)} renderAsDot />
-            <Text className={`ms-2 font-medium ${getStatusTextColor(ProductStatus.INACTIVE)}`}>
+            <Badge
+              color={getStatusBadgeColor(ProductStatus.INACTIVE)}
+              renderAsDot
+            />
+            <Text
+              className={`ms-2 font-medium ${getStatusTextColor(
+                ProductStatus.INACTIVE
+              )}`}
+            >
               {t('product.status.INACTIVE')}
             </Text>
           </div>
@@ -98,8 +112,15 @@ export default function ProductFilterElement({
         name: t('product.status.ARCHIVED'),
         label: (
           <div className="flex items-center">
-            <Badge color={getStatusBadgeColor(ProductStatus.ARCHIVED)} renderAsDot />
-            <Text className={`ms-2 font-medium ${getStatusTextColor(ProductStatus.ARCHIVED)}`}>
+            <Badge
+              color={getStatusBadgeColor(ProductStatus.ARCHIVED)}
+              renderAsDot
+            />
+            <Text
+              className={`ms-2 font-medium ${getStatusTextColor(
+                ProductStatus.ARCHIVED
+              )}`}
+            >
               {t('product.status.ARCHIVED')}
             </Text>
           </div>
@@ -160,8 +181,8 @@ export default function ProductFilterElement({
     const arrayValue = Array.isArray(value)
       ? (value as string[])
       : value
-        ? [String(value)]
-        : [];
+      ? [String(value)]
+      : [];
     updateFilter('status', arrayValue);
   };
 
@@ -171,8 +192,8 @@ export default function ProductFilterElement({
     const arrayValue = Array.isArray(value)
       ? (value as string[])
       : value
-        ? [String(value)]
-        : [];
+      ? [String(value)]
+      : [];
     updateFilter('product_type', arrayValue);
   };
 
@@ -182,8 +203,8 @@ export default function ProductFilterElement({
     const arrayValue = Array.isArray(value)
       ? (value as string[])
       : value
-        ? [String(value)]
-        : [];
+      ? [String(value)]
+      : [];
     updateFilter('category_id', arrayValue);
   };
 

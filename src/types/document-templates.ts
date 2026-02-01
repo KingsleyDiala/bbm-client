@@ -324,7 +324,11 @@ export enum TDocumentPriority {
 }
 
 // Multi-signature types for consent forms
-export type SignatureType = 'student' | 'guardian1' | 'guardian2' | 'drivingSchool';
+export type SignatureType =
+  | 'student'
+  | 'guardian1'
+  | 'guardian2'
+  | 'drivingSchool';
 
 export interface SignatureStatus {
   signed: boolean;

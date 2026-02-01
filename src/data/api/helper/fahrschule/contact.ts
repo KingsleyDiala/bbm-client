@@ -124,7 +124,10 @@ export type TContact = {
 };
 
 // List item type (lighter version for list views)
-export type TContactListItem = Omit<TContact, 'notes' | 'entity_links' | 'guardian_of'>;
+export type TContactListItem = Omit<
+  TContact,
+  'notes' | 'entity_links' | 'guardian_of'
+>;
 
 // Linked customer type (for displaying customers linked to a contact)
 export type TLinkedCustomer = {
@@ -276,7 +279,11 @@ export const contactApi = {
   // ==========================================================================
   getAll: async (
     params?: TContactListParams
-  ): Promise<AxiosResponse<ApiResponse<TContactListItem[]> & { pagination: TPaginationMeta }>> => {
+  ): Promise<
+    AxiosResponse<
+      ApiResponse<TContactListItem[]> & { pagination: TPaginationMeta }
+    >
+  > => {
     return accountApi.get(BASE_PATH, params);
   },
 
@@ -284,7 +291,9 @@ export const contactApi = {
     return accountApi.get(`${BASE_PATH}/${id}`);
   },
 
-  create: async (data: TCreateContactInput): Promise<AxiosResponse<ApiResponse<TContact>>> => {
+  create: async (
+    data: TCreateContactInput
+  ): Promise<AxiosResponse<ApiResponse<TContact>>> => {
     return accountApi.post(BASE_PATH, data);
   },
 
@@ -308,7 +317,9 @@ export const contactApi = {
   // ==========================================================================
   // Contact Actions
   // ==========================================================================
-  toggleFavorite: async (id: string): Promise<AxiosResponse<ApiResponse<TContact>>> => {
+  toggleFavorite: async (
+    id: string
+  ): Promise<AxiosResponse<ApiResponse<TContact>>> => {
     return accountApi.post(`${BASE_PATH}/${id}/favorite`);
   },
 
@@ -353,7 +364,9 @@ export const contactApi = {
     contactId: string,
     tagIds: string[]
   ): Promise<AxiosResponse<void>> => {
-    return accountApi.put(`${BASE_PATH}/${contactId}/tags`, { tag_ids: tagIds });
+    return accountApi.put(`${BASE_PATH}/${contactId}/tags`, {
+      tag_ids: tagIds,
+    });
   },
 
   // ==========================================================================
@@ -362,7 +375,10 @@ export const contactApi = {
   getStats: async (
     branchId?: string
   ): Promise<AxiosResponse<ApiResponse<TContactStatsResponse>>> => {
-    return accountApi.get(`${BASE_PATH}/stats`, branchId ? { branch_id: branchId } : undefined);
+    return accountApi.get(
+      `${BASE_PATH}/stats`,
+      branchId ? { branch_id: branchId } : undefined
+    );
   },
 
   checkDuplicates: async (data: {
@@ -392,11 +408,15 @@ export const contactApi = {
       return accountApi.get(`${TAGS_PATH}/all`, params);
     },
 
-    getOne: async (id: string): Promise<AxiosResponse<ApiResponse<TContactTag>>> => {
+    getOne: async (
+      id: string
+    ): Promise<AxiosResponse<ApiResponse<TContactTag>>> => {
       return accountApi.get(`${TAGS_PATH}/${id}`);
     },
 
-    create: async (data: TCreateTagInput): Promise<AxiosResponse<ApiResponse<TContactTag>>> => {
+    create: async (
+      data: TCreateTagInput
+    ): Promise<AxiosResponse<ApiResponse<TContactTag>>> => {
       return accountApi.post(TAGS_PATH, data);
     },
 
@@ -407,7 +427,9 @@ export const contactApi = {
       return accountApi.patch(`${TAGS_PATH}/${id}`, data);
     },
 
-    delete: async (id: string): Promise<AxiosResponse<ApiResponse<TContactTag>>> => {
+    delete: async (
+      id: string
+    ): Promise<AxiosResponse<ApiResponse<TContactTag>>> => {
       return accountApi.delete(`${TAGS_PATH}/${id}`);
     },
 
@@ -420,7 +442,9 @@ export const contactApi = {
     createPredefined: async (
       branchId?: string
     ): Promise<AxiosResponse<ApiResponse<TContactTag[]>>> => {
-      return accountApi.post(`${TAGS_PATH}/predefined`, { branch_id: branchId });
+      return accountApi.post(`${TAGS_PATH}/predefined`, {
+        branch_id: branchId,
+      });
     },
   },
 };

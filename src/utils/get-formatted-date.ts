@@ -7,8 +7,8 @@ export function getFormattedDateString(date: number | string | null | Date) {
     typeof date === 'string'
       ? parseISO(date)
       : typeof date === 'number'
-        ? new Date(date)
-        : date;
+      ? new Date(date)
+      : date;
 
   return format(parsedDate, 'dd-MMM-yyyy');
 }

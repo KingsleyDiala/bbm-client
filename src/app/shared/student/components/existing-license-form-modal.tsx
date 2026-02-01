@@ -80,7 +80,9 @@ export default function ExistingLicenseFormModal({
         { size: '4xl', isDismissible: true }
       );
     } catch (error) {
-      showError(tCommon('studentClassManagement.errors.failedToLoadFile'), { title: tCommon('error') });
+      showError(tCommon('studentClassManagement.errors.failedToLoadFile'), {
+        title: tCommon('error'),
+      });
     } finally {
       setIsViewingProof(false);
     }
@@ -148,11 +150,15 @@ export default function ExistingLicenseFormModal({
 
   const handleSubmit = async () => {
     if (!isEditing && !isResubmit && !classId) {
-      showError(tCommon('forms.validation.required'), { title: tCommon('error') });
+      showError(tCommon('forms.validation.required'), {
+        title: tCommon('error'),
+      });
       return;
     }
     if (!issueDate) {
-      showError(tCommon('forms.validation.required'), { title: tCommon('error') });
+      showError(tCommon('forms.validation.required'), {
+        title: tCommon('error'),
+      });
       return;
     }
 

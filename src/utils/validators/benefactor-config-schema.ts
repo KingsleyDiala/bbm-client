@@ -20,7 +20,9 @@ export const createBenefactorConfigSchema = (
       coverage_percentage: z.coerce.number().nullable(),
       fixed_amount: z.coerce.number().nullable(),
       max_amount: z.coerce.number().min(0).nullable(),
-      priority: z.coerce.number().min(1, { message: t('minValue', { min: 1 }) }),
+      priority: z.coerce
+        .number()
+        .min(1, { message: t('minValue', { min: 1 }) }),
       valid_from: z.date({
         required_error: t('validFromRequired'),
         invalid_type_error: t('validFromRequired'),

@@ -59,7 +59,7 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
   useEffect(() => {
     if (countriesQuery.error) {
       showError(formsT('branch.errors.fetchingCountries'), {
-        title: formsT('error')
+        title: formsT('error'),
       });
     }
   }, [countriesQuery.error, formsT, showError]);
@@ -105,7 +105,7 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
       }
     } catch (error: any) {
       showError(formsT('branch.errors.updateFailed'), {
-        title: formsT('error')
+        title: formsT('error'),
       });
     }
   };

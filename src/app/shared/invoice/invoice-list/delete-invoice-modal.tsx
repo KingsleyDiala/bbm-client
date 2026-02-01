@@ -36,10 +36,10 @@ export default function DeleteInvoiceModal({
         error instanceof AxiosError
           ? error.response?.data?.message || error.message
           : error instanceof Error
-            ? error.message
-            : t('errors.deleteFailed');
+          ? error.message
+          : t('errors.deleteFailed');
       showError(errorMessage, {
-        title: t('error')
+        title: t('error'),
       });
     }
   };

@@ -66,7 +66,8 @@ export function SessionCard({
   const DeviceIcon = getDeviceIcon(session.device);
   const deviceName = session.device || t('unknownDevice');
   const browserOS =
-    [session.browser, session.os].filter(Boolean).join(' • ') || t('unknownBrowser');
+    [session.browser, session.os].filter(Boolean).join(' • ') ||
+    t('unknownBrowser');
   const location = session.location || t('unknownLocation');
 
   // Format last active date relative to now

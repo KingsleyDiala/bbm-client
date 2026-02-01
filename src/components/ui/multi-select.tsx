@@ -568,7 +568,7 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                                 : '200px',
                             }}
                             className={cn(
-                              'z-50 mt-1 max-h-80 overflow-auto rounded-xl bg-gray-0 pb-1 text-base shadow-lg ring-1 ring-gray-1000 ring-opacity-5 drop-shadow-xl focus:outline-none border border-gray-200',
+                              'z-50 mt-1 max-h-80 overflow-auto rounded-xl border border-gray-200 bg-gray-0 pb-1 text-base shadow-lg ring-1 ring-gray-1000 ring-opacity-5 drop-shadow-xl focus:outline-none',
                               disablePortal && 'z-[9999]',
                               dropdownClassName
                             )}

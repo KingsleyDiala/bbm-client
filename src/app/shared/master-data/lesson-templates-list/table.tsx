@@ -64,7 +64,9 @@ const LessonTemplateTable = ({
             );
           } catch (error: any) {
             showError(
-              error?.response?.data?.message || error?.message || t('lessonTemplates.errors.deleteFailed'),
+              error?.response?.data?.message ||
+                error?.message ||
+                t('lessonTemplates.errors.deleteFailed'),
               { title: t('error') }
             );
           }

@@ -29,10 +29,26 @@ interface DocumentComplianceSectionProps {
   params: AnalyticsQueryParams;
 }
 
-const COLORS = ['#10B981', '#F59E0B', '#3872FA', '#EF4444', '#8B5CF6', '#EC4899'];
-const COLOR_CLASSES = ['bg-[#10B981]', 'bg-[#F59E0B]', 'bg-[#3872FA]', 'bg-[#EF4444]', 'bg-[#8B5CF6]', 'bg-[#EC4899]'];
+const COLORS = [
+  '#10B981',
+  '#F59E0B',
+  '#3872FA',
+  '#EF4444',
+  '#8B5CF6',
+  '#EC4899',
+];
+const COLOR_CLASSES = [
+  'bg-[#10B981]',
+  'bg-[#F59E0B]',
+  'bg-[#3872FA]',
+  'bg-[#EF4444]',
+  'bg-[#8B5CF6]',
+  'bg-[#EC4899]',
+];
 
-export default function DocumentComplianceSection({ params }: DocumentComplianceSectionProps) {
+export default function DocumentComplianceSection({
+  params,
+}: DocumentComplianceSectionProps) {
   const t = useTranslations('analytics');
   const { data, isLoading, error } = useDocumentComplianceAnalytics(params);
 
@@ -55,10 +71,11 @@ export default function DocumentComplianceSection({ params }: DocumentCompliance
   }
 
   // Prepare mini chart data
-  const miniChartData = data.by_status?.map((item) => ({
-    name: item.status,
-    value: item.count,
-  })) || [];
+  const miniChartData =
+    data.by_status?.map((item) => ({
+      name: item.status,
+      value: item.count,
+    })) || [];
 
   return (
     <div className="@container">
@@ -71,8 +88,11 @@ export default function DocumentComplianceSection({ params }: DocumentCompliance
             rounded="lg"
             metricClassName={cn(
               'text-2xl mt-1',
-              data.totals.compliance_rate >= 80 ? 'text-green-600' :
-              data.totals.compliance_rate >= 60 ? 'text-amber-600' : 'text-red-600'
+              data.totals.compliance_rate >= 80
+                ? 'text-green-600'
+                : data.totals.compliance_rate >= 60
+                ? 'text-amber-600'
+                : 'text-red-600'
             )}
             info={
               <Text className="mt-4 max-w-[150px] text-sm text-gray-500">
@@ -93,7 +113,7 @@ export default function DocumentComplianceSection({ params }: DocumentCompliance
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -120,7 +140,7 @@ export default function DocumentComplianceSection({ params }: DocumentCompliance
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -147,7 +167,7 @@ export default function DocumentComplianceSection({ params }: DocumentCompliance
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -177,38 +197,48 @@ export default function DocumentComplianceSection({ params }: DocumentCompliance
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
         </div>
 
         {/* Status Overview Cards */}
         <div className="grid grid-cols-2 gap-5 @xl:grid-cols-5 3xl:gap-8">
           <div className="rounded-lg bg-green-50 p-4 text-center">
-            <Text className="text-sm text-green-600">{t('compliance.status.verified')}</Text>
+            <Text className="text-sm text-green-600">
+              {t('compliance.status.verified')}
+            </Text>
             <Text className="text-2xl font-semibold text-green-700">
               {data.totals.verified.toLocaleString('de-DE')}
             </Text>
           </div>
           <div className="rounded-lg bg-amber-50 p-4 text-center">
-            <Text className="text-sm text-amber-600">{t('compliance.status.pendingSubmission')}</Text>
+            <Text className="text-sm text-amber-600">
+              {t('compliance.status.pendingSubmission')}
+            </Text>
             <Text className="text-2xl font-semibold text-amber-700">
               {data.totals.pending_submission.toLocaleString('de-DE')}
             </Text>
           </div>
           <div className="rounded-lg bg-blue-50 p-4 text-center">
-            <Text className="text-sm text-blue-600">{t('compliance.status.pendingReview')}</Text>
+            <Text className="text-sm text-blue-600">
+              {t('compliance.status.pendingReview')}
+            </Text>
             <Text className="text-2xl font-semibold text-blue-700">
               {data.totals.pending_review.toLocaleString('de-DE')}
             </Text>
           </div>
           <div className="rounded-lg bg-red-50 p-4 text-center">
-            <Text className="text-sm text-red-600">{t('compliance.status.rejected')}</Text>
+            <Text className="text-sm text-red-600">
+              {t('compliance.status.rejected')}
+            </Text>
             <Text className="text-2xl font-semibold text-red-700">
               {data.totals.rejected.toLocaleString('de-DE')}
             </Text>
           </div>
           <div className="rounded-lg bg-orange-50 p-4 text-center">
-            <Text className="text-sm text-orange-600">{t('compliance.status.expiringSoon')}</Text>
+            <Text className="text-sm text-orange-600">
+              {t('compliance.status.expiringSoon')}
+            </Text>
             <Text className="text-2xl font-semibold text-orange-700">
               {data.totals.expiring_soon.toLocaleString('de-DE')}
             </Text>
@@ -218,20 +248,30 @@ export default function DocumentComplianceSection({ params }: DocumentCompliance
         {/* Student Compliance Summary */}
         <div className="grid grid-cols-2 gap-5 @xl:grid-cols-2 3xl:gap-8">
           <div className="rounded-lg bg-gray-50 p-4">
-            <Text className="text-sm text-gray-600">{t('compliance.students.totalActive')}</Text>
+            <Text className="text-sm text-gray-600">
+              {t('compliance.students.totalActive')}
+            </Text>
             <Text className="text-3xl font-semibold text-gray-900">
               {data.totals.total_active_students.toLocaleString('de-DE')}
             </Text>
           </div>
           <div className="rounded-lg bg-green-50 p-4">
-            <Text className="text-sm text-green-600">{t('compliance.students.fullyCompliant')}</Text>
+            <Text className="text-sm text-green-600">
+              {t('compliance.students.fullyCompliant')}
+            </Text>
             <Text className="text-3xl font-semibold text-green-700">
               {data.totals.students_fully_compliant.toLocaleString('de-DE')}
             </Text>
-            <Text className="text-xs text-green-600 mt-1">
-              ({data.totals.total_active_students > 0
-                ? ((data.totals.students_fully_compliant / data.totals.total_active_students) * 100).toFixed(1)
-                : 0}%)
+            <Text className="mt-1 text-xs text-green-600">
+              (
+              {data.totals.total_active_students > 0
+                ? (
+                    (data.totals.students_fully_compliant /
+                      data.totals.total_active_students) *
+                    100
+                  ).toFixed(1)
+                : 0}
+              %)
             </Text>
           </div>
         </div>
@@ -244,13 +284,21 @@ export default function DocumentComplianceSection({ params }: DocumentCompliance
             description={
               <>
                 {data.by_status?.map((status, index) => (
-                  <span key={status.status} className="inline-flex items-center">
+                  <span
+                    key={status.status}
+                    className="inline-flex items-center"
+                  >
                     <Badge
                       renderAsDot
-                      className={cn('me-0.5', COLOR_CLASSES[index % COLOR_CLASSES.length])}
-                    />
-                    {' '}{status.status} ({status.percentage.toFixed(1)}%)
-                    {index < (data.by_status?.length || 0) - 1 && <span className="mx-2">|</span>}
+                      className={cn(
+                        'me-0.5',
+                        COLOR_CLASSES[index % COLOR_CLASSES.length]
+                      )}
+                    />{' '}
+                    {status.status} ({status.percentage.toFixed(1)}%)
+                    {index < (data.by_status?.length || 0) - 1 && (
+                      <span className="mx-2">|</span>
+                    )}
                   </span>
                 ))}
               </>
@@ -340,22 +388,45 @@ export default function DocumentComplianceSection({ params }: DocumentCompliance
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-200">
-                  <th className="pb-3 font-medium">{t('compliance.studentTable.name')}</th>
-                  <th className="pb-3 text-right font-medium">{t('compliance.studentTable.totalDocuments')}</th>
-                  <th className="pb-3 text-right font-medium">{t('compliance.studentTable.verified')}</th>
-                  <th className="pb-3 text-right font-medium">{t('compliance.studentTable.pending')}</th>
-                  <th className="pb-3 text-right font-medium">{t('compliance.studentTable.rejected')}</th>
-                  <th className="pb-3 text-right font-medium">{t('compliance.studentTable.status')}</th>
+                  <th className="pb-3 font-medium">
+                    {t('compliance.studentTable.name')}
+                  </th>
+                  <th className="pb-3 text-right font-medium">
+                    {t('compliance.studentTable.totalDocuments')}
+                  </th>
+                  <th className="pb-3 text-right font-medium">
+                    {t('compliance.studentTable.verified')}
+                  </th>
+                  <th className="pb-3 text-right font-medium">
+                    {t('compliance.studentTable.pending')}
+                  </th>
+                  <th className="pb-3 text-right font-medium">
+                    {t('compliance.studentTable.rejected')}
+                  </th>
+                  <th className="pb-3 text-right font-medium">
+                    {t('compliance.studentTable.status')}
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {data.student_compliance?.slice(0, 15).map((student) => (
-                  <tr key={student.student_id} className="border-b border-gray-100">
+                  <tr
+                    key={student.student_id}
+                    className="border-b border-gray-100"
+                  >
                     <td className="py-3">{student.name}</td>
-                    <td className="py-3 text-right">{student.total_documents}</td>
-                    <td className="py-3 text-right text-green-600">{student.verified}</td>
-                    <td className="py-3 text-right text-amber-600">{student.pending}</td>
-                    <td className="py-3 text-right text-red-600">{student.rejected}</td>
+                    <td className="py-3 text-right">
+                      {student.total_documents}
+                    </td>
+                    <td className="py-3 text-right text-green-600">
+                      {student.verified}
+                    </td>
+                    <td className="py-3 text-right text-amber-600">
+                      {student.pending}
+                    </td>
+                    <td className="py-3 text-right text-red-600">
+                      {student.rejected}
+                    </td>
                     <td className="py-3 text-right">
                       <Badge
                         className={cn(
@@ -382,7 +453,12 @@ export default function DocumentComplianceSection({ params }: DocumentCompliance
 
 function LoadingSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn('rounded-lg border border-gray-200 bg-gray-0 p-4', className)}>
+    <div
+      className={cn(
+        'rounded-lg border border-gray-200 bg-gray-0 p-4',
+        className
+      )}
+    >
       <Skeleton className="mb-4 h-5 w-32" />
       <Skeleton className="h-[200px] w-full" />
     </div>

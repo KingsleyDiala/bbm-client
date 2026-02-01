@@ -69,22 +69,30 @@ export function ComplianceValidationAlert({
   const issues: string[] = [];
   if (missingDocs.length > 0) {
     issues.push(
-      `${t('validation.missing')}: ${missingDocs.map((d) => d.typeName).join(', ')}`
+      `${t('validation.missing')}: ${missingDocs
+        .map((d) => d.typeName)
+        .join(', ')}`
     );
   }
   if (pendingDocs.length > 0) {
     issues.push(
-      `${t('validation.pendingVerification')}: ${pendingDocs.map((d) => d.typeName).join(', ')}`
+      `${t('validation.pendingVerification')}: ${pendingDocs
+        .map((d) => d.typeName)
+        .join(', ')}`
     );
   }
   if (expiredDocs.length > 0) {
     issues.push(
-      `${t('validation.expired')}: ${expiredDocs.map((d) => d.typeName).join(', ')}`
+      `${t('validation.expired')}: ${expiredDocs
+        .map((d) => d.typeName)
+        .join(', ')}`
     );
   }
   if (rejectedDocs.length > 0) {
     issues.push(
-      `${t('validation.rejected')}: ${rejectedDocs.map((d) => d.typeName).join(', ')}`
+      `${t('validation.rejected')}: ${rejectedDocs
+        .map((d) => d.typeName)
+        .join(', ')}`
     );
   }
 

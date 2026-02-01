@@ -47,10 +47,10 @@ async function fetchAvailabilityCount(
   const endDateStr = format(addDays(new Date(), days - 1), 'yyyy-MM-dd');
 
   // ApiCore.get returns response.data directly, so result IS the data
-  const data = await api.get(
+  const data = (await api.get(
     `/fahrschule/instructors/${instructorId}/available-slots`,
     { start_date: startDateStr, end_date: endDateStr }
-  ) as BackendAvailableSlotsResponse;
+  )) as BackendAvailableSlotsResponse;
   let totalAvailable = 0;
   let nextAvailableDate: string | undefined;
 
@@ -58,7 +58,10 @@ async function fetchAvailabilityCount(
   if (data?.data) {
     for (const day of data.data) {
       if (!day.is_blocked && day.slots) {
-        const availableSlots = day.slots.filter((s: { time: string; available: boolean; reason?: string }) => s.available);
+        const availableSlots = day.slots.filter(
+          (s: { time: string; available: boolean; reason?: string }) =>
+            s.available
+        );
         totalAvailable += availableSlots.length;
 
         // Track first available date
@@ -122,7 +125,10 @@ export function useInstructorAvailability(
   const { enabled = true, days = 7, staleTime = 60000 } = options;
 
   const query = useQuery<{ count: number; nextAvailableDate?: string }>({
-    queryKey: bookingQueryKeys.instructorAvailability([instructorId || ''], days),
+    queryKey: bookingQueryKeys.instructorAvailability(
+      [instructorId || ''],
+      days
+    ),
     queryFn: async () => {
       if (!instructorId) {
         throw new Error('Instructor ID is required');
@@ -169,14 +175,14 @@ export function useInstructorAvailabilityCounts(
   const { enabled = true, days = 7, staleTime = 60000 } = options;
 
   const queries = useQueries({
-    queries: instructorIds.map(instructorId => ({
+    queries: instructorIds.map((instructorId) => ({
       queryKey: bookingQueryKeys.instructorAvailability([instructorId], days),
       queryFn: () => fetchAvailabilityCount(instructorId, days),
       enabled: enabled && !!instructorId,
       staleTime,
       gcTime: 5 * 60 * 1000,
       refetchOnWindowFocus: false,
-    }))
+    })),
   });
 
   // Build counts map
@@ -192,8 +198,8 @@ export function useInstructorAvailabilityCounts(
     }
   });
 
-  const isLoading = queries.some(q => q.isLoading);
-  const isError = queries.some(q => q.isError);
+  const isLoading = queries.some((q) => q.isLoading);
+  const isError = queries.some((q) => q.isError);
 
   return {
     counts,
@@ -209,7 +215,10 @@ export function useHasInstructorAvailability(
   instructorId: string | undefined,
   days: number = 7
 ): boolean {
-  const { availableSlots, isLoading } = useInstructorAvailability(instructorId, { days });
+  const { availableSlots, isLoading } = useInstructorAvailability(
+    instructorId,
+    { days }
+  );
   return !isLoading && availableSlots > 0;
 }
 

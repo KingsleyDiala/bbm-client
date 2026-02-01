@@ -101,7 +101,12 @@ export default function CreateProductModal({
   const categories = categoriesData?.categories || [];
 
   // Create schema with translations
-  const schema = createProductSchema((key, params) => tForms(key as any, params as Record<string, string | number | Date> | undefined));
+  const schema = createProductSchema((key, params) =>
+    tForms(
+      key as any,
+      params as Record<string, string | number | Date> | undefined
+    )
+  );
 
   const {
     register,
@@ -538,7 +543,10 @@ export default function CreateProductModal({
                       value={field.value ?? 0}
                       onValueChange={(value) => {
                         // Ensure we always pass a valid number to the form
-                        const numValue = typeof value === 'number' && !isNaN(value) ? value : 0;
+                        const numValue =
+                          typeof value === 'number' && !isNaN(value)
+                            ? value
+                            : 0;
                         field.onChange(numValue);
                       }}
                       isRequired

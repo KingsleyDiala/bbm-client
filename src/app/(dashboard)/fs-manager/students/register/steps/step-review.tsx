@@ -86,7 +86,9 @@ export default function StepReview({
   // Handle error (v5 pattern)
   useEffect(() => {
     if (avatarsQuery.error) {
-      showError(t('studentRegistration.errors.loadingFailed'), { title: t('error') });
+      showError(t('studentRegistration.errors.loadingFailed'), {
+        title: t('error'),
+      });
     }
   }, [avatarsQuery.error, t, showError]);
 
@@ -252,9 +254,13 @@ export default function StepReview({
             )}
             defaultOpen={false}
             onSelect={(image) => {
-              setValue('review.image_id', image ? image.id : undefined, { shouldDirty: true });
+              setValue('review.image_id', image ? image.id : undefined, {
+                shouldDirty: true,
+              });
               setValue('review.new_image', undefined, { shouldDirty: true });
-              setValue('review.image_preview', undefined, { shouldDirty: true });
+              setValue('review.image_preview', undefined, {
+                shouldDirty: true,
+              });
             }}
           />
         </div>
@@ -342,7 +348,9 @@ export default function StepReview({
                     value={formData.personal.second_guardian_name}
                   />
                   <SummaryItem
-                    label={t('studentRegistration.labels.secondGuardianRelationship')}
+                    label={t(
+                      'studentRegistration.labels.secondGuardianRelationship'
+                    )}
                     value={getGuardianRelationshipLabel(
                       formData.personal.second_guardian_relationship
                     )}

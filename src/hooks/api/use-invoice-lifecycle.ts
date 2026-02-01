@@ -130,12 +130,16 @@ export const useFinalizeInvoice = () => {
 
       // Invalidate related queries
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.INVOICES] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.INVOICE, invoiceId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.INVOICE, invoiceId],
+      });
       if (studentId) {
         queryClient.invalidateQueries({
           queryKey: [QUERY_KEYS.STUDENT_INVOICES, studentId],
         });
-        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, studentId] });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.STUDENT, studentId],
+        });
       }
     },
     onError: (error) => {
@@ -169,7 +173,9 @@ export const useVoidInvoice = () => {
 
       // Invalidate related queries
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.INVOICES] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.INVOICE, invoiceId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.INVOICE, invoiceId],
+      });
       if (studentId) {
         queryClient.invalidateQueries({
           queryKey: [QUERY_KEYS.STUDENT_INVOICES, studentId],
@@ -180,7 +186,9 @@ export const useVoidInvoice = () => {
         queryClient.invalidateQueries({
           queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS, studentId],
         });
-        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, studentId] });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.STUDENT, studentId],
+        });
       }
     },
     onError: (error) => {
@@ -217,7 +225,9 @@ export const useCreateCreditNote = () => {
 
       // Invalidate related queries
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.INVOICES] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.INVOICE, invoiceId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.INVOICE, invoiceId],
+      });
       if (studentId) {
         queryClient.invalidateQueries({
           queryKey: [QUERY_KEYS.STUDENT_INVOICES, studentId],
@@ -228,7 +238,9 @@ export const useCreateCreditNote = () => {
         queryClient.invalidateQueries({
           queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS, studentId],
         });
-        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, studentId] });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.STUDENT, studentId],
+        });
       }
     },
     onError: (error) => {

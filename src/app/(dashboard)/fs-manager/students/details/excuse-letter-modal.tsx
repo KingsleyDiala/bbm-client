@@ -1,11 +1,6 @@
 'use client';
 
-import React, {
-  useState,
-  useEffect,
-  useRef,
-  useCallback,
-} from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Title, Text } from '@/components/ui/text';
 import { Button, Input, Loader } from 'rizzui';
 import { TStudent } from 'store/fs-manager/types';
@@ -181,7 +176,9 @@ const ExcuseLetterModal = ({
 
   const handleGenerate = () => {
     if (!selectedAppointment) {
-      showError(tCommon('excuseLetter.selectAppointmentFirst'), { title: tCommon('error') });
+      showError(tCommon('excuseLetter.selectAppointmentFirst'), {
+        title: tCommon('error'),
+      });
       return;
     }
     generateMutation.mutate();

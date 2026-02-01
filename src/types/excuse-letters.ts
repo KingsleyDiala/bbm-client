@@ -5,7 +5,7 @@
 /**
  * Appointment type for excuse letters
  */
-export type ExcuseLetterAppointmentType = "training_appointment" | "lesson";
+export type ExcuseLetterAppointmentType = 'training_appointment' | 'lesson';
 
 /**
  * Parameters for generating an excuse letter PDF

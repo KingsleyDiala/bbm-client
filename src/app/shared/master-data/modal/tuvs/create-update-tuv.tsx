@@ -85,7 +85,8 @@ export default function CreateUpdateTuvModalView(
         );
       } catch (error: any) {
         const errorMessage =
-          error?.response?.data?.message || 'Fehler beim Erstellen der TÜV! Erneut versuchen';
+          error?.response?.data?.message ||
+          'Fehler beim Erstellen der TÜV! Erneut versuchen';
         showError(errorMessage, { title: tCommon('error') });
       }
     } else {
@@ -106,7 +107,8 @@ export default function CreateUpdateTuvModalView(
         );
       } catch (error: any) {
         const errorMessage =
-          error?.response?.data?.message || 'Fehler beim Aktualisieren der TÜV! Erneut versuchen';
+          error?.response?.data?.message ||
+          'Fehler beim Aktualisieren der TÜV! Erneut versuchen';
         showError(errorMessage, { title: tCommon('error') });
       }
     }

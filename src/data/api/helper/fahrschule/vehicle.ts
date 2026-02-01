@@ -58,7 +58,9 @@ export const vehicleApiHelper = {
   getFormDependencies: async (): Promise<
     AxiosResponse<VehicleFormDependencies>
   > => {
-    const response = await accountApi.get(`/fahrschule/vehicles/form-dependencies`);
+    const response = await accountApi.get(
+      `/fahrschule/vehicles/form-dependencies`
+    );
     return response;
   },
 };

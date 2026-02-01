@@ -1,13 +1,13 @@
-import { accountApi } from "@/utils/api-core";
-import type { AxiosResponse } from "axios";
+import { accountApi } from '@/utils/api-core';
+import type { AxiosResponse } from 'axios';
 import type {
   TGenerateExcuseLetterParams,
   TSendExcuseLetterParams,
   TExcuseLetterAppointmentsResponse,
   TExcuseLetterPreviewResponse,
   TSendExcuseLetterResponse,
-} from "@/types/excuse-letters";
-import apiClient from "@/lib/api-client";
+} from '@/types/excuse-letters';
+import apiClient from '@/lib/api-client';
 
 /**
  * Excuse Letter API Helper
@@ -41,7 +41,7 @@ const excuseLettersHelper = {
       `/fahrschule/students/${studentId}/excuse-letter`,
       params,
       {
-        responseType: "blob",
+        responseType: 'blob',
       }
     );
     return response;

@@ -15,7 +15,11 @@ import { Button } from '@/components/ui/button';
 import { Loader, Text } from 'rizzui';
 import cn from '@/utils/class-names';
 
-export default function InvoiceEditPage({ params }: { params: { id: string } }) {
+export default function InvoiceEditPage({
+  params,
+}: {
+  params: { id: string };
+}) {
   const t = useTranslations('standalone-invoice');
   const router = useRouter();
   const { user } = useAuth();
@@ -26,10 +30,11 @@ export default function InvoiceEditPage({ params }: { params: { id: string } }) 
   const [isFormValid, setIsFormValid] = useState(false);
   const [isDataReady, setIsDataReady] = useState(false);
 
-  const { data: invoice, isLoading, error } = useStandaloneInvoice(
-    params.id,
-    businessId || ''
-  );
+  const {
+    data: invoice,
+    isLoading,
+    error,
+  } = useStandaloneInvoice(params.id, businessId || '');
 
   // Redirect PAID/VOID invoices to detail page - they cannot be edited
   useEffect(() => {
@@ -81,7 +86,9 @@ export default function InvoiceEditPage({ params }: { params: { id: string } }) 
       fromAddress: '', // Business address not stored on invoice
       fromPhone: '', // Business phone not stored on invoice
       invoiceNumber: String(invoice.invoice_number || ''),
-      createDate: invoice.issue_date ? new Date(invoice.issue_date) : new Date(),
+      createDate: invoice.issue_date
+        ? new Date(invoice.issue_date)
+        : new Date(),
       dueDate: invoice.due_date ? new Date(invoice.due_date) : new Date(),
       status: invoice.status || 'DRAFT',
       notes: invoice.notes || '',

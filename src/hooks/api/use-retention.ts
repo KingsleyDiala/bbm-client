@@ -1,6 +1,6 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import toast from "react-hot-toast";
-import { AxiosError } from "axios";
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+import { AxiosError } from 'axios';
 import {
   retentionApi,
   TRetentionConfig,
@@ -10,10 +10,10 @@ import {
   TCleanupResult,
   TCleanupStatus,
   TRetentionLogStats,
-} from "@/data/api/helper/retention";
-import { QUERY_KEYS } from "@/config/query-config";
-import { useTranslations } from "next-intl";
-import { useFeedbackModal } from "@/hooks/use-feedback-modal";
+} from '@/data/api/helper/retention';
+import { QUERY_KEYS } from '@/config/query-config';
+import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 /**
  * Helper to extract API error message with fallback
@@ -66,7 +66,7 @@ export const useRetentionConfig = (
   return useQuery<TRetentionConfig, Error>({
     queryKey: [QUERY_KEYS.RETENTION_CONFIGS, entityName, { withStats }],
     queryFn: async () => {
-      if (!entityName) throw new Error("Entity name is required");
+      if (!entityName) throw new Error('Entity name is required');
       const response = await retentionApi.getConfig(entityName, withStats);
       return response.data.data;
     },
@@ -78,8 +78,8 @@ export const useRetentionConfig = (
  * Hook to update a retention configuration
  */
 export const useUpdateRetentionConfig = () => {
-  const t = useTranslations("retention");
-  const tCommon = useTranslations("common");
+  const t = useTranslations('retention');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
   const { showError } = useFeedbackModal();
 
@@ -95,20 +95,22 @@ export const useUpdateRetentionConfig = () => {
     onSuccess: (_, { entityName }) => {
       toast.success(
         getSuccessMessage(
-          { message: t("success.configUpdated") },
-          t("success.configUpdated")
+          { message: t('success.configUpdated') },
+          t('success.configUpdated')
         )
       );
 
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.RETENTION_CONFIGS] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.RETENTION_CONFIGS],
+      });
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.RETENTION_CONFIGS, entityName],
       });
     },
     onError: (error) => {
-      const message = getErrorMessage(error, t("errors.updateConfigFailed"));
-      showError(message, { title: tCommon("error") });
-      console.error("Error updating retention config:", message);
+      const message = getErrorMessage(error, t('errors.updateConfigFailed'));
+      showError(message, { title: tCommon('error') });
+      console.error('Error updating retention config:', message);
     },
   });
 };
@@ -122,7 +124,7 @@ export const useUpdateRetentionConfig = () => {
  */
 export const useCleanupStatus = () => {
   return useQuery<TCleanupStatus, Error>({
-    queryKey: [QUERY_KEYS.RETENTION_CLEANUP, "status"],
+    queryKey: [QUERY_KEYS.RETENTION_CLEANUP, 'status'],
     queryFn: async () => {
       const response = await retentionApi.getCleanupStatus();
       return response.data.data;
@@ -136,8 +138,11 @@ export const useCleanupStatus = () => {
  * Hook to fetch cleanup preview
  */
 export const useCleanupPreview = () => {
-  return useQuery<{ totalPending: number; entities: TCleanupPreviewItem[] }, Error>({
-    queryKey: [QUERY_KEYS.RETENTION_CLEANUP, "preview"],
+  return useQuery<
+    { totalPending: number; entities: TCleanupPreviewItem[] },
+    Error
+  >({
+    queryKey: [QUERY_KEYS.RETENTION_CLEANUP, 'preview'],
     queryFn: async () => {
       const response = await retentionApi.previewCleanup();
       return response.data.data;
@@ -150,8 +155,8 @@ export const useCleanupPreview = () => {
  * Hook to trigger cleanup job
  */
 export const useTriggerCleanup = () => {
-  const t = useTranslations("retention");
-  const tCommon = useTranslations("common");
+  const t = useTranslations('retention');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
   const { showError } = useFeedbackModal();
 
@@ -165,23 +170,27 @@ export const useTriggerCleanup = () => {
       toast.success(
         getSuccessMessage(
           {
-            message: t("success.cleanupCompleted", {
+            message: t('success.cleanupCompleted', {
               count: total,
             }),
           },
-          t("success.cleanupCompleted", { count: total })
+          t('success.cleanupCompleted', { count: total })
         )
       );
 
       // Invalidate all related queries
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.RETENTION_CONFIGS] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.RETENTION_CLEANUP] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.RETENTION_CONFIGS],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.RETENTION_CLEANUP],
+      });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.RETENTION_LOGS] });
     },
     onError: (error) => {
-      const message = getErrorMessage(error, t("errors.cleanupFailed"));
-      showError(message, { title: tCommon("error") });
-      console.error("Error running cleanup:", message);
+      const message = getErrorMessage(error, t('errors.cleanupFailed'));
+      showError(message, { title: tCommon('error') });
+      console.error('Error running cleanup:', message);
     },
   });
 };
@@ -222,7 +231,7 @@ export const useRetentionLogs = (params?: {
  */
 export const useRetentionLogStats = (days: number = 30) => {
   return useQuery<TRetentionLogStats, Error>({
-    queryKey: [QUERY_KEYS.RETENTION_LOGS, "stats", days],
+    queryKey: [QUERY_KEYS.RETENTION_LOGS, 'stats', days],
     queryFn: async () => {
       const response = await retentionApi.getLogStats(days);
       return response.data.data;
@@ -239,8 +248,8 @@ export const useRetentionLogStats = (days: number = 30) => {
  * Hook to delete an entity using smart deletion
  */
 export const useSmartDelete = () => {
-  const t = useTranslations("retention");
-  const tCommon = useTranslations("common");
+  const t = useTranslations('retention');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
   const { showError } = useFeedbackModal();
 
@@ -263,19 +272,21 @@ export const useSmartDelete = () => {
     },
     onSuccess: (result) => {
       const message =
-        result.action === "HARD_DELETED"
-          ? t("success.entityHardDeleted")
-          : t("success.entitySoftDeleted");
+        result.action === 'HARD_DELETED'
+          ? t('success.entityHardDeleted')
+          : t('success.entitySoftDeleted');
       toast.success(message);
 
       // Invalidate relevant queries
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.RETENTION_LOGS] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.RETENTION_CONFIGS] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.RETENTION_CONFIGS],
+      });
     },
     onError: (error) => {
-      const message = getErrorMessage(error, t("errors.deleteFailed"));
-      showError(message, { title: tCommon("error") });
-      console.error("Error deleting entity:", message);
+      const message = getErrorMessage(error, t('errors.deleteFailed'));
+      showError(message, { title: tCommon('error') });
+      console.error('Error deleting entity:', message);
     },
   });
 };
@@ -284,8 +295,8 @@ export const useSmartDelete = () => {
  * Hook to restore a soft-deleted entity
  */
 export const useRestoreEntity = () => {
-  const t = useTranslations("retention");
-  const tCommon = useTranslations("common");
+  const t = useTranslations('retention');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
   const { showError } = useFeedbackModal();
 
@@ -296,18 +307,20 @@ export const useRestoreEntity = () => {
     onSuccess: () => {
       toast.success(
         getSuccessMessage(
-          { message: t("success.entityRestored") },
-          t("success.entityRestored")
+          { message: t('success.entityRestored') },
+          t('success.entityRestored')
         )
       );
 
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.RETENTION_LOGS] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.RETENTION_CONFIGS] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.RETENTION_CONFIGS],
+      });
     },
     onError: (error) => {
-      const message = getErrorMessage(error, t("errors.restoreFailed"));
-      showError(message, { title: tCommon("error") });
-      console.error("Error restoring entity:", message);
+      const message = getErrorMessage(error, t('errors.restoreFailed'));
+      showError(message, { title: tCommon('error') });
+      console.error('Error restoring entity:', message);
     },
   });
 };

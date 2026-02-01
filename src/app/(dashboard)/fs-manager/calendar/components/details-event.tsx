@@ -1,7 +1,17 @@
 import { CalendarEvent } from '@/types';
-import { PiMapPin, PiUserDuotone, PiCheckCircleBold, PiWarning } from 'react-icons/pi';
+import {
+  PiMapPin,
+  PiUserDuotone,
+  PiCheckCircleBold,
+  PiWarning,
+} from 'react-icons/pi';
 import { Button, Text, Title, Badge } from 'rizzui';
-import { MdOutlineCalendarMonth, MdOutlineClass, MdOutlineDelete, MdOutlineCancel } from 'react-icons/md';
+import {
+  MdOutlineCalendarMonth,
+  MdOutlineClass,
+  MdOutlineDelete,
+  MdOutlineCancel,
+} from 'react-icons/md';
 import useEventCalendar from '@/hooks/use-event-calendar';
 import { format, isEqual, isFuture } from 'date-fns';
 import { de } from 'date-fns/locale';
@@ -110,7 +120,10 @@ function PendingRequestDetails({
         {event.student && (
           <Text className="mt-3 xl:leading-6">
             {(t as any)('appointments.descriptionFormat', {
-              lessonType: translateAppointmentType(event.title?.replace('⏳ ', '') || '', t),
+              lessonType: translateAppointmentType(
+                event.title?.replace('⏳ ', '') || '',
+                t
+              ),
               studentName: `${event.student.first_name} ${event.student.last_name}`,
               time: format(event.start, 'HH:mm'),
             })}
@@ -141,7 +154,9 @@ function PendingRequestDetails({
               <AiOutlineUser className="h-5 w-5" />
               <span>{t('appointments.student')}</span>
               <span className="font-medium text-gray-1000">
-                {`${event.student.first_name} ${event.student.middle_name || ''} ${event.student.last_name}`.trim()}
+                {`${event.student.first_name} ${
+                  event.student.middle_name || ''
+                } ${event.student.last_name}`.trim()}
               </span>
             </li>
           )}
@@ -225,7 +240,9 @@ function DetailsEvents({
 
   // If this is a pending request, show the pending request details view
   if (event.isPendingRequest) {
-    return <PendingRequestDetails event={event} closeModal={props.closeModal} />;
+    return (
+      <PendingRequestDetails event={event} closeModal={props.closeModal} />
+    );
   }
 
   const isInFuture = isFuture(event.start);

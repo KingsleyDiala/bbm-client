@@ -201,8 +201,11 @@ const StudentDetailHeader = (props: {
       const isArchived = Boolean(doc.archived_at) || doc.status === 'ARCHIVED';
       if (isArchived) return false;
       // Use signature counts for accurate determination
-      const requiredCount = doc.required_signatures_count ?? (doc.signature_required ? 1 : 0);
-      const completedCount = doc.completed_signatures_count ?? (doc.status === 'SIGNED' ? requiredCount : 0);
+      const requiredCount =
+        doc.required_signatures_count ?? (doc.signature_required ? 1 : 0);
+      const completedCount =
+        doc.completed_signatures_count ??
+        (doc.status === 'SIGNED' ? requiredCount : 0);
       return requiredCount > 0 && completedCount < requiredCount;
     }).length;
 

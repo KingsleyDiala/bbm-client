@@ -83,11 +83,20 @@ const createFinancialSettingsSchema = (t: TranslationFn) =>
       .nullable(),
     // Invoice Configuration
     default_tax_rate: z.number().min(0).max(1).optional().nullable(),
-    invoice_payment_terms_days: z.number().min(1).max(365).optional().nullable(),
+    invoice_payment_terms_days: z
+      .number()
+      .min(1)
+      .max(365)
+      .optional()
+      .nullable(),
     invoice_footer_text: z.string().max(1000).optional().or(z.literal('')),
     invoice_terms_conditions: z.string().max(2000).optional().or(z.literal('')),
     invoice_legal_disclaimer: z.string().max(1000).optional().or(z.literal('')),
-    invoice_payment_instructions: z.string().max(1000).optional().or(z.literal('')),
+    invoice_payment_instructions: z
+      .string()
+      .max(1000)
+      .optional()
+      .or(z.literal('')),
     // Invoice Display Toggles
     invoice_show_tax_id: z.boolean().optional().nullable(),
     invoice_show_vat_number: z.boolean().optional().nullable(),
@@ -119,7 +128,12 @@ const createFinancialSettingsSchema = (t: TranslationFn) =>
     payment_reminder_restrict_booking: z.boolean().optional().nullable(),
     auto_mark_overdue: z.boolean().optional().nullable(),
     // Cost Estimate Settings
-    cost_estimate_retention_days: z.number().min(1).max(365).optional().nullable(),
+    cost_estimate_retention_days: z
+      .number()
+      .min(1)
+      .max(365)
+      .optional()
+      .nullable(),
   });
 
 type FinancialSettingsFormData = z.infer<
@@ -169,9 +183,14 @@ export default function FinancialSettingsView() {
   const [activeTabIndex, setActiveTabIndex] = useState(0);
 
   // Cancellation policy state
-  const [cancellationPolicyEnabled, setCancellationPolicyEnabled] = useState(false);
-  const [defaultCancellationWindowHours, setDefaultCancellationWindowHours] = useState(24);
-  const [defaultLateCancellationFeePercent, setDefaultLateCancellationFeePercent] = useState(100);
+  const [cancellationPolicyEnabled, setCancellationPolicyEnabled] =
+    useState(false);
+  const [defaultCancellationWindowHours, setDefaultCancellationWindowHours] =
+    useState(24);
+  const [
+    defaultLateCancellationFeePercent,
+    setDefaultLateCancellationFeePercent,
+  ] = useState(100);
   const [cancellationTiers, setCancellationTiers] = useState<
     Omit<TCancellationPolicyTier, 'id'>[]
   >([]);
@@ -179,7 +198,8 @@ export default function FinancialSettingsView() {
 
   // Memoized sorted tiers for consistent rendering and performance
   const sortedCancellationTiers = useMemo(
-    () => [...cancellationTiers].sort((a, b) => a.hours_before - b.hours_before),
+    () =>
+      [...cancellationTiers].sort((a, b) => a.hours_before - b.hours_before),
     [cancellationTiers]
   );
 
@@ -221,23 +241,25 @@ export default function FinancialSettingsView() {
   });
 
   // Cancellation policy query
-  const {
-    data: cancellationPolicy,
-    isLoading: isCancellationPolicyLoading,
-  } = useQuery({
-    queryKey: [QUERY_KEYS.CANCELLATION_POLICY],
-    queryFn: async () => {
-      const response = await companySettingsData.getCancellationPolicy();
-      return response.data.data;
-    },
-  });
+  const { data: cancellationPolicy, isLoading: isCancellationPolicyLoading } =
+    useQuery({
+      queryKey: [QUERY_KEYS.CANCELLATION_POLICY],
+      queryFn: async () => {
+        const response = await companySettingsData.getCancellationPolicy();
+        return response.data.data;
+      },
+    });
 
   // Update cancellation policy state when data loads
   useEffect(() => {
     if (cancellationPolicy) {
       setCancellationPolicyEnabled(cancellationPolicy.enabled);
-      setDefaultCancellationWindowHours(cancellationPolicy.default_cancellation_window_hours);
-      setDefaultLateCancellationFeePercent(cancellationPolicy.default_late_cancellation_fee_percent);
+      setDefaultCancellationWindowHours(
+        cancellationPolicy.default_cancellation_window_hours
+      );
+      setDefaultLateCancellationFeePercent(
+        cancellationPolicy.default_late_cancellation_fee_percent
+      );
       setCancellationTiers(
         cancellationPolicy.tiers.map((tier) => ({
           hours_before: tier.hours_before,
@@ -255,7 +277,9 @@ export default function FinancialSettingsView() {
       return response.data;
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CANCELLATION_POLICY] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.CANCELLATION_POLICY],
+      });
       toast.success(data.message || t('messages.saved'));
       setCancellationPolicyDirty(false);
     },
@@ -278,7 +302,9 @@ export default function FinancialSettingsView() {
     },
     onError: (err: any) => {
       showError(
-        err.response?.data?.message || err.message || t('adminUtilities.regenerateError'),
+        err.response?.data?.message ||
+          err.message ||
+          t('adminUtilities.regenerateError'),
         { title: t('messages.error') }
       );
     },
@@ -294,7 +320,9 @@ export default function FinancialSettingsView() {
     },
     onError: (err: any) => {
       showError(
-        err.response?.data?.message || err.message || t('adminUtilities.regenerateError'),
+        err.response?.data?.message ||
+          err.message ||
+          t('adminUtilities.regenerateError'),
         { title: t('messages.error') }
       );
     },
@@ -310,7 +338,9 @@ export default function FinancialSettingsView() {
     },
     onError: (err: any) => {
       showError(
-        err.response?.data?.message || err.message || t('adminUtilities.regenerateError'),
+        err.response?.data?.message ||
+          err.message ||
+          t('adminUtilities.regenerateError'),
         { title: t('messages.error') }
       );
     },
@@ -357,7 +387,8 @@ export default function FinancialSettingsView() {
       // Invoice Display Toggles
       invoice_show_tax_id: settingsData?.invoice_show_tax_id ?? true,
       invoice_show_vat_number: settingsData?.invoice_show_vat_number ?? true,
-      invoice_show_registration: settingsData?.invoice_show_registration ?? false,
+      invoice_show_registration:
+        settingsData?.invoice_show_registration ?? false,
       invoice_show_court: settingsData?.invoice_show_court ?? false,
       invoice_show_directors: settingsData?.invoice_show_directors ?? false,
       invoice_show_contact: settingsData?.invoice_show_contact ?? false,
@@ -869,7 +900,9 @@ export default function FinancialSettingsView() {
                 <Input
                   {...field}
                   label={t('invoiceDisplay.customTexts.footerText')}
-                  placeholder={t('invoiceDisplay.customTexts.footerPlaceholder')}
+                  placeholder={t(
+                    'invoiceDisplay.customTexts.footerPlaceholder'
+                  )}
                   color="primary"
                 />
                 <Text className="mt-1 text-xs text-gray-500">
@@ -1372,13 +1405,13 @@ export default function FinancialSettingsView() {
     if (
       field === 'hours_before' &&
       cancellationTiers.some(
-        (tier) => tier.hours_before === value && tier.hours_before !== originalHours
+        (tier) =>
+          tier.hours_before === value && tier.hours_before !== originalHours
       )
     ) {
-      showError(
-        t('validation.duplicateTierHours'),
-        { title: t('messages.error') }
-      );
+      showError(t('validation.duplicateTierHours'), {
+        title: t('messages.error'),
+      });
       return;
     }
 
@@ -1401,8 +1434,12 @@ export default function FinancialSettingsView() {
   const handleResetCancellationPolicy = () => {
     if (cancellationPolicy) {
       setCancellationPolicyEnabled(cancellationPolicy.enabled);
-      setDefaultCancellationWindowHours(cancellationPolicy.default_cancellation_window_hours);
-      setDefaultLateCancellationFeePercent(cancellationPolicy.default_late_cancellation_fee_percent);
+      setDefaultCancellationWindowHours(
+        cancellationPolicy.default_cancellation_window_hours
+      );
+      setDefaultLateCancellationFeePercent(
+        cancellationPolicy.default_late_cancellation_fee_percent
+      );
       setCancellationTiers(
         cancellationPolicy.tiers.map((tier) => ({
           hours_before: tier.hours_before,
@@ -1501,7 +1538,9 @@ export default function FinancialSettingsView() {
                     color="primary"
                     value={defaultLateCancellationFeePercent}
                     onChange={(e) => {
-                      setDefaultLateCancellationFeePercent(Number(e.target.value));
+                      setDefaultLateCancellationFeePercent(
+                        Number(e.target.value)
+                      );
                       setCancellationPolicyDirty(true);
                     }}
                     className="w-24"
@@ -1560,69 +1599,69 @@ export default function FinancialSettingsView() {
             ) : (
               <div className="space-y-3">
                 {sortedCancellationTiers.map((tier) => (
-                    <div
-                      key={`tier-${tier.hours_before}`}
-                      className="flex items-center gap-4 rounded-lg border border-gray-200 bg-gray-0 p-4"
-                    >
-                      <div className="flex-1">
-                        <Text className="mb-1 text-xs font-medium text-gray-500">
-                          {t('cancellationPolicy.tiers.lessThan')}
+                  <div
+                    key={`tier-${tier.hours_before}`}
+                    className="flex items-center gap-4 rounded-lg border border-gray-200 bg-gray-0 p-4"
+                  >
+                    <div className="flex-1">
+                      <Text className="mb-1 text-xs font-medium text-gray-500">
+                        {t('cancellationPolicy.tiers.lessThan')}
+                      </Text>
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="number"
+                          min={1}
+                          max={168}
+                          color="primary"
+                          value={tier.hours_before}
+                          onChange={(e) =>
+                            updateCancellationTier(
+                              tier.hours_before,
+                              'hours_before',
+                              Number(e.target.value)
+                            )
+                          }
+                          className="w-20"
+                        />
+                        <Text className="text-sm text-gray-500">
+                          {t('cancellationPolicy.hours')}
                         </Text>
-                        <div className="flex items-center gap-2">
-                          <Input
-                            type="number"
-                            min={1}
-                            max={168}
-                            color="primary"
-                            value={tier.hours_before}
-                            onChange={(e) =>
-                              updateCancellationTier(
-                                tier.hours_before,
-                                'hours_before',
-                                Number(e.target.value)
-                              )
-                            }
-                            className="w-20"
-                          />
-                          <Text className="text-sm text-gray-500">
-                            {t('cancellationPolicy.hours')}
-                          </Text>
-                        </div>
                       </div>
-                      <div className="flex-1">
-                        <Text className="mb-1 text-xs font-medium text-gray-500">
-                          {t('cancellationPolicy.tiers.chargesFee')}
-                        </Text>
-                        <div className="flex items-center gap-2">
-                          <Input
-                            type="number"
-                            min={0}
-                            max={100}
-                            color="primary"
-                            value={tier.fee_percent}
-                            onChange={(e) =>
-                              updateCancellationTier(
-                                tier.hours_before,
-                                'fee_percent',
-                                Number(e.target.value)
-                              )
-                            }
-                            className="w-20"
-                          />
-                          <Text className="text-sm text-gray-500">%</Text>
-                        </div>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="text"
-                        size="sm"
-                        onClick={() => removeCancellationTier(tier.hours_before)}
-                        className="text-red-500 hover:text-red-700"
-                      >
-                        <PiTrashBold className="h-4 w-4" />
-                      </Button>
                     </div>
-                  ))}
+                    <div className="flex-1">
+                      <Text className="mb-1 text-xs font-medium text-gray-500">
+                        {t('cancellationPolicy.tiers.chargesFee')}
+                      </Text>
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="number"
+                          min={0}
+                          max={100}
+                          color="primary"
+                          value={tier.fee_percent}
+                          onChange={(e) =>
+                            updateCancellationTier(
+                              tier.hours_before,
+                              'fee_percent',
+                              Number(e.target.value)
+                            )
+                          }
+                          className="w-20"
+                        />
+                        <Text className="text-sm text-gray-500">%</Text>
+                      </div>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="text"
+                      size="sm"
+                      onClick={() => removeCancellationTier(tier.hours_before)}
+                      className="text-red-500 hover:text-red-700"
+                    >
+                      <PiTrashBold className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
               </div>
             )}
 
@@ -1634,16 +1673,21 @@ export default function FinancialSettingsView() {
                 </Text>
                 <ul className="mt-2 space-y-1 text-sm text-amber-700">
                   {sortedCancellationTiers.map((tier) => (
-                      <li key={`example-${tier.hours_before}`}>
-                        • {t('cancellationPolicy.tiers.exampleItem', {
-                          hours: tier.hours_before,
-                          fee: tier.fee_percent,
-                        })}
-                      </li>
-                    ))}
+                    <li key={`example-${tier.hours_before}`}>
+                      •{' '}
+                      {t('cancellationPolicy.tiers.exampleItem', {
+                        hours: tier.hours_before,
+                        fee: tier.fee_percent,
+                      })}
+                    </li>
+                  ))}
                   <li>
-                    • {t('cancellationPolicy.tiers.exampleFree', {
-                      hours: sortedCancellationTiers[sortedCancellationTiers.length - 1]?.hours_before ?? 0,
+                    •{' '}
+                    {t('cancellationPolicy.tiers.exampleFree', {
+                      hours:
+                        sortedCancellationTiers[
+                          sortedCancellationTiers.length - 1
+                        ]?.hours_before ?? 0,
                     })}
                   </li>
                 </ul>
@@ -1863,7 +1907,11 @@ export default function FinancialSettingsView() {
                     <motion.div
                       layoutId="activeFinancialTab"
                       className="absolute inset-0 rounded-lg bg-primary shadow-sm"
-                      transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
+                      transition={{
+                        type: 'spring',
+                        bounce: 0.2,
+                        duration: 0.5,
+                      }}
                     />
                   )}
                   <span className="relative z-10 flex items-center gap-2">

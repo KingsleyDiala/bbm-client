@@ -117,7 +117,7 @@ export default function TrainingHoursFormModalView(props: {
         }
       } else {
         showError(t('unknownErrorMessage'), {
-          title: tCommon('error')
+          title: tCommon('error'),
         });
       }
     }
@@ -220,12 +220,12 @@ export function TrainingHoursForm({
             error.response?.data?.msg ||
             error.message,
           {
-            title: tCommon('error')
+            title: tCommon('error'),
           }
         );
       } else {
         showError(t('fetchEntriesError'), {
-          title: tCommon('error')
+          title: tCommon('error'),
         });
       }
     }

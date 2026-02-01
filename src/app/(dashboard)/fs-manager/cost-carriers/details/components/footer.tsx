@@ -46,7 +46,7 @@ export default function Footer(props: {
   };
 
   return (
-    <div className="flex pt-3 items-center justify-end overflow-hidden border-t border-gray-200 text-sm">
+    <div className="flex items-center justify-end overflow-hidden border-t border-gray-200 pt-3 text-sm">
       <div className="flex items-center gap-3">
         <Button
           variant="outline"

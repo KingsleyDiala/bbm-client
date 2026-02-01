@@ -22,7 +22,10 @@ import { Loader } from '@/components/ui/loader';
 import { useContact, useDeleteContact } from '@/hooks/api/use-contacts';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
-import type { TContactEmail, TContactPhone } from '@/data/api/helper/fahrschule/contact';
+import type {
+  TContactEmail,
+  TContactPhone,
+} from '@/data/api/helper/fahrschule/contact';
 
 interface ContactDetailPanelProps {
   contactId: string;
@@ -83,8 +86,11 @@ export default function ContactDetailPanel({
   }
 
   const fullName = `${contact.first_name} ${contact.last_name}`;
-  const initials = `${contact.first_name.charAt(0)}${contact.last_name.charAt(0)}`.toUpperCase();
-  const hasAddress = contact.street || contact.city || contact.postal_code || contact.country;
+  const initials = `${contact.first_name.charAt(0)}${contact.last_name.charAt(
+    0
+  )}`.toUpperCase();
+  const hasAddress =
+    contact.street || contact.city || contact.postal_code || contact.country;
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-gray-0">
@@ -111,7 +117,7 @@ export default function ContactDetailPanel({
             name={fullName}
             initials={initials}
             size="xl"
-            className="!h-28 !w-28 ring-4 ring-gray-0 shadow-xl !text-2xl"
+            className="!h-28 !w-28 !text-2xl shadow-xl ring-4 ring-gray-0"
             color="primary"
           />
         </div>
@@ -300,10 +306,7 @@ function PhoneRow({ phone, t }: PhoneRowProps) {
     <div className="flex items-center gap-4 py-3">
       <PiPhone className="h-6 w-6 flex-shrink-0 text-gray-400" />
       <div className="flex items-center gap-2">
-        <a
-          href={`tel:${phone.phone}`}
-          className="text-sm text-gray-700"
-        >
+        <a href={`tel:${phone.phone}`} className="text-sm text-gray-700">
           {phone.phone}
         </a>
         <span className="text-xs text-gray-400">

@@ -68,7 +68,8 @@ export const useGlobalFetch = <T, R>({
   // Update Data
   const useUpdateData = (): UseMutationResult<R, unknown, UpdateInput<T>> =>
     useMutation({
-      mutationFn: ({ data, id }: UpdateInput<T>) => updateFunction({ data, id }),
+      mutationFn: ({ data, id }: UpdateInput<T>) =>
+        updateFunction({ data, id }),
       onSuccess: (data) => {
         toast.success(
           t('toast.success.updatedSuccessfully', { item: queryKey })

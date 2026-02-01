@@ -44,13 +44,22 @@ export const formatOpeningHours = (
   ] as const;
 
   return days.map(({ key, label }) => {
-    const isOpen = settings[`${key}_is_open` as keyof TCompanySettings] as boolean;
-    const openTime = settings[`${key}_open_time` as keyof TCompanySettings] as string | null;
-    const closeTime = settings[`${key}_close_time` as keyof TCompanySettings] as string | null;
+    const isOpen = settings[
+      `${key}_is_open` as keyof TCompanySettings
+    ] as boolean;
+    const openTime = settings[`${key}_open_time` as keyof TCompanySettings] as
+      | string
+      | null;
+    const closeTime = settings[
+      `${key}_close_time` as keyof TCompanySettings
+    ] as string | null;
 
     return {
       day: label,
-      hours: isOpen && openTime && closeTime ? `${openTime} bis ${closeTime} Uhr` : 'Geschlossen',
+      hours:
+        isOpen && openTime && closeTime
+          ? `${openTime} bis ${closeTime} Uhr`
+          : 'Geschlossen',
       isOpen: Boolean(isOpen),
     };
   });
@@ -59,7 +68,9 @@ export const formatOpeningHours = (
 /**
  * Helper to format company address
  */
-export const formatCompanyAddress = (settings: TCompanySettings | undefined) => {
+export const formatCompanyAddress = (
+  settings: TCompanySettings | undefined
+) => {
   if (!settings) {
     return {
       line1: '',

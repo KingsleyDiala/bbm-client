@@ -59,8 +59,12 @@ export default function LedgerTable({
       // Filter by search term
       if (searchTerm) {
         const searchTermLower = searchTerm.toLowerCase();
-        const matchDescription = item.description?.toLowerCase().includes(searchTermLower);
-        const matchEntryType = item.entry_type?.toLowerCase().includes(searchTermLower);
+        const matchDescription = item.description
+          ?.toLowerCase()
+          .includes(searchTermLower);
+        const matchEntryType = item.entry_type
+          ?.toLowerCase()
+          .includes(searchTermLower);
         if (!matchDescription && !matchEntryType) return false;
       }
 
@@ -87,11 +91,7 @@ export default function LedgerTable({
         t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      onHeaderCellClick,
-      sortConfig.key,
-      sortConfig.direction,
-    ]
+    [onHeaderCellClick, sortConfig.key, sortConfig.direction]
   );
 
   const { visibleColumns } = useColumn(columns);

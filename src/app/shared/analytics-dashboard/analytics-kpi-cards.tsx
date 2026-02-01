@@ -138,7 +138,9 @@ export default function AnalyticsKpiCards({
       key: 'students' as const,
       title: t('overview.kpis.activeStudents'),
       metric: kpis.active_students.toLocaleString('de-DE'),
-      subtitle: `${t('overview.kpis.newStudents')}: ${kpis.new_students_this_period}`,
+      subtitle: `${t('overview.kpis.newStudents')}: ${
+        kpis.new_students_this_period
+      }`,
       change: comparison?.students_change_percent,
       theme: cardThemes.students,
     },
@@ -147,7 +149,9 @@ export default function AnalyticsKpiCards({
       key: 'lessons' as const,
       title: t('overview.kpis.completedLessons'),
       metric: kpis.completed_lessons.toLocaleString('de-DE'),
-      subtitle: `${t('overview.kpis.completionRate')}: ${formatPercent(kpis.completion_rate)}`,
+      subtitle: `${t('overview.kpis.completionRate')}: ${formatPercent(
+        kpis.completion_rate
+      )}`,
       change: comparison?.lessons_change_percent,
       theme: cardThemes.lessons,
     },
@@ -156,7 +160,9 @@ export default function AnalyticsKpiCards({
       key: 'exams' as const,
       title: t('overview.kpis.examPassRate'),
       metric: formatPercent(kpis.exam_pass_rate),
-      subtitle: `${kpis.total_lessons} ${t('lessons.totals.total').toLowerCase()}`,
+      subtitle: `${kpis.total_lessons} ${t(
+        'lessons.totals.total'
+      ).toLowerCase()}`,
       change: undefined,
       theme: cardThemes.exams,
     },
@@ -165,7 +171,9 @@ export default function AnalyticsKpiCards({
       key: 'revenue' as const,
       title: t('overview.kpis.revenue'),
       metric: formatCurrency(kpis.revenue),
-      subtitle: `${t('overview.kpis.outstandingBalance')}: ${formatCurrency(kpis.outstanding_balance)}`,
+      subtitle: `${t('overview.kpis.outstandingBalance')}: ${formatCurrency(
+        kpis.outstanding_balance
+      )}`,
       change: comparison?.revenue_change_percent,
       theme: cardThemes.revenue,
     },
@@ -189,10 +197,7 @@ export default function AnalyticsKpiCards({
               chart={
                 <div className="ms-auto h-12 w-full 4xl:h-9">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart
-                      data={data}
-                      margin={{ left: -30 }}
-                    >
+                    <AreaChart data={data} margin={{ left: -30 }}>
                       <defs>
                         <linearGradient
                           id={`gradient-${card.key}`}

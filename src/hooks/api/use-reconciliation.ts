@@ -109,7 +109,10 @@ export const useUpdateDiscrepancy = () => {
       });
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || error.message || t('errors.updateDiscrepancyFailed');
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        t('errors.updateDiscrepancyFailed');
       showError(message, { title: tCommon('error') });
     },
   });
@@ -143,7 +146,8 @@ export const useBulkUpdateDiscrepancies = () => {
     },
     onSuccess: (response) => {
       toast.success(
-        response.message || t('success.bulkUpdateSuccess', { count: response.updated })
+        response.message ||
+          t('success.bulkUpdateSuccess', { count: response.updated })
       );
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.RECONCILIATION_DISCREPANCIES],
@@ -156,7 +160,10 @@ export const useBulkUpdateDiscrepancies = () => {
       });
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || error.message || t('errors.bulkUpdateFailed');
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        t('errors.bulkUpdateFailed');
       showError(message, { title: tCommon('error') });
     },
   });
@@ -222,7 +229,8 @@ export const useTriggerReconciliation = () => {
       // Poll every 2 seconds
       pollingRef.current = setInterval(async () => {
         try {
-          const progressResponse = await reconciliationApi.getRunProgress(runId);
+          const progressResponse =
+            await reconciliationApi.getRunProgress(runId);
           const data = progressResponse.data;
 
           setProgress({
@@ -264,7 +272,9 @@ export const useTriggerReconciliation = () => {
                 })
               );
             } else {
-              showError(t('errors.reconciliationFailed'), { title: tCommon('error') });
+              showError(t('errors.reconciliationFailed'), {
+                title: tCommon('error'),
+              });
             }
           }
         } catch (error) {
@@ -274,7 +284,10 @@ export const useTriggerReconciliation = () => {
       }, 2000);
     },
     onError: (error: any) => {
-      const message = error.response?.data?.message || error.message || t('errors.triggerReconciliationFailed');
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        t('errors.triggerReconciliationFailed');
       showError(message, { title: tCommon('error') });
     },
   });

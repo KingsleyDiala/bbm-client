@@ -65,7 +65,15 @@ const tabContentVariants = {
 };
 
 // Valid tab IDs for type safety
-const VALID_TABS = ['basic', 'openingHours', 'address', 'legal', 'social', 'branding', 'payments'] as const;
+const VALID_TABS = [
+  'basic',
+  'openingHours',
+  'address',
+  'legal',
+  'social',
+  'branding',
+  'payments',
+] as const;
 type TabId = (typeof VALID_TABS)[number];
 
 interface CompanySettingsViewProps {
@@ -73,7 +81,9 @@ interface CompanySettingsViewProps {
   initialTab?: string;
 }
 
-export default function CompanySettingsView({ initialTab = 'basic' }: CompanySettingsViewProps) {
+export default function CompanySettingsView({
+  initialTab = 'basic',
+}: CompanySettingsViewProps) {
   const t = useTranslations('companySettings');
   const tForms = useTranslations('forms');
   const queryClient = useQueryClient();
@@ -117,7 +127,8 @@ export default function CompanySettingsView({ initialTab = 'basic' }: CompanySet
 
   // Time options for opening hours (30-minute intervals)
   const timeOptions = useMemo(
-    () => getSelectOptions(generateTimes(30, '00:00', '24:00'), 'value', 'value'),
+    () =>
+      getSelectOptions(generateTimes(30, '00:00', '24:00'), 'value', 'value'),
     []
   );
 
@@ -178,7 +189,9 @@ export default function CompanySettingsView({ initialTab = 'basic' }: CompanySet
     },
     onError: (err: any) => {
       showError(
-        err.response?.data?.message || err.message || t('messages.logoUploadError'),
+        err.response?.data?.message ||
+          err.message ||
+          t('messages.logoUploadError'),
         { title: t('error') }
       );
     },
@@ -197,7 +210,9 @@ export default function CompanySettingsView({ initialTab = 'basic' }: CompanySet
     },
     onError: (err: any) => {
       showError(
-        err.response?.data?.message || err.message || t('messages.logoDeleteError'),
+        err.response?.data?.message ||
+          err.message ||
+          t('messages.logoDeleteError'),
         { title: t('error') }
       );
     },
@@ -354,7 +369,9 @@ export default function CompanySettingsView({ initialTab = 'basic' }: CompanySet
         }
       } else {
         const newValue = normalize(data[field]);
-        const oldValue = normalize(settings[field as keyof typeof settings] as string | number | null);
+        const oldValue = normalize(
+          settings[field as keyof typeof settings] as string | number | null
+        );
         if (newValue !== oldValue) {
           // For string fields, send null for empty values
           (changedFields as Record<string, unknown>)[field] = newValue;
@@ -369,7 +386,6 @@ export default function CompanySettingsView({ initialTab = 'basic' }: CompanySet
 
     updateMutation.mutate(changedFields);
   };
-
 
   // Dropzone for logo upload
   const onLogoDrop = useCallback(
@@ -516,9 +532,12 @@ export default function CompanySettingsView({ initialTab = 'basic' }: CompanySet
       </Text>
       <div className="flex flex-col gap-4">
         {daysOfWeek.map((day) => {
-          const isOpenField = `${day.key}_is_open` as keyof CompanySettingsFormData;
-          const openTimeField = `${day.key}_open_time` as keyof CompanySettingsFormData;
-          const closeTimeField = `${day.key}_close_time` as keyof CompanySettingsFormData;
+          const isOpenField =
+            `${day.key}_is_open` as keyof CompanySettingsFormData;
+          const openTimeField =
+            `${day.key}_open_time` as keyof CompanySettingsFormData;
+          const closeTimeField =
+            `${day.key}_close_time` as keyof CompanySettingsFormData;
           const isOpen = watch(isOpenField);
 
           return (
@@ -558,7 +577,9 @@ export default function CompanySettingsView({ initialTab = 'basic' }: CompanySet
                             onChange={onChange}
                             value={value as string}
                             selectedKeys={value as string}
-                            aria-label={`${day.label} ${t('openingHours.from')}`}
+                            aria-label={`${day.label} ${t(
+                              'openingHours.from'
+                            )}`}
                             options={timeOptions}
                             returnType="string"
                           />
@@ -741,9 +762,7 @@ export default function CompanySettingsView({ initialTab = 'basic' }: CompanySet
       <Title as="h4" className="mb-4 mt-8 text-base font-semibold">
         {t('legalUrls.title')}
       </Title>
-      <p className="mb-4 text-sm text-gray-500">
-        {t('legalUrls.description')}
-      </p>
+      <p className="mb-4 text-sm text-gray-500">{t('legalUrls.description')}</p>
       <div className="grid gap-6 md:grid-cols-1">
         <Controller
           name="privacy_policy_url"
@@ -946,7 +965,8 @@ export default function CompanySettingsView({ initialTab = 'basic' }: CompanySet
               isDragActive
                 ? 'border-primary bg-primary/5'
                 : 'border-gray-300 bg-gray-50 hover:border-primary hover:bg-gray-100',
-              (uploadLogoMutation.isPending || !canUpdate) && 'cursor-not-allowed opacity-60'
+              (uploadLogoMutation.isPending || !canUpdate) &&
+                'cursor-not-allowed opacity-60'
             )}
           >
             <input {...getInputProps()} />
@@ -1105,7 +1125,11 @@ export default function CompanySettingsView({ initialTab = 'basic' }: CompanySet
                     <motion.div
                       layoutId="activeTab"
                       className="absolute inset-0 rounded-lg bg-primary shadow-md"
-                      transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
+                      transition={{
+                        type: 'spring',
+                        bounce: 0.2,
+                        duration: 0.5,
+                      }}
                     />
                   )}
                   <span className="relative z-10 flex items-center gap-2">
@@ -1118,7 +1142,7 @@ export default function CompanySettingsView({ initialTab = 'basic' }: CompanySet
           </div>
 
           {/* Tab Content - Below */}
-          <div className="min-w-0 w-full">
+          <div className="w-full min-w-0">
             <AnimatePresence mode="wait">
               <motion.div
                 key={selectedTab}
@@ -1142,14 +1166,21 @@ export default function CompanySettingsView({ initialTab = 'basic' }: CompanySet
               type="button"
               variant="outline"
               onClick={handleResetForm}
-              disabled={!isDirty || updateMutation.isPending || isSubmitting || !canUpdate}
+              disabled={
+                !isDirty ||
+                updateMutation.isPending ||
+                isSubmitting ||
+                !canUpdate
+              }
             >
               {tForms('buttons.reset')}
             </Button>
             <Button
               type="submit"
               isLoading={updateMutation.isPending || isSubmitting}
-              disabled={!isDirty || Object.keys(errors).length > 0 || !canUpdate}
+              disabled={
+                !isDirty || Object.keys(errors).length > 0 || !canUpdate
+              }
               color="primary"
             >
               {tForms('buttons.save')}

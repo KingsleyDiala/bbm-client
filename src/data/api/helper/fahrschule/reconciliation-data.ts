@@ -28,7 +28,9 @@ export const reconciliationApiHelper = {
    * Includes discrepancy stats and last run info
    */
   getDashboard: async (): Promise<DashboardResponse> => {
-    const response = await accountApi.get('/fahrschule/reconciliation/dashboard');
+    const response = await accountApi.get(
+      '/fahrschule/reconciliation/dashboard'
+    );
     return response.data;
   },
 

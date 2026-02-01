@@ -57,7 +57,10 @@ function getTypeBadge(type: CostEstimateType, t: (key: string) => string) {
 // STATUS BADGE
 // ============================================================================
 
-function getStatusBadge(status: CostEstimateStatus, t: (key: string) => string) {
+function getStatusBadge(
+  status: CostEstimateStatus,
+  t: (key: string) => string
+) {
   const colorMap: Record<string, { badge: string; text: string }> = {
     DRAFT: { badge: 'bg-gray-400', text: 'text-gray-600' },
     SENT: { badge: 'bg-green-500', text: 'text-green-700' },

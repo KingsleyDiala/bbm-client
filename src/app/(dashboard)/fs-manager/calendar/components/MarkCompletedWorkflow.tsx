@@ -48,7 +48,11 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
   }, [events, appointment, appointment.id]);
 
   const mutation = useMutation({
-    mutationFn: (data: { signature: File; instructor_notes: string; mileage: string }) =>
+    mutationFn: (data: {
+      signature: File;
+      instructor_notes: string;
+      mileage: string;
+    }) =>
       trainingAppointmentsApi.updateDriveAppointment(
         currentAppointment.id as string,
         {
@@ -87,14 +91,17 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
               ? t('appointments.invalidInput' as any)
               : t('appointments.actionNotPossible' as any),
           description:
-            error?.response?.data?.message || t('appointments.errorOccurred' as any),
+            error?.response?.data?.message ||
+            t('appointments.errorOccurred' as any),
           cancelButton: {
             label: t('dialogs.buttons.close'),
             onClick: onClose,
           },
         });
       } else {
-        showError(t('appointments.completeError' as any), { title: t('error') });
+        showError(t('appointments.completeError' as any), {
+          title: t('error'),
+        });
       }
     },
   });
@@ -118,7 +125,9 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
           onNext={(sig) => {
             // Validate signature is not empty
             if (!sig || sig === '') {
-              showError(t('appointments.signatureRequired' as any), { title: t('error') });
+              showError(t('appointments.signatureRequired' as any), {
+                title: t('error'),
+              });
               return;
             }
 
@@ -138,13 +147,17 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
 
               // Verify the file was created properly
               if (!signatureFile || signatureFile.size === 0) {
-                showError(t('appointments.signatureFileError' as any), { title: t('error') });
+                showError(t('appointments.signatureFileError' as any), {
+                  title: t('error'),
+                });
                 return;
               }
 
               mutation.mutate({ signature: signatureFile, ...state.info });
             } catch (error) {
-              showError(t('appointments.signatureProcessError' as any), { title: t('error') });
+              showError(t('appointments.signatureProcessError' as any), {
+                title: t('error'),
+              });
               console.error('Signature file creation error:', error);
             }
           }}

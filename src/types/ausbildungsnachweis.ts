@@ -21,10 +21,11 @@ export type TGenerateAusbildungsnachweisParams = {
 /**
  * Parameters for sending ausbildungsnachweis via email
  */
-export type TSendAusbildungsnachweisParams = TGenerateAusbildungsnachweisParams & {
-  recipientEmail: string;
-  recipientName?: string;
-};
+export type TSendAusbildungsnachweisParams =
+  TGenerateAusbildungsnachweisParams & {
+    recipientEmail: string;
+    recipientName?: string;
+  };
 
 /**
  * Response for getting available license classes
@@ -41,7 +42,7 @@ export type TProgressItem = {
   required?: number;
   completed: number;
   remaining?: number;
-  status: "completed" | "in-progress" | "not-started";
+  status: 'completed' | 'in-progress' | 'not-started';
   status_text: string;
 };
 

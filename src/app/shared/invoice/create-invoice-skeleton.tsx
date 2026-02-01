@@ -7,9 +7,13 @@ const SkeletonPulse = ({ className }: { className?: string }) => (
   <div className={cn('animate-pulse rounded bg-gray-200', className)} />
 );
 
-const SkeletonText = ({ width = 'w-full', className }: { width?: string; className?: string }) => (
-  <SkeletonPulse className={cn('h-4', width, className)} />
-);
+const SkeletonText = ({
+  width = 'w-full',
+  className,
+}: {
+  width?: string;
+  className?: string;
+}) => <SkeletonPulse className={cn('h-4', width, className)} />;
 
 const SkeletonLabel = ({ width = 'w-24' }: { width?: string }) => (
   <SkeletonPulse className={cn('mb-2 h-4', width)} />
@@ -25,7 +29,9 @@ const SkeletonInput = () => (
 const SkeletonTextarea = ({ rows = 3 }: { rows?: number }) => (
   <div>
     <SkeletonLabel />
-    <SkeletonPulse className={cn('w-full rounded-md', rows === 3 ? 'h-20' : 'h-24')} />
+    <SkeletonPulse
+      className={cn('w-full rounded-md', rows === 3 ? 'h-20' : 'h-24')}
+    />
   </div>
 );
 
@@ -159,7 +165,9 @@ interface CreateInvoiceSkeletonProps {
   showPreview?: boolean;
 }
 
-export default function CreateInvoiceSkeleton({ showPreview = false }: CreateInvoiceSkeletonProps) {
+export default function CreateInvoiceSkeleton({
+  showPreview = false,
+}: CreateInvoiceSkeletonProps) {
   return (
     <div
       className={cn(

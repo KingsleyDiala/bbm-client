@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { useTranslations } from "next-intl";
-import { useRetentionConfigs } from "@/hooks/api/use-retention";
-import { TRetentionConfig } from "@/data/api/helper/retention";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { PiPencilSimple, PiCheck, PiX, PiPackage } from "react-icons/pi";
-import { useStackedModal } from "@/app/shared/modal-views/modal-stack/use-modal-stack";
-import EditConfigModal from "./edit-config-modal";
-import { format } from "date-fns";
-import { de } from "date-fns/locale";
+import { useTranslations } from 'next-intl';
+import { useRetentionConfigs } from '@/hooks/api/use-retention';
+import { TRetentionConfig } from '@/data/api/helper/retention';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { PiPencilSimple, PiCheck, PiX, PiPackage } from 'react-icons/pi';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import EditConfigModal from './edit-config-modal';
+import { format } from 'date-fns';
+import { de } from 'date-fns/locale';
 
 function ConfigTableSkeleton() {
   return (
@@ -37,48 +37,40 @@ function ConfigTableSkeleton() {
 
 function BooleanBadge({ value }: { value: boolean }) {
   return value ? (
-    <Badge
-      variant="flat"
-      color="success"
-      className="flex items-center gap-1"
-    >
+    <Badge variant="flat" color="success" className="flex items-center gap-1">
       <PiCheck className="h-3 w-3" />
     </Badge>
   ) : (
-    <Badge
-      variant="flat"
-      color="secondary"
-      className="flex items-center gap-1"
-    >
+    <Badge variant="flat" color="secondary" className="flex items-center gap-1">
       <PiX className="h-3 w-3" />
     </Badge>
   );
 }
 
 function CategoryBadge({ category }: { category: string }) {
-  const t = useTranslations("retention");
+  const t = useTranslations('retention');
 
-  const colorMap: Record<string, "primary" | "success" | "warning" | "info"> = {
-    user: "primary",
-    financial: "success",
-    operational: "warning",
-    audit: "info",
+  const colorMap: Record<string, 'primary' | 'success' | 'warning' | 'info'> = {
+    user: 'primary',
+    financial: 'success',
+    operational: 'warning',
+    audit: 'info',
   };
 
   return (
-    <Badge variant="flat" color={colorMap[category] || "secondary"}>
+    <Badge variant="flat" color={colorMap[category] || 'secondary'}>
       {t(`categories.${category}`)}
     </Badge>
   );
 }
 
 export default function ConfigsTab() {
-  const t = useTranslations("retention");
+  const t = useTranslations('retention');
   const { data: configs, isLoading, error } = useRetentionConfigs(true);
   const { openModal } = useStackedModal();
 
   const handleEditConfig = (config: TRetentionConfig) => {
-    openModal(<EditConfigModal config={config} />, { size: "lg" });
+    openModal(<EditConfigModal config={config} />, { size: 'lg' });
   };
 
   if (isLoading) {
@@ -88,7 +80,7 @@ export default function ConfigsTab() {
   if (error) {
     return (
       <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-center text-red-600">
-        {t("errors.fetchConfigsFailed")}
+        {t('errors.fetchConfigsFailed')}
       </div>
     );
   }
@@ -97,7 +89,7 @@ export default function ConfigsTab() {
     return (
       <div className="flex flex-col items-center justify-center rounded-lg border border-gray-200 p-12 text-center">
         <PiPackage className="mb-4 h-12 w-12 text-gray-300" />
-        <p className="text-gray-500">{t("empty.configs")}</p>
+        <p className="text-gray-500">{t('empty.configs')}</p>
       </div>
     );
   }
@@ -128,28 +120,28 @@ export default function ConfigsTab() {
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-                    {t("configTable.entity")}
+                    {t('configTable.entity')}
                   </th>
                   <th className="px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-gray-500">
-                    {t("configTable.softDeleteDays")}
+                    {t('configTable.softDeleteDays')}
                   </th>
                   <th className="px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-gray-500">
-                    {t("configTable.minRetentionDays")}
+                    {t('configTable.minRetentionDays')}
                   </th>
                   <th className="px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-gray-500">
-                    {t("configTable.allowHardDelete")}
+                    {t('configTable.allowHardDelete')}
                   </th>
                   <th className="px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-gray-500">
-                    {t("configTable.requiresAnonymization")}
+                    {t('configTable.requiresAnonymization')}
                   </th>
                   <th className="px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-gray-500">
-                    {t("configTable.pendingCount")}
+                    {t('configTable.pendingCount')}
                   </th>
                   <th className="px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-gray-500">
-                    {t("configTable.lastCleanup")}
+                    {t('configTable.lastCleanup')}
                   </th>
                   <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">
-                    {t("configTable.actions")}
+                    {t('configTable.actions')}
                   </th>
                 </tr>
               </thead>
@@ -162,7 +154,8 @@ export default function ConfigsTab() {
                     <td className="whitespace-nowrap px-4 py-4">
                       <div>
                         <div className="font-medium text-gray-900">
-                          {t(`entities.${config.entity_name}`) || config.display_name}
+                          {t(`entities.${config.entity_name}`) ||
+                            config.display_name}
                         </div>
                         <div className="text-sm text-gray-500">
                           {config.entity_name}
@@ -174,12 +167,12 @@ export default function ConfigsTab() {
                         {config.soft_delete_days}
                       </span>
                       <span className="ml-1 text-sm text-gray-500">
-                        {config.soft_delete_days === 1 ? "Tag" : "Tage"}
+                        {config.soft_delete_days === 1 ? 'Tag' : 'Tage'}
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-4 py-4 text-center">
                       {config.min_retention_days > 0 ? (
-                        <span className="text-amber-600 font-medium">
+                        <span className="font-medium text-amber-600">
                           {config.min_retention_days}
                         </span>
                       ) : (
@@ -208,12 +201,16 @@ export default function ConfigsTab() {
                     </td>
                     <td className="whitespace-nowrap px-4 py-4 text-center text-sm text-gray-500">
                       {config.last_cleanup_date ? (
-                        format(new Date(config.last_cleanup_date), "dd.MM.yyyy", {
-                          locale: de,
-                        })
+                        format(
+                          new Date(config.last_cleanup_date),
+                          'dd.MM.yyyy',
+                          {
+                            locale: de,
+                          }
+                        )
                       ) : (
                         <span className="text-gray-400">
-                          {t("configTable.never")}
+                          {t('configTable.never')}
                         </span>
                       )}
                     </td>

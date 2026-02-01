@@ -240,8 +240,7 @@ export default function CreateBankAccountModal({
     } catch (error) {
       let errorMessage: string;
       if (error instanceof AxiosError) {
-        errorMessage =
-          error.response?.data?.message || t('bankAccounts.error');
+        errorMessage = error.response?.data?.message || t('bankAccounts.error');
       } else if (error instanceof Error) {
         errorMessage = error.message;
       } else {
@@ -261,7 +260,9 @@ export default function CreateBankAccountModal({
       <div className="mb-6 flex items-start justify-between">
         <div>
           <Title as="h3" className="text-lg font-semibold">
-            {isEditMode ? t('bankAccounts.editAccount') : t('bankAccounts.addAccount')}
+            {isEditMode
+              ? t('bankAccounts.editAccount')
+              : t('bankAccounts.addAccount')}
           </Title>
           <Text className="mt-1 text-sm text-gray-500">
             {isEditMode

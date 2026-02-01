@@ -102,13 +102,16 @@ export default function Sidebar({ className }: { className?: string }) {
                             // Check if there's a more specific match in the dropdown
                             // This prevents parent paths (like /invoice) from staying highlighted
                             // when on child pages (like /invoice/customers)
-                            const hasMoreSpecificMatch = item?.dropdownItems?.some(
-                              (other) =>
-                                other.href !== dropdownItem?.href &&
-                                other.href.startsWith(dropdownItem?.href + '/') &&
-                                (pathname === other.href ||
-                                  pathname.startsWith(other.href + '/'))
-                            );
+                            const hasMoreSpecificMatch =
+                              item?.dropdownItems?.some(
+                                (other) =>
+                                  other.href !== dropdownItem?.href &&
+                                  other.href.startsWith(
+                                    dropdownItem?.href + '/'
+                                  ) &&
+                                  (pathname === other.href ||
+                                    pathname.startsWith(other.href + '/'))
+                              );
 
                             // If there's a more specific match, only use exact matching
                             const isChildActive = hasMoreSpecificMatch

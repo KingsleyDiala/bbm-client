@@ -100,9 +100,7 @@ export default function ProfileSettingsView() {
       toast.success(<Text as="b">{t('updateSuccess')}</Text>);
     } catch (error: any) {
       showError(
-        error?.response?.data?.message ||
-        error.message ||
-        t('errors.saveData'),
+        error?.response?.data?.message || error.message || t('errors.saveData'),
         { title: t('error') }
       );
     }

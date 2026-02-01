@@ -50,7 +50,9 @@ export default function BranchesView() {
   // Handle error
   useEffect(() => {
     if (branches.isError) {
-      showError(formsT('branch.errors.loadingBranches'), { title: formsT('error') });
+      showError(formsT('branch.errors.loadingBranches'), {
+        title: formsT('error'),
+      });
     }
   }, [branches.isError, formsT, showError]);
 

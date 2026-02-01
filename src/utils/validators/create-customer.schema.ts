@@ -12,9 +12,7 @@ export const createCustomerSchema = (
   z.object({
     // Required fields
     customer_type: CustomerTypeEnum.default('INDIVIDUAL'),
-    display_name: z
-      .string()
-      .min(1, { message: t('validation.required') }),
+    display_name: z.string().min(1, { message: t('validation.required') }),
 
     // Personal/Company info
     company_name: z.string().optional(),

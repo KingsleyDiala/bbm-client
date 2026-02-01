@@ -222,7 +222,11 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
     const { preview_data, content_type } = previewResponse.data;
 
     // Additional guard: ensure preview_data is a non-empty string
-    if (!preview_data || typeof preview_data !== 'string' || preview_data.trim() === '') {
+    if (
+      !preview_data ||
+      typeof preview_data !== 'string' ||
+      preview_data.trim() === ''
+    ) {
       return (
         <div className="flex h-full min-h-[500px] flex-col items-center justify-center space-y-4 p-4">
           <IoDocumentTextOutline className="h-12 w-12 text-gray-400 sm:h-16 sm:w-16" />
@@ -279,7 +283,7 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
           <div className="flex items-center space-x-3">
             <IoDocumentTextOutline className="h-6 w-6 text-primary sm:h-8 sm:w-8" />
             <div className="min-w-0 flex-1">
-              <Text className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+              <Text className="text-xs font-medium uppercase tracking-wide text-gray-500">
                 {t('documentPreview.title')}
               </Text>
               <Text className="truncate text-lg font-semibold sm:text-xl">

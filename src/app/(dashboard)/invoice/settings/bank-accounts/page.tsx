@@ -14,12 +14,7 @@ import {
   useSetDefaultBankAccountPreset,
 } from '@/hooks/api/use-bank-account-presets';
 import { BankAccountPreset } from '@/data/api/helper/standalone/bank-account-preset-data';
-import {
-  PiPlusBold,
-  PiStarBold,
-  PiStarFill,
-  PiBankBold,
-} from 'react-icons/pi';
+import { PiPlusBold, PiStarBold, PiStarFill, PiBankBold } from 'react-icons/pi';
 import { LuPencil } from 'react-icons/lu';
 import DeleteIcon from '@/components/icons/delete';
 import { Tooltip } from '@/components/ui/tooltip';

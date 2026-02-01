@@ -4,7 +4,10 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { StandaloneInvoiceWithRelations } from '@/data/api/helper/standalone/invoice-data';
 import { Customer } from '@/data/api/helper/standalone/customer-data';
-import { senderPresetApiHelper, SenderOption } from '@/data/api/helper/standalone/sender-preset-data';
+import {
+  senderPresetApiHelper,
+  SenderOption,
+} from '@/data/api/helper/standalone/sender-preset-data';
 import { useBankAccountOptions } from '@/hooks/api/use-bank-account-presets';
 import { QUERY_KEYS } from '@/config/query-config';
 import InvoiceLivePreview from './invoice-live-preview';
@@ -25,7 +28,9 @@ export default function InvoiceDetailView({
   const { data: senderOptionsData } = useQuery({
     queryKey: [QUERY_KEYS.STANDALONE_SENDER_OPTIONS, businessId],
     queryFn: async () => {
-      const response = await senderPresetApiHelper.getOptions({ business_id: businessId });
+      const response = await senderPresetApiHelper.getOptions({
+        business_id: businessId,
+      });
       return response.data.data;
     },
     enabled: !!businessId,
@@ -35,14 +40,19 @@ export default function InvoiceDetailView({
   // Find the sender preset to get the logo URL
   const senderPreset: SenderOption | null = useMemo(() => {
     if (!senderOptionsData || !invoice.sender_preset_id) return null;
-    return senderOptionsData.find((opt) => opt.id === invoice.sender_preset_id) || null;
+    return (
+      senderOptionsData.find((opt) => opt.id === invoice.sender_preset_id) ||
+      null
+    );
   }, [senderOptionsData, invoice.sender_preset_id]);
 
   // Get logo URL from sender preset or default company option
   const logoUrl = useMemo(() => {
     if (senderPreset?.logo_url) return senderPreset.logo_url;
     // Fall back to company logo if available
-    const companyOption = senderOptionsData?.find((opt) => opt.type === 'company');
+    const companyOption = senderOptionsData?.find(
+      (opt) => opt.type === 'company'
+    );
     return companyOption?.logo_url || undefined;
   }, [senderPreset, senderOptionsData]);
 
@@ -52,8 +62,13 @@ export default function InvoiceDetailView({
   // Find the bank account used for this invoice
   const bankAccount = useMemo(() => {
     const invoiceAny = invoice as any;
-    if (!invoiceAny.bank_account_preset_id || bankAccountOptions.length === 0) return null;
-    return bankAccountOptions.find((opt) => opt.id === invoiceAny.bank_account_preset_id) || null;
+    if (!invoiceAny.bank_account_preset_id || bankAccountOptions.length === 0)
+      return null;
+    return (
+      bankAccountOptions.find(
+        (opt) => opt.id === invoiceAny.bank_account_preset_id
+      ) || null
+    );
   }, [(invoice as any).bank_account_preset_id, bankAccountOptions]);
 
   // Transform invoice line items to the format expected by InvoiceLivePreview
@@ -74,7 +89,11 @@ export default function InvoiceDetailView({
   // Some old data may have been double-divided (0.0019), so we normalize to percentage
   const primaryTaxRate = useMemo(() => {
     const lineItems = invoice.line_items || [];
-    if (lineItems.length > 0 && lineItems[0].tax_rate !== null && lineItems[0].tax_rate !== undefined) {
+    if (
+      lineItems.length > 0 &&
+      lineItems[0].tax_rate !== null &&
+      lineItems[0].tax_rate !== undefined
+    ) {
       let rate = lineItems[0].tax_rate;
       // Convert from decimal to percentage - handle both 0.19 and 0.0019 cases
       // Keep multiplying by 100 until we get a reasonable percentage (>= 1)

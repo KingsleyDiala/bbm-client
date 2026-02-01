@@ -32,10 +32,26 @@ interface StudentAnalyticsSectionProps {
   params: AnalyticsQueryParams;
 }
 
-const COLORS = ['#3872FA', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
-const COLOR_CLASSES = ['bg-[#3872FA]', 'bg-[#10B981]', 'bg-[#F59E0B]', 'bg-[#EF4444]', 'bg-[#8B5CF6]', 'bg-[#EC4899]'];
+const COLORS = [
+  '#3872FA',
+  '#10B981',
+  '#F59E0B',
+  '#EF4444',
+  '#8B5CF6',
+  '#EC4899',
+];
+const COLOR_CLASSES = [
+  'bg-[#3872FA]',
+  'bg-[#10B981]',
+  'bg-[#F59E0B]',
+  'bg-[#EF4444]',
+  'bg-[#8B5CF6]',
+  'bg-[#EC4899]',
+];
 
-export default function StudentAnalyticsSection({ params }: StudentAnalyticsSectionProps) {
+export default function StudentAnalyticsSection({
+  params,
+}: StudentAnalyticsSectionProps) {
   const t = useTranslations('analytics');
   const { data, isLoading, error } = useStudentAnalytics(params);
 
@@ -58,10 +74,11 @@ export default function StudentAnalyticsSection({ params }: StudentAnalyticsSect
   }
 
   // Prepare chart data for the mini bar chart
-  const miniChartData = data.enrollment_trend?.slice(-7).map((item) => ({
-    name: item.month,
-    value: item.count,
-  })) || [];
+  const miniChartData =
+    data.enrollment_trend?.slice(-7).map((item) => ({
+      name: item.month,
+      value: item.count,
+    })) || [];
 
   return (
     <div className="@container">
@@ -92,7 +109,7 @@ export default function StudentAnalyticsSection({ params }: StudentAnalyticsSect
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -119,12 +136,16 @@ export default function StudentAnalyticsSection({ params }: StudentAnalyticsSect
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
             title={t('students.byStatus.active')}
-            metric={data.by_status?.find(s => s.status === 'Aktiv')?.count?.toLocaleString('de-DE') || '0'}
+            metric={
+              data.by_status
+                ?.find((s) => s.status === 'Aktiv')
+                ?.count?.toLocaleString('de-DE') || '0'
+            }
             rounded="lg"
             metricClassName="text-2xl mt-1"
             info={
@@ -146,7 +167,7 @@ export default function StudentAnalyticsSection({ params }: StudentAnalyticsSect
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -173,7 +194,7 @@ export default function StudentAnalyticsSection({ params }: StudentAnalyticsSect
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
         </div>
 
@@ -185,13 +206,21 @@ export default function StudentAnalyticsSection({ params }: StudentAnalyticsSect
             description={
               <>
                 {data.by_status?.map((status, index) => (
-                  <span key={status.status} className="inline-flex items-center">
+                  <span
+                    key={status.status}
+                    className="inline-flex items-center"
+                  >
                     <Badge
                       renderAsDot
-                      className={cn('me-0.5', COLOR_CLASSES[index % COLOR_CLASSES.length])}
-                    />
-                    {' '}{status.status}
-                    {index < (data.by_status?.length || 0) - 1 && <span className="mx-2">|</span>}
+                      className={cn(
+                        'me-0.5',
+                        COLOR_CLASSES[index % COLOR_CLASSES.length]
+                      )}
+                    />{' '}
+                    {status.status}
+                    {index < (data.by_status?.length || 0) - 1 && (
+                      <span className="mx-2">|</span>
+                    )}
                   </span>
                 ))}
               </>
@@ -267,8 +296,10 @@ export default function StudentAnalyticsSection({ params }: StudentAnalyticsSect
           title={t('students.enrollmentTrend.title')}
           description={
             <>
-              <Badge renderAsDot className="me-0.5 bg-[#3872FA]" /> {t('students.totals.new')}
-              <Badge renderAsDot className="me-0.5 ms-4 bg-[#10B981]" /> {t('students.enrollmentTrend.trend')}
+              <Badge renderAsDot className="me-0.5 bg-[#3872FA]" />{' '}
+              {t('students.totals.new')}
+              <Badge renderAsDot className="me-0.5 ms-4 bg-[#10B981]" />{' '}
+              {t('students.enrollmentTrend.trend')}
             </>
           }
           descriptionClassName="text-gray-500 mt-1.5 mb-3"
@@ -282,8 +313,18 @@ export default function StudentAnalyticsSection({ params }: StudentAnalyticsSect
                 className="[&_.recharts-cartesian-axis-tick-value]:fill-gray-500 [&_.recharts-cartesian-axis.yAxis]:-translate-y-3"
               >
                 <defs>
-                  <linearGradient id="enrollmentGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3872FA" className="[stop-opacity:0.15]" />
+                  <linearGradient
+                    id="enrollmentGradient"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="5%"
+                      stopColor="#3872FA"
+                      className="[stop-opacity:0.15]"
+                    />
                     <stop offset="95%" stopColor="#3872FA" stopOpacity={0} />
                   </linearGradient>
                 </defs>
@@ -331,7 +372,13 @@ export default function StudentAnalyticsSection({ params }: StudentAnalyticsSect
                 className="[&_.recharts-cartesian-axis-tick-value]:fill-gray-500"
               >
                 <defs>
-                  <linearGradient id="completionGradient" x1="0" y1="0" x2="1" y2="0">
+                  <linearGradient
+                    id="completionGradient"
+                    x1="0"
+                    y1="0"
+                    x2="1"
+                    y2="0"
+                  >
                     <stop offset="5%" stopColor="#10B981" stopOpacity={0.8} />
                     <stop offset="95%" stopColor="#10B981" stopOpacity={0.4} />
                   </linearGradient>
@@ -362,7 +409,12 @@ export default function StudentAnalyticsSection({ params }: StudentAnalyticsSect
 
 function LoadingSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn('rounded-lg border border-gray-200 bg-gray-0 p-4', className)}>
+    <div
+      className={cn(
+        'rounded-lg border border-gray-200 bg-gray-0 p-4',
+        className
+      )}
+    >
       <Skeleton className="mb-4 h-5 w-32" />
       <Skeleton className="h-[200px] w-full" />
     </div>

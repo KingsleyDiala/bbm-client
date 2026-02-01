@@ -70,7 +70,7 @@ export default function PriceListFormModalView({
       }
     } catch (error: any) {
       showError(error?.message, {
-        title: tCommon('error')
+        title: tCommon('error'),
       });
     }
   };

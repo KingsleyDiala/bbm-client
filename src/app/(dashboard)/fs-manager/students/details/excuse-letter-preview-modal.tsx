@@ -101,13 +101,17 @@ const ExcuseLetterPreviewModal = ({
 
   const handleSendEmail = () => {
     if (!recipientEmail) {
-      showError(tCommon('excuseLetter.emailRequired'), { title: tCommon('error') });
+      showError(tCommon('excuseLetter.emailRequired'), {
+        title: tCommon('error'),
+      });
       return;
     }
     // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(recipientEmail)) {
-      showError(tCommon('excuseLetter.invalidEmail'), { title: tCommon('error') });
+      showError(tCommon('excuseLetter.invalidEmail'), {
+        title: tCommon('error'),
+      });
       return;
     }
     sendEmailMutation.mutate();

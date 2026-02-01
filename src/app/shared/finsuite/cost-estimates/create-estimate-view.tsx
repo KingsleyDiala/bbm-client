@@ -377,10 +377,9 @@ export default function CreateEstimateView() {
 
   const onSubmit = async (data: FormData) => {
     if (lineItems.length === 0) {
-      showError(
-        t('create.lineItemsSection.selectAtLeastOne'),
-        { title: t('errors.title') }
-      );
+      showError(t('create.lineItemsSection.selectAtLeastOne'), {
+        title: t('errors.title'),
+      });
       return;
     }
 

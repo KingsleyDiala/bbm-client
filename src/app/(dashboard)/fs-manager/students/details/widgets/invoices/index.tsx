@@ -54,10 +54,7 @@ const Invoices: React.FC<InvoicesWidgetProps> = ({ student }) => {
                     static
                   >
                     {student?.id && (
-                      <InvoicesTable
-                        variant="classic"
-                        studentId={student.id}
-                      />
+                      <InvoicesTable variant="classic" studentId={student.id} />
                     )}
                   </Disclosure.Panel>
                 </motion.div>

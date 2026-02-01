@@ -24,9 +24,10 @@ export const isValidUrl = (val: string): boolean => {
   if (!val || val === '') return true;
   try {
     // If no protocol, try adding https://
-    const urlToTest = val.startsWith('http://') || val.startsWith('https://')
-      ? val
-      : `https://${val}`;
+    const urlToTest =
+      val.startsWith('http://') || val.startsWith('https://')
+        ? val
+        : `https://${val}`;
     new URL(urlToTest);
     return true;
   } catch {

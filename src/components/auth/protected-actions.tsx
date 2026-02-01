@@ -196,7 +196,8 @@ export function ProtectedButton({
 
   // Determine the required permission
   const requiredPermission =
-    permission || (entity && action ? getEntityPermission(entity, action) : undefined);
+    permission ||
+    (entity && action ? getEntityPermission(entity, action) : undefined);
 
   // Check if user has the required permission
   const hasPermission = requiredPermission
@@ -270,7 +271,8 @@ export function ProtectedActionIcon({
 
   // Determine the required permission
   const requiredPermission =
-    permission || (entity && action ? getEntityPermission(entity, action) : undefined);
+    permission ||
+    (entity && action ? getEntityPermission(entity, action) : undefined);
 
   // Check if user has the required permission
   const hasPermission = requiredPermission
@@ -338,7 +340,8 @@ export function PermissionGateInline({
 
   // Determine the required permission
   const requiredPermission =
-    permission || (entity && action ? getEntityPermission(entity, action) : undefined);
+    permission ||
+    (entity && action ? getEntityPermission(entity, action) : undefined);
 
   // Check if user has the required permission
   const hasPermission = requiredPermission

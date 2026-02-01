@@ -65,7 +65,9 @@ const getUserTypeBadge = (
 ) => {
   return (
     <Badge variant="flat" color={userType === 'student' ? 'info' : 'success'}>
-      {userType === 'student' ? t('userType.student') : t('userType.instructor')}
+      {userType === 'student'
+        ? t('userType.student')
+        : t('userType.instructor')}
     </Badge>
   );
 };
@@ -90,7 +92,9 @@ export const getColumns = ({
       }
       return (
         <div className="flex flex-col gap-0.5">
-          <span className="font-medium text-gray-1000">{metadata.userName}</span>
+          <span className="font-medium text-gray-1000">
+            {metadata.userName}
+          </span>
           <span className="text-xs text-gray-500">{metadata.userEmail}</span>
         </div>
       );
@@ -132,12 +136,12 @@ export const getColumns = ({
       }
       return metadata.reason ? (
         <Tooltip content={() => metadata.reason} placement="top">
-          <span className="line-clamp-2 text-sm text-gray-700 cursor-help">
+          <span className="line-clamp-2 cursor-help text-sm text-gray-700">
             {metadata.reason}
           </span>
         </Tooltip>
       ) : (
-        <span className="text-gray-400 italic text-sm">
+        <span className="text-sm italic text-gray-400">
           {t('noReasonProvided')}
         </span>
       );
@@ -172,18 +176,22 @@ export const getColumns = ({
 
       return (
         <div className="flex items-center justify-end gap-2">
-          <Tooltip content={() => t('actions.view')} placement="top" color="invert">
-            <ActionIcon
-              size="sm"
-              variant="outline"
-              onClick={() => onView(row)}
-            >
+          <Tooltip
+            content={() => t('actions.view')}
+            placement="top"
+            color="invert"
+          >
+            <ActionIcon size="sm" variant="outline" onClick={() => onView(row)}>
               <PiEye className="h-4 w-4" />
             </ActionIcon>
           </Tooltip>
           {canProcess && (
             <>
-              <Tooltip content={() => t('actions.approve')} placement="top" color="invert">
+              <Tooltip
+                content={() => t('actions.approve')}
+                placement="top"
+                color="invert"
+              >
                 <ActionIcon
                   size="sm"
                   variant="outline"
@@ -191,14 +199,18 @@ export const getColumns = ({
                   onClick={() => onApprove(row)}
                   disabled={isApproving || isRejecting}
                   className={cn(
-                    'hover:bg-green-50 hover:border-green-500 hover:text-green-600',
-                    isApproving && 'opacity-50 cursor-not-allowed'
+                    'hover:border-green-500 hover:bg-green-50 hover:text-green-600',
+                    isApproving && 'cursor-not-allowed opacity-50'
                   )}
                 >
                   <PiCheck className="h-4 w-4" />
                 </ActionIcon>
               </Tooltip>
-              <Tooltip content={() => t('actions.reject')} placement="top" color="invert">
+              <Tooltip
+                content={() => t('actions.reject')}
+                placement="top"
+                color="invert"
+              >
                 <ActionIcon
                   size="sm"
                   variant="outline"
@@ -206,8 +218,8 @@ export const getColumns = ({
                   onClick={() => onReject(row)}
                   disabled={isApproving || isRejecting}
                   className={cn(
-                    'hover:bg-red-50 hover:border-red-500 hover:text-red-600',
-                    isRejecting && 'opacity-50 cursor-not-allowed'
+                    'hover:border-red-500 hover:bg-red-50 hover:text-red-600',
+                    isRejecting && 'cursor-not-allowed opacity-50'
                   )}
                 >
                   <PiX className="h-4 w-4" />

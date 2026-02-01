@@ -58,16 +58,19 @@ const DocumentLayoutConfigFormView = ({
             response
           );
           // Also invalidate to trigger re-renders in components watching this query
-          queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DOCUMENT_LAYOUT_CONFIGS] });
+          queryClient.invalidateQueries({
+            queryKey: [QUERY_KEYS.DOCUMENT_LAYOUT_CONFIGS],
+          });
         }
       } else {
         throw new Error(response.message || 'Unknown error');
       }
     },
     onError: (error) => {
-      const errorMessage = isAxiosError(error) && error.response?.data?.message
-        ? error.response.data.message
-        : 'Error saving configuration';
+      const errorMessage =
+        isAxiosError(error) && error.response?.data?.message
+          ? error.response.data.message
+          : 'Error saving configuration';
       showError(errorMessage, { title: t('error') });
     },
   });

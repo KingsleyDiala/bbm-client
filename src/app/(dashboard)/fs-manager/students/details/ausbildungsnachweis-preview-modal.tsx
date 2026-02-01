@@ -104,13 +104,17 @@ const AusbildungsnachweisPreviewModal = ({
 
   const handleSendEmail = () => {
     if (!recipientEmail) {
-      showError(tCommon('ausbildungsnachweis.emailRequired'), { title: tCommon('error') });
+      showError(tCommon('ausbildungsnachweis.emailRequired'), {
+        title: tCommon('error'),
+      });
       return;
     }
     // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(recipientEmail)) {
-      showError(tCommon('ausbildungsnachweis.invalidEmail'), { title: tCommon('error') });
+      showError(tCommon('ausbildungsnachweis.invalidEmail'), {
+        title: tCommon('error'),
+      });
       return;
     }
     sendEmailMutation.mutate();

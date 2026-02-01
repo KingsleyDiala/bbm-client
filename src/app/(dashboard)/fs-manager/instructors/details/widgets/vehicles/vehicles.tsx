@@ -47,7 +47,8 @@ const Vehicles: React.FC<IVehicles> = ({
   const { showError } = useFeedbackModal();
 
   // RBAC: Check if user can update instructors (required for unassigning vehicles)
-  const { canUpdate: canUpdateInstructor } = useEntityPermissions('instructors');
+  const { canUpdate: canUpdateInstructor } =
+    useEntityPermissions('instructors');
 
   // Fetch vehicles
   const vehiclesQuery = useQuery({
@@ -79,7 +80,9 @@ const Vehicles: React.FC<IVehicles> = ({
         response.data?.message || t('toast.success.vehicleUnassigned');
       toast.success(successMessage);
       // Refetch instructor data to update the vehicles list
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.INSTRUCTORS, instructorId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.INSTRUCTORS, instructorId],
+      });
       // Call onRefresh to update the instructor data in parent component
       onRefresh?.();
     },

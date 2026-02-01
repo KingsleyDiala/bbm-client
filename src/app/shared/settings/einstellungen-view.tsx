@@ -68,7 +68,10 @@ export default function EinstellungenView() {
   if (!mounted) {
     return (
       <>
-        <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb} />
+        <PageHeader
+          title={pageHeader.title}
+          breadcrumb={pageHeader.breadcrumb}
+        />
         <div className="mt-6 animate-pulse">
           <div className="h-10 w-64 rounded bg-gray-200" />
           <div className="mt-6 h-64 rounded bg-gray-100" />

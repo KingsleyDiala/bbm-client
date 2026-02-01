@@ -82,7 +82,9 @@ export const CourseDetailsModal: React.FC<CourseDetailsModalProps> = ({
             {course.description && (
               <div
                 className="prose prose-sm mt-2 max-w-none text-gray-600"
-                dangerouslySetInnerHTML={{ __html: sanitizeHtml(course.description) }}
+                dangerouslySetInnerHTML={{
+                  __html: sanitizeHtml(course.description),
+                }}
               />
             )}
           </div>

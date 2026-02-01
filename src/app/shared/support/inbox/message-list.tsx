@@ -229,7 +229,11 @@ export default function MessageList({ className }: InboxListProps) {
       <div className={cn(className, 'sticky')}>
         <div className="mb-7 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <CheckboxComponent checked={selectAll} value={selectAll} onChange={handleSelectAllChange} />
+            <CheckboxComponent
+              checked={selectAll}
+              value={selectAll}
+              onChange={handleSelectAllChange}
+            />
             <div className="overflow-hidden rounded border border-gray-200">
               <button
                 className={cn(

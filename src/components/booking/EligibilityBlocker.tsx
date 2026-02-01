@@ -104,10 +104,8 @@ function IssueCard({ issue, onAction }: IssueCardProps) {
     <motion.div
       variants={cardVariants}
       className={cn(
-        'rounded-xl border p-4 bg-gray-100',
-        isBlockingIssue
-          ? 'border-red-500/30'
-          : 'border-yellow-500/30'
+        'rounded-xl border bg-gray-100 p-4',
+        isBlockingIssue ? 'border-red-500/30' : 'border-yellow-500/30'
       )}
     >
       <div className="flex items-start gap-3">
@@ -119,7 +117,7 @@ function IssueCard({ issue, onAction }: IssueCardProps) {
         >
           <Icon className={cn('h-5 w-5', config.iconColor)} />
         </div>
-        <div className="flex-1 min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="font-medium text-gray-1000">{issue.message}</p>
           {issue.actionUrl && issue.actionLabel && (
             <button
@@ -158,7 +156,7 @@ export default function EligibilityBlocker({
 
   // Determine severity
   const hasBlockingIssue = issues.some(
-    i => i.type === 'booking_restricted' || i.type === 'balance_exceeded'
+    (i) => i.type === 'booking_restricted' || i.type === 'balance_exceeded'
   );
 
   return (

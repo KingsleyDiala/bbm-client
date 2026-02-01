@@ -86,7 +86,12 @@ export default function CreateCategoryModal({
   }, [categories, category]);
 
   // Create schema with translations
-  const schema = createCategorySchema((key, params) => tForms(key as any, params as Record<string, string | number | Date> | undefined));
+  const schema = createCategorySchema((key, params) =>
+    tForms(
+      key as any,
+      params as Record<string, string | number | Date> | undefined
+    )
+  );
 
   const {
     register,

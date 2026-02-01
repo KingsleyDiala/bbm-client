@@ -45,7 +45,11 @@ export const getColumns = ({
     width: 28,
     render: () => (
       <div className="inline-flex w-7 justify-end lg:w-9">
-        <CheckboxComponent variant="flat" aria-label="Id" className="cursor-pointer" />
+        <CheckboxComponent
+          variant="flat"
+          aria-label="Id"
+          className="cursor-pointer"
+        />
       </div>
     ),
   },

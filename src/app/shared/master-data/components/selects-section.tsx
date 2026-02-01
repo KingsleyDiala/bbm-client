@@ -46,7 +46,8 @@ const SelectsSection = () => {
       toast.success('Klasse erfolgreich aktualisiert.');
     } catch (error: any) {
       const errorMessage =
-        error?.response?.data?.message || 'Fehler beim Aktualisieren der Klasse! Versuch es noch einmal.';
+        error?.response?.data?.message ||
+        'Fehler beim Aktualisieren der Klasse! Versuch es noch einmal.';
       showError(errorMessage, { title: 'Fehler' });
     }
   };

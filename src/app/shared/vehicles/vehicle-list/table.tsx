@@ -249,7 +249,9 @@ export default function VehiclesTable() {
         store.updateVehicle(response.data);
         toast.success(t('toast.success.vehicleStatusUpdated'));
       } catch (error) {
-        showError(t('toast.errors.updatingVehicleStatus'), { title: t('error') });
+        showError(t('toast.errors.updatingVehicleStatus'), {
+          title: t('error'),
+        });
       }
     },
     [t, showError]

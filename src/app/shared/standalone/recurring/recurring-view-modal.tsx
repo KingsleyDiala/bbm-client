@@ -3,7 +3,13 @@
 import React, { useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { useTranslations } from 'next-intl';
-import { PiX, PiPencilSimpleBold, PiPauseBold, PiPlayBold, PiFilePlusBold } from 'react-icons/pi';
+import {
+  PiX,
+  PiPencilSimpleBold,
+  PiPauseBold,
+  PiPlayBold,
+  PiFilePlusBold,
+} from 'react-icons/pi';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useRouter } from 'next/navigation';
 import {
@@ -192,31 +198,48 @@ function RecurringViewModalContent({
               <div className="space-y-3">
                 {schedule.description && (
                   <div>
-                    <Text className="text-sm text-gray-500">{t('recurring.description')}</Text>
+                    <Text className="text-sm text-gray-500">
+                      {t('recurring.description')}
+                    </Text>
                     <Text className="font-medium">{schedule.description}</Text>
                   </div>
                 )}
                 <div>
-                  <Text className="text-sm text-gray-500">{t('recurring.frequency')}</Text>
+                  <Text className="text-sm text-gray-500">
+                    {t('recurring.frequency')}
+                  </Text>
                   <Text className="font-medium">
-                    {getFrequencyWithInterval(schedule.frequency, schedule.interval)}
+                    {getFrequencyWithInterval(
+                      schedule.frequency,
+                      schedule.interval
+                    )}
                   </Text>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <Text className="text-sm text-gray-500">{t('recurring.startDate')}</Text>
-                    <Text className="font-medium">{formatDate(schedule.start_date)}</Text>
+                    <Text className="text-sm text-gray-500">
+                      {t('recurring.startDate')}
+                    </Text>
+                    <Text className="font-medium">
+                      {formatDate(schedule.start_date)}
+                    </Text>
                   </div>
                   {schedule.end_date && (
                     <div>
-                      <Text className="text-sm text-gray-500">{t('recurring.endDate')}</Text>
-                      <Text className="font-medium">{formatDate(schedule.end_date)}</Text>
+                      <Text className="text-sm text-gray-500">
+                        {t('recurring.endDate')}
+                      </Text>
+                      <Text className="font-medium">
+                        {formatDate(schedule.end_date)}
+                      </Text>
                     </div>
                   )}
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <Text className="text-sm text-gray-500">{t('recurring.runCount')}</Text>
+                    <Text className="text-sm text-gray-500">
+                      {t('recurring.runCount')}
+                    </Text>
                     <Text className="font-medium">
                       {schedule.run_count}
                       {schedule.max_runs ? ` / ${schedule.max_runs}` : ''}
@@ -224,20 +247,30 @@ function RecurringViewModalContent({
                   </div>
                   {schedule.next_run_date && (
                     <div>
-                      <Text className="text-sm text-gray-500">{t('recurring.nextRun')}</Text>
-                      <Text className="font-medium">{formatDate(schedule.next_run_date)}</Text>
+                      <Text className="text-sm text-gray-500">
+                        {t('recurring.nextRun')}
+                      </Text>
+                      <Text className="font-medium">
+                        {formatDate(schedule.next_run_date)}
+                      </Text>
                     </div>
                   )}
                 </div>
                 <div>
-                  <Text className="text-sm text-gray-500">{t('recurring.daysBeforeDue')}</Text>
+                  <Text className="text-sm text-gray-500">
+                    {t('recurring.daysBeforeDue')}
+                  </Text>
                   <Text className="font-medium">
                     {schedule.days_before_due} {t('recurring.days')}
                   </Text>
                 </div>
                 <div>
-                  <Text className="text-sm text-gray-500">{t('recurring.autoSend')}</Text>
-                  <Text className="font-medium">{schedule.auto_send ? t('yes') : t('no')}</Text>
+                  <Text className="text-sm text-gray-500">
+                    {t('recurring.autoSend')}
+                  </Text>
+                  <Text className="font-medium">
+                    {schedule.auto_send ? t('yes') : t('no')}
+                  </Text>
                 </div>
               </div>
             </div>
@@ -252,7 +285,9 @@ function RecurringViewModalContent({
                   <div
                     className={cn(
                       'flex h-10 w-10 items-center justify-center rounded-full',
-                      schedule.customer.company_name ? 'bg-blue-100' : 'bg-green-100'
+                      schedule.customer.company_name
+                        ? 'bg-blue-100'
+                        : 'bg-green-100'
                     )}
                   >
                     {schedule.customer.company_name ? (
@@ -262,41 +297,63 @@ function RecurringViewModalContent({
                     )}
                   </div>
                   <div className="flex-1">
-                    <Text className="font-medium">{schedule.customer.display_name}</Text>
+                    <Text className="font-medium">
+                      {schedule.customer.display_name}
+                    </Text>
                     {schedule.customer.company_name && (
-                      <Text className="text-sm text-gray-500">{schedule.customer.company_name}</Text>
+                      <Text className="text-sm text-gray-500">
+                        {schedule.customer.company_name}
+                      </Text>
                     )}
                   </div>
                 </div>
                 {schedule.customer.email && (
                   <div>
                     <Text className="text-sm text-gray-500">Email</Text>
-                    <Text className="font-medium">{schedule.customer.email}</Text>
+                    <Text className="font-medium">
+                      {schedule.customer.email}
+                    </Text>
                   </div>
                 )}
                 {(schedule.customer as any).phone && (
                   <div>
-                    <Text className="text-sm text-gray-500">{t('form.phone')}</Text>
-                    <Text className="font-medium">{(schedule.customer as any).phone}</Text>
+                    <Text className="text-sm text-gray-500">
+                      {t('form.phone')}
+                    </Text>
+                    <Text className="font-medium">
+                      {(schedule.customer as any).phone}
+                    </Text>
                   </div>
                 )}
                 {(schedule.customer as any).address && (
                   <div>
-                    <Text className="text-sm text-gray-500">{t('form.address')}</Text>
-                    <Text className="font-medium">{(schedule.customer as any).address}</Text>
+                    <Text className="text-sm text-gray-500">
+                      {t('form.address')}
+                    </Text>
+                    <Text className="font-medium">
+                      {(schedule.customer as any).address}
+                    </Text>
                   </div>
                 )}
                 <div className="grid grid-cols-2 gap-3">
                   {(schedule.customer as any).postcode && (
                     <div>
-                      <Text className="text-sm text-gray-500">{t('form.postalCode')}</Text>
-                      <Text className="font-medium">{(schedule.customer as any).postcode}</Text>
+                      <Text className="text-sm text-gray-500">
+                        {t('form.postalCode')}
+                      </Text>
+                      <Text className="font-medium">
+                        {(schedule.customer as any).postcode}
+                      </Text>
                     </div>
                   )}
                   {(schedule.customer as any).city && (
                     <div>
-                      <Text className="text-sm text-gray-500">{t('form.city')}</Text>
-                      <Text className="font-medium">{(schedule.customer as any).city}</Text>
+                      <Text className="text-sm text-gray-500">
+                        {t('form.city')}
+                      </Text>
+                      <Text className="font-medium">
+                        {(schedule.customer as any).city}
+                      </Text>
                     </div>
                   )}
                 </div>
@@ -317,10 +374,13 @@ function RecurringViewModalContent({
                     <div className="flex-1">
                       <Text className="font-medium">{item.description}</Text>
                       {item.product && (
-                        <Text className="text-sm text-gray-500">{item.product.name}</Text>
+                        <Text className="text-sm text-gray-500">
+                          {item.product.name}
+                        </Text>
                       )}
                       <Text className="text-sm text-gray-500">
-                        {t('form.quantity')}: {item.quantity} × {formatCurrency(item.unit_price)}
+                        {t('form.quantity')}: {item.quantity} ×{' '}
+                        {formatCurrency(item.unit_price)}
                       </Text>
                     </div>
                     <Text className="font-medium">
@@ -330,13 +390,17 @@ function RecurringViewModalContent({
                 ))}
                 <div className="flex items-center justify-between border-t border-gray-200 pt-4">
                   <Text className="font-semibold">{t('total')}:</Text>
-                  <Text className="text-lg font-bold">{formatCurrency(calculateTotal())}</Text>
+                  <Text className="text-lg font-bold">
+                    {formatCurrency(calculateTotal())}
+                  </Text>
                 </div>
               </div>
             </div>
 
             {/* Notes Card */}
-            {(schedule.notes || schedule.internal_notes || schedule.payment_terms) && (
+            {(schedule.notes ||
+              schedule.internal_notes ||
+              schedule.payment_terms) && (
               <div className="rounded-lg border border-gray-200 p-6 @lg:col-span-2">
                 <Title as="h3" className="mb-4 text-lg font-semibold">
                   {t('form.notes')}
@@ -347,7 +411,9 @@ function RecurringViewModalContent({
                       <Text className="mb-1 text-sm font-medium text-gray-500">
                         {t('form.customerNotes')}
                       </Text>
-                      <Text className="whitespace-pre-wrap">{schedule.notes}</Text>
+                      <Text className="whitespace-pre-wrap">
+                        {schedule.notes}
+                      </Text>
                     </div>
                   )}
                   {schedule.internal_notes && (
@@ -355,7 +421,9 @@ function RecurringViewModalContent({
                       <Text className="mb-1 text-sm font-medium text-gray-500">
                         {t('form.internalNotes')}
                       </Text>
-                      <Text className="whitespace-pre-wrap">{schedule.internal_notes}</Text>
+                      <Text className="whitespace-pre-wrap">
+                        {schedule.internal_notes}
+                      </Text>
                     </div>
                   )}
                   {schedule.payment_terms && (
@@ -363,7 +431,9 @@ function RecurringViewModalContent({
                       <Text className="mb-1 text-sm font-medium text-gray-500">
                         {t('form.paymentTerms')}
                       </Text>
-                      <Text className="whitespace-pre-wrap">{schedule.payment_terms}</Text>
+                      <Text className="whitespace-pre-wrap">
+                        {schedule.payment_terms}
+                      </Text>
                     </div>
                   )}
                 </div>

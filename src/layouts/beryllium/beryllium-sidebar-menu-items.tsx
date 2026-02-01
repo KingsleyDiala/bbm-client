@@ -135,7 +135,7 @@ export const berylliumSidebarMenuItems = [
     href: routes.eventCalendar,
     icon: <PiCalendarPlus />,
   },
-    // {
+  // {
   //   name: 'Roles & Permissions',
   //   href: routes.rolesPermissions,
   //   icon: <PiFolderLockDuotone />,

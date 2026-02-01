@@ -58,9 +58,7 @@ export const createPersonalSchema = (
     birthday: z.date({ required_error: t('validation.invalidDate') }),
   });
 
-export const createContactSchema = (
-  t: (key: string, params?: any) => string
-) =>
+export const createContactSchema = (t: (key: string, params?: any) => string) =>
   z.object({
     email: z
       .string({ required_error: t('validation.required') })
@@ -130,4 +128,6 @@ export type PersonalSchemaType = z.infer<
 >;
 export type ContactSchemaType = z.infer<ReturnType<typeof createContactSchema>>;
 export type AccessSchemaType = z.infer<ReturnType<typeof createAccessSchema>>;
-export type FullUserSchemaType = z.infer<ReturnType<typeof createFullUserSchema>>;
+export type FullUserSchemaType = z.infer<
+  ReturnType<typeof createFullUserSchema>
+>;

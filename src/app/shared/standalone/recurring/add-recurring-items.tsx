@@ -18,7 +18,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { ActionIcon } from '@/components/ui/action-icon';
 import MultiSelect from '@/components/ui/multi-select';
 import { calculateTotalPrice } from '@/utils/calculate-total-price';
-import { PiMinusBold, PiPlusBold, PiTrashBold, PiPackage } from 'react-icons/pi';
+import {
+  PiMinusBold,
+  PiPlusBold,
+  PiTrashBold,
+  PiPackage,
+} from 'react-icons/pi';
 import { FormBlockWrapper } from '../../invoice/form-utils';
 import { useProducts } from '@/hooks/api/use-products';
 import { useStackedModal } from '../../modal-views/modal-stack';
@@ -152,7 +157,12 @@ export function AddRecurringItems({
   // Product options for select
   const productOptions = useMemo(() => {
     return [
-      { value: '', name: t('form.manualEntry'), label: t('form.manualEntry'), product: null },
+      {
+        value: '',
+        name: t('form.manualEntry'),
+        label: t('form.manualEntry'),
+        product: null,
+      },
       ...products.map((product) => ({
         value: product.id,
         name: product.name,
@@ -188,8 +198,12 @@ export function AddRecurringItems({
         setValue(`items.${index}.description`, product.description || '', {
           shouldValidate: true,
         });
-        setValue(`items.${index}.price`, product.unit_price || 0, { shouldValidate: true });
-        setValue(`items.${index}.taxRate`, product.tax_rate || 19, { shouldValidate: true });
+        setValue(`items.${index}.price`, product.unit_price || 0, {
+          shouldValidate: true,
+        });
+        setValue(`items.${index}.taxRate`, product.tax_rate || 19, {
+          shouldValidate: true,
+        });
       }
     }
   };
@@ -202,11 +216,19 @@ export function AddRecurringItems({
         onSuccess={(newProduct?: Product) => {
           if (newProduct) {
             // Auto-select the new product
-            setValue(`items.${index}.productId`, newProduct.id, { shouldValidate: true });
-            setValue(`items.${index}.item`, newProduct.name, { shouldValidate: true });
-            setValue(`items.${index}.description`, newProduct.description || '', {
+            setValue(`items.${index}.productId`, newProduct.id, {
               shouldValidate: true,
             });
+            setValue(`items.${index}.item`, newProduct.name, {
+              shouldValidate: true,
+            });
+            setValue(
+              `items.${index}.description`,
+              newProduct.description || '',
+              {
+                shouldValidate: true,
+              }
+            );
             setValue(`items.${index}.price`, newProduct.unit_price || 0, {
               shouldValidate: true,
             });
@@ -231,8 +253,14 @@ export function AddRecurringItems({
     >
       <div className="col-span-2 @container">
         {fields.map((field: any, index) => {
-          const priceValue = watch(`items.${index}.price`, field.price ?? 0) as number;
-          const quantityValue = watch(`items.${index}.quantity`, field.quantity ?? 1) as number;
+          const priceValue = watch(
+            `items.${index}.price`,
+            field.price ?? 0
+          ) as number;
+          const quantityValue = watch(
+            `items.${index}.quantity`,
+            field.quantity ?? 1
+          ) as number;
 
           return (
             <div
@@ -250,7 +278,9 @@ export function AddRecurringItems({
                         label={t('form.selectProduct')}
                         options={productOptions}
                         value={value ? [value] : []}
-                        onChange={(values) => handleProductSelect(index, values)}
+                        onChange={(values) =>
+                          handleProductSelect(index, values)
+                        }
                         color="primary"
                         placeholder={t('form.searchProduct')}
                         searchable
@@ -334,7 +364,8 @@ export function AddRecurringItems({
                 className="-mx-2 -mb-1 ms-auto mt-5 h-auto px-2 py-1 font-semibold"
                 disabled={fields.length === 1}
               >
-                <PiTrashBold className="me-1 h-[18px] w-[18px]" /> {t('form.remove')}
+                <PiTrashBold className="me-1 h-[18px] w-[18px]" />{' '}
+                {t('form.remove')}
               </Button>
             </div>
           );

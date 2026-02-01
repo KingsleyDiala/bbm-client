@@ -76,11 +76,13 @@ export const useOpenLessonModal = () => {
           useLessonData(currentCourse);
 
         // Fetch lesson templates
-        const { data: templatesData, isLoading: isLoadingTemplates } = useQuery({
-          queryKey: [QUERY_KEYS.LESSON_TEMPLATES],
-          queryFn: lessonTemplateApi.getAll,
-          staleTime: 5 * 60 * 1000, // 5 minutes
-        });
+        const { data: templatesData, isLoading: isLoadingTemplates } = useQuery(
+          {
+            queryKey: [QUERY_KEYS.LESSON_TEMPLATES],
+            queryFn: lessonTemplateApi.getAll,
+            staleTime: 5 * 60 * 1000, // 5 minutes
+          }
+        );
 
         const templates = (templatesData?.data as any)?.data || [];
 

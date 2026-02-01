@@ -142,7 +142,9 @@ export function useCreateIssueReport() {
 }
 
 // Delete issue report
-async function deleteIssueReport(id: string): Promise<{ success: boolean; message: string }> {
+async function deleteIssueReport(
+  id: string
+): Promise<{ success: boolean; message: string }> {
   const response = await api.delete<{ success: boolean; message: string }>(
     `/issue-reports/${id}`
   );

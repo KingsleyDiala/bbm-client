@@ -108,7 +108,8 @@ export default function UserRegistrationForm({
         country: user?.country ?? '',
       },
       access: {
-        roles: user?.roles?.map((accountRole) => accountRole.role.id) ?? undefined,
+        roles:
+          user?.roles?.map((accountRole) => accountRole.role.id) ?? undefined,
         status: user?.status ?? '',
         active_since: parseDateWithFallback(user?.active_since),
         temporary_password: isEditMode ? '' : undefined,
@@ -141,13 +142,14 @@ export default function UserRegistrationForm({
     },
     onError: (error: any) => {
       if (error?.response?.status === 409) {
-        showError(
-          error?.response?.data?.message || t('errors.emailTaken'),
-          { title: tCommon('error') }
-        );
+        showError(error?.response?.data?.message || t('errors.emailTaken'), {
+          title: tCommon('error'),
+        });
       } else {
         showError(
-          error?.response?.data?.message || error?.message || t('errors.createFailed'),
+          error?.response?.data?.message ||
+            error?.message ||
+            t('errors.createFailed'),
           { title: tCommon('error') }
         );
       }
@@ -165,13 +167,14 @@ export default function UserRegistrationForm({
     },
     onError: (error: any) => {
       if (error?.response?.status === 409) {
-        showError(
-          error?.response?.data?.message || t('errors.emailTaken'),
-          { title: tCommon('error') }
-        );
+        showError(error?.response?.data?.message || t('errors.emailTaken'), {
+          title: tCommon('error'),
+        });
       } else {
         showError(
-          error?.response?.data?.message || error?.message || t('errors.updateFailed'),
+          error?.response?.data?.message ||
+            error?.message ||
+            t('errors.updateFailed'),
           { title: tCommon('error') }
         );
       }

@@ -16,35 +16,38 @@ export default function VerifyEmailContent() {
   );
   const [errorMessage, setErrorMessage] = useState<string>('');
 
-  const verifyEmail = useCallback(async (token: string) => {
-    try {
-      await authApiHelper.verifyStudentEmail(token);
-      setStatus('success');
-    } catch (error: unknown) {
-      setStatus('error');
-      const axiosError = error as {
-        response?: {
-          status?: number;
-          data?: { message?: string };
-        };
-      };
-
-      if (axiosError.response?.status === 400) {
-        setErrorMessage(
-          axiosError.response?.data?.message ||
-            t('pages.verifyEmail.invalidToken')
-        );
-      } else if (axiosError.response?.status === 409) {
-        // Already verified - still show success
+  const verifyEmail = useCallback(
+    async (token: string) => {
+      try {
+        await authApiHelper.verifyStudentEmail(token);
         setStatus('success');
-      } else {
-        setErrorMessage(
-          axiosError.response?.data?.message ||
-            t('pages.verifyEmail.invalidToken')
-        );
+      } catch (error: unknown) {
+        setStatus('error');
+        const axiosError = error as {
+          response?: {
+            status?: number;
+            data?: { message?: string };
+          };
+        };
+
+        if (axiosError.response?.status === 400) {
+          setErrorMessage(
+            axiosError.response?.data?.message ||
+              t('pages.verifyEmail.invalidToken')
+          );
+        } else if (axiosError.response?.status === 409) {
+          // Already verified - still show success
+          setStatus('success');
+        } else {
+          setErrorMessage(
+            axiosError.response?.data?.message ||
+              t('pages.verifyEmail.invalidToken')
+          );
+        }
       }
-    }
-  }, [t]);
+    },
+    [t]
+  );
 
   useEffect(() => {
     const token = searchParams.get('token');

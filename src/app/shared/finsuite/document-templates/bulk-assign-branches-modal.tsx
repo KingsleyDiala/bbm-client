@@ -26,7 +26,10 @@ export default function BulkAssignBranchesModal({
 }: BulkAssignBranchesModalProps) {
   const { t: tCommon } = useCommonTranslation();
   // Cast t to accept any string key for dynamic translation keys
-  const t = tCommon as (key: string, options?: Record<string, unknown>) => string;
+  const t = tCommon as (
+    key: string,
+    options?: Record<string, unknown>
+  ) => string;
   const queryClient = useQueryClient();
   const [selectedBranches, setSelectedBranches] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);

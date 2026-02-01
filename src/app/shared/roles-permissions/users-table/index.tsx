@@ -136,7 +136,9 @@ export default function UsersTable() {
           handleDelete(id);
         } catch (error: any) {
           showError(
-            error?.response?.data?.message || error?.message || t('deleteError'),
+            error?.response?.data?.message ||
+              error?.message ||
+              t('deleteError'),
             { title: tCommon('error') }
           );
         }

@@ -105,10 +105,17 @@ export function useUpdateCostEstimate() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: UpdateCostEstimateInput }) =>
-      updateCostEstimate(id, input),
+    mutationFn: ({
+      id,
+      input,
+    }: {
+      id: string;
+      input: UpdateCostEstimateInput;
+    }) => updateCostEstimate(id, input),
     onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: COST_ESTIMATE_KEYS.detail(id) });
+      queryClient.invalidateQueries({
+        queryKey: COST_ESTIMATE_KEYS.detail(id),
+      });
       queryClient.invalidateQueries({ queryKey: COST_ESTIMATE_KEYS.lists() });
     },
   });
@@ -137,7 +144,9 @@ export function useGenerateCostEstimatePdf() {
   return useMutation({
     mutationFn: (id: string) => generateCostEstimatePdf(id),
     onSuccess: (_, id) => {
-      queryClient.invalidateQueries({ queryKey: COST_ESTIMATE_KEYS.detail(id) });
+      queryClient.invalidateQueries({
+        queryKey: COST_ESTIMATE_KEYS.detail(id),
+      });
       queryClient.invalidateQueries({ queryKey: COST_ESTIMATE_KEYS.pdf(id) });
     },
   });
@@ -153,7 +162,9 @@ export function useSendCostEstimate() {
     mutationFn: ({ id, input }: { id: string; input: SendCostEstimateInput }) =>
       sendCostEstimate(id, input),
     onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: COST_ESTIMATE_KEYS.detail(id) });
+      queryClient.invalidateQueries({
+        queryKey: COST_ESTIMATE_KEYS.detail(id),
+      });
       queryClient.invalidateQueries({ queryKey: COST_ESTIMATE_KEYS.lists() });
     },
   });

@@ -131,17 +131,15 @@ export default function PriceListItemFormModalView({
           });
         } else {
           showError(
-            error.response?.data?.message ||
-              error.message ||
-              tCommon('error'),
+            error.response?.data?.message || error.message || tCommon('error'),
             {
-              title: tCommon('error')
+              title: tCommon('error'),
             }
           );
         }
       } else {
         showError(tCommon('error'), {
-          title: tCommon('error')
+          title: tCommon('error'),
         });
       }
     }
@@ -232,10 +230,9 @@ export function PriceListForm({
   const queryClient = useQueryClient();
   const { showError } = useFeedbackModal();
   const tCommon = useTranslations('common');
-  const priceListItems =
-    queryClient.getQueryData<AxiosResponse<TPriceListItem[]>>([
-      'price-list-items',
-    ]);
+  const priceListItems = queryClient.getQueryData<
+    AxiosResponse<TPriceListItem[]>
+  >(['price-list-items']);
 
   // Fetch tax rates
   const taxRateQuery = useQuery({
@@ -246,9 +243,13 @@ export function PriceListForm({
   // Handle tax rates success (v5 pattern)
   React.useEffect(() => {
     if (taxRateQuery.data) {
-      setValue('tax_rate_id', taxRateQuery.data.data.find((x) => x.rate === 19)?.id, {
-        shouldValidate: true,
-      });
+      setValue(
+        'tax_rate_id',
+        taxRateQuery.data.data.find((x) => x.rate === 19)?.id,
+        {
+          shouldValidate: true,
+        }
+      );
     }
   }, [taxRateQuery.data, setValue]);
 
@@ -261,12 +262,12 @@ export function PriceListForm({
             taxRateQuery.error.response?.data?.msg ||
             taxRateQuery.error.message,
           {
-            title: tCommon('error')
+            title: tCommon('error'),
           }
         );
       } else {
         showError(tCommon('error'), {
-          title: tCommon('error')
+          title: tCommon('error'),
         });
       }
     }
@@ -287,12 +288,12 @@ export function PriceListForm({
             entryTypesQuery.error.response?.data?.msg ||
             entryTypesQuery.error.message,
           {
-            title: tCommon('error')
+            title: tCommon('error'),
           }
         );
       } else {
         showError(tCommon('error'), {
-          title: tCommon('error')
+          title: tCommon('error'),
         });
       }
     }

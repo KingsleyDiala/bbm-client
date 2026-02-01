@@ -60,11 +60,16 @@ const CreditRulesTable = ({
   });
 
   // Mutations for deleting credit rules
-  const deleteMutation = useMutation({ mutationFn: creditRuleApi.deleteCreditRule });
-  const deleteManyMutation = useMutation({ mutationFn: creditRuleApi.deleteManyCreditRules });
+  const deleteMutation = useMutation({
+    mutationFn: creditRuleApi.deleteCreditRule,
+  });
+  const deleteManyMutation = useMutation({
+    mutationFn: creditRuleApi.deleteManyCreditRules,
+  });
 
   const onDeleteItem = async (id: string | string[]) => {
-    const itemName = typeof id === 'string' ? id : `${id.length} ${t('creditRules.items')}`;
+    const itemName =
+      typeof id === 'string' ? id : `${id.length} ${t('creditRules.items')}`;
 
     openModal(
       <DeleteConfirmationModal

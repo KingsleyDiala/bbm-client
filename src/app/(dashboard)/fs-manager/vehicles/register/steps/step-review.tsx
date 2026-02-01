@@ -127,9 +127,7 @@ export default function StepReview({
     <div className={cn('space-y-6', className)}>
       {/* Section Header */}
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-900">
-          Zusammenfassung
-        </h3>
+        <h3 className="text-lg font-semibold text-gray-900">Zusammenfassung</h3>
         <p className="mt-1 text-sm text-gray-500">
           Überprüfen Sie die eingegebenen Daten vor dem Speichern
         </p>
@@ -150,7 +148,10 @@ export default function StepReview({
           />
           <ReviewField
             label="Marke"
-            value={getDisplayName(formData.basicInfo?.brand, utils.brandOptions)}
+            value={getDisplayName(
+              formData.basicInfo?.brand,
+              utils.brandOptions
+            )}
           />
           <ReviewField label="Modell" value={formData.basicInfo?.model} />
           <ReviewField
@@ -160,11 +161,17 @@ export default function StepReview({
           <ReviewField label="Baujahr" value={formData.basicInfo?.year} />
           <ReviewField
             label="Farbe"
-            value={getDisplayName(formData.basicInfo?.color, utils.colorOptions)}
+            value={getDisplayName(
+              formData.basicInfo?.color,
+              utils.colorOptions
+            )}
           />
           <ReviewField
             label="Status"
-            value={getDisplayName(formData.basicInfo?.status, utils.statusOptions)}
+            value={getDisplayName(
+              formData.basicInfo?.status,
+              utils.statusOptions
+            )}
           />
         </ReviewSection>
 
@@ -183,7 +190,10 @@ export default function StepReview({
           />
           <ReviewField
             label="Kraftstoffart"
-            value={getDisplayName(formData.technical?.fuel_type, utils.fuelTypeOptions)}
+            value={getDisplayName(
+              formData.technical?.fuel_type,
+              utils.fuelTypeOptions
+            )}
           />
           <ReviewField label="FIN" value={formData.technical?.vin} />
           <ReviewField
@@ -230,11 +240,7 @@ export default function StepReview({
         </ReviewSection>
 
         {/* Assignment */}
-        <ReviewSection
-          title="Zuweisung"
-          stepIndex={3}
-          onEdit={handleEdit}
-        >
+        <ReviewSection title="Zuweisung" stepIndex={3} onEdit={handleEdit}>
           <ReviewField
             label="Klassen"
             value={getMultipleDisplayNames(

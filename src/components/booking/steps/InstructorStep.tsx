@@ -79,8 +79,8 @@ function InstructorCard({
       />
 
       {/* Info */}
-      <div className="flex-1 min-w-0">
-        <h4 className="font-medium text-gray-900 truncate">{fullName}</h4>
+      <div className="min-w-0 flex-1">
+        <h4 className="truncate font-medium text-gray-900">{fullName}</h4>
         <div className="mt-1 flex items-center gap-2">
           {/* Availability badge */}
           <span
@@ -157,7 +157,7 @@ export default function InstructorStep({
 
   // Get instructors
   const instructors = student.driving_instructors || [];
-  const instructorIds = instructors.map(i => i.id);
+  const instructorIds = instructors.map((i) => i.id);
 
   // Fetch availability counts
   const { counts, isLoading } = useInstructorAvailabilityCounts(instructorIds);
@@ -210,7 +210,9 @@ export default function InstructorStep({
         ) : instructors.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <span className="text-4xl">👨‍🏫</span>
-            <p className="mt-2 text-gray-500">{t('instructor.noInstructors')}</p>
+            <p className="mt-2 text-gray-500">
+              {t('instructor.noInstructors')}
+            </p>
           </div>
         ) : (
           <motion.div
@@ -219,7 +221,7 @@ export default function InstructorStep({
             animate="animate"
             className="space-y-3"
           >
-            {instructors.map(instructor => {
+            {instructors.map((instructor) => {
               const count = counts.get(instructor.id);
               return (
                 <InstructorCard

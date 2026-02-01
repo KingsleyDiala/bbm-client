@@ -78,7 +78,11 @@ interface InstructorCardProps {
   onSelect: () => void;
 }
 
-function InstructorCard({ instructor, isSelected, onSelect }: InstructorCardProps) {
+function InstructorCard({
+  instructor,
+  isSelected,
+  onSelect,
+}: InstructorCardProps) {
   const fullName = `${instructor.first_name} ${instructor.last_name}`;
 
   return (
@@ -107,7 +111,9 @@ function InstructorCard({ instructor, isSelected, onSelect }: InstructorCardProp
       <div className="min-w-0 flex-1">
         <h4 className="truncate font-medium text-gray-900">{fullName}</h4>
         {instructor.email && (
-          <p className="mt-0.5 truncate text-sm text-gray-500">{instructor.email}</p>
+          <p className="mt-0.5 truncate text-sm text-gray-500">
+            {instructor.email}
+          </p>
         )}
       </div>
 
@@ -224,9 +230,9 @@ export default function VehicleBookingWizard({
   const { showError } = useFeedbackModal();
 
   // Local state for phase management
-  const [phase, setPhase] = useState<'loading' | 'instructor-selection' | 'booking'>(
-    'loading'
-  );
+  const [phase, setPhase] = useState<
+    'loading' | 'instructor-selection' | 'booking'
+  >('loading');
   const [vehicle, setVehicle] = useState<TVehicle | null>(null);
   const [instructor, setInstructor] = useState<TInstructor | null>(null);
   const [isLoadingInstructor, setIsLoadingInstructor] = useState(false);
@@ -294,12 +300,22 @@ export default function VehicleBookingWizard({
         setPhase('booking');
       } catch (error) {
         console.error('Failed to fetch instructor:', error);
-        showError(t('vehicle.instructorFetchError'), { title: tCommon('error') });
+        showError(t('vehicle.instructorFetchError'), {
+          title: tCommon('error'),
+        });
       } finally {
         setIsLoadingInstructor(false);
       }
     },
-    [initInstructorBooking, initialSlot, vehicle, setVehicleInStore, t, tCommon, showError]
+    [
+      initInstructorBooking,
+      initialSlot,
+      vehicle,
+      setVehicleInStore,
+      t,
+      tCommon,
+      showError,
+    ]
   );
 
   // Reset booking state on unmount
@@ -357,7 +373,9 @@ export default function VehicleBookingWizard({
         id: selectedStudent.id,
         first_name: selectedStudent.firstName,
         last_name: selectedStudent.lastName,
-        image: selectedStudent.imageUrl ? { url: selectedStudent.imageUrl } : undefined,
+        image: selectedStudent.imageUrl
+          ? { url: selectedStudent.imageUrl }
+          : undefined,
         classes:
           selectedStudent.classes?.map((cls) => ({
             id: cls.id,

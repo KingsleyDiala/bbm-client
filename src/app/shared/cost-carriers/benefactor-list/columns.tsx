@@ -167,7 +167,9 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title={t('benefactorTable.columns.email')} sortable={false} />,
+    title: (
+      <HeaderCell title={t('benefactorTable.columns.email')} sortable={false} />
+    ),
     dataIndex: 'email',
     key: 'email',
     width: 300,
@@ -182,7 +184,9 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title={t('benefactorTable.columns.phone')} sortable={false} />,
+    title: (
+      <HeaderCell title={t('benefactorTable.columns.phone')} sortable={false} />
+    ),
     dataIndex: 'telephone',
     key: 'telephone',
     width: 150,

@@ -29,7 +29,9 @@ export default function ContactList({
         <div key={letter}>
           {/* Letter Header - Fuse Style */}
           <div className="sticky top-0 z-10 bg-gray-100 px-6 py-2">
-            <span className="text-sm font-semibold text-gray-500">{letter}</span>
+            <span className="text-sm font-semibold text-gray-500">
+              {letter}
+            </span>
           </div>
 
           {/* Contacts in this letter group */}
@@ -62,10 +64,13 @@ const ContactListItem = memo(function ContactListItem({
   onSelect,
 }: ContactListItemProps) {
   const fullName = `${contact.first_name} ${contact.last_name}`;
-  const initials = `${contact.first_name.charAt(0)}${contact.last_name.charAt(0)}`.toUpperCase();
+  const initials = `${contact.first_name.charAt(0)}${contact.last_name.charAt(
+    0
+  )}`.toUpperCase();
 
   // Show position, or company if no position, or email as fallback
-  const subtitle = contact.position || contact.company || contact.emails?.[0]?.email || null;
+  const subtitle =
+    contact.position || contact.company || contact.emails?.[0]?.email || null;
 
   return (
     <button
@@ -96,9 +101,7 @@ const ContactListItem = memo(function ContactListItem({
           )}
         </div>
         {subtitle && (
-          <p className="mt-0.5 truncate text-sm text-gray-500">
-            {subtitle}
-          </p>
+          <p className="mt-0.5 truncate text-sm text-gray-500">{subtitle}</p>
         )}
       </div>
     </button>

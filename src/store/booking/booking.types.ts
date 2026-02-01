@@ -580,7 +580,12 @@ export const bookingQueryKeys = {
   instructors: (studentId: string) =>
     [...bookingQueryKeys.all, 'instructors', studentId] as const,
   instructorAvailability: (instructorIds: string[], days: number) =>
-    [...bookingQueryKeys.all, 'instructor-availability', instructorIds, days] as const,
+    [
+      ...bookingQueryKeys.all,
+      'instructor-availability',
+      instructorIds,
+      days,
+    ] as const,
   availableSlots: (params: GetAvailableSlotsParams) =>
     [...bookingQueryKeys.all, 'slots', params] as const,
   vehicles: (instructorId: string, start: string, end: string) =>
@@ -609,8 +614,4 @@ export interface BookingPrefillData {
 // Exports for external use
 // ============================================================================
 
-export type {
-  TClass,
-  TFile,
-  PriceListProductsCategory,
-};
+export type { TClass, TFile, PriceListProductsCategory };

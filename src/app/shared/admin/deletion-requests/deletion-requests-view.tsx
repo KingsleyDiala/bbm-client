@@ -20,7 +20,11 @@ import ConfirmActionModal from './confirm-action-modal';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { PiArrowCounterClockwise, PiCheckCircle, PiFunnel } from 'react-icons/pi';
+import {
+  PiArrowCounterClockwise,
+  PiCheckCircle,
+  PiFunnel,
+} from 'react-icons/pi';
 import cn from '@/utils/class-names';
 
 // Query key for deletion requests
@@ -54,12 +58,7 @@ export default function DeletionRequestsView() {
 
   // Fetch notifications (filtered for deletion requests)
   const { data, isLoading, refetch } = useQuery({
-    queryKey: [
-      DELETION_REQUESTS_KEY,
-      currentPage,
-      pageSize,
-      showOnlyPending,
-    ],
+    queryKey: [DELETION_REQUESTS_KEY, currentPage, pageSize, showOnlyPending],
     queryFn: async () => {
       const response = await notificationsApiHelper.getAll({
         page: currentPage,
@@ -98,7 +97,9 @@ export default function DeletionRequestsView() {
         'Account',
         notification.entity_id,
         {
-          reason: `Account deletion requested by user: ${notification.metadata.reason || 'No reason provided'}`,
+          reason: `Account deletion requested by user: ${
+            notification.metadata.reason || 'No reason provided'
+          }`,
           forceSoftDelete: true,
         }
       );
@@ -204,25 +205,29 @@ export default function DeletionRequestsView() {
 
       openModal(
         <div className="p-6">
-          <h3 className="text-lg font-semibold mb-4">
-            {t('viewModal.title')}
-          </h3>
+          <h3 className="mb-4 text-lg font-semibold">{t('viewModal.title')}</h3>
           <div className="space-y-4">
-            <div className="bg-gray-50 rounded-lg p-4">
-              <h4 className="font-medium text-gray-900 mb-3">
+            <div className="rounded-lg bg-gray-50 p-4">
+              <h4 className="mb-3 font-medium text-gray-900">
                 {t('viewModal.userInfo')}
               </h4>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <span className="text-gray-500">{t('confirmModal.name')}:</span>
+                  <span className="text-gray-500">
+                    {t('confirmModal.name')}:
+                  </span>
                   <span className="ml-2 font-medium">{metadata.userName}</span>
                 </div>
                 <div>
-                  <span className="text-gray-500">{t('confirmModal.email')}:</span>
+                  <span className="text-gray-500">
+                    {t('confirmModal.email')}:
+                  </span>
                   <span className="ml-2 font-medium">{metadata.userEmail}</span>
                 </div>
                 <div>
-                  <span className="text-gray-500">{t('confirmModal.type')}:</span>
+                  <span className="text-gray-500">
+                    {t('confirmModal.type')}:
+                  </span>
                   <span className="ml-2 font-medium">
                     {metadata.userType === 'student'
                       ? t('userType.student')
@@ -230,20 +235,24 @@ export default function DeletionRequestsView() {
                   </span>
                 </div>
                 <div>
-                  <span className="text-gray-500">{t('confirmModal.requestDate')}:</span>
-                  <span className="ml-2 font-medium">{metadata.requestDate}</span>
+                  <span className="text-gray-500">
+                    {t('confirmModal.requestDate')}:
+                  </span>
+                  <span className="ml-2 font-medium">
+                    {metadata.requestDate}
+                  </span>
                 </div>
               </div>
             </div>
             {metadata.reason && (
-              <div className="bg-gray-50 rounded-lg p-4">
-                <h4 className="font-medium text-gray-900 mb-2">
+              <div className="rounded-lg bg-gray-50 p-4">
+                <h4 className="mb-2 font-medium text-gray-900">
                   {t('confirmModal.reason')}
                 </h4>
                 <p className="text-sm text-gray-700">{metadata.reason}</p>
               </div>
             )}
-            <div className="flex gap-3 justify-end pt-4">
+            <div className="flex justify-end gap-3 pt-4">
               <Button variant="outline" onClick={closeModal}>
                 {t('viewModal.close')}
               </Button>
@@ -306,10 +315,7 @@ export default function DeletionRequestsView() {
 
   return (
     <>
-      <PageHeader
-        title={pageHeader.title}
-        breadcrumb={pageHeader.breadcrumb}
-      >
+      <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
         <div className="flex items-center gap-3">
           {pendingCount > 0 && (
             <Badge variant="flat" color="warning">
@@ -321,18 +327,14 @@ export default function DeletionRequestsView() {
             size="sm"
             onClick={() => setShowOnlyPending(!showOnlyPending)}
             className={cn(
-              showOnlyPending && 'bg-primary-50 border-primary text-primary'
+              showOnlyPending && 'border-primary bg-primary-50 text-primary'
             )}
           >
-            <PiFunnel className="h-4 w-4 mr-1.5" />
+            <PiFunnel className="mr-1.5 h-4 w-4" />
             {showOnlyPending ? t('filter.showAll') : t('filter.showPending')}
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => refetch()}
-          >
-            <PiArrowCounterClockwise className="h-4 w-4 mr-1.5" />
+          <Button variant="outline" size="sm" onClick={() => refetch()}>
+            <PiArrowCounterClockwise className="mr-1.5 h-4 w-4" />
             {t('refresh')}
           </Button>
         </div>
@@ -340,11 +342,11 @@ export default function DeletionRequestsView() {
 
       <div className="mt-6">
         {/* Info Card */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+        <div className="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-4">
           <div className="flex items-start gap-3">
-            <PiCheckCircle className="h-5 w-5 text-blue-500 flex-shrink-0 mt-0.5" />
+            <PiCheckCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-blue-500" />
             <div>
-              <h4 className="font-medium text-blue-900 mb-1">
+              <h4 className="mb-1 font-medium text-blue-900">
                 {t('infoCard.title')}
               </h4>
               <p className="text-sm text-blue-700">
@@ -375,11 +377,11 @@ export default function DeletionRequestsView() {
         {/* Empty state */}
         {!isLoading && deletionRequests.length === 0 && (
           <div className="flex flex-col items-center justify-center py-16 text-center">
-            <PiCheckCircle className="h-16 w-16 text-green-400 mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
+            <PiCheckCircle className="mb-4 h-16 w-16 text-green-400" />
+            <h3 className="mb-2 text-lg font-medium text-gray-900">
               {t('emptyState.title')}
             </h3>
-            <p className="text-gray-500 max-w-md">
+            <p className="max-w-md text-gray-500">
               {t('emptyState.description')}
             </p>
           </div>
