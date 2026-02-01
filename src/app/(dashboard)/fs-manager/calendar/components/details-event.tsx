@@ -19,7 +19,7 @@ import { AppointmentStatusChip } from './get-appointment-status-chip';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import ButtonGroupComponent from '@/components/ui/button-group';
 import { RiRefund2Fill } from 'react-icons/ri';
-import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import MarkCompletedWorkflow from './MarkCompletedWorkflow';
 import { useTheme } from 'next-themes';
 import { createCalendarEvent } from '@/utils/calendar/createCalendarEvent';
@@ -29,6 +29,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { PERMISSIONS } from '@/data/api/helper/auth';
 import { translateAppointmentType } from '../utils/translate-appointment-type';
 import { CancellationReasonModal } from './CancellationReasonModal';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // ============================================================================
 // Pending Request Details Component
@@ -184,7 +185,7 @@ function DetailsEvents({
   const { resolvedTheme } = useTheme();
   const { events, deleteEvent, updateEvent } = useEventCalendar();
   const { openModal, closeModal, closeAll } = useStackedModal();
-  const showConfirmationModal = useConfirmationModal();
+  const { showError } = useFeedbackModal();
 
   // RBAC: Check if user can manage bookings (edit/delete/cancel/complete)
   const { can } = useAuth();
@@ -210,7 +211,7 @@ function DetailsEvents({
         variables.data
       ),
     onError: () => {
-      toast.error(t('appointments.cancelError'));
+      showError(t('appointments.cancelError'), { title: t('error') });
     },
     onSuccess(data) {
       // API returns data directly, not nested in response.data
@@ -254,7 +255,7 @@ function DetailsEvents({
       toast.success(t('appointments.deleteSuccess'));
       closeAll();
     } catch {
-      toast.error(t('appointments.deleteError'));
+      showError(t('appointments.deleteError'), { title: t('error') });
     }
   }
 
@@ -418,13 +419,23 @@ function DetailsEvents({
         label: t('appointments.delete'),
         description: t('appointments.deleteDescription'),
         onClick: () =>
-          showConfirmationModal({
-            title: t('appointments.deleteTitle'),
-            description: t('appointments.deleteConfirmation'),
-            onConfirm: () => handleDelete(event.id as string),
-            confirmLabel: t('appointments.deleteButton'),
-            confirmColor: 'danger',
-          }),
+          openModal(
+            <DeleteConfirmationModal
+              title={t('appointments.deleteTitle')}
+              description={t('appointments.deleteConfirmation')}
+              itemName={translateAppointmentType(event.title, t)}
+              onConfirm={async () => {
+                await handleDelete(event.id as string);
+                closeModal();
+              }}
+              onClose={closeModal}
+            />,
+            {
+              size: 'md',
+              isDismissible: true,
+              isOpen: true,
+            }
+          ),
         color: 'danger',
         startContent: <MdOutlineDelete size={30} />,
       });

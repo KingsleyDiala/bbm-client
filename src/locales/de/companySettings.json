@@ -33,6 +33,9 @@
     "registrationNumber": "Handelsregisternummer",
     "registrationCourt": "Registergericht",
     "managingDirectors": "Geschäftsführer",
+    "privacyPolicyUrl": "Datenschutzerklärung URL",
+    "termsOfServiceUrl": "AGB URL",
+    "imprintUrl": "Impressum URL",
     "bankName": "Bank",
     "accountHolder": "Kontoinhaber",
     "iban": "IBAN",
@@ -53,6 +56,9 @@
     "registrationNumber": "HRB 12345",
     "registrationCourt": "Amtsgericht Erfurt",
     "managingDirectors": "Max Mustermann, Erika Musterfrau",
+    "privacyPolicyUrl": "https://www.example.de/datenschutz",
+    "termsOfServiceUrl": "https://www.example.de/agb",
+    "imprintUrl": "https://www.example.de/impressum",
     "socialUrl": "https://{platform}/yourcompany",
     "bankName": "Sparkasse Erfurt",
     "accountHolder": "BA-Bildungsakademie GmbH",
@@ -96,6 +102,11 @@
     "title": "Unternehmensfarben",
     "primary": "Primärfarbe",
     "secondary": "Sekundärfarbe"
+  },
+
+  "legalUrls": {
+    "title": "Rechtliche Dokument-URLs",
+    "description": "Diese URLs werden in der mobilen App für die App Store/Google Play-Konformität verwendet. Geben Sie die vollständigen URLs zu Ihrer Datenschutzerklärung, AGB und Impressum an."
   },
 
   "banking": {

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
 import { Title, Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -17,6 +18,8 @@ import {
   StandaloneInvoiceWithRelations,
 } from '@/data/api/helper/standalone/invoice-data';
 import { useStackedModal } from '../modal-views/modal-stack';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { formatCurrencyValue } from '@/utils/format-currency';
 
 interface VoidInvoiceModalProps {
   invoice: StandaloneInvoiceWithRelations;
@@ -24,13 +27,6 @@ interface VoidInvoiceModalProps {
   redirectAfterVoid?: boolean;
   onSuccess?: () => void;
 }
-
-const formatCurrency = (value: number): string => {
-  return new Intl.NumberFormat('de-DE', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value);
-};
 
 export default function VoidInvoiceModal({
   invoice,
@@ -42,13 +38,16 @@ export default function VoidInvoiceModal({
   const router = useRouter();
   const { closeModal } = useStackedModal();
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   const [isLoading, setIsLoading] = useState(false);
   const [reason, setReason] = useState('');
 
   const handleSubmit = async () => {
     if (!reason.trim()) {
-      toast.error(t('errors.voidReasonRequired'));
+      showError(t('errors.voidReasonRequired'), {
+        title: t('error')
+      });
       return;
     }
 
@@ -76,12 +75,16 @@ export default function VoidInvoiceModal({
       if (redirectAfterVoid) {
         router.push(routes.invoice.home);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
-        t('errors.voidFailed');
-      toast.error(errorMessage);
+        error instanceof AxiosError
+          ? error.response?.data?.message || error.message
+          : error instanceof Error
+            ? error.message
+            : t('errors.voidFailed');
+      showError(errorMessage, {
+        title: t('error')
+      });
     } finally {
       setIsLoading(false);
     }
@@ -140,7 +143,7 @@ export default function VoidInvoiceModal({
           <div>
             <Text className="text-gray-500">{t('total')}</Text>
             <Text className="font-medium text-gray-900">
-              {formatCurrency(invoice.total_amount)} €
+              {formatCurrencyValue(invoice.total_amount)} €
             </Text>
           </div>
         </div>

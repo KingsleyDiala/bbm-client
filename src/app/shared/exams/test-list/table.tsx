@@ -22,6 +22,7 @@ import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/exams/test-list/filter-element'),
@@ -51,6 +52,7 @@ const filterState: IFilterState = {
 
 export default function TestsPlansTable() {
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const [pageSize, setPageSize] = useState(10);
   const store = useTestsPlanStore();
   const tests = useTestsPlanStore((state) => state.tests);
@@ -72,9 +74,9 @@ export default function TestsPlansTable() {
   // Handle error
   React.useEffect(() => {
     if (apiRequest.isError) {
-      toast.error(t('toast.errors.loadError'));
+      showError(t('toast.errors.loadError'), { title: t('error') });
     }
-  }, [apiRequest.isError, t]);
+  }, [apiRequest.isError, t, showError]);
 
   // Filter function
   const applyFilters = (
@@ -191,7 +193,7 @@ export default function TestsPlansTable() {
       toast.success(t('toast.success.deleted'));
       closeModal();
     } catch (error) {
-      toast.error(t('toast.errors.deleteFailed'));
+      showError(t('toast.errors.deleteFailed'), { title: t('error') });
     }
   }, []);
 
@@ -210,12 +212,13 @@ export default function TestsPlansTable() {
       if (axios.isAxiosError(error)) {
         if (isArray(error.response?.data)) {
           error?.response?.data?.map((err) => {
-            toast.error(
-              err.msg || err.message || t('toast.errors.archiveFailed')
+            showError(
+              err.msg || err.message || t('toast.errors.archiveFailed'),
+              { title: t('error') }
             );
           });
         }
-      } else toast.error(t('toast.errors.archiveFailed'));
+      } else showError(t('toast.errors.archiveFailed'), { title: t('error') });
     }
   }, []);
 
@@ -232,12 +235,13 @@ export default function TestsPlansTable() {
       if (axios.isAxiosError(error)) {
         if (isArray(error.response?.data)) {
           error?.response?.data?.map((err) => {
-            toast.error(
-              err.msg || err.message || t('toast.errors.restoreFailed')
+            showError(
+              err.msg || err.message || t('toast.errors.restoreFailed'),
+              { title: t('error') }
             );
           });
         }
-      } else toast.error(t('toast.errors.restoreFailed'));
+      } else showError(t('toast.errors.restoreFailed'), { title: t('error') });
     }
   }, []);
 

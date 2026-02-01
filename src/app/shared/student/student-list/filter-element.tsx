@@ -6,7 +6,6 @@ import PriceField from '@/components/controlled-table/price-field';
 import { Button } from '@/components/ui/button';
 import { useMedia } from '@/hooks/use-media';
 import useBranchStore from 'store/fs-manager/master-data/branch-store';
-import toast from 'react-hot-toast';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import useClassStore from 'store/fs-manager/class-store';
@@ -24,17 +23,19 @@ import { Badge, Text } from 'rizzui';
 import usePaymentMethodStore from 'store/fs-manager/master-data/payment-methods-store';
 import { cn } from '@/lib/utils';
 import studentFormDependenciesApi from '@/data/api/fs-manager/student-form-dependencies-api';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
-interface FilterElementProps {
+export interface FilterElementProps {
   isFiltered: boolean;
   filters: { [key: string]: any };
   updateFilter: (
     columnId: string,
-    filterValue: string | any[],
+    filterValue: string | boolean | any[] | Date,
     type: IFilterCriteria['type']
   ) => void;
   handleReset: () => void;
   limitFilters?: boolean;
+  t?: (key: string) => string;
 }
 
 type StatusOption = { value: string; name: string; label: React.ReactNode };
@@ -48,6 +49,7 @@ export default function FilterElement({
 }: FilterElementProps) {
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
   const t = useTranslations('common');
+  const { showError } = useFeedbackModal();
   const branchStore = useBranchStore();
   const classStore = useClassStore();
   const benefactorStore = useBenefactorStore();
@@ -184,9 +186,9 @@ export default function FilterElement({
   // Handle error effect for TanStack Query v5
   React.useEffect(() => {
     if (filterDependenciesQuery.error) {
-      toast.error(t('errors.loadingFilterData'));
+      showError(t('errors.loadingFilterData'), { title: t('error') });
     }
-  }, [filterDependenciesQuery.error, t]);
+  }, [filterDependenciesQuery.error, t, showError]);
 
   // Memoized filter options
   const branchOptions = useMemo<SelectOption[]>(

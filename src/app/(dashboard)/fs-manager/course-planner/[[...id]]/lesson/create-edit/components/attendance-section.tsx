@@ -33,6 +33,7 @@ import {
 import toast from 'react-hot-toast';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { SignatureCanvasComponent } from '@/components/signature-canvas';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import cn from '@/utils/class-names';
 import { Popover } from '@/components/ui/popover';
 import CheckboxComponent from '@/components/ui/checkbox-component';
@@ -73,6 +74,7 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
   const locale = useLocale() as 'de' | 'en';
   const { openModal, closeModal } = useStackedModal();
   const showAlert = useAlert();
+  const { showError } = useFeedbackModal();
   const [attendances, setAttendances] =
     React.useState<TLessonAttendance[]>(initialAttendances);
   const [selectedIds, setSelectedIds] = React.useState<Set<string>>(new Set());
@@ -185,7 +187,7 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
           description: errorMessage,
         });
       } else {
-        toast.error(errorMessage);
+        showError(errorMessage, { title: t('error') });
       }
     },
   });
@@ -233,7 +235,7 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
           description: errorMessage,
         });
       } else {
-        toast.error(errorMessage);
+        showError(errorMessage, { title: t('error') });
       }
     },
   });
@@ -277,7 +279,7 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
           description: errorMessage,
         });
       } else {
-        toast.error(errorMessage);
+        showError(errorMessage, { title: t('error') });
       }
     },
   });

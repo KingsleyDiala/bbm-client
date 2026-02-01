@@ -96,6 +96,11 @@ export function useTranslatedMenuItems(): MenuItem[] {
           href: routes.fsManager.masterData.index,
           badge: '',
         },
+        {
+          name: t('fsManager.deletionRequests' as any),
+          href: routes.fsManager.masterData.deletionRequests.index,
+          badge: '',
+        },
       ],
     },
     {

@@ -12,13 +12,13 @@ import { DateValue, RangeValue } from '@heroui/react';
 import Select from '@/components/ui/select-dropdown';
 import { SelectOption } from '@/components/ui/select';
 import { useQuery } from '@tanstack/react-query';
-import toast from 'react-hot-toast';
 import { AxiosResponse } from 'axios';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import useClassStore from 'store/fs-manager/master-data/class-store';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface FilterElementProps {
   isFiltered: boolean;
@@ -45,6 +45,7 @@ export default function FilterElement({
   ...props
 }: FilterElementProps) {
   const t = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   const statusOptions = [
     {
@@ -115,7 +116,7 @@ export default function FilterElement({
 
   // Runs when the api call fails
   const onErrorApiCall = () => {
-    toast.error('Fehler beim Laden der Daten');
+    showError('Fehler beim Laden der Daten', { title: t('error') });
   };
 
   // Use Query to await al api branches and classes
@@ -142,7 +143,7 @@ export default function FilterElement({
     if (error) {
       onErrorApiCall();
     }
-  }, [error]);
+  }, [error, showError, t]);
 
   // Get the classes from the class store and map them to the class options
   const classOptions: SelectOption[] = classStore.classes.map((item) => ({

@@ -10,15 +10,15 @@ import useStudentStore from 'store/fs-manager/students';
 import type { TStudent } from 'store/fs-manager/types';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import studentApi from '@/data/api/fs-manager/students-api';
-import toast from 'react-hot-toast';
 import { getLocalTimeZone } from '@internationalized/date';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { IoArchiveOutline } from 'react-icons/io5';
-import { BsTrash3 } from 'react-icons/bs';
 import { LuArchiveRestore } from 'react-icons/lu';
 import { useQuery } from '@tanstack/react-query';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useTranslations } from 'next-intl';
+import toast from 'react-hot-toast';
 
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -33,6 +33,10 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
 const StudentEditForm = dynamic(() => import('./edit'), { ssr: false });
+const DeleteConfirmationModal = dynamic(
+  () => import('@/components/ui/delete-confirmation-modal'),
+  { ssr: false }
+);
 const ActionConfirmationBody = dynamic(
   () => import('@/app/shared/action-confirmation-body'),
   { ssr: false }
@@ -56,6 +60,7 @@ export default function StudentsTable() {
   const store = useStudentStore();
   const students = store.students;
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
 
   const apiRequest = useQuery({
     queryKey: [QUERY_KEYS.STUDENTS],
@@ -76,10 +81,10 @@ export default function StudentsTable() {
       const errorMessage =
         (apiRequest.error as Error).message || t('studentEntries.studentLoadError');
       store.setStudentError((apiRequest.error as Error).message);
-      toast.error(`${t('studentEntries.studentLoadFailure')}: ${errorMessage}`);
+      showError(`${t('studentEntries.studentLoadFailure')}: ${errorMessage}`, { title: t('error') });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [apiRequest.error]);
+  }, [apiRequest.error, showError]);
 
   // Handle settled (v5 pattern)
   React.useEffect(() => {
@@ -137,6 +142,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const store = useStudentStore();
   const { t } = useCommonTranslation();
   const tDashboard = useTranslations('dashboard');
+  const { showError } = useFeedbackModal();
 
   // Permission checks for student CRUD operations
   const { canRead, canUpdate, canDelete } = useEntityPermissions('students');
@@ -368,10 +374,10 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         toast.success(t('toast.success.archived'));
         closeModal();
       } catch (error) {
-        toast.error(t('toast.errors.archiveError'));
+        showError(t('toast.errors.archiveError'), { title: t('error') });
       }
     },
-    [tableData, store, closeModal, t]
+    [tableData, store, closeModal, t, showError]
   );
 
   const onRestoreItem = useCallback(
@@ -387,10 +393,10 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         toast.success(t('toast.success.restored'));
         closeModal();
       } catch (error) {
-        toast.error(t('toast.errors.restoreError'));
+        showError(t('toast.errors.restoreError'), { title: t('error') });
       }
     },
-    [tableData, store, closeModal, t]
+    [tableData, store, closeModal, t, showError]
   );
 
   const onDeleteItem = useCallback(async (id: string) => {
@@ -401,11 +407,11 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       closeModal();
       toast.success(t('toast.success.deleted'));
     } catch (error) {
-      toast.error(t('toast.errors.deleteError'));
+      showError(t('toast.errors.deleteError'), { title: t('error') });
       console.error(error);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [showError]);
 
   const handleCopyToClipboard = (value: string) => {
     copyToClipboard(value);
@@ -428,7 +434,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
             icon={<IoArchiveOutline size={'70px'} className="text-info mt-3" />}
           />,
           {
-            size: 'lg',
+            size: 'md',
             isDismissible: true,
             noPadding: true,
             isOpen: true,
@@ -465,7 +471,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
             className="bg-warning-50 bg-opacity-50 p-5"
           />,
           {
-            size: 'lg',
+            size: 'md',
             noPadding: true,
             isDismissible: true,
             isOpen: true,
@@ -496,27 +502,17 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
             : t('dialogs.confirmations.deletePermanent');
 
         openModal(
-          <ActionConfirmationBody
-            heading={t('dialogs.titles.delete')}
+          <DeleteConfirmationModal
+            title={t('dialogs.titles.delete')}
             description={description}
-            className={'bg-red-50 px-5 py-5 dark:bg-red-950 dark:bg-opacity-30'}
-            icon={<BsTrash3 size={'70px'} className="mt-3 text-red" />}
+            itemName={safeId !== 'unknown' ? `ID: ${safeId}` : undefined}
+            onConfirm={() => onDeleteItem(id)}
+            onClose={closeModal}
           />,
           {
-            size: 'lg',
+            size: 'md',
             isDismissible: true,
-            noPadding: true,
             isOpen: true,
-            header: <></>,
-            footer: (
-              <ActionConfirmationFooter
-                acceptTitle={t('dialogs.buttons.delete')}
-                rejectTitle={t('dialogs.buttons.cancel')}
-                onAccept={() => onDeleteItem(id)}
-                onReject={() => closeModal()}
-                color="danger"
-              />
-            ),
           }
         );
       }

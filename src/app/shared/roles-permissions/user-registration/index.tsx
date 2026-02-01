@@ -28,6 +28,7 @@ import compareObjects from '@/utils/compare-objects';
 import { parseDateValue, parseDateWithFallback } from '@/utils/form-helpers';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import AlertComponent from '@/components/alert';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import StepPersonal from './steps/step-personal';
 import StepContact from './steps/step-contact';
 import StepAccess from './steps/step-access';
@@ -75,8 +76,10 @@ export default function UserRegistrationForm({
   const isEditMode = Boolean(user);
   const tForm = useTranslations('forms');
   const t = useTranslations('roles.userRegistration');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
   const { openModal, closeModal } = useStackedModal();
+  const { showError } = useFeedbackModal();
 
   // Fetch roles for the dropdown
   const { data: roles = [] } = useRoles();
@@ -138,9 +141,15 @@ export default function UserRegistrationForm({
     },
     onError: (error: any) => {
       if (error?.response?.status === 409) {
-        toast.error(t('errors.emailTaken'));
+        showError(
+          error?.response?.data?.message || t('errors.emailTaken'),
+          { title: tCommon('error') }
+        );
       } else {
-        toast.error(error?.response?.data?.message || t('errors.createFailed'));
+        showError(
+          error?.response?.data?.message || error?.message || t('errors.createFailed'),
+          { title: tCommon('error') }
+        );
       }
     },
   });
@@ -156,9 +165,15 @@ export default function UserRegistrationForm({
     },
     onError: (error: any) => {
       if (error?.response?.status === 409) {
-        toast.error(t('errors.emailTaken'));
+        showError(
+          error?.response?.data?.message || t('errors.emailTaken'),
+          { title: tCommon('error') }
+        );
       } else {
-        toast.error(error?.response?.data?.message || t('errors.updateFailed'));
+        showError(
+          error?.response?.data?.message || error?.message || t('errors.updateFailed'),
+          { title: tCommon('error') }
+        );
       }
     },
   });

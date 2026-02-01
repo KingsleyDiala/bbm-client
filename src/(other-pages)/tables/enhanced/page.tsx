@@ -33,7 +33,7 @@ export default function EnhancedTablePage() {
       fileName="invoice_data"
       header="ID,Name,Username,Avatar,Email,Due Date,Amount,Status,Created At"
     >
-      <InvoiceTable data={invoiceData} />
+      <InvoiceTable data={invoiceData as any} businessId="" />
     </TableLayout>
   );
 }

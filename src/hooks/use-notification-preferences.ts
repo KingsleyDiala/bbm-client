@@ -4,6 +4,7 @@ import { useCallback, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import {
   getNotificationPreferences,
   updateNotificationPreferences,
@@ -105,6 +106,7 @@ const DEFAULT_PREFERENCES: NotificationPreferences = {
 export function useNotificationPreferences(): UseNotificationPreferencesReturn {
   const queryClient = useQueryClient();
   const t = useTranslations('common.account.settings.notificationSettings');
+  const { showError } = useFeedbackModal();
 
   // Fetch notification preferences
   const preferencesQuery = useQuery({
@@ -170,11 +172,8 @@ export function useNotificationPreferences(): UseNotificationPreferencesReturn {
           context.previousPreferences
         );
       }
-      toast.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          t('saveError')
-      );
+      const message = error?.response?.data?.message || error?.message || t('saveError');
+      showError(message, { title: t('error') });
     },
     onSettled: () => {
       // Refetch to ensure consistency

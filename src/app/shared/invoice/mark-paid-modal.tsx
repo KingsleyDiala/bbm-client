@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
 import { Title, Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,6 +18,8 @@ import {
   StandaloneInvoiceWithRelations,
 } from '@/data/api/helper/standalone/invoice-data';
 import { useStackedModal } from '../modal-views/modal-stack';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { formatCurrencyValue } from '@/utils/format-currency';
 
 const paymentMethodOptions: SelectOption[] = [
   { value: 'bank_transfer', name: 'Banküberweisung' },
@@ -26,13 +29,6 @@ const paymentMethodOptions: SelectOption[] = [
   { value: 'stripe', name: 'Stripe' },
   { value: 'other', name: 'Sonstige' },
 ];
-
-const formatCurrency = (value: number): string => {
-  return new Intl.NumberFormat('de-DE', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value);
-};
 
 interface MarkPaidModalProps {
   invoice: StandaloneInvoiceWithRelations;
@@ -48,6 +44,7 @@ export default function MarkPaidModal({
   const t = useTranslations('standalone-invoice');
   const { closeModal } = useStackedModal();
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   const [isLoading, setIsLoading] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<string>('bank_transfer');
@@ -58,13 +55,17 @@ export default function MarkPaidModal({
 
   const handleSubmit = async () => {
     if (!paymentMethod) {
-      toast.error(t('errors.paymentMethodRequired'));
+      showError(t('errors.paymentMethodRequired'), {
+        title: t('error')
+      });
       return;
     }
 
     const amountNum = parseFloat(amount);
     if (isNaN(amountNum) || amountNum <= 0) {
-      toast.error(t('errors.invalidAmount'));
+      showError(t('errors.invalidAmount'), {
+        title: t('error')
+      });
       return;
     }
 
@@ -89,12 +90,16 @@ export default function MarkPaidModal({
 
       onSuccess?.();
       closeModal();
-    } catch (error: any) {
+    } catch (error: unknown) {
       const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
-        t('errors.markPaidFailed');
-      toast.error(errorMessage);
+        error instanceof AxiosError
+          ? error.response?.data?.message || error.message
+          : error instanceof Error
+            ? error.message
+            : t('errors.markPaidFailed');
+      showError(errorMessage, {
+        title: t('error')
+      });
     } finally {
       setIsLoading(false);
     }
@@ -133,7 +138,7 @@ export default function MarkPaidModal({
         <div className="flex items-center justify-between">
           <Text className="text-sm text-gray-600">{t('total')}</Text>
           <Text className="text-lg font-semibold text-gray-900">
-            {formatCurrency(invoice.total_amount)} €
+            {formatCurrencyValue(invoice.total_amount)} €
           </Text>
         </div>
         {invoice.amount_paid > 0 && (
@@ -142,7 +147,7 @@ export default function MarkPaidModal({
               {t('details.alreadyPaid')}
             </Text>
             <Text className="font-medium text-green-600">
-              -{formatCurrency(invoice.amount_paid)} €
+              -{formatCurrencyValue(invoice.amount_paid)} €
             </Text>
           </div>
         )}
@@ -151,7 +156,7 @@ export default function MarkPaidModal({
             {t('details.balanceDue')}
           </Text>
           <Text className="text-lg font-bold text-gray-900">
-            {formatCurrency(invoice.balance_due || invoice.total_amount)} €
+            {formatCurrencyValue(invoice.balance_due || invoice.total_amount)} €
           </Text>
         </div>
       </div>

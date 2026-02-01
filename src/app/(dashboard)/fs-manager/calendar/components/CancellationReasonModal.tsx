@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Button, Text, Title, Textarea } from 'rizzui';
 import { PiWarningCircle } from 'react-icons/pi';
 import { useCommonTranslation } from '@/hooks/use-translation';
-import toast from 'react-hot-toast';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 export interface CancellationReasonModalProps {
   title: string;
@@ -32,6 +32,7 @@ export function CancellationReasonModal({
   const { t: tCommon } = useCommonTranslation();
   // Cast to allow dynamic keys that may not be in generated types yet
   const t = tCommon as (key: string) => string;
+  const { showError } = useFeedbackModal();
   const [reason, setReason] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -46,7 +47,7 @@ export function CancellationReasonModal({
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : t('errors.generic');
-      toast.error(errorMessage);
+      showError(errorMessage, { title: t('error') });
     } finally {
       setIsSubmitting(false);
     }

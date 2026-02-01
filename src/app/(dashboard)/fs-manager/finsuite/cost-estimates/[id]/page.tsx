@@ -24,6 +24,7 @@ import toast from 'react-hot-toast';
 import { useState } from 'react';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import SendEmailModal from '@/app/shared/finsuite/cost-estimates/send-email-modal';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // ============================================================================
 // HELPERS
@@ -84,6 +85,7 @@ export default function CostEstimateDetailsPage() {
   const tCommon = useTranslations('common');
   const { openModal, closeModal } = useStackedModal();
   const [isDownloading, setIsDownloading] = useState(false);
+  const { showError } = useFeedbackModal();
 
   const id = params.id as string;
 
@@ -105,10 +107,11 @@ export default function CostEstimateDetailsPage() {
         },
         onError: (error: any) => {
           setIsDownloading(false);
-          toast.error(
+          showError(
             error?.response?.data?.message ||
               error?.message ||
-              t('errors.downloadFailed')
+              t('errors.downloadFailed'),
+            { title: t('errors.title') }
           );
         },
       }

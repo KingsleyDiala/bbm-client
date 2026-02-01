@@ -5,16 +5,17 @@ import LessonTemplateTable from '@/app/shared/master-data/lesson-templates-list/
 import HorizontalFormBlockWrapper from '@/app/shared/master-data/horiozontal-block';
 import { useQuery } from '@tanstack/react-query';
 import lessonTemplateApi from '@/data/api/fs-manager/stammdaten/lesson-template-api';
-import toast from 'react-hot-toast';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { QUERY_KEYS } from '@/config/query-config';
 import useLessonTemplateStore from 'store/fs-manager/master-data/lesson-template-store';
 import { CreateTemplateButton } from '@/app/(dashboard)/fs-manager/master-data/lesson-templates/create-edit/open-template-modal';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 export default function LessonTemplatesView() {
   const store = useLessonTemplateStore();
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
 
   // Fetch templates
   const templates = useQuery({
@@ -33,9 +34,9 @@ export default function LessonTemplatesView() {
   // Handle error
   React.useEffect(() => {
     if (templates.error) {
-      toast.error(t('lessonTemplates.errors.loadFailed'));
+      showError(t('lessonTemplates.errors.loadFailed'), { title: t('error') });
     }
-  }, [templates.error, t]);
+  }, [templates.error, t, showError]);
 
   return (
     <div className="@container">

@@ -10,7 +10,6 @@ import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 import { useQuery } from '@tanstack/react-query';
 import creditRuleApi from '@/data/api/fs-manager/stammdaten/credit-rule-api';
-import toast from 'react-hot-toast';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useTheme } from 'next-themes';
 import ModalButton from '../modal-button';
@@ -19,6 +18,7 @@ import { useStackedModal } from '../modal-views/modal-stack/use-modal-stack';
 import { useTranslations } from 'next-intl';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import useClassStore from 'store/fs-manager/master-data/class-store';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const CreateUpdateCreditRuleModalView = dynamic(
   () => import('./modal/credit-rules/create-update-credit-rule')
@@ -36,6 +36,7 @@ export default function CreditRulesView() {
   const theme = useTheme();
   const t = useTranslations('forms');
   const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   // Fetch classes for dropdowns
   const classes = useQuery({
@@ -59,9 +60,9 @@ export default function CreditRulesView() {
   // Handle class loading error
   useEffect(() => {
     if (classes.isError) {
-      toast.error(tCommon('errors.loadingClasses'));
+      showError(tCommon('errors.loadingClasses'), { title: tCommon('error') });
     }
-  }, [classes.isError, tCommon]);
+  }, [classes.isError, tCommon, showError]);
 
   // Update credit rules store when data is fetched
   useEffect(() => {
@@ -73,9 +74,9 @@ export default function CreditRulesView() {
   // Handle credit rules loading error
   useEffect(() => {
     if (creditRules.isError) {
-      toast.error(t('creditRules.errors.loading'));
+      showError(t('creditRules.errors.loading'), { title: tCommon('error') });
     }
-  }, [creditRules.isError, t]);
+  }, [creditRules.isError, t, tCommon, showError]);
 
   // Update id when params change
   useEffect(() => {

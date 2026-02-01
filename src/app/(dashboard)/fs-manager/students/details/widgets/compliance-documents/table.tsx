@@ -28,7 +28,7 @@ import { de, enUS } from 'date-fns/locale';
 import cn from '@/utils/class-names';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import RejectDocumentModal from '@/app/shared/compliance-documents/modal/reject-document';
-import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
 
 interface ComplianceDocumentsTableProps {
@@ -51,7 +51,6 @@ export default function ComplianceDocumentsTable({
   const t = useTranslations('compliance');
   const locale = useLocale();
   const { openModal, closeModal } = useStackedModal();
-  const confirmationModal = useConfirmationModal();
   const dateLocale = locale === 'de' ? de : enUS;
 
   const formatDate = useCallback(
@@ -106,20 +105,27 @@ export default function ComplianceDocumentsTable({
 
   const handleDelete = useCallback(
     (document: TComplianceDocument) => {
-      confirmationModal({
-        title: t('modal.deleteTitle'),
-        description: t('modal.deleteDescription', {
-          type: document.document_type_name || document.document_type,
-        }),
-        confirmLabel: t('actions.delete'),
-        confirmColor: 'danger',
-        onConfirm: () => {
-          onDelete(document.id);
-          closeModal();
-        },
-      });
+      openModal(
+        <DeleteConfirmationModal
+          title={t('modal.deleteTitle')}
+          description={t('modal.deleteDescription', {
+            type: document.document_type_name || document.document_type,
+          })}
+          itemName={document.document_type_name || document.document_type}
+          onConfirm={async () => {
+            onDelete(document.id);
+            closeModal();
+          }}
+          onClose={closeModal}
+        />,
+        {
+          size: 'md',
+          isDismissible: true,
+          isOpen: true,
+        }
+      );
     },
-    [confirmationModal, onDelete, t, closeModal]
+    [openModal, closeModal, onDelete, t]
   );
 
   const openFilePreview = useCallback(

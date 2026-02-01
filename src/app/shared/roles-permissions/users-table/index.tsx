@@ -18,6 +18,7 @@ import AlertComponent from '@/components/alert';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 const FilterElement = dynamic(
   () => import('@/app/shared/roles-permissions/users-table/filter-element'),
   { ssr: false }
@@ -33,8 +34,10 @@ const filterState: IFilterState = {
 
 export default function UsersTable() {
   const t = useTranslations('common.account.settings.usersTable');
+  const tCommon = useTranslations('common');
   const [pageSize, setPageSize] = useState(10);
   const { openModal, closeModal } = useStackedModal();
+  const { showError } = useFeedbackModal();
   const queryClient = useQueryClient();
   const usersQuery = useQuery({
     queryKey: [QUERY_KEYS.USERS],
@@ -44,9 +47,9 @@ export default function UsersTable() {
   // Handle error (v5 pattern)
   React.useEffect(() => {
     if (usersQuery.error) {
-      toast.error(<Text as="b">{t('loading')}</Text>);
+      showError(t('loading'), { title: tCommon('error') });
     }
-  }, [usersQuery.error, t]);
+  }, [usersQuery.error, t, tCommon, showError]);
 
   // Filter function
   const applyFilters = useCallback(
@@ -131,8 +134,11 @@ export default function UsersTable() {
           closeModal();
           toast.success(<Text as="b">{t('deleteSuccess')}</Text>);
           handleDelete(id);
-        } catch (error) {
-          toast.error(<Text as="b">{t('deleteError')}</Text>);
+        } catch (error: any) {
+          showError(
+            error?.response?.data?.message || error?.message || t('deleteError'),
+            { title: tCommon('error') }
+          );
         }
       };
 
@@ -153,7 +159,7 @@ export default function UsersTable() {
         />
       );
     },
-    [openModal, closeModal, queryClient, handleDelete, t]
+    [openModal, closeModal, queryClient, handleDelete, t, tCommon, showError]
   );
 
   const onHeaderCellClick = useCallback(

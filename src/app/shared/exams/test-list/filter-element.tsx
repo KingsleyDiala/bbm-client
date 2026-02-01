@@ -13,7 +13,6 @@ import { getStatusBadge } from './columns';
 import Select from '@/components/ui/select-dropdown';
 import useTuvStore from 'store/fs-manager/master-data/tuv-store';
 import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
-import toast from 'react-hot-toast';
 import { AxiosResponse } from 'axios';
 import { TTuv } from '@/data/api/helper/fahrschule/tuv';
 import { useQuery } from '@tanstack/react-query';
@@ -21,6 +20,7 @@ import DateRangePicker from '@/components/ui/date-range-picker';
 import { DateValue, RangeValue } from '@heroui/react';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 type FilterElementProps = {
   isFiltered: boolean;
@@ -50,6 +50,7 @@ export default function FilterElement({
 }: FilterElementProps) {
   const tuvStore = useTuvStore();
   const t = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   const statusOptions: {
     value: string;
@@ -98,9 +99,9 @@ export default function FilterElement({
   // Handle error effect for TanStack Query v5
   React.useEffect(() => {
     if (filterDataQuery.error) {
-      toast.error(t('toast.errors.loadError'));
+      showError(t('toast.errors.loadError'), { title: t('error') });
     }
-  }, [filterDataQuery.error, t]);
+  }, [filterDataQuery.error, t, showError]);
 
   const { refetch } = filterDataQuery;
 

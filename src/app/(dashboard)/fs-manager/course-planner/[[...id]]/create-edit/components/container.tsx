@@ -10,6 +10,7 @@ import {
   createAddCourseSchema,
   addCourseInput,
 } from '@/utils/validators/kursplanner-schema';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { SubmitHandler } from 'react-hook-form';
 import { CoursePlannerDefaultValues } from '../../form-default-values';
 import { trainingCourse } from '@/data/api/helper/fahrschule/course';
@@ -45,6 +46,7 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
   const tForm = useTranslations('forms');
   const { t } = useCommonTranslation();
   const { openModal, closeModal } = useModal();
+  const { showError } = useFeedbackModal();
 
   // Instantiate functions
   const router = useRouter();
@@ -98,10 +100,13 @@ const CoursePlanContainerView: React.FC<ContainerProps> = ({
           });
         } else {
           // Show generic error for other status codes
-          toast.error(error.response?.data?.message || t('courses.saveError'));
+          showError(
+            error.response?.data?.message || t('courses.saveError'),
+            { title: t('error') }
+          );
         }
       } else {
-        toast.error(t('courses.saveError'));
+        showError(t('courses.saveError'), { title: t('error') });
       }
     } finally {
       setIsLoading(false);

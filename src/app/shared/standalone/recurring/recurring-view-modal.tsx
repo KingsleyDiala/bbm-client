@@ -274,29 +274,29 @@ function RecurringViewModalContent({
                     <Text className="font-medium">{schedule.customer.email}</Text>
                   </div>
                 )}
-                {schedule.customer.phone && (
+                {(schedule.customer as any).phone && (
                   <div>
                     <Text className="text-sm text-gray-500">{t('form.phone')}</Text>
-                    <Text className="font-medium">{schedule.customer.phone}</Text>
+                    <Text className="font-medium">{(schedule.customer as any).phone}</Text>
                   </div>
                 )}
-                {schedule.customer.address && (
+                {(schedule.customer as any).address && (
                   <div>
                     <Text className="text-sm text-gray-500">{t('form.address')}</Text>
-                    <Text className="font-medium">{schedule.customer.address}</Text>
+                    <Text className="font-medium">{(schedule.customer as any).address}</Text>
                   </div>
                 )}
                 <div className="grid grid-cols-2 gap-3">
-                  {schedule.customer.postcode && (
+                  {(schedule.customer as any).postcode && (
                     <div>
                       <Text className="text-sm text-gray-500">{t('form.postalCode')}</Text>
-                      <Text className="font-medium">{schedule.customer.postcode}</Text>
+                      <Text className="font-medium">{(schedule.customer as any).postcode}</Text>
                     </div>
                   )}
-                  {schedule.customer.city && (
+                  {(schedule.customer as any).city && (
                     <div>
                       <Text className="text-sm text-gray-500">{t('form.city')}</Text>
-                      <Text className="font-medium">{schedule.customer.city}</Text>
+                      <Text className="font-medium">{(schedule.customer as any).city}</Text>
                     </div>
                   )}
                 </div>
@@ -309,7 +309,7 @@ function RecurringViewModalContent({
                 {t('form.itemDetails')}
               </Title>
               <div className="space-y-4">
-                {items.map((item: any, index: number) => (
+                {items.map((item: any) => (
                   <div
                     key={item.id}
                     className="flex items-start justify-between border-b border-gray-100 pb-4 last:border-0 last:pb-0"

@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button';
 import { PiAppleLogo, PiArrowLeftBold } from 'react-icons/pi';
 import { FcGoogle } from 'react-icons/fc';
 import OrSeparation from './or-separation';
-import toast from 'react-hot-toast';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { useTranslations } from 'next-intl';
 
 export default function AuthWrapperOne({
   children,
@@ -29,16 +30,11 @@ export default function AuthWrapperOne({
   isSocialLoginActive?: boolean;
   isSignIn?: boolean;
 }) {
+  const { showError } = useFeedbackModal();
+  const t = useTranslations('auth');
+
   function handleSignIn() {
-    toast.error(
-      <Text>
-        This is only demo purpose, click on the{' '}
-        <Text as="b" className="font-semibold text-gray-900">
-          Sign In
-        </Text>{' '}
-        button to login.
-      </Text>
-    );
+    showError(t('socialLoginDemo'), { title: t('error') });
   }
   return (
     <>

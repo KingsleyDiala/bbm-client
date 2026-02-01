@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import {
   invoiceLineItemsApiHelper,
   TInvoiceLineItem,
@@ -66,6 +67,7 @@ export const useInvoiceLineItems = (
 export const useAddLineItem = () => {
   const t = useTranslations('creditTransactions');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     TInvoiceLineItem,
@@ -104,7 +106,7 @@ export const useAddLineItem = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('lineItems.errors.addFailed'));
-      toast.error(message);
+      showError(message, { title: t('error') });
       console.error('Error adding line item:', message);
     },
   });
@@ -116,6 +118,7 @@ export const useAddLineItem = () => {
 export const useUpdateLineItem = () => {
   const t = useTranslations('creditTransactions');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     TInvoiceLineItem,
@@ -159,7 +162,7 @@ export const useUpdateLineItem = () => {
         error,
         t('lineItems.errors.updateFailed')
       );
-      toast.error(message);
+      showError(message, { title: t('error') });
       console.error('Error updating line item:', message);
     },
   });
@@ -171,6 +174,7 @@ export const useUpdateLineItem = () => {
 export const useDeleteLineItem = () => {
   const t = useTranslations('creditTransactions');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     void,
@@ -204,7 +208,7 @@ export const useDeleteLineItem = () => {
         error,
         t('lineItems.errors.deleteFailed')
       );
-      toast.error(message);
+      showError(message, { title: t('error') });
       console.error('Error deleting line item:', message);
     },
   });

@@ -20,6 +20,7 @@ import toast from 'react-hot-toast';
 import AlertComponent from '@/components/alert';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const tableDataPerPage = 30;
 
@@ -44,6 +45,7 @@ export default function FileGrid(props: FileGridProps) {
   const { openModal, closeModal } = useCustomModal();
   const queryClient = useQueryClient();
   const [, copyToClipboard] = useCopyToClipboard();
+  const { showError } = useFeedbackModal();
 
   // Memoize filterState to avoid unnecessary re-renders
   const memoizedFilterState = useMemo(
@@ -114,7 +116,9 @@ export default function FileGrid(props: FileGridProps) {
       const responseData = response.data as any;
 
       if (responseData.success === false) {
-        toast.error(responseData.message || t('toast.errors.deleteFile'));
+        showError(responseData.message || t('toast.errors.deleteFile'), {
+          title: t('error'),
+        });
         return;
       }
 
@@ -124,7 +128,9 @@ export default function FileGrid(props: FileGridProps) {
       closeModal();
       toast.success(responseData.message || t('toast.success.fileDeleted'));
     } catch (error) {
-      toast.error(t('toast.errors.deleteFile'));
+      showError(t('toast.errors.deleteFile'), {
+        title: t('error'),
+      });
     }
   };
 
@@ -144,7 +150,9 @@ export default function FileGrid(props: FileGridProps) {
       window.URL.revokeObjectURL(link.href);
       toast.success(t('toast.success.fileDownloading'));
     } catch (error) {
-      toast.error(t('toast.errors.downloadFile'));
+      showError(t('toast.errors.downloadFile'), {
+        title: t('error'),
+      });
     }
   };
 
@@ -162,7 +170,9 @@ export default function FileGrid(props: FileGridProps) {
       await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
       toast.success(t('toast.success.addedToFeatured'));
     } catch (error) {
-      toast.error(t('toast.errors.addToFeatured'));
+      showError(t('toast.errors.addToFeatured'), {
+        title: t('error'),
+      });
     }
   };
 
@@ -175,14 +185,18 @@ export default function FileGrid(props: FileGridProps) {
           ? file.feat_images[0]
           : null;
       if (!featured || !featured.id) {
-        toast.error(t('toast.errors.imageNotDisplayed'));
+        showError(t('toast.errors.imageNotDisplayed'), {
+          title: t('error'),
+        });
         return;
       }
       await featuredImageApi.delete(featured.id as string);
       await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
       toast.success(t('toast.success.removedFromFeatured'));
     } catch (error) {
-      toast.error(t('toast.errors.removeFromFeatured'));
+      showError(t('toast.errors.removeFromFeatured'), {
+        title: t('error'),
+      });
     }
   };
 
@@ -205,7 +219,9 @@ export default function FileGrid(props: FileGridProps) {
       'application/vnd.ms-powerpoint',
     ];
     if (!file.url || !previewTypes.includes(file.type)) {
-      toast.error(t('toast.errors.fileTypeNotSupported'));
+      showError(t('toast.errors.fileTypeNotSupported'), {
+        title: t('error'),
+      });
       return;
     }
     let previewUrl = file.url;
@@ -231,7 +247,9 @@ export default function FileGrid(props: FileGridProps) {
       previewUrl = (await convertHeicToJpeg(file.url)) || '';
       isLoading = false;
       if (!previewUrl) {
-        toast.error(t('toast.errors.heicConversionFailed'));
+        showError(t('toast.errors.heicConversionFailed'), {
+          title: t('error'),
+        });
         return;
       }
     }

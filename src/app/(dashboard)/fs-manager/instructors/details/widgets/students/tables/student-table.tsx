@@ -15,6 +15,7 @@ import instructorApi from '@/data/api/fs-manager/instructor-api';
 import { toast } from 'sonner';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // Dynamically import ControlledTable for performance
 const ControlledTable = dynamic(() => import('@/components/controlled-table'), {
@@ -83,6 +84,7 @@ export default function StudentsTable({
   const { openModal, closeModal } = useStackedModal();
   const { t: translate } = useCommonTranslation();
   const confirmationModal = useConfirmationModal();
+  const { showError } = useFeedbackModal();
 
   // RBAC: Check permission for instructor update (unassign requires update permission)
   const { canUpdate: canUpdateInstructor } = useEntityPermissions('instructors');
@@ -109,7 +111,7 @@ export default function StudentsTable({
         error?.response?.data?.message ||
         error?.message ||
         translate('toast.errors.unassigningStudent');
-      toast.error(errorMessage);
+      showError(errorMessage, { title: translate('error') });
     },
   });
 

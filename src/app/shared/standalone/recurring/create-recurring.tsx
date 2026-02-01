@@ -44,6 +44,7 @@ import toast from 'react-hot-toast';
 import InvoiceLivePreview from '../../invoice/invoice-live-preview';
 import { useBankAccountOptions } from '@/hooks/api/use-bank-account-presets';
 import { BankAccountOption } from '@/data/api/helper/standalone/bank-account-preset-data';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const defaultItems = [
   {
@@ -234,6 +235,7 @@ export default function CreateRecurring({
   const t = useTranslations('standalone-invoice');
   const router = useRouter();
   const { openModal } = useStackedModal();
+  const { showError } = useFeedbackModal();
 
   const [reset] = useState({});
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
@@ -586,7 +588,9 @@ export default function CreateRecurring({
         axiosError.response?.data?.message ||
         axiosError.message ||
         t('errors.saveFailed');
-      toast.error(errorMessage);
+      showError(errorMessage, {
+        title: t('error')
+      });
     } finally {
       onLoadingChange?.(false);
     }

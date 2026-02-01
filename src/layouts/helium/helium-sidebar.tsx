@@ -126,8 +126,8 @@ export default function HeliumSidebar({ className }: { className?: string }) {
                                     {dropdownItem?.name}
                                   </span>
                                 </div>
-                                {dropdownItem?.badge?.length
-                                  ? getStatusBadge(dropdownItem?.badge)
+                                {'badge' in dropdownItem && dropdownItem.badge?.length
+                                  ? getStatusBadge(dropdownItem.badge)
                                   : null}
                               </Link>
                             );

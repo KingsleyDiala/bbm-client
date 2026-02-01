@@ -29,12 +29,15 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack';
 import CreateBankAccountModal from '@/app/shared/invoice/bank-accounts/create-bank-account-modal';
 import DeleteBankAccountModal from '@/app/shared/invoice/bank-accounts/delete-bank-account-modal';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 export default function BankAccountsPage() {
   const t = useTranslations('standalone-invoice');
+  const commonT = useTranslations('common');
   const { user } = useAuth();
   const businessId = user?.entityId || '';
   const { openModal } = useStackedModal();
+  const { showError } = useFeedbackModal();
 
   const { data: presets = [], isLoading } = useBankAccountPresets({
     business_id: businessId,
@@ -82,7 +85,7 @@ export default function BankAccountsPage() {
       await setDefaultPreset.mutateAsync({ presetId, businessId });
       toast.success(t('bankAccounts.setDefaultSuccess'));
     } catch {
-      toast.error(t('bankAccounts.error'));
+      showError(t('bankAccounts.error'), { title: commonT('error') });
     } finally {
       setSettingDefaultId(null);
     }

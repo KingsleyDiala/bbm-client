@@ -17,11 +17,13 @@ import { useCallback } from 'react';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 import { TStudent } from 'store/fs-manager/types';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // Dynamically import heavy modal/view components for performance
-const AlertComponent = dynamic(() => import('@/components/alert'), {
-  ssr: false,
-});
+const DeleteConfirmationModal = dynamic(
+  () => import('@/components/ui/delete-confirmation-modal'),
+  { ssr: false }
+);
 const InvoiceViewContent = dynamic(
   () => import('@/components/invoice/invoice-view-modal'),
   { ssr: false }
@@ -65,6 +67,7 @@ export default function PaymentTable({
   const invalidateQuery = useQueryClient();
   const [_, copyToClipboard] = useCopyToClipboard();
   const { t, locale } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -72,7 +75,7 @@ export default function PaymentTable({
     },
   });
 
-  const onDeleteItem = React.useCallback(
+  const handleDeleteTransaction = React.useCallback(
     async (props: { transaction_id: string; student_id: string }) => {
       try {
         await creditTransactionApi.deleteTransaction([props.transaction_id]);
@@ -86,14 +89,16 @@ export default function PaymentTable({
         closeModal();
         toast.success(t('table.payment.deleted'));
       } catch (error) {
-        toast.error(t('table.payment.deleteError'));
+        showError(t('table.payment.deleteError'), {
+          title: t('error'),
+        });
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     },
-    []
+    [showError, t]
   );
 
-  const deleteMutation = useMutation({ mutationFn: onDeleteItem });
+  const deleteMutation = useMutation({ mutationFn: handleDeleteTransaction });
 
   // Memoized modal openers for performance
   const onInvoicePdfView = useCallback(
@@ -153,38 +158,37 @@ export default function PaymentTable({
           }}
         />,
         {
-          size: 'lg',
+          size: 'md',
         }
       );
     },
     [openModal, closeModal, invalidateQuery]
   );
 
-  const deletePrompt = useCallback(
+  const onDeleteItem = useCallback(
     (transaction_id: string, student_id: string) => {
       openModal(
-        <AlertComponent
-          title={t('dialogs.confirmations.deleteTitle')}
-          description={t('dialogs.confirmations.deletePaymentDescription')}
-          actionButton={{
-            isLoading: deleteMutation.isPending,
-            isDisabled: deleteMutation.isPending,
-            label: t('dialogs.buttons.continue'),
-            color: 'danger',
-            onClick: () =>
-              deleteMutation.mutateAsync({
-                transaction_id: transaction_id,
-                student_id: student_id,
-              }),
+        <DeleteConfirmationModal
+          title={t('table.payment.delete')}
+          description={t('table.payment.deleteDescription')}
+          itemName={`ID: ${transaction_id}`}
+          onConfirm={async () => {
+            await deleteMutation.mutateAsync({
+              transaction_id: transaction_id,
+              student_id: student_id,
+            });
           }}
-          cancelButton={{
-            label: t('cancel'),
-            onClick: () => closeModal(),
-          }}
-        />
+          onClose={closeModal}
+          isLoading={deleteMutation.isPending}
+        />,
+        {
+          size: 'md',
+          isDismissible: true,
+          isOpen: true,
+        }
       );
     },
-    [deleteMutation.isPending, openModal, closeModal]
+    [openModal, closeModal, deleteMutation, t]
   );
 
   // Filter function
@@ -232,7 +236,7 @@ export default function PaymentTable({
       getColumns({
         sortConfig,
         onHeaderCellClick,
-        onDeleteItem: deletePrompt,
+        onDeleteItem,
         onChecked: handleRowSelect,
         onCopy,
         onInvoicePdfView,

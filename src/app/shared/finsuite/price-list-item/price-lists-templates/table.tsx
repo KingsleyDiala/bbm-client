@@ -20,6 +20,7 @@ import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface PriceListTableProps {
   className?: string;
@@ -43,6 +44,7 @@ const PriceListTable = ({
   const { openModal, closeModal } = useStackedModal();
   const queryClient = useQueryClient();
   const showConfirmationModal = useConfirmationModal();
+  const { showError } = useFeedbackModal();
 
   // Fetch priceList
   const priceListsQuery = useQuery({
@@ -79,7 +81,9 @@ const PriceListTable = ({
           store.updatePriceList(response.data);
           toast.success('Preisliste archiviert');
         } catch (error) {
-          toast.error('Fehler beim Archivieren der Preisliste');
+          showError('Fehler beim Archivieren der Preisliste', {
+            title: 'Fehler',
+          });
         }
       },
     });
@@ -104,7 +108,9 @@ const PriceListTable = ({
           store.updatePriceList(response.data);
           toast.success('Preisliste wiederhergestellt');
         } catch (error) {
-          toast.error('Fehler beim Wiederherstellen der Preisliste');
+          showError('Fehler beim Wiederherstellen der Preisliste', {
+            title: 'Fehler',
+          });
         }
       },
     });

@@ -10,12 +10,12 @@ import { useEffect, useState } from 'react';
 import { routes } from '@/config/routes';
 import { useQuery } from '@tanstack/react-query';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
-import toast from 'react-hot-toast';
 import ModalButton from '../modal-button';
 import CreateUpdateBranchForm from './modal/branches/create-update-branch';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '../modal-views/modal-stack/use-modal-stack';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const CreateUpdateBranchModal = dynamic(
   () => import('./modal/branches/create-update-branch')
@@ -32,6 +32,7 @@ export default function BranchesView() {
   const params = useParams();
   const pathname = usePathname();
   const formsT = useTranslations('forms');
+  const { showError } = useFeedbackModal();
 
   // Fetch branches
   const branches = useQuery({
@@ -49,9 +50,9 @@ export default function BranchesView() {
   // Handle error
   useEffect(() => {
     if (branches.isError) {
-      toast.error(formsT('branch.errors.loadingBranches'));
+      showError(formsT('branch.errors.loadingBranches'), { title: formsT('error') });
     }
-  }, [branches.isError, formsT]);
+  }, [branches.isError, formsT, showError]);
 
   useEffect(() => {
     if (params['id']) {

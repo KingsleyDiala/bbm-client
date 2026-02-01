@@ -11,7 +11,6 @@ import { Button, Input, Loader } from 'rizzui';
 import { TStudent } from 'store/fs-manager/types';
 import { PiFileText, PiCalendarCheck, PiClock, PiUser } from 'react-icons/pi';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { toast } from 'sonner';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import excuseLettersApi from '@/data/api/fs-manager/excuse-letters-api';
 import { format, isFuture } from 'date-fns';
@@ -25,6 +24,7 @@ import type {
   TExcuseLetterLesson,
   ExcuseLetterAppointmentType,
 } from '@/types/excuse-letters';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface ExcuseLetterModalProps {
   student: TStudent;
@@ -51,6 +51,7 @@ const ExcuseLetterModal = ({
   // Support both onClose and closeModal props
   const handleClose = onClose || closeModal || (() => {});
   const { t: tCommon } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const locale = useLocale();
   const dateLocale = locale === 'de' ? de : enUS;
   const branchId = student.branch_id;
@@ -169,17 +170,18 @@ const ExcuseLetterModal = ({
       );
     },
     onError: (err: any) => {
-      toast.error(
+      showError(
         err?.response?.data?.message ||
           err?.message ||
-          tCommon('excuseLetter.error')
+          tCommon('excuseLetter.error'),
+        { title: tCommon('error') }
       );
     },
   });
 
   const handleGenerate = () => {
     if (!selectedAppointment) {
-      toast.error(tCommon('excuseLetter.selectAppointmentFirst'));
+      showError(tCommon('excuseLetter.selectAppointmentFirst'), { title: tCommon('error') });
       return;
     }
     generateMutation.mutate();

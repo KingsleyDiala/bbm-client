@@ -20,6 +20,7 @@ import React, { useEffect } from 'react';
 import compareObjects from '@/utils/compare-objects';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface CreateUpdateTuvModalViewProps {
   tuv?: TTuv;
@@ -32,6 +33,8 @@ export default function CreateUpdateTuvModalView(
   const router = useRouter();
   const countryStore = useCountriesStore();
   const tForm = useTranslations('forms');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   const defaultValues = {
     name: props.tuv?.name ?? '',
@@ -63,13 +66,9 @@ export default function CreateUpdateTuvModalView(
   // Handle countries error
   useEffect(() => {
     if (countriesQuery.error) {
-      toast.error(
-        <Text as="b" className="font-semibold">
-          Fehler beim Abrufen von Ländern
-        </Text>
-      );
+      showError('Fehler beim Abrufen von Ländern', { title: tCommon('error') });
     }
-  }, [countriesQuery.error]);
+  }, [countriesQuery.error, showError, tCommon]);
 
   const onSubmit: SubmitHandler<addTuvInput> = async (data) => {
     if (!props.tuv) {
@@ -85,11 +84,9 @@ export default function CreateUpdateTuvModalView(
           </Text>
         );
       } catch (error: any) {
-        toast.error(
-          <Text as="b" className="font-semibold">
-            Fehler beim Erstellen der TÜV! Erneut versuchen
-          </Text>
-        );
+        const errorMessage =
+          error?.response?.data?.message || 'Fehler beim Erstellen der TÜV! Erneut versuchen';
+        showError(errorMessage, { title: tCommon('error') });
       }
     } else {
       try {
@@ -108,11 +105,9 @@ export default function CreateUpdateTuvModalView(
           </Text>
         );
       } catch (error: any) {
-        toast.error(
-          <Text as="b" className="font-semibold">
-            Fehler beim Aktualisieren der TÜV! Erneut versuchen
-          </Text>
-        );
+        const errorMessage =
+          error?.response?.data?.message || 'Fehler beim Aktualisieren der TÜV! Erneut versuchen';
+        showError(errorMessage, { title: tCommon('error') });
       }
     }
   };

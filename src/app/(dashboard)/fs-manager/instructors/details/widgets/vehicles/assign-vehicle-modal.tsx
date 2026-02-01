@@ -15,6 +15,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import { PiShieldWarning } from 'react-icons/pi';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const MultiSelect = dynamic(() => import('@/components/ui/multi-select'), {
   ssr: false,
@@ -39,6 +40,7 @@ const AssignVehicleModal: React.FC<AssignVehicleModalProps> = ({
   const { t } = useCommonTranslation();
   const vehicleStore = useVehicleStore();
   const instructorStore = useInstructorStore();
+  const { showError } = useFeedbackModal();
 
   // RBAC: Secondary permission guard - check if user can update instructors
   const { canUpdate: canUpdateInstructor, isLoading: isLoadingPermissions } =
@@ -68,9 +70,9 @@ const AssignVehicleModal: React.FC<AssignVehicleModalProps> = ({
         error?.response?.data?.message ||
         error?.message ||
         t('toast.errors.fetchingError', { item: 'vehicles' });
-      toast.error(errorMessage);
+      showError(errorMessage, { title: t('error') });
     }
-  }, [vehiclesQuery.error, t]);
+  }, [vehiclesQuery.error, t, showError]);
 
   // Mutation for assigning vehicles to instructor
   const assignMutation = useMutation({
@@ -94,7 +96,7 @@ const AssignVehicleModal: React.FC<AssignVehicleModalProps> = ({
         error?.response?.data?.message ||
         error?.message ||
         t('toast.errors.assigningVehicles');
-      toast.error(errorMessage);
+      showError(errorMessage, { title: t('error') });
     },
   });
 
@@ -145,10 +147,11 @@ const AssignVehicleModal: React.FC<AssignVehicleModalProps> = ({
 
   const onSubmit = async (data: FormData) => {
     if (!data.vehicles || data.vehicles.length === 0) {
-      toast.error(
+      showError(
         t('forms.validation.selectAtLeastOne', {
           field: t('forms.labels.vehicle'),
-        })
+        }),
+        { title: t('error') }
       );
       return;
     }

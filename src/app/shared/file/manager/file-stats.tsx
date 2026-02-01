@@ -11,8 +11,8 @@ import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { uploadApi } from '@/data/api/upload-api';
-import toast from 'react-hot-toast';
 import React from 'react';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { formatFileSize } from '@/utils/file-size';
 import { Skeleton } from '@heroui/react';
 import {
@@ -36,6 +36,7 @@ type FileStatsType = {
 // @md:grid-cols-2 @2xl:grid-cols-3 @3xl:grid-cols-4 @7xl:grid-cols-5
 export default function FileStats({ className }: FileStatsType) {
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const {
     sliderEl,
     sliderPrevBtn,
@@ -57,9 +58,11 @@ export default function FileStats({ className }: FileStatsType) {
   // Handle error with useEffect (v5 pattern)
   React.useEffect(() => {
     if (fileStatsQuery.error) {
-      toast.error(t('toast.errors.loadStatistics'));
+      showError(t('toast.errors.loadStatistics'), {
+        title: t('error'),
+      });
     }
-  }, [fileStatsQuery.error, t]);
+  }, [fileStatsQuery.error, t, showError]);
 
   const statsData = React.useMemo(() => {
     if (!fileStatsQuery.data) return [];

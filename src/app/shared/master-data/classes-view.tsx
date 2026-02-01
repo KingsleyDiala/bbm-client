@@ -11,12 +11,12 @@ import { routes } from '@/config/routes';
 import SelectsSection from './components/selects-section';
 import { useQuery } from '@tanstack/react-query';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
-import toast from 'react-hot-toast';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useTheme } from 'next-themes';
 import ModalButton from '../modal-button';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '../modal-views/modal-stack/use-modal-stack';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const CreateUpdateClassModalView = dynamic(
   () => import('./modal/classes/create-update-classes')
@@ -31,6 +31,7 @@ export default function ClassesView() {
   const params = useParams();
   const pathname = usePathname();
   const theme = useTheme();
+  const { showError } = useFeedbackModal();
 
   // Fetch classes
   const classes = useQuery({
@@ -48,9 +49,9 @@ export default function ClassesView() {
   // Handle error
   useEffect(() => {
     if (classes.isError) {
-      toast.error('Fehler beim Laden der Klassendaten!');
+      showError('Fehler beim Laden der Klassendaten!', { title: 'Fehler' });
     }
-  }, [classes.isError]);
+  }, [classes.isError, showError]);
 
   // Update id when params change
   useEffect(() => {

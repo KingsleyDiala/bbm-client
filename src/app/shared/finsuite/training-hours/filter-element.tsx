@@ -10,7 +10,6 @@ import { SelectOption } from '@/components/ui/select';
 import useClassStore from 'store/fs-manager/class-store';
 import { AxiosResponse } from 'axios';
 import { TClass } from '@/data/api/helper/fahrschule/class';
-import toast from 'react-hot-toast';
 import { useQuery } from '@tanstack/react-query';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import {
@@ -22,6 +21,7 @@ import useInstructorStore from 'store/fs-manager/instructors';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 type FilterElementProps = {
   isFiltered: boolean;
@@ -50,6 +50,7 @@ export default function FilterElement({
   const classStore = useClassStore();
   const instructorStore = useInstructorStore();
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
 
   // Runs when the api call is successful
   const onSuccessfulApiCall = (data: TData) => {
@@ -59,7 +60,7 @@ export default function FilterElement({
 
   // Runs when the api call fails
   const onErrorApiCall = () => {
-    toast.error('Fehler beim Laden der Daten');
+    showError(t('errors.loadingData' as any), { title: t('error') });
   };
 
   // Use Query to await al api branches and classes

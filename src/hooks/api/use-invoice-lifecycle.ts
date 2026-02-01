@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import {
   invoiceApiHelper,
   InvoiceStatus,
@@ -112,6 +113,7 @@ export const useStudentInvoices = (
 export const useFinalizeInvoice = () => {
   const t = useTranslations('invoice');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     FinalizeInvoiceResponse,
@@ -138,7 +140,7 @@ export const useFinalizeInvoice = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.finalizeFailed'));
-      toast.error(message);
+      showError(message, { title: t('error') });
       console.error('Error finalizing invoice:', message);
     },
   });
@@ -150,6 +152,7 @@ export const useFinalizeInvoice = () => {
 export const useVoidInvoice = () => {
   const t = useTranslations('invoice');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     VoidInvoiceResponse,
@@ -182,7 +185,7 @@ export const useVoidInvoice = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.voidFailed'));
-      toast.error(message);
+      showError(message, { title: t('error') });
       console.error('Error voiding invoice:', message);
     },
   });
@@ -194,6 +197,7 @@ export const useVoidInvoice = () => {
 export const useCreateCreditNote = () => {
   const t = useTranslations('invoice');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     CreateCreditNoteResponse,
@@ -229,7 +233,7 @@ export const useCreateCreditNote = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.creditNoteFailed'));
-      toast.error(message);
+      showError(message, { title: t('error') });
       console.error('Error creating credit note:', message);
     },
   });
@@ -240,6 +244,7 @@ export const useCreateCreditNote = () => {
  */
 export const useDownloadInvoicePdf = () => {
   const t = useTranslations('invoice');
+  const { showError } = useFeedbackModal();
 
   return useMutation<void, Error, { invoiceId: string; filename?: string }>({
     mutationFn: async ({ invoiceId, filename }) => {
@@ -261,7 +266,7 @@ export const useDownloadInvoicePdf = () => {
     onError: (error) => {
       // Use API error message if available, fallback to translation
       const message = getErrorMessage(error, t('errors.pdfDownloadFailed'));
-      toast.error(message);
+      showError(message, { title: t('error') });
       console.error('Error downloading invoice PDF:', message);
     },
   });
@@ -273,6 +278,7 @@ export const useDownloadInvoicePdf = () => {
  */
 export const usePrintInvoicePdf = () => {
   const t = useTranslations('invoice');
+  const { showError } = useFeedbackModal();
 
   return useMutation<void, Error, { invoiceId: string }>({
     mutationFn: async ({ invoiceId }) => {
@@ -308,7 +314,7 @@ export const usePrintInvoicePdf = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.printFailed'));
-      toast.error(message);
+      showError(message, { title: t('error') });
       console.error('Error printing invoice PDF:', message);
     },
   });

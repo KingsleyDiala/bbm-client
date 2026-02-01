@@ -7,7 +7,6 @@ import InstructorMedia from './form-media';
 import TrainingInfoSection from './form-training-info';
 import { useQuery } from '@tanstack/react-query';
 import { externalAPI } from '@/utils/api';
-import toast from 'react-hot-toast';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
 // Stores
@@ -17,9 +16,11 @@ import useVehicleStore from 'store/fs-manager/vehicle-store';
 import { TInstructor } from 'store/fs-manager/types';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const CreateInstructorBody = (props: { instructor?: TInstructor }) => {
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const classStore = useClassStore();
   const trainingCourseStore = useTrainingCourseStore();
   const vehicleStore = useVehicleStore();
@@ -47,7 +48,7 @@ const CreateInstructorBody = (props: { instructor?: TInstructor }) => {
 
   // Error handling
   if (error) {
-    toast.error(t('toast.errors.loadFormData'));
+    showError(t('toast.errors.loadFormData'), { title: t('error') });
   }
 
   // Loading handling

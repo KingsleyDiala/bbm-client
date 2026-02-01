@@ -8,6 +8,7 @@ import useVehicleStore from 'store/fs-manager/vehicle-store';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import toast from 'react-hot-toast';
 import type { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
 import { getLocalTimeZone } from '@internationalized/date';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
@@ -15,6 +16,7 @@ import { getColumns } from '@/app/shared/vehicles/vehicle-list/columns';
 import ControlledTable from '@/components/controlled-table';
 import VehicleContainerView from '@/app/(dashboard)/fs-manager/vehicles/create-edit/components/container';
 import AlertComponent from '@/components/alert';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
@@ -53,6 +55,7 @@ export default function VehiclesTable() {
   const store = useVehicleStore();
   const { closeModal, openModal } = useStackedModal();
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const { canRead, canUpdate, canDelete } = useEntityPermissions('vehicles');
 
   // Fetch vehicles data
@@ -194,7 +197,7 @@ export default function VehiclesTable() {
         toast.success(t('toast.success.vehicleDeleted'));
         closeModal();
       } catch (error) {
-        toast.error(t('toast.errors.deletingVehicle'));
+        showError(t('toast.errors.deletingVehicle'), { title: t('error') });
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     },
@@ -213,10 +216,10 @@ export default function VehiclesTable() {
         toast.success(t('toast.success.vehicleArchived'));
         closeModal();
       } catch (error) {
-        toast.error(t('toast.errors.archivingVehicle'));
+        showError(t('toast.errors.archivingVehicle'), { title: t('error') });
       }
     },
-    [t]
+    [t, showError]
   );
   const onRestoreItem = useCallback(
     async (id: string) => {
@@ -230,10 +233,10 @@ export default function VehiclesTable() {
         toast.success(t('toast.success.vehicleRestored'));
         closeModal();
       } catch (error) {
-        toast.error(t('toast.errors.restoringVehicle'));
+        showError(t('toast.errors.restoringVehicle'), { title: t('error') });
       }
     },
-    [t]
+    [t, showError]
   );
 
   const onStatusChange = useCallback(
@@ -246,10 +249,10 @@ export default function VehiclesTable() {
         store.updateVehicle(response.data);
         toast.success(t('toast.success.vehicleStatusUpdated'));
       } catch (error) {
-        toast.error(t('toast.errors.updatingVehicleStatus'));
+        showError(t('toast.errors.updatingVehicleStatus'), { title: t('error') });
       }
     },
-    [t]
+    [t, showError]
   );
 
   const onUpdate = React.useCallback(
@@ -285,21 +288,20 @@ export default function VehiclesTable() {
     (vehicle: TVehicle) => {
       if (vehicle) {
         openModal(
-          <AlertComponent
+          <DeleteConfirmationModal
             title={t('dialogs.titles.deleteVehicle')}
             description={t('dialogs.confirmations.deleteVehicleDescription', {
               name: vehicle.name,
             })}
-            actionButton={{
-              onClick: async () => await onDeleteItem(vehicle.id),
-              label: t('dialogs.buttons.delete'),
-              color: 'danger',
-            }}
-            cancelButton={{
-              onClick: closeModal,
-              label: t('dialogs.buttons.cancel'),
-            }}
-          />
+            itemName={vehicle.name}
+            onConfirm={async () => await onDeleteItem(vehicle.id)}
+            onClose={closeModal}
+          />,
+          {
+            size: 'md',
+            isDismissible: true,
+            isOpen: true,
+          }
         );
       }
     },

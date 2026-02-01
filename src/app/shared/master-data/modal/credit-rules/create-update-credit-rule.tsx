@@ -27,6 +27,7 @@ import MultiSelect from '@/components/ui/multi-select';
 import QuantityInput from '@/components/ui/quantity-input';
 import { useSafeBack } from '@/hooks/use-safe-back';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface CreateUpdateCreditRuleModalViewProps {
   creditRule?: TCreditRule;
@@ -43,6 +44,7 @@ export default function CreateUpdateCreditRuleModalView(
   const safeBack = useSafeBack();
   const t = useTranslations('forms');
   const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   const defaultValues: CreditRuleInput = {
     source_class_id: props.creditRule?.source_class_id ?? '',
@@ -90,11 +92,7 @@ export default function CreateUpdateCreditRuleModalView(
         // Prioritize backend error message
         const errorMessage =
           error?.response?.data?.message || t('creditRules.create.error');
-        toast.error(
-          <Text as="b" className="font-semibold">
-            {errorMessage}
-          </Text>
-        );
+        showError(errorMessage, { title: tCommon('error') });
       }
     } else {
       // Update existing rule
@@ -117,11 +115,7 @@ export default function CreateUpdateCreditRuleModalView(
         // Prioritize backend error message
         const errorMessage =
           error?.response?.data?.message || t('creditRules.update.error');
-        toast.error(
-          <Text as="b" className="font-semibold">
-            {errorMessage}
-          </Text>
-        );
+        showError(errorMessage, { title: tCommon('error') });
       }
     }
   };

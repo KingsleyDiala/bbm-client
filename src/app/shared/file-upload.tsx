@@ -11,6 +11,7 @@ import Upload from '@/components/ui/upload';
 import SimpleBar from '@/components/ui/simplebar';
 import toast from 'react-hot-toast';
 import { uploadApi } from '@/data/api/upload-api';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { getFileIconByType } from '@/utils/get-file-icon-by-type';
@@ -35,6 +36,7 @@ export default function FileUpload({
   const { closeModal } = useStackedModal();
   const queryClient = useQueryClient();
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const [isLoading, setIsLoading] = useState(false); // Track upload state
 
   async function handleFileUpload(files: File[]) {
@@ -46,11 +48,9 @@ export default function FileUpload({
         const responseData = response.data as any;
 
         if (responseData.success === false) {
-          toast.error(
-            <Text as="b">
-              {responseData.message || t('fileUpload.uploadError')}
-            </Text>
-          );
+          showError(responseData.message || t('fileUpload.uploadError'), {
+            title: t('error'),
+          });
           return;
         }
 
@@ -63,12 +63,12 @@ export default function FileUpload({
         );
         closeModal();
       } catch (error) {
-        toast.error(<Text as="b">{t('fileUpload.uploadError')}</Text>);
+        showError(t('fileUpload.uploadError'), { title: t('error') });
       } finally {
         setIsLoading(false);
       }
     } else {
-      toast.error(<Text as="b">{t('fileUpload.dropFile')}</Text>);
+      showError(t('fileUpload.dropFile'), { title: t('error') });
     }
   }
 

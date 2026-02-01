@@ -9,7 +9,6 @@ import { useDisclosureState } from '@/hooks/use-disclosure-state';
 import useTrainingCourseStore from 'store/fs-manager/course-planner';
 import { useQuery } from '@tanstack/react-query';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
-import toast from 'react-hot-toast';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
@@ -17,6 +16,7 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import dynamic from 'next/dynamic';
 import { ExcuseLetterAppointmentType } from '@/types/excuse-letters';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // Dynamically import ExcuseLetterModal
 const ExcuseLetterModal = dynamic(() => import('../../excuse-letter-modal'), {
@@ -28,6 +28,7 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
   const t = useTranslations('dashboard');
   const { t: commonT } = useCommonTranslation();
   const { openModal, closeModal } = useStackedModal();
+  const { showError } = useFeedbackModal();
 
   const disclosureName = 'appointment';
   const localStorageKey = 'student-detail-view';
@@ -79,9 +80,9 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
   // Handle error (v5 pattern)
   React.useEffect(() => {
     if (courseQuery.error) {
-      toast.error(t('studentWidgets.appointments.loadingError'));
+      showError(t('studentWidgets.appointments.loadingError'), { title: commonT('error') });
     }
-  }, [courseQuery.error, t]);
+  }, [courseQuery.error, t, showError, commonT]);
 
   const appointments = React.useMemo(() => {
     const lessons = coursesStore.courses

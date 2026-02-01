@@ -16,6 +16,7 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 type VehicleData = {
   id: string;
@@ -43,6 +44,7 @@ const Vehicles: React.FC<IVehicles> = ({
   const { closeModal } = useStackedModal();
   const confirmationModal = useConfirmationModal();
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   // RBAC: Check if user can update instructors (required for unassigning vehicles)
   const { canUpdate: canUpdateInstructor } = useEntityPermissions('instructors');
@@ -63,9 +65,9 @@ const Vehicles: React.FC<IVehicles> = ({
 
   useEffect(() => {
     if (vehiclesQuery.error) {
-      toast.error(t('toast.errors.loadError'));
+      showError(t('toast.errors.loadError'), { title: t('error') });
     }
-  }, [vehiclesQuery.error, t]);
+  }, [vehiclesQuery.error, t, showError]);
 
   // Mutation for unassigning vehicle from instructor
   const unassignMutation = useMutation({
@@ -87,7 +89,7 @@ const Vehicles: React.FC<IVehicles> = ({
         error?.response?.data?.message ||
         error?.message ||
         t('toast.errors.unassigningVehicle');
-      toast.error(errorMessage);
+      showError(errorMessage, { title: t('error') });
     },
   });
 

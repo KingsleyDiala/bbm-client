@@ -11,6 +11,8 @@ import benefactorApi from '@/data/api/fs-manager/benefactors-api';
 import { toast } from 'sonner';
 import { useCreditTransactionsTranslation } from '@/hooks/use-translation';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface BenefactorCreditLimitModalProps {
   benefactor: TBenefactor;
@@ -27,7 +29,9 @@ const BenefactorCreditLimitModal = ({
   onSuccess,
 }: BenefactorCreditLimitModalProps): JSX.Element => {
   const { t: tCredit } = useCreditTransactionsTranslation();
+  const { t } = useCommonTranslation();
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   // Default credit limit is 500 if not set
   const currentLimit = benefactor.credit_limit ?? 500;
@@ -59,10 +63,11 @@ const BenefactorCreditLimitModal = ({
       onClose();
     },
     onError: (err: any) => {
-      toast.error(
+      showError(
         err?.response?.data?.message ||
           err?.message ||
-          tCredit('creditLimit.error')
+          tCredit('creditLimit.error'),
+        { title: t('error') }
       );
     },
   });

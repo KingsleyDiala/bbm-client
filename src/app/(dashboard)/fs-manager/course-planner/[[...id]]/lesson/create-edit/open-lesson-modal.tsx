@@ -14,6 +14,7 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import toast from 'react-hot-toast';
 import { PiPlus } from 'react-icons/pi';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import useTrainingCourseStore from 'store/fs-manager/course-planner';
 import { parseISO } from 'date-fns';
 import { isAxiosError } from 'axios';
@@ -68,6 +69,7 @@ export const useOpenLessonModal = () => {
       const ModalWrapper = () => {
         // Track lesson state to allow UI updates when attendance changes
         const [currentLesson, setCurrentLesson] = React.useState(lesson);
+        const { showError } = useFeedbackModal();
 
         // Fetch lesson-related data
         const { chapters, isLoadingChapters, instructors, students } =
@@ -171,17 +173,19 @@ export const useOpenLessonModal = () => {
                   {}
                 );
               } else {
-                toast.error(
+                showError(
                   isUpdate
                     ? t('lessons.lessonUpdateError')
-                    : t('lessons.lessonCreateError')
+                    : t('lessons.lessonCreateError'),
+                  { title: t('error') }
                 );
               }
             } else {
-              toast.error(
+              showError(
                 isUpdate
                   ? t('lessons.lessonUpdateError')
-                  : t('lessons.lessonCreateError')
+                  : t('lessons.lessonCreateError'),
+                { title: t('error') }
               );
             }
           }

@@ -42,8 +42,8 @@ import { registerLocale } from 'react-datepicker';
 import { addCourseInput } from '@/utils/validators/kursplanner-schema';
 import { useQuery } from '@tanstack/react-query';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
-import toast from 'react-hot-toast';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { getSelectOptions } from '@/utils/format-select-options';
 import QuantityInput from '@/components/ui/quantity-input';
 import useBranchStore from 'store/fs-manager/master-data/branch-store';
@@ -98,6 +98,7 @@ const Body: React.FC<BodyProps> = ({
   getValues,
 }) => {
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   // Implement your component logic here
   const [startDate, setStartDate] = React.useState<Date>();
   const [endDate, setEndDate] = React.useState<Date>();
@@ -144,12 +145,12 @@ const Body: React.FC<BodyProps> = ({
   useEffect(() => {
     if (apiRequest.error && !hasShownErrorRef.current) {
       hasShownErrorRef.current = true;
-      toast.error(t('courses.form.loadingError'));
+      showError(t('courses.form.loadingError'), { title: t('error') });
     }
     if (!apiRequest.error) {
       hasShownErrorRef.current = false;
     }
-  }, [apiRequest.error, t]);
+  }, [apiRequest.error, t, showError]);
 
   useEffect(() => {
     if (endDate && startDate && startDate > endDate) {

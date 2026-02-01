@@ -9,13 +9,13 @@ import { useMedia } from '@/hooks/use-media';
 import { Form } from '@/components/ui/form';
 import { routes } from '@/config/routes';
 import { authApiHelper } from '@/data/api/helper/auth';
-import toast from 'react-hot-toast';
 import {
   createForgetPasswordSchema,
   ForgetPasswordSchema,
 } from '@/utils/validators/forget-password.schema';
 import { Text } from 'rizzui';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const initialValues: ForgetPasswordSchema = {
   email: '',
@@ -28,6 +28,7 @@ export default function ForgotPasswordForm() {
   const [fieldError, setFieldError] = useState<any[]>([]);
   const t = useTranslations('forms');
   const authT = useTranslations('auth');
+  const { showError } = useFeedbackModal();
 
   // Create schema with translations
   const forgetPasswordSchema = createForgetPasswordSchema(t);
@@ -94,7 +95,9 @@ export default function ForgotPasswordForm() {
         errorMessage = error.message;
       }
 
-      toast.error(errorMessage);
+      showError(errorMessage, {
+        title: authT('error'),
+      });
     } finally {
       setLoading(false);
     }

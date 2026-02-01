@@ -4,6 +4,7 @@ import { AxiosError } from "axios";
 import userApiHelper, { UserStatus, TUser } from "@/data/api/helper/user";
 import { QUERY_KEYS } from "@/config/query-config";
 import { useTranslations } from "next-intl";
+import { useFeedbackModal } from "@/hooks/use-feedback-modal";
 
 /**
  * Helper to extract API error message with fallback
@@ -28,6 +29,7 @@ const getErrorMessage = (error: unknown, fallback: string): string => {
 export const useUpdateUserStatus = () => {
   const t = useTranslations("roles");
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     TUser,
@@ -49,7 +51,7 @@ export const useUpdateUserStatus = () => {
         error,
         t("userRegistration.errors.updateFailed")
       );
-      toast.error(message);
+      showError(message, { title: t("error") });
       console.error("Error updating user status:", message);
     },
   });

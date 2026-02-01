@@ -20,7 +20,6 @@ import CheckboxComponent from '@/components/ui/checkbox-component';
 import useInstructorStore from 'store/fs-manager/instructors';
 import UserSelectorComponent from '@/components/ui/user-selector-component';
 import { useQuery } from '@tanstack/react-query';
-import { toast } from 'sonner';
 import { addMinutes, differenceInMinutes } from 'date-fns';
 import {
   priceListProductData,
@@ -31,6 +30,7 @@ import { cn } from '@/lib/utils';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 registerLocale('de', de);
 registerLocale('en', enUS);
@@ -58,6 +58,7 @@ interface SelectFieldsProps {
 export default function FormFields(props: SelectFieldsProps) {
   const { t } = useCommonTranslation();
   const tForms = useTranslations('forms');
+  const { showError } = useFeedbackModal();
   const [unavailableVehicle, setUnavailableVehicle] = React.useState<string[]>(
     []
   );
@@ -136,9 +137,9 @@ export default function FormFields(props: SelectFieldsProps) {
 
   React.useEffect(() => {
     if (availableVehicleQuery.error) {
-      toast.error(t('toast.errors.loadVehicles'));
+      showError(t('toast.errors.loadVehicles'), { title: t('error') });
     }
-  }, [availableVehicleQuery.error, t]);
+  }, [availableVehicleQuery.error, t, showError]);
 
   const instructorQuery = useQuery({
     queryKey: [QUERY_KEYS.INSTRUCTORS],
@@ -156,9 +157,9 @@ export default function FormFields(props: SelectFieldsProps) {
 
   React.useEffect(() => {
     if (instructorQuery.error) {
-      toast.error(t('toast.errors.loadInstructors'));
+      showError(t('toast.errors.loadInstructors'), { title: t('error') });
     }
-  }, [instructorQuery.error, t]);
+  }, [instructorQuery.error, t, showError]);
 
   // Fetch appointment types/products
   const appointmentTypeQuery = useQuery({
@@ -176,9 +177,9 @@ export default function FormFields(props: SelectFieldsProps) {
   // Handle appointment types query error
   React.useEffect(() => {
     if (appointmentTypeQuery.error) {
-      toast.error(t('toast.errors.loadAppointmentTypes'));
+      showError(t('toast.errors.loadAppointmentTypes'), { title: t('error') });
     }
-  }, [appointmentTypeQuery.error, t]);
+  }, [appointmentTypeQuery.error, t, showError]);
 
   const availableVehicles = React.useMemo(() => {
     if (props.start && props.end && selectedUnits && props.instructorId) {

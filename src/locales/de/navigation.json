@@ -92,7 +92,8 @@
     "coursePlanner": "Kursplanner",
     "finSuite": "FinSuite",
     "masterData": "Stammdaten",
-    "drivingSchool": "Fahrschule"
+    "drivingSchool": "Fahrschule",
+    "deletionRequests": "Löschungsanfragen"
   },
 
   "settings": {

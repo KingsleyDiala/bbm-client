@@ -3,13 +3,15 @@ import SignatureStep from './mark-completed/SignatureStep';
 import InstructorInfoStep from './mark-completed/InstructorInfoStep';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { trainingAppointmentsApi } from '@/data/api/fs-manager/training-appointments';
-import toast from 'react-hot-toast';
 import useEventCalendar from '@/hooks/use-event-calendar';
 import { TrainingAppointmentStatus } from 'store/fs-manager/types';
 import { createCalendarEvent } from '@/utils/calendar/createCalendarEvent';
 import { base64ToFile } from '@/utils/base64ToFile';
 import { CalendarEvent } from '@/types';
 import { useAlert } from '@/hooks/use-alert';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { useCommonTranslation } from '@/hooks/use-translation';
+import toast from 'react-hot-toast';
 
 interface MarkCompletedWorkflowProps {
   appointment: CalendarEvent;
@@ -34,6 +36,8 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
   });
   const showAlert = useAlert();
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
+  const { t } = useCommonTranslation();
 
   // Sync appointment with global state
   React.useEffect(() => {
@@ -80,17 +84,17 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
         showAlert({
           title:
             error?.response?.status === 400
-              ? 'Ungültige Eingabe'
-              : 'Aktion nicht möglich',
+              ? t('appointments.invalidInput' as any)
+              : t('appointments.actionNotPossible' as any),
           description:
-            error?.response?.data?.message || 'Ein Fehler ist aufgetreten.',
+            error?.response?.data?.message || t('appointments.errorOccurred' as any),
           cancelButton: {
-            label: 'Schließen',
+            label: t('dialogs.buttons.close'),
             onClick: onClose,
           },
         });
       } else {
-        toast.error('Fehler beim Abschließen des Termins.');
+        showError(t('appointments.completeError' as any), { title: t('error') });
       }
     },
   });
@@ -114,7 +118,7 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
           onNext={(sig) => {
             // Validate signature is not empty
             if (!sig || sig === '') {
-              toast.error('Unterschrift ist erforderlich.');
+              showError(t('appointments.signatureRequired' as any), { title: t('error') });
               return;
             }
 
@@ -134,13 +138,13 @@ const MarkCompletedWorkflow: React.FC<MarkCompletedWorkflowProps> = ({
 
               // Verify the file was created properly
               if (!signatureFile || signatureFile.size === 0) {
-                toast.error('Fehler beim Erstellen der Unterschriftsdatei.');
+                showError(t('appointments.signatureFileError' as any), { title: t('error') });
                 return;
               }
 
               mutation.mutate({ signature: signatureFile, ...state.info });
             } catch (error) {
-              toast.error('Fehler beim Verarbeiten der Unterschrift.');
+              showError(t('appointments.signatureProcessError' as any), { title: t('error') });
               console.error('Signature file creation error:', error);
             }
           }}

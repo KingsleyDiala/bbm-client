@@ -21,6 +21,7 @@ import toast from 'react-hot-toast';
 import { Spinner } from '@heroui/react';
 import prettyBytes from 'pretty-bytes';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface SingleFileUploadProps {
   label?: string;
@@ -60,6 +61,8 @@ export function SingleFileUpload({
   isPrivate = false,
 }: SingleFileUploadProps) {
   const t = useTranslations('compliance');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
   const [_file, setFile] = useState<File | null>(null); // Used for tracking upload state
   const [uploadedFile, setUploadedFile] = useState<TFile | null>(
     existingFile || null
@@ -142,17 +145,17 @@ export function SingleFileUpload({
           onChange?.(fileData.id);
           // No success toast - file upload is a silent operation
         } else {
-          toast.error(t('upload.error'));
+          showError(t('upload.error'), { title: tCommon('error') });
         }
       } catch (error) {
         console.error('Upload failed:', error);
-        toast.error(t('upload.error'));
+        showError(t('upload.error'), { title: tCommon('error') });
       } finally {
         setIsUploading(false);
         setFile(null);
       }
     },
-    [isPrivate, onChange, t]
+    [isPrivate, onChange, t, tCommon, showError]
   );
 
   const onDrop = useCallback(

@@ -31,6 +31,7 @@ import SwitchComponent from '@/components/ui/switch-component';
 import { useTranslations } from 'next-intl';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 /**
  * Stripe Settings Tab Component
@@ -39,8 +40,10 @@ import { QUERY_KEYS } from '@/config/query-config';
 export default function StripeSettingsTab() {
   const t = useTranslations('companySettings');
   const tForms = useTranslations('forms');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
   const { canUpdate } = useEntityPermissions('companySettings');
+  const { showError } = useFeedbackModal();
 
   // Validation schema with translated messages
   const stripeSettingsSchema = useMemo(
@@ -75,7 +78,7 @@ export default function StripeSettingsTab() {
       const errorMessage =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
         t('messages.saveError');
-      toast.error(errorMessage);
+      showError(errorMessage, { title: tCommon('error') });
     },
   });
 

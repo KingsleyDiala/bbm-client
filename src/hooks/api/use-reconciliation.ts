@@ -17,6 +17,7 @@ import type {
   FinancialLedgerEntry,
 } from '@/types/reconciliation';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // ============================================================================
 // DASHBOARD HOOK
@@ -80,6 +81,8 @@ export const useDiscrepancy = (id: string | undefined) => {
 export const useUpdateDiscrepancy = () => {
   const queryClient = useQueryClient();
   const t = useTranslations('reconciliation');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -106,9 +109,8 @@ export const useUpdateDiscrepancy = () => {
       });
     },
     onError: (error: any) => {
-      toast.error(
-        error.response?.data?.message || t('errors.updateDiscrepancyFailed')
-      );
+      const message = error.response?.data?.message || error.message || t('errors.updateDiscrepancyFailed');
+      showError(message, { title: tCommon('error') });
     },
   });
 };
@@ -119,6 +121,8 @@ export const useUpdateDiscrepancy = () => {
 export const useBulkUpdateDiscrepancies = () => {
   const queryClient = useQueryClient();
   const t = useTranslations('reconciliation');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -152,9 +156,8 @@ export const useBulkUpdateDiscrepancies = () => {
       });
     },
     onError: (error: any) => {
-      toast.error(
-        error.response?.data?.message || t('errors.bulkUpdateFailed')
-      );
+      const message = error.response?.data?.message || error.message || t('errors.bulkUpdateFailed');
+      showError(message, { title: tCommon('error') });
     },
   });
 };
@@ -194,6 +197,9 @@ export const useTriggerReconciliation = () => {
     }
     setProgress(null);
   }, []);
+
+  const { showError } = useFeedbackModal();
+  const tCommon = useTranslations('common');
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -258,7 +264,7 @@ export const useTriggerReconciliation = () => {
                 })
               );
             } else {
-              toast.error(t('errors.reconciliationFailed'));
+              showError(t('errors.reconciliationFailed'), { title: tCommon('error') });
             }
           }
         } catch (error) {
@@ -268,9 +274,8 @@ export const useTriggerReconciliation = () => {
       }, 2000);
     },
     onError: (error: any) => {
-      toast.error(
-        error.response?.data?.message || t('errors.triggerReconciliationFailed')
-      );
+      const message = error.response?.data?.message || error.message || t('errors.triggerReconciliationFailed');
+      showError(message, { title: tCommon('error') });
     },
   });
 

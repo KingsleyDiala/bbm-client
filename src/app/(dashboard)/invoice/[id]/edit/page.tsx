@@ -80,7 +80,7 @@ export default function InvoiceEditPage({ params }: { params: { id: string } }) 
       fromName: invoice.business?.name || '',
       fromAddress: '', // Business address not stored on invoice
       fromPhone: '', // Business phone not stored on invoice
-      invoiceNumber: invoice.invoice_number || '',
+      invoiceNumber: String(invoice.invoice_number || ''),
       createDate: invoice.issue_date ? new Date(invoice.issue_date) : new Date(),
       dueDate: invoice.due_date ? new Date(invoice.due_date) : new Date(),
       status: invoice.status || 'DRAFT',

@@ -9,6 +9,7 @@ import { Title, Text } from 'rizzui';
 import { useSendCostEstimate } from '@/hooks/api/use-cost-estimates';
 import { CostEstimate } from '@/data/api/helper/fahrschule/cost-estimate-data';
 import toast from 'react-hot-toast';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { PiEnvelope, PiX } from 'react-icons/pi';
 
 interface SendEmailModalProps {
@@ -21,6 +22,8 @@ export default function SendEmailModal({
   onClose,
 }: SendEmailModalProps) {
   const t = useTranslations('costEstimate');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   const [email, setEmail] = useState(
     estimate.recipient_email || estimate.student?.email || ''
@@ -33,7 +36,9 @@ export default function SendEmailModal({
     e.preventDefault();
 
     if (!email) {
-      toast.error(t('sendEmail.emailLabel') + ' ist erforderlich');
+      showError(t('sendEmail.emailLabel') + ' ist erforderlich', {
+        title: tCommon('error')
+      });
       return;
     }
 
@@ -48,10 +53,13 @@ export default function SendEmailModal({
           onClose();
         },
         onError: (error: any) => {
-          toast.error(
+          showError(
             error?.response?.data?.message ||
               error?.message ||
-              t('errors.sendFailed')
+              t('errors.sendFailed'),
+            {
+              title: tCommon('error')
+            }
           );
         },
       }

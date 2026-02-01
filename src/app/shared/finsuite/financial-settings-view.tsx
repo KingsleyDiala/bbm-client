@@ -35,6 +35,7 @@ import MoneyInput from '@/components/ui/money-input';
 import { useTranslations } from 'next-intl';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import SwitchComponent from '@/components/ui/switch-component';
 import {
   isValidIban,
@@ -164,6 +165,7 @@ export default function FinancialSettingsView() {
   const tForms = useTranslations('forms');
   const queryClient = useQueryClient();
   const { canUpdate } = useEntityPermissions('companySettings');
+  const { showError } = useFeedbackModal();
   const [activeTabIndex, setActiveTabIndex] = useState(0);
 
   // Cancellation policy state
@@ -211,7 +213,10 @@ export default function FinancialSettingsView() {
       toast.success(data.message || t('messages.saved'));
     },
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || t('messages.saveError'));
+      showError(
+        err.response?.data?.message || err.message || t('messages.saveError'),
+        { title: t('messages.error') }
+      );
     },
   });
 
@@ -255,7 +260,10 @@ export default function FinancialSettingsView() {
       setCancellationPolicyDirty(false);
     },
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || t('messages.saveError'));
+      showError(
+        err.response?.data?.message || err.message || t('messages.saveError'),
+        { title: t('messages.error') }
+      );
     },
   });
 
@@ -269,7 +277,10 @@ export default function FinancialSettingsView() {
       toast.success(data.message || t('adminUtilities.regenerateSuccess'));
     },
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || t('adminUtilities.regenerateError'));
+      showError(
+        err.response?.data?.message || err.message || t('adminUtilities.regenerateError'),
+        { title: t('messages.error') }
+      );
     },
   });
 
@@ -282,7 +293,10 @@ export default function FinancialSettingsView() {
       toast.success(data.message || t('adminUtilities.regenerateSuccess'));
     },
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || t('adminUtilities.regenerateError'));
+      showError(
+        err.response?.data?.message || err.message || t('adminUtilities.regenerateError'),
+        { title: t('messages.error') }
+      );
     },
   });
 
@@ -295,7 +309,10 @@ export default function FinancialSettingsView() {
       toast.success(data.message || t('adminUtilities.regenerateSuccess'));
     },
     onError: (err: any) => {
-      toast.error(err.response?.data?.message || t('adminUtilities.regenerateError'));
+      showError(
+        err.response?.data?.message || err.message || t('adminUtilities.regenerateError'),
+        { title: t('messages.error') }
+      );
     },
   });
 
@@ -1355,10 +1372,13 @@ export default function FinancialSettingsView() {
     if (
       field === 'hours_before' &&
       cancellationTiers.some(
-        (t) => t.hours_before === value && t.hours_before !== originalHours
+        (tier) => tier.hours_before === value && tier.hours_before !== originalHours
       )
     ) {
-      toast.error(t('validation.duplicateTierHours') || 'A tier with this hour value already exists');
+      showError(
+        t('validation.duplicateTierHours'),
+        { title: t('messages.error') }
+      );
       return;
     }
 

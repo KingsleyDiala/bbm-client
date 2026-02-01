@@ -24,6 +24,7 @@ import {
   CreateBookingInput,
   bookingQueryKeys,
 } from '@/store/booking';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // ============================================================================
 // Types
@@ -242,7 +243,9 @@ export function useBookingRequest(
  */
 export function useBookingSubmit(studentId: string) {
   const t = useTranslations('booking');
+  const tCommon = useTranslations('common');
   const [bookingState] = useAtom(bookingStateAtom);
+  const { showError } = useFeedbackModal();
 
   const { submitBooking, isSubmitting, error, errorMessage, reset } = useBookingRequest();
 
@@ -252,23 +255,23 @@ export function useBookingSubmit(studentId: string) {
   const submit = async (): Promise<BookingResult | null> => {
     // Validate required fields
     if (!bookingState.selectedProduct) {
-      toast.error(t('validation.selectProduct'));
+      showError(t('validation.selectProduct'), { title: tCommon('error') });
       return null;
     }
     if (!bookingState.selectedInstructor) {
-      toast.error(t('validation.selectInstructor'));
+      showError(t('validation.selectInstructor'), { title: tCommon('error') });
       return null;
     }
     if (!bookingState.selectedDate || !bookingState.selectedSlot) {
-      toast.error(t('validation.selectTimeSlot'));
+      showError(t('validation.selectTimeSlot'), { title: tCommon('error') });
       return null;
     }
     if (!bookingState.selectedVehicle) {
-      toast.error(t('validation.selectVehicle'));
+      showError(t('validation.selectVehicle'), { title: tCommon('error') });
       return null;
     }
     if (!bookingState.selectedClass?.id) {
-      toast.error(t('validation.selectClass'));
+      showError(t('validation.selectClass'), { title: tCommon('error') });
       return null;
     }
 

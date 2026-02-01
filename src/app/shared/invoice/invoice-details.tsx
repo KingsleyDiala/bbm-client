@@ -7,49 +7,64 @@ import { Badge } from '@/components/ui/badge';
 import { Title, Text } from '@/components/ui/text';
 import Table from '@/components/ui/table';
 import { siteConfig } from '@/config/site.config';
+import { formatCurrency } from '@/utils/format-currency';
 
-const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat('de-DE', {
-    style: 'currency',
-    currency: 'EUR',
-  }).format(value);
-};
+export interface InvoiceDetailsItem {
+  id: string;
+  product: {
+    title: string;
+    description?: string;
+  };
+  quantity: number;
+  unitPrice: number;
+  total: number;
+}
 
-const invoiceItems = [
-  {
-    id: '1',
-    product: {
-      title: 'ChawkBazar Laravel Flutter Mobile App',
-      description:
-        'Along With Wordpress Themes & Plugins, We always try to use latest trending techs like React, Next Js, Gatsby Js, GraphQl, Shopify etc to make our products special.',
-    },
-    quantity: 2,
-    unitPrice: 100,
-    total: 200,
-  },
-  {
-    id: '2',
-    product: {
-      title: 'Borobazar React Next Grocery Template',
-      description:
-        'Our rich tech choice will help you to build high performance applications. We are also known to provide great customer supports to our customers.',
-    },
-    quantity: 2,
-    unitPrice: 100,
-    total: 200,
-  },
-  {
-    id: '3',
-    product: {
-      title: 'Superprops React Modern Landing Page Template',
-      description:
-        'Our rich tech choice will help you to build high performance applications. We are also known to provide great customer supports to our customers.',
-    },
-    quantity: 3,
-    unitPrice: 100,
-    total: 300,
-  },
-];
+export interface InvoiceDetailsProps {
+  /** Invoice number (e.g., "INV-246098") */
+  invoiceNumber?: string;
+  /** Invoice status for badge display */
+  status?: 'paid' | 'pending' | 'overdue' | 'draft';
+  /** Sender/business information */
+  sender?: {
+    name: string;
+    contact?: string;
+    address?: string;
+    phone?: string;
+  };
+  /** Customer/bill-to information */
+  customer?: {
+    name: string;
+    contact?: string;
+    address?: string;
+    phone?: string;
+  };
+  /** Invoice creation date */
+  creationDate?: string;
+  /** Invoice due date */
+  dueDate?: string;
+  /** Line items */
+  items?: InvoiceDetailsItem[];
+  /** Subtotal amount */
+  subtotal?: number;
+  /** Shipping cost */
+  shipping?: number;
+  /** Discount amount */
+  discount?: number;
+  /** Tax percentage */
+  taxPercent?: number;
+  /** Total amount */
+  total?: number;
+  /** Notes text */
+  notes?: string;
+  /** QR code URL */
+  qrCodeUrl?: string;
+}
+
+interface ProductInfo {
+  title: string;
+  description?: string;
+}
 
 const getColumns = (t: (key: string) => string) => [
   {
@@ -63,7 +78,7 @@ const getColumns = (t: (key: string) => string) => [
     dataIndex: 'product',
     key: 'product',
     width: 250,
-    render: (product: any) => (
+    render: (product: ProductInfo) => (
       <>
         <Title as="h6" className="mb-0.5 text-sm font-medium">
           {product.title}
@@ -100,11 +115,17 @@ const getColumns = (t: (key: string) => string) => [
   },
 ];
 
-function InvoiceDetailsListTable({ t }: { t: (key: string) => string }) {
+function InvoiceDetailsListTable({
+  t,
+  items,
+}: {
+  t: (key: string) => string;
+  items: InvoiceDetailsItem[];
+}) {
   const columns = getColumns(t);
   return (
     <Table
-      data={invoiceItems}
+      data={items}
       columns={columns}
       variant="minimal"
       rowKey={(record) => record.id}
@@ -114,7 +135,29 @@ function InvoiceDetailsListTable({ t }: { t: (key: string) => string }) {
   );
 }
 
-export default function InvoiceDetails() {
+const statusColorMap: Record<string, 'success' | 'warning' | 'danger' | 'secondary'> = {
+  paid: 'success',
+  pending: 'warning',
+  overdue: 'danger',
+  draft: 'secondary',
+};
+
+export default function InvoiceDetails({
+  invoiceNumber = '-',
+  status = 'draft',
+  sender,
+  customer,
+  creationDate = '-',
+  dueDate = '-',
+  items = [],
+  subtotal = 0,
+  shipping = 0,
+  discount = 0,
+  taxPercent = 0,
+  total = 0,
+  notes,
+  qrCodeUrl,
+}: InvoiceDetailsProps) {
   const t = useTranslations('standalone-invoice');
 
   return (
@@ -128,13 +171,13 @@ export default function InvoiceDetails() {
         <div className="mb-4 md:mb-0">
           <Badge
             variant="flat"
-            color="success"
+            color={statusColorMap[status] || 'secondary'}
             rounded="md"
             className="mb-3 md:mb-2"
           >
-            {t('details.paid')}
+            {t(`details.${status}`)}
           </Badge>
-          <Title as="h6">INV - #246098</Title>
+          <Title as="h6">{invoiceNumber}</Title>
           <Text className="mt-0.5 text-gray-500">{t('invoiceNumber')}</Text>
         </div>
       </div>
@@ -144,17 +187,25 @@ export default function InvoiceDetails() {
           <Title as="h6" className="mb-3.5 font-semibold">
             {t('details.from')}
           </Title>
-          <Text className="mb-1.5 text-sm font-semibold uppercase">
-            REDQ, INC
-          </Text>
-          <Text className="mb-1.5">Jerome Bell</Text>
-          <Text className="mb-1.5">
-            4140 Parker Rd. Allentown, <br /> New Mexico 31134
-          </Text>
-          <Text className="mb-4 sm:mb-6 md:mb-8">(302) 555-0107</Text>
+          {sender ? (
+            <>
+              <Text className="mb-1.5 text-sm font-semibold uppercase">
+                {sender.name}
+              </Text>
+              {sender.contact && <Text className="mb-1.5">{sender.contact}</Text>}
+              {sender.address && (
+                <Text className="mb-1.5 whitespace-pre-line">
+                  {sender.address}
+                </Text>
+              )}
+              {sender.phone && <Text className="mb-4 sm:mb-6 md:mb-8">{sender.phone}</Text>}
+            </>
+          ) : (
+            <Text className="mb-1.5 italic text-gray-400">-</Text>
+          )}
           <div>
             <Text className="mb-2 text-sm font-semibold">{t('details.creationDate')}</Text>
-            <Text>Mar 22, 2013</Text>
+            <Text>{creationDate}</Text>
           </div>
         </div>
 
@@ -162,30 +213,39 @@ export default function InvoiceDetails() {
           <Title as="h6" className="mb-3.5 font-semibold">
             {t('details.billTo')}
           </Title>
-          <Text className="mb-1.5 text-sm font-semibold uppercase">
-            TRANSPORT LLC
-          </Text>
-          <Text className="mb-1.5">Albert Flores</Text>
-          <Text className="mb-1.5">
-            2715 Ash Dr. San Jose, <br />
-            South Dakota 83475
-          </Text>
-          <Text className="mb-4 sm:mb-6 md:mb-8">(671) 555-0110</Text>
+          {customer ? (
+            <>
+              <Text className="mb-1.5 text-sm font-semibold uppercase">
+                {customer.name}
+              </Text>
+              {customer.contact && <Text className="mb-1.5">{customer.contact}</Text>}
+              {customer.address && (
+                <Text className="mb-1.5 whitespace-pre-line">
+                  {customer.address}
+                </Text>
+              )}
+              {customer.phone && <Text className="mb-4 sm:mb-6 md:mb-8">{customer.phone}</Text>}
+            </>
+          ) : (
+            <Text className="mb-1.5 italic text-gray-400">-</Text>
+          )}
           <div>
             <Text className="mb-2 text-sm font-semibold">{t('dueDate')}</Text>
-            <Text>Mar 22, 2013</Text>
+            <Text>{dueDate}</Text>
           </div>
         </div>
 
         <div className="mt-4 flex sm:mt-6 md:mt-0 md:justify-end">
-          <QRCodeSVG
-            value="https://reactjs.org/"
-            className="h-28 w-28 lg:h-32 lg:w-32"
-          />
+          {qrCodeUrl && (
+            <QRCodeSVG
+              value={qrCodeUrl}
+              className="h-28 w-28 lg:h-32 lg:w-32"
+            />
+          )}
         </div>
       </div>
 
-      <InvoiceDetailsListTable t={t} />
+      <InvoiceDetailsListTable t={t} items={items} />
 
       <div className="flex flex-col-reverse items-start justify-between border-t border-gray-200 pb-4 pt-8 xs:flex-row">
         <div className="mt-6 max-w-md pe-4 xs:mt-0">
@@ -196,36 +256,36 @@ export default function InvoiceDetails() {
             {t('details.notesTitle')}
           </Title>
           <Text className="leading-[1.7]">
-            {t('details.notesText')}
+            {notes || t('details.notesText')}
           </Text>
         </div>
         <div className=" w-full max-w-sm">
           <Text className="flex items-center justify-between border-b border-gray-200 pb-3.5 lg:pb-5">
             {t('subtotal')}:{' '}
             <Text as="span" className="font-semibold">
-              {formatCurrency(700)}
+              {formatCurrency(subtotal)}
             </Text>
           </Text>
           <Text className="flex items-center justify-between border-b border-gray-200 py-3.5 lg:py-5">
             {t('shipping')}:{' '}
             <Text as="span" className="font-semibold">
-              {formatCurrency(142)}
+              {formatCurrency(shipping)}
             </Text>
           </Text>
           <Text className="flex items-center justify-between border-b border-gray-200 py-3.5 lg:py-5">
             {t('discount')}:{' '}
             <Text as="span" className="font-semibold">
-              {formatCurrency(250)}
+              {formatCurrency(discount)}
             </Text>
           </Text>
           <Text className="flex items-center justify-between border-b border-gray-200 py-3.5 lg:py-5">
             {t('taxes')}:
             <Text as="span" className="font-semibold">
-              15%
+              {taxPercent}%
             </Text>
           </Text>
           <Text className="flex items-center justify-between pt-4 text-base font-semibold text-gray-900 lg:pt-5">
-            {t('total')}: <Text as="span">{formatCurrency(659.5)}</Text>
+            {t('total')}: <Text as="span">{formatCurrency(total)}</Text>
           </Text>
         </div>
       </div>

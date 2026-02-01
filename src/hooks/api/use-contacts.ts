@@ -26,6 +26,7 @@ import {
   TDuplicateCheckResponse,
 } from '@/data/api/helper/fahrschule/contact';
 import useContactStore from 'store/fs-manager/contacts';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // =============================================================================
 // Query Keys
@@ -129,6 +130,7 @@ export function useCreateContact(): UseMutationResult<
   const queryClient = useQueryClient();
   const t = useTranslations('common');
   const { addContact, setIsFormOpen, setSelectedContactId } = useContactStore();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async (data: TCreateContactInput) => {
@@ -147,7 +149,7 @@ export function useCreateContact(): UseMutationResult<
       setSelectedContactId(data.id);
     },
     onError: (error: ApiError) => {
-      toast.error(getErrorMessage(error, t('toast.errors.createFailed')));
+      showError(getErrorMessage(error, t('toast.errors.createFailed')), { title: t('error') });
     },
   });
 }
@@ -163,6 +165,7 @@ export function useUpdateContact(): UseMutationResult<
   const queryClient = useQueryClient();
   const t = useTranslations('common');
   const { updateContact, setIsFormOpen, setSelectedContact } = useContactStore();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: TUpdateContactInput }) => {
@@ -181,7 +184,7 @@ export function useUpdateContact(): UseMutationResult<
       setIsFormOpen(false);
     },
     onError: (error: ApiError) => {
-      toast.error(getErrorMessage(error, t('toast.errors.updateFailed')));
+      showError(getErrorMessage(error, t('toast.errors.updateFailed')), { title: t('error') });
     },
   });
 }
@@ -193,6 +196,7 @@ export function useDeleteContact(): UseMutationResult<void, ApiError, string> {
   const queryClient = useQueryClient();
   const t = useTranslations('common');
   const { removeContact } = useContactStore();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async (id: string) => {
@@ -205,7 +209,7 @@ export function useDeleteContact(): UseMutationResult<void, ApiError, string> {
       queryClient.invalidateQueries({ queryKey: contactQueryKeys.stats() });
     },
     onError: (error: ApiError) => {
-      toast.error(getErrorMessage(error, t('toast.errors.deleteFailed')));
+      showError(getErrorMessage(error, t('toast.errors.deleteFailed')), { title: t('error') });
     },
   });
 }
@@ -221,6 +225,7 @@ export function useBulkDeleteContacts(): UseMutationResult<
   const queryClient = useQueryClient();
   const t = useTranslations('common');
   const { removeContacts } = useContactStore();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async (ids: string[]) => {
@@ -236,7 +241,7 @@ export function useBulkDeleteContacts(): UseMutationResult<
       queryClient.invalidateQueries({ queryKey: contactQueryKeys.stats() });
     },
     onError: (error: ApiError) => {
-      toast.error(getErrorMessage(error, t('toast.errors.deleteFailed')));
+      showError(getErrorMessage(error, t('toast.errors.deleteFailed')), { title: t('error') });
     },
   });
 }
@@ -313,6 +318,7 @@ export function useAddEntityLink(): UseMutationResult<
   const queryClient = useQueryClient();
   const t = useTranslations('common');
   const { setSelectedContact } = useContactStore();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({ contactId, link }) => {
@@ -327,7 +333,7 @@ export function useAddEntityLink(): UseMutationResult<
       });
     },
     onError: (error: ApiError) => {
-      toast.error(getErrorMessage(error, t('toast.errors.linkFailed')));
+      showError(getErrorMessage(error, t('toast.errors.linkFailed')), { title: t('error') });
     },
   });
 }
@@ -343,6 +349,7 @@ export function useRemoveEntityLink(): UseMutationResult<
   const queryClient = useQueryClient();
   const t = useTranslations('common');
   const { setSelectedContact } = useContactStore();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({ contactId, linkId }) => {
@@ -357,7 +364,7 @@ export function useRemoveEntityLink(): UseMutationResult<
       });
     },
     onError: (error: ApiError) => {
-      toast.error(getErrorMessage(error, t('toast.errors.removeLinkFailed')));
+      showError(getErrorMessage(error, t('toast.errors.removeLinkFailed')), { title: t('error') });
     },
   });
 }
@@ -377,6 +384,7 @@ export function useAddGuardianLink(): UseMutationResult<
   const queryClient = useQueryClient();
   const t = useTranslations('common');
   const { setSelectedContact } = useContactStore();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({ contactId, link }) => {
@@ -391,7 +399,7 @@ export function useAddGuardianLink(): UseMutationResult<
       });
     },
     onError: (error: ApiError) => {
-      toast.error(getErrorMessage(error, t('toast.errors.guardianFailed')));
+      showError(getErrorMessage(error, t('toast.errors.guardianFailed')), { title: t('error') });
     },
   });
 }
@@ -407,6 +415,7 @@ export function useRemoveGuardianLink(): UseMutationResult<
   const queryClient = useQueryClient();
   const t = useTranslations('common');
   const { setSelectedContact } = useContactStore();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({ contactId, linkId }) => {
@@ -421,7 +430,7 @@ export function useRemoveGuardianLink(): UseMutationResult<
       });
     },
     onError: (error: ApiError) => {
-      toast.error(getErrorMessage(error, t('toast.errors.removeGuardianFailed')));
+      showError(getErrorMessage(error, t('toast.errors.removeGuardianFailed')), { title: t('error') });
     },
   });
 }
@@ -466,6 +475,7 @@ export function useCreateTag(): UseMutationResult<
   const queryClient = useQueryClient();
   const t = useTranslations('common');
   const { addTag } = useContactStore();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async (data: TCreateTagInput) => {
@@ -478,7 +488,7 @@ export function useCreateTag(): UseMutationResult<
       queryClient.invalidateQueries({ queryKey: contactQueryKeys.tags() });
     },
     onError: (error: ApiError) => {
-      toast.error(getErrorMessage(error, t('toast.errors.tagCreateFailed')));
+      showError(getErrorMessage(error, t('toast.errors.tagCreateFailed')), { title: t('error') });
     },
   });
 }
@@ -494,6 +504,7 @@ export function useUpdateTag(): UseMutationResult<
   const queryClient = useQueryClient();
   const t = useTranslations('common');
   const { updateTag } = useContactStore();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({ id, data }) => {
@@ -506,7 +517,7 @@ export function useUpdateTag(): UseMutationResult<
       queryClient.invalidateQueries({ queryKey: contactQueryKeys.tags() });
     },
     onError: (error: ApiError) => {
-      toast.error(getErrorMessage(error, t('toast.errors.tagUpdateFailed')));
+      showError(getErrorMessage(error, t('toast.errors.tagUpdateFailed')), { title: t('error') });
     },
   });
 }
@@ -518,6 +529,7 @@ export function useDeleteTag(): UseMutationResult<TContactTag, ApiError, string>
   const queryClient = useQueryClient();
   const t = useTranslations('common');
   const { removeTag } = useContactStore();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async (id: string) => {
@@ -531,7 +543,7 @@ export function useDeleteTag(): UseMutationResult<TContactTag, ApiError, string>
       queryClient.invalidateQueries({ queryKey: contactQueryKeys.lists() });
     },
     onError: (error: ApiError) => {
-      toast.error(getErrorMessage(error, t('toast.errors.tagDeleteFailed')));
+      showError(getErrorMessage(error, t('toast.errors.tagDeleteFailed')), { title: t('error') });
     },
   });
 }
@@ -566,6 +578,7 @@ export function useCreatePredefinedTags() {
   const queryClient = useQueryClient();
   const t = useTranslations('common');
   const { setTags, tags } = useContactStore();
+  const { showError, showInfo } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async (branchId?: string) => {
@@ -578,11 +591,11 @@ export function useCreatePredefinedTags() {
         setTags([...tags, ...data]);
         queryClient.invalidateQueries({ queryKey: contactQueryKeys.tags() });
       } else {
-        toast(t('toast.info.tagsAlreadyExist'));
+        showInfo(t('toast.info.tagsAlreadyExist'), { title: t('info') });
       }
     },
     onError: (error: ApiError) => {
-      toast.error(getErrorMessage(error, t('toast.errors.predefinedTagsFailed')));
+      showError(getErrorMessage(error, t('toast.errors.predefinedTagsFailed')), { title: t('error') });
     },
   });
 }

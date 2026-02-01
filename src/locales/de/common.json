@@ -193,13 +193,13 @@
     "cannotBook": "Nicht buchbar",
     "bookingRestricted": "Buchung eingeschränkt",
     "expiredApplicationWarning": "Abgelaufener Antrag",
-    "expiredApplicationTooltip": "Der Führerscheinantrag für Klasse {{className}} ist am {{expiryDate}} abgelaufen. Prüfungsbuchungen sind nicht möglich, bis ein neuer Antrag gestellt wird.",
-    "expiredApplicationsMultiple": "{{count}} abgelaufene Anträge",
+    "expiredApplicationTooltip": "Der Führerscheinantrag für Klasse {className} ist am {expiryDate} abgelaufen. Prüfungsbuchungen sind nicht möglich, bis ein neuer Antrag gestellt wird.",
+    "expiredApplicationsMultiple": "{count} abgelaufene Anträge",
     "reapplyForClass": "Neu beantragen",
     "reapplyDescription": "Stellen Sie einen neuen Führerscheinantrag für diese Klasse, da der vorherige abgelaufen ist.",
     "applicationExpired": "Antrag abgelaufen",
     "cannotBookExamExpired": "Prüfungsbuchung nicht möglich - Führerscheinantrag abgelaufen",
-    "examBookingBlockedExpired": "Der Führerscheinantrag für Klasse {{className}} ist abgelaufen. Bitte stellen Sie einen neuen Antrag, um Prüfungen buchen zu können.",
+    "examBookingBlockedExpired": "Der Führerscheinantrag für Klasse {className} ist abgelaufen. Bitte stellen Sie einen neuen Antrag, um Prüfungen buchen zu können.",
     "noExpiredApplications": "Keine abgelaufenen Anträge gefunden",
     "noStudentFound": "Kein Schüler gefunden"
   },
@@ -215,6 +215,7 @@
   },
   "studentDocuments": {
     "title": "Schülerdokumente",
+    "signDocuments": "Dokumente signieren",
     "noDocumentsFound": "Keine Dokumente gefunden",
     "failedToLoadDocuments": "Fehler beim Laden der Dokumente",
     "viewDocument": "Dokument anzeigen",
@@ -242,7 +243,17 @@
     },
     "info": {
       "noMissingDocuments": "Alle Dokumenttypen sind bereits erstellt"
-    }
+    },
+    "scanQRInstruction": "Scannen Sie diesen QR-Code mit dem Tablet, um mit der Unterschrift zu beginnen",
+    "expiresIn": "Läuft ab in {time}",
+    "instructions": "Anleitung",
+    "instruction1": "Öffnen Sie die BABM-App auf dem Tablet",
+    "instruction2": "Melden Sie sich als Administrator an",
+    "instruction3": "Navigieren Sie zum QR-Scanner",
+    "instruction4": "Scannen Sie diesen QR-Code",
+    "instruction5": "Folgen Sie den Anweisungen auf dem Bildschirm",
+    "regenerateQR": "QR-Code neu generieren",
+    "qrExpired": "QR-Code ist abgelaufen"
   },
   "studentClassManagement": {
     "existingLicenses": "Vorhandene Führerscheine",
@@ -282,6 +293,7 @@
   "next": "Weiter",
   "previous": "Vorherige",
   "close": "Schließen",
+  "student": "Fahrschüler",
   "rbac": {
     "accessDenied": "Zugriff verweigert",
     "noPermissionToAssignStudents": "Sie haben keine Berechtigung, Fahrschüler einem Fahrlehrer zuzuweisen.",
@@ -1197,6 +1209,7 @@
   "signingOut": "Sie werden abgemeldet.",
   "pleaseWait": "Einen Moment bitte.",
   "signOutError": "Oops, da ist etwas schiefgelaufen beim Abmelden. Sie werden trotzdem abgemeldet.",
+  "signOutTimeout": "Die Abmeldung dauert zu lange. Sie werden weitergeleitet...",
   "userLoadError": "Fehler beim Laden von Benutzerdaten",
   "all": "Alle",
   "unread": "Ungelesen",

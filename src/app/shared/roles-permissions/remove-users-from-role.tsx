@@ -10,10 +10,10 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import MultiSelect, { MultiSelectOption } from '@/components/ui/multi-select';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useUnassignRole } from '@/hooks/api/use-roles';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import userApi from '@/data/api/general/user-api';
 import { TUser } from '@/data/api/helper/user';
 import { QUERY_KEYS } from '@/config/query-config';
-import toast from 'react-hot-toast';
 
 interface RemoveUsersFromRoleProps {
   roleId: string;
@@ -35,7 +35,9 @@ export default function RemoveUsersFromRole({
   roleName,
 }: RemoveUsersFromRoleProps) {
   const t = useTranslations('roles');
+  const tCommon = useTranslations('common');
   const { closeModal } = useStackedModal();
+  const { showError } = useFeedbackModal();
   const unassignRoleMutation = useUnassignRole();
   const queryClient = useQueryClient();
 
@@ -89,7 +91,7 @@ export default function RemoveUsersFromRole({
 
   const handleSubmit = async () => {
     if (selectedUserIds.length === 0) {
-      toast.error(t('errors.noUsersSelected'));
+      showError(t('errors.noUsersSelected'), { title: tCommon('error') });
       return;
     }
 

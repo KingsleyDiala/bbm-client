@@ -12,11 +12,11 @@ import TrainingHoursTable from './training-hours/table';
 import { useQuery } from '@tanstack/react-query';
 import trainingHourApi from '@/data/api/fs-manager/finSuite/training-details';
 import useTrainingHoursStore from 'store/fs-manager/finsuite/training-hours-store';
-import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
 import { useAuth } from '@/hooks/use-auth';
 import { PERMISSIONS } from '@/data/api/helper/auth';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const TrainingHoursModalView = dynamic(
   () => import('./modal/create-edit-training-hours')
@@ -26,6 +26,7 @@ export default function TrainingHoursView() {
   const { openModal, closeModal } = useModal();
   const t = useTranslations('pages.trainingHours');
   const { can } = useAuth();
+  const { showError } = useFeedbackModal();
   const [shouldOpenCreateModal, setShouldOpenCreateModal] =
     useState<boolean>(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] =
@@ -54,9 +55,9 @@ export default function TrainingHoursView() {
   // Handle error (v5 pattern)
   useEffect(() => {
     if (trainingQuery.error) {
-      toast.error(t('fetchError'));
+      showError(t('fetchError'), { title: t('error') });
     }
-  }, [trainingQuery.error, t]);
+  }, [trainingQuery.error, t, showError]);
 
   useEffect(() => {
     if (params['id']) {

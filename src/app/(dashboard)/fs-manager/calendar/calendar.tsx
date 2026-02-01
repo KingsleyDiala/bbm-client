@@ -57,6 +57,7 @@ import { useAlert } from '@/hooks/use-alert';
 import { useAuth } from '@/hooks/use-auth';
 import { PERMISSIONS } from '@/data/api/helper/auth';
 import { ActionIcon, Button, Switch } from 'rizzui';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const DnDCalendar = withDragAndDrop(Calendar);
 
@@ -166,6 +167,7 @@ export default function FSCalendar() {
   const store = useInstructorStore();
   const vehicleStore = useVehicleStore();
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
 
   // Localized messages for react-big-calendar
   // Note: Using type assertion as translation types may need regeneration
@@ -456,7 +458,7 @@ export default function FSCalendar() {
           fullInstructor = response.data as TInstructor;
         } catch (error) {
           console.error('Failed to fetch instructor data:', error);
-          toast.error(t('calendar.errors.requestError'));
+          showError(t('calendar.errors.requestError'), { title: t('error') });
           return;
         }
 
@@ -607,7 +609,7 @@ export default function FSCalendar() {
           });
         }
       } else {
-        toast.error(t('calendar.errors.updateError'));
+        showError(t('calendar.errors.updateError'), { title: t('error') });
       }
     },
   });
@@ -724,7 +726,7 @@ export default function FSCalendar() {
           )
         );
       } catch (error) {
-        toast.error(t('calendar.errors.requestError'));
+        showError(t('calendar.errors.requestError'), { title: t('error') });
       }
     },
     [
@@ -736,6 +738,7 @@ export default function FSCalendar() {
       closeModal,
       t,
       openConfirmationModal,
+      showError,
     ]
   );
 

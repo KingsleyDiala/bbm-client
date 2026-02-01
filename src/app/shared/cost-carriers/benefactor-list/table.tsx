@@ -14,6 +14,7 @@ import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-tabl
 import { getLocalTimeZone } from '@internationalized/date';
 import toISODateFormat from '@/utils/to-iso-date-format';
 import { useQuery } from '@tanstack/react-query';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import BenefactorContainerView from '@/app/(dashboard)/fs-manager/cost-carriers/[[...id]]/create-edit/components/container';
 import { QUERY_KEYS } from '@/config/query-config';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
@@ -52,6 +53,7 @@ export default function CourseTable() {
   const [_, copyToClipboard] = useCopyToClipboard();
   const { t } = useCommonTranslation();
   const { canUpdate, canDelete } = useEntityPermissions('invoices');
+  const { showError } = useFeedbackModal();
 
   const benefactorQuery = useQuery({
     queryKey: [QUERY_KEYS.BENEFACTORS],
@@ -69,7 +71,7 @@ export default function CourseTable() {
   // Handle error effect for TanStack Query v5
   React.useEffect(() => {
     if (benefactorQuery.error) {
-      toast.error('Fehler beim Abrufen von Daten.');
+      showError('Fehler beim Abrufen von Daten.', { title: t('error') });
     }
   }, [benefactorQuery.error]);
 
@@ -216,8 +218,13 @@ export default function CourseTable() {
       handleDelete(id);
       closeModal();
       toast.success(t('toast.success.deleted'));
-    } catch (error) {
-      toast.error(t('dialogs.errors.deleteError'));
+    } catch (error: any) {
+      showError(
+        error?.response?.data?.message ||
+          error?.message ||
+          t('dialogs.errors.deleteError'),
+        { title: t('error') }
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -237,8 +244,13 @@ export default function CourseTable() {
       }
       closeModal();
       toast.success(t('toast.success.archived'));
-    } catch (error) {
-      toast.error(t('dialogs.errors.archiveError'));
+    } catch (error: any) {
+      showError(
+        error?.response?.data?.message ||
+          error?.message ||
+          t('dialogs.errors.archiveError'),
+        { title: t('error') }
+      );
       throw error;
     }
   }, []);
@@ -255,8 +267,13 @@ export default function CourseTable() {
       store.updateBenefactor(response.data);
       closeModal();
       toast.success('kostenträger erfolgreich wiederhergestellt');
-    } catch (error) {
-      toast.error(t('dialogs.errors.restoreError'));
+    } catch (error: any) {
+      showError(
+        error?.response?.data?.message ||
+          error?.message ||
+          t('dialogs.errors.restoreError'),
+        { title: t('error') }
+      );
     }
   }, []);
 
@@ -412,7 +429,7 @@ export default function CourseTable() {
     () =>
       getColumns({
         data: store.benefactors,
-        sortConfig,
+        sortConfig: sortConfig as { key: string; direction: 'asc' | 'desc' },
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
         onChecked: handleRowSelect,
@@ -426,7 +443,7 @@ export default function CourseTable() {
         onRestoreItem: canUpdate ? handleConfirmRestore : undefined,
         onEditCreditLimit: canUpdate ? onEditCreditLimit : undefined,
         onPaymentCollection: canUpdate ? onPaymentCollection : undefined,
-        t,
+        t: t as (key: string, values?: Record<string, string | number>) => string,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

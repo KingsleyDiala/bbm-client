@@ -13,6 +13,7 @@ import {
 } from "@/data/api/helper/retention";
 import { QUERY_KEYS } from "@/config/query-config";
 import { useTranslations } from "next-intl";
+import { useFeedbackModal } from "@/hooks/use-feedback-modal";
 
 /**
  * Helper to extract API error message with fallback
@@ -78,7 +79,9 @@ export const useRetentionConfig = (
  */
 export const useUpdateRetentionConfig = () => {
   const t = useTranslations("retention");
+  const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     TRetentionConfig,
@@ -104,7 +107,7 @@ export const useUpdateRetentionConfig = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t("errors.updateConfigFailed"));
-      toast.error(message);
+      showError(message, { title: tCommon("error") });
       console.error("Error updating retention config:", message);
     },
   });
@@ -148,7 +151,9 @@ export const useCleanupPreview = () => {
  */
 export const useTriggerCleanup = () => {
   const t = useTranslations("retention");
+  const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<TCleanupResult, Error>({
     mutationFn: async () => {
@@ -175,7 +180,7 @@ export const useTriggerCleanup = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t("errors.cleanupFailed"));
-      toast.error(message);
+      showError(message, { title: tCommon("error") });
       console.error("Error running cleanup:", message);
     },
   });
@@ -235,7 +240,9 @@ export const useRetentionLogStats = (days: number = 30) => {
  */
 export const useSmartDelete = () => {
   const t = useTranslations("retention");
+  const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     { entityId: string; entityName: string; action: string; reason?: string },
@@ -267,7 +274,7 @@ export const useSmartDelete = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t("errors.deleteFailed"));
-      toast.error(message);
+      showError(message, { title: tCommon("error") });
       console.error("Error deleting entity:", message);
     },
   });
@@ -278,7 +285,9 @@ export const useSmartDelete = () => {
  */
 export const useRestoreEntity = () => {
   const t = useTranslations("retention");
+  const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<void, Error, { entityName: string; entityId: string }>({
     mutationFn: async ({ entityName, entityId }) => {
@@ -297,7 +306,7 @@ export const useRestoreEntity = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t("errors.restoreFailed"));
-      toast.error(message);
+      showError(message, { title: tCommon("error") });
       console.error("Error restoring entity:", message);
     },
   });

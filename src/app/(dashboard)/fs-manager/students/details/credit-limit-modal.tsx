@@ -11,6 +11,7 @@ import studentApi from '@/data/api/fs-manager/students-api';
 import { toast } from 'sonner';
 import { useCreditTransactionsTranslation } from '@/hooks/use-translation';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface CreditLimitModalProps {
   student: TStudent;
@@ -27,6 +28,7 @@ const CreditLimitModal = ({
   onSuccess,
 }: CreditLimitModalProps): JSX.Element => {
   const { t: tCredit } = useCreditTransactionsTranslation();
+  const { showError } = useFeedbackModal();
   const queryClient = useQueryClient();
 
   // Default credit limit is 500 if not set
@@ -60,10 +62,11 @@ const CreditLimitModal = ({
       onClose();
     },
     onError: (err: any) => {
-      toast.error(
+      showError(
         err?.response?.data?.message ||
           err?.message ||
-          tCredit('creditLimit.error')
+          tCredit('creditLimit.error'),
+        { title: tCredit('error') }
       );
     },
   });

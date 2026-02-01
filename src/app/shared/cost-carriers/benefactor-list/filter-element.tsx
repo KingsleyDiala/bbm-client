@@ -6,11 +6,12 @@ import { Button } from '@/components/ui/button';
 import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
 import useBranchStore from 'store/fs-manager/master-data/branch-store';
-import toast from 'react-hot-toast';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import { AxiosResponse } from 'axios';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { useQuery } from '@tanstack/react-query';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import PriceField from '@/components/controlled-table/price-field';
 import { Badge, Text } from 'rizzui';
 import { QUERY_KEYS } from '@/config/query-config';
@@ -88,6 +89,8 @@ export default function FilterElement({
   ...props
 }: FilterElementProps) {
   const branchStore = useBranchStore();
+  const { showError } = useFeedbackModal();
+  const { t } = useCommonTranslation();
 
   // Runs when the api call is successful
   const onSuccessfulApiCall = (data: TData) => {
@@ -98,7 +101,7 @@ export default function FilterElement({
 
   // Runs when the api call fails
   const onErrorApiCall = () => {
-    toast.error('Fehler beim Laden der Daten');
+    showError('Fehler beim Laden der Daten', { title: t('error') });
   };
 
   // Use Query to await al api branches and classes

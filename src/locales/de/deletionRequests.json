@@ -1,0 +1,78 @@
+{
+  "pageHeader": {
+    "title": "Konto-Löschungsanfragen",
+    "breadcrumbHome": "Startseite",
+    "breadcrumbFsManager": "Fahrschulverwaltung",
+    "breadcrumbCurrent": "Löschungsanfragen"
+  },
+  "columns": {
+    "user": "Benutzer",
+    "type": "Kontotyp",
+    "requestDate": "Anfragedatum",
+    "reason": "Begründung",
+    "priority": "Priorität",
+    "status": "Status",
+    "actions": "Aktionen"
+  },
+  "priority": {
+    "urgent": "Dringend",
+    "high": "Hoch",
+    "normal": "Normal",
+    "low": "Niedrig"
+  },
+  "userType": {
+    "student": "Fahrschüler",
+    "instructor": "Fahrlehrer"
+  },
+  "status": {
+    "pending": "Ausstehend",
+    "reviewed": "Überprüft"
+  },
+  "actions": {
+    "view": "Details anzeigen",
+    "approve": "Genehmigen",
+    "reject": "Ablehnen"
+  },
+  "confirmModal": {
+    "approveTitle": "Löschung genehmigen?",
+    "approveDescription": "Sind Sie sicher, dass Sie die Löschung dieses Kontos genehmigen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+    "rejectTitle": "Anfrage ablehnen?",
+    "rejectDescription": "Sind Sie sicher, dass Sie diese Löschungsanfrage ablehnen möchten? Der Benutzer wird benachrichtigt.",
+    "approveWarning": "WARNUNG: Das Konto wird soft-gelöscht. Alle zugehörigen Daten werden nach Ablauf der Aufbewahrungsfrist endgültig gelöscht.",
+    "name": "Name",
+    "email": "E-Mail",
+    "type": "Kontotyp",
+    "requestDate": "Anfragedatum",
+    "reason": "Begründung",
+    "cancel": "Abbrechen",
+    "confirmApprove": "Ja, Konto löschen",
+    "confirmReject": "Ja, ablehnen"
+  },
+  "viewModal": {
+    "title": "Löschungsanfrage Details",
+    "userInfo": "Benutzerinformationen",
+    "close": "Schließen"
+  },
+  "toast": {
+    "approveSuccess": "Löschungsanfrage für {userName} wurde genehmigt. Das Konto wurde deaktiviert.",
+    "approveError": "Fehler beim Genehmigen der Löschungsanfrage",
+    "rejectSuccess": "Löschungsanfrage für {userName} wurde abgelehnt.",
+    "rejectError": "Fehler beim Ablehnen der Löschungsanfrage"
+  },
+  "filter": {
+    "showAll": "Alle anzeigen",
+    "showPending": "Nur ausstehende"
+  },
+  "refresh": "Aktualisieren",
+  "pendingCount": "ausstehend",
+  "noReasonProvided": "Keine Begründung angegeben",
+  "infoCard": {
+    "title": "DSGVO-Konformität",
+    "description": "Gemäß DSGVO müssen Löschungsanfragen innerhalb von 30 Tagen bearbeitet werden. Bitte überprüfen Sie jede Anfrage sorgfältig, bevor Sie sie genehmigen oder ablehnen."
+  },
+  "emptyState": {
+    "title": "Keine Löschungsanfragen",
+    "description": "Derzeit liegen keine offenen Konto-Löschungsanfragen vor. Neue Anfragen werden hier angezeigt, sobald Benutzer die Löschung ihres Kontos beantragen."
+  },
+  "error": "Fehler"
+}

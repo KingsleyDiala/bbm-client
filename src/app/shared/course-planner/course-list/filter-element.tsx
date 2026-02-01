@@ -17,9 +17,9 @@ import useBranchStore from 'store/fs-manager/master-data/branch-store';
 import { getSelectOptions } from '@/utils/format-select-options';
 import { useQuery } from '@tanstack/react-query';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
-import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 registerLocale('de', de);
 registerLocale('en', enUS);
@@ -97,6 +97,7 @@ export default function FilterElement({
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
   const branchStore = useBranchStore();
   const t = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   const statusOptions = useMemo(() => getStatusOptions(t), [t]);
 
@@ -115,12 +116,15 @@ export default function FilterElement({
   // Handle error
   React.useEffect(() => {
     if (apiRequest.isError) {
-      toast.error(
+      showError(
         t('errors.loadingBranches') ||
-          'Error loading branches! Please try again.'
+          'Error loading branches! Please try again.',
+        {
+          title: t('error'),
+        }
       );
     }
-  }, [apiRequest.isError, t]);
+  }, [apiRequest.isError, t, showError]);
 
   // Set the date value
   const defaultDate: RangeValue<DateValue> = useMemo(() => {

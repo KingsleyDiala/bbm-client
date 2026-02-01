@@ -16,7 +16,6 @@ import {
 } from '@/utils/validators/password-settings.schema';
 import { useQuery } from '@tanstack/react-query';
 import userApi from '@/data/api/general/user-api';
-import toast from 'react-hot-toast';
 import { useAuth } from '@/lib/auth-context';
 import { TUser } from '@/data/api/helper/user';
 import { useCustomModal } from '../modal-views/use-custom-modal';
@@ -29,6 +28,7 @@ import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useStackedModal } from '../modal-views/modal-stack/use-modal-stack';
 import { SessionCard } from '@/components/session-card';
 import { SessionCardSkeletonList } from '@/components/session-card-skeleton';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface PasswordChangeError {
   field: string;
@@ -46,6 +46,7 @@ export default function PasswordSettingsView() {
   const [reset, setReset] = useState({});
   const { user: authUser, logout } = useAuth();
   const { openModal, closeModal } = useCustomModal();
+  const { showError } = useFeedbackModal();
 
   const userId = authUser?.id;
 
@@ -61,9 +62,9 @@ export default function PasswordSettingsView() {
   // Handle error (v5 pattern)
   React.useEffect(() => {
     if (user.error) {
-      toast.error(t('errors.loadUser'));
+      showError(t('errors.loadUser'), { title: t('errors.error') });
     }
-  }, [user.error, t]);
+  }, [user.error, t, showError]);
 
   const handleLogoutAfterPasswordChange = async () => {
     try {
@@ -116,24 +117,24 @@ export default function PasswordSettingsView() {
 
       // Handle different types of errors
       if (error?.response?.status === 429) {
-        toast.error(t('errors.tooManyAttempts'));
+        showError(t('errors.tooManyAttempts'), { title: t('errors.error') });
       } else if (error?.response?.status === 401) {
-        toast.error(t('errors.wrongPassword'));
+        showError(t('errors.wrongPassword'), { title: t('errors.error') });
       } else if (error?.response?.status === 400) {
         // Handle validation errors
         const responseData: PasswordChangeResponse = error.response.data;
         if (responseData.errors && responseData.errors.length > 0) {
           // Show specific validation errors
           responseData.errors.forEach((err) => {
-            toast.error(`${err.field}: ${err.message}`);
+            showError(`${err.field}: ${err.message}`, { title: t('errors.error') });
           });
         } else {
-          toast.error(responseData.message || t('errors.validationError'));
+          showError(responseData.message || t('errors.validationError'), { title: t('errors.error') });
         }
       } else if (error?.response?.data?.message) {
-        toast.error(error.response.data.message);
+        showError(error.response.data.message, { title: t('errors.error') });
       } else {
-        toast.error(t('errors.changePassword'));
+        showError(t('errors.changePassword'), { title: t('errors.error') });
       }
     }
   };

@@ -21,6 +21,7 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import excuseLettersApi from '@/data/api/fs-manager/excuse-letters-api';
 import type { TGenerateExcuseLetterParams } from '@/types/excuse-letters';
 import cn from '@/utils/class-names';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // Dynamically import dropdown for performance
 const DropdownMenuComponent = dynamic(
@@ -55,6 +56,7 @@ const ExcuseLetterPreviewModal = ({
 }: ExcuseLetterPreviewModalProps): JSX.Element => {
   const handleClose = onClose || closeModal || (() => {});
   const { t: tCommon } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
 
   const [showEmailForm, setShowEmailForm] = useState(false);
   const [recipientEmail, setRecipientEmail] = useState(studentEmail || '');
@@ -76,10 +78,11 @@ const ExcuseLetterPreviewModal = ({
       setRecipientEmail('');
     },
     onError: (err: any) => {
-      toast.error(
+      showError(
         err?.response?.data?.message ||
           err?.message ||
-          tCommon('excuseLetter.emailError')
+          tCommon('excuseLetter.emailError'),
+        { title: tCommon('error') }
       );
     },
   });
@@ -98,13 +101,13 @@ const ExcuseLetterPreviewModal = ({
 
   const handleSendEmail = () => {
     if (!recipientEmail) {
-      toast.error(tCommon('excuseLetter.emailRequired'));
+      showError(tCommon('excuseLetter.emailRequired'), { title: tCommon('error') });
       return;
     }
     // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(recipientEmail)) {
-      toast.error(tCommon('excuseLetter.invalidEmail'));
+      showError(tCommon('excuseLetter.invalidEmail'), { title: tCommon('error') });
       return;
     }
     sendEmailMutation.mutate();

@@ -21,6 +21,7 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import ausbildungsnachweisApi from '@/data/api/fs-manager/ausbildungsnachweis-api';
 import type { TGenerateAusbildungsnachweisParams } from '@/types/ausbildungsnachweis';
 import cn from '@/utils/class-names';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // Dynamically import dropdown for performance
 const DropdownMenuComponent = dynamic(
@@ -55,6 +56,7 @@ const AusbildungsnachweisPreviewModal = ({
 }: AusbildungsnachweisPreviewModalProps): JSX.Element => {
   const handleClose = onClose || closeModal || (() => {});
   const { t: tCommon } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
 
   const [showEmailForm, setShowEmailForm] = useState(false);
   const [recipientEmail, setRecipientEmail] = useState(studentEmail || '');
@@ -79,10 +81,11 @@ const AusbildungsnachweisPreviewModal = ({
       setRecipientName('');
     },
     onError: (err: any) => {
-      toast.error(
+      showError(
         err?.response?.data?.message ||
           err?.message ||
-          tCommon('ausbildungsnachweis.emailError')
+          tCommon('ausbildungsnachweis.emailError'),
+        { title: tCommon('error') }
       );
     },
   });
@@ -101,13 +104,13 @@ const AusbildungsnachweisPreviewModal = ({
 
   const handleSendEmail = () => {
     if (!recipientEmail) {
-      toast.error(tCommon('ausbildungsnachweis.emailRequired'));
+      showError(tCommon('ausbildungsnachweis.emailRequired'), { title: tCommon('error') });
       return;
     }
     // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(recipientEmail)) {
-      toast.error(tCommon('ausbildungsnachweis.invalidEmail'));
+      showError(tCommon('ausbildungsnachweis.invalidEmail'), { title: tCommon('error') });
       return;
     }
     sendEmailMutation.mutate();

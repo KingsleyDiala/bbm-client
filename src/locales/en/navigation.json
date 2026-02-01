@@ -92,7 +92,8 @@
     "coursePlanner": "Course Planner",
     "finSuite": "FinSuite",
     "masterData": "Master Data",
-    "drivingSchool": "Driving School"
+    "drivingSchool": "Driving School",
+    "deletionRequests": "Deletion Requests"
   },
 
   "settings": {

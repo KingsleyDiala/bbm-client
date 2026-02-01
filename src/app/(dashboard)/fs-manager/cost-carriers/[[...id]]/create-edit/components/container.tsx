@@ -18,6 +18,7 @@ import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import toast from 'react-hot-toast';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { getSelectOptions } from '@/utils/format-select-options';
 import { camelCaseToUnderscore } from '@/utils/camelcase-to-underscore';
 import type { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
@@ -53,6 +54,7 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const { t } = useCommonTranslation();
   const tForm = useTranslations('forms');
+  const { showError } = useFeedbackModal();
 
   const [formUtils, setFormUtils] = useState<FormUtils | undefined>({
     branchOption: [],
@@ -90,9 +92,14 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
           ? props.onClose()
           : router.push(routes.fsManager.costCarriers.index);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      toast.error(t('operations.benefactor.createError'));
+      showError(
+        error?.response?.data?.message ||
+          error?.message ||
+          t('operations.benefactor.createError'),
+        { title: t('error') }
+      );
     } finally {
       setIsLoading(false);
     }

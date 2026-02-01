@@ -10,6 +10,7 @@ import {
   logoutAllDevices,
 } from '@/data/api/helper/session';
 import type { ActiveSession } from '@/types/session';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // Query keys for React Query
 export const SESSION_KEYS = {
@@ -74,6 +75,7 @@ export function useActiveSessions(): UseActiveSessionsReturn {
   const t = useTranslations(
     'common.account.settings.passwordSettings.loggedDevices'
   );
+  const { showError } = useFeedbackModal();
   const [revokingSessionId, setRevokingSessionId] = useState<string | null>(
     null
   );
@@ -100,10 +102,11 @@ export function useActiveSessions(): UseActiveSessionsReturn {
       queryClient.invalidateQueries({ queryKey: SESSION_KEYS.all });
     },
     onError: (error: any) => {
-      toast.error(
+      showError(
         error?.response?.data?.message ||
           error?.message ||
-          t('revokeError')
+          t('revokeError'),
+        { title: t('error') }
       );
     },
     onSettled: () => {
@@ -120,10 +123,11 @@ export function useActiveSessions(): UseActiveSessionsReturn {
       queryClient.invalidateQueries({ queryKey: SESSION_KEYS.all });
     },
     onError: (error: any) => {
-      toast.error(
+      showError(
         error?.response?.data?.message ||
           error?.message ||
-          t('revokeError')
+          t('revokeError'),
+        { title: t('error') }
       );
     },
   });

@@ -11,11 +11,11 @@ import FeaturedAvatars from '@/app/shared/fs-manager/featured-avatars';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
 import { featuredImageApi } from '@/data/api/featured-image-api';
 import { isArray } from 'lodash';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface ProductMediaProps {
   className?: string;
@@ -27,6 +27,7 @@ export default function InstructorMedia({
   ...props
 }: ProductMediaProps) {
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const { getValues, setValue, control } = useFormContext();
   const instructors = useInstructorStore();
   const params = useParams();
@@ -50,9 +51,9 @@ export default function InstructorMedia({
   // Handle error (v5 pattern)
   React.useEffect(() => {
     if (avatarsQuery.error) {
-      toast.error(t('toast.errors.loadImages'));
+      showError(t('toast.errors.loadImages'), { title: t('error') });
     }
-  }, [avatarsQuery.error, t]);
+  }, [avatarsQuery.error, t, showError]);
 
   const imageId: string = getValues('image_id');
 

@@ -13,6 +13,7 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import toast from 'react-hot-toast';
 import { PiPlus } from 'react-icons/pi';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { useQueryClient } from '@tanstack/react-query';
 import useTrainingCourseStore from 'store/fs-manager/course-planner';
 import { parseISO } from 'date-fns';
@@ -44,6 +45,7 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
   const { openModal, closeModal } = useStackedModal();
   const courseStore = useTrainingCourseStore();
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   // Always use the latest course data from the store to ensure chapter filtering works correctly
   const currentCourse = React.useMemo(() => {
@@ -161,17 +163,19 @@ const CreateUpdateLessonDrawer: React.FC<CreateUpdateLessonDrawerProps> = (
             {}
           );
         } else {
-          toast.error(
+          showError(
             isUpdate
               ? t('lessons.lessonUpdateError')
-              : t('lessons.lessonCreateError')
+              : t('lessons.lessonCreateError'),
+            { title: t('error') }
           );
         }
       } else {
-        toast.error(
+        showError(
           isUpdate
             ? t('lessons.lessonUpdateError')
-            : t('lessons.lessonCreateError')
+            : t('lessons.lessonCreateError'),
+          { title: t('error') }
         );
       }
     }

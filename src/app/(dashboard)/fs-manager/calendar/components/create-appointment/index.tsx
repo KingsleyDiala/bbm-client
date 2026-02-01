@@ -39,6 +39,7 @@ import { QUERY_KEYS } from '@/config/query-config';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import Spinner from '@/components/ui/spinner';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface NewAppointmentViewProps {
   startDate: Date;
@@ -56,6 +57,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
   const { updateEvent, createEvent } = useEventCalendar();
   const { openModal, closeModal } = useStackedModal();
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
 
   // Difference in minutes between initial start and end times
   const duration = differenceInMinutes(props.endDate, props.startDate);
@@ -162,14 +164,15 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
   useEffect(() => {
     if (student.error && !hasShownErrorRef.current) {
       hasShownErrorRef.current = true;
-      toast.error(
-        'Beim Abrufen der Fahrschülerdaten ist ein Fehler aufgetreten. Versuch es noch einmal.'
+      showError(
+        t('toast.errors.studentDataFetch' as any),
+        { title: t('error') }
       );
     }
     if (!student.error) {
       hasShownErrorRef.current = false;
     }
-  }, [student.error]);
+  }, [student.error, showError, t]);
 
   // Set class value when editing and data is already available (from cache)
   useEffect(() => {
@@ -326,7 +329,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         }
         // Fallback
         else {
-          toast.error(t('toast.errors.bookingProblem'));
+          showError(t('toast.errors.bookingProblem'), { title: t('error') });
         }
       }
     } else {
@@ -464,7 +467,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
         }
         // Fallback
         else {
-          toast.error(t('toast.errors.bookingProblem'));
+          showError(t('toast.errors.bookingProblem'), { title: t('error') });
         }
       }
     }

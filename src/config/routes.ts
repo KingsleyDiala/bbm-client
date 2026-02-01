@@ -111,6 +111,9 @@ export const routes = {
       companySettings: {
         index: '/fs-manager/master-data/company',
       },
+      deletionRequests: {
+        index: '/fs-manager/master-data/deletion-requests',
+      },
     },
   },
   contacts: {

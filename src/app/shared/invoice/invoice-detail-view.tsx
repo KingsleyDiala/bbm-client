@@ -51,9 +51,10 @@ export default function InvoiceDetailView({
 
   // Find the bank account used for this invoice
   const bankAccount = useMemo(() => {
-    if (!invoice.bank_account_preset_id || bankAccountOptions.length === 0) return null;
-    return bankAccountOptions.find((opt) => opt.id === invoice.bank_account_preset_id) || null;
-  }, [invoice.bank_account_preset_id, bankAccountOptions]);
+    const invoiceAny = invoice as any;
+    if (!invoiceAny.bank_account_preset_id || bankAccountOptions.length === 0) return null;
+    return bankAccountOptions.find((opt) => opt.id === invoiceAny.bank_account_preset_id) || null;
+  }, [(invoice as any).bank_account_preset_id, bankAccountOptions]);
 
   // Transform invoice line items to the format expected by InvoiceLivePreview
   const items = useMemo(() => {
@@ -100,7 +101,7 @@ export default function InvoiceDetailView({
       city: undefined,
       postcode: undefined,
       country: undefined,
-    } as Customer;
+    } as unknown as Customer;
   }, [invoice.customer, invoice.business_id]);
 
   return (

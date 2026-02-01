@@ -20,6 +20,7 @@ import {
   createSignUpSchema,
   SignUpSchema,
 } from '@/utils/validators/signup.schema';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 export default function SignUpForm() {
   const t = useTranslations('forms');
@@ -27,6 +28,7 @@ export default function SignUpForm() {
   const [loading, setLoading] = useState(false);
   const [fieldError, setFieldError] = useState<any[]>([]);
   const router = useRouter();
+  const { showError } = useFeedbackModal();
 
   // Create schema with translations
   const signUpSchema = createSignUpSchema(t);
@@ -128,7 +130,9 @@ export default function SignUpForm() {
         errorMessage = error.message;
       }
 
-      toast.error(errorMessage);
+      showError(errorMessage, {
+        title: t('pages.signUp.errors.title'),
+      });
     } finally {
       setLoading(false);
     }

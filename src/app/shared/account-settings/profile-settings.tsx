@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import SelectBox from '@/components/ui/select';
 import toast from 'react-hot-toast';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import AvatarUpload from '@/components/ui/file-upload/avatar-upload';
 import {
   ProfileFormTypes,
@@ -41,6 +42,7 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 
 export default function ProfileSettingsView() {
   const t = useTranslations('common.account.settings.profileSettings');
+  const { showError } = useFeedbackModal();
   const { user: authUser, refreshAuth } = useAuth();
   const queryClient = useQueryClient();
   const userId = authUser?.id;
@@ -64,9 +66,9 @@ export default function ProfileSettingsView() {
   // Handle error (v5 pattern)
   React.useEffect(() => {
     if (user.error) {
-      toast.error(t('errors.loadUser'));
+      showError(t('errors.loadUser'), { title: t('error') });
     }
-  }, [user.error, t]);
+  }, [user.error, t, showError]);
 
   // Update form values when user data changes
   React.useEffect(() => {
@@ -96,8 +98,13 @@ export default function ProfileSettingsView() {
       methods.reset(defaultValues(response.data));
 
       toast.success(<Text as="b">{t('updateSuccess')}</Text>);
-    } catch (error) {
-      toast.error(t('errors.saveData'));
+    } catch (error: any) {
+      showError(
+        error?.response?.data?.message ||
+        error.message ||
+        t('errors.saveData'),
+        { title: t('error') }
+      );
     }
   };
 

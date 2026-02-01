@@ -26,6 +26,7 @@ export default getRequestConfig(async () => {
     costEstimate,
     creditTransactions,
     dashboard,
+    deletionRequests,
     errors,
     forms,
     helpCenter,
@@ -66,6 +67,9 @@ export default getRequestConfig(async () => {
       (module) => module.default
     ),
     import(`../locales/${validLocale}/dashboard.json`).then(
+      (module) => module.default
+    ),
+    import(`../locales/${validLocale}/deletionRequests.json`).then(
       (module) => module.default
     ),
     import(`../locales/${validLocale}/errors.json`).then(
@@ -116,6 +120,7 @@ export default getRequestConfig(async () => {
       costEstimate,
       creditTransactions,
       dashboard,
+      deletionRequests,
       errors,
       forms,
       helpCenter,

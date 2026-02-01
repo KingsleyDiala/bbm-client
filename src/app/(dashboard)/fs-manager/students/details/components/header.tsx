@@ -17,6 +17,7 @@ import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-
 import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import studentApi from '@/data/api/fs-manager/students-api';
+import { DocumentSignQRModalContent } from '@/components/student-documents/document-sign-qr-modal';
 
 import {
   useCommonTranslation,
@@ -29,6 +30,7 @@ import {
   PiGraduationCap,
   PiFileText,
   PiArrowClockwise,
+  PiQrCode,
 } from 'react-icons/pi';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import {
@@ -189,14 +191,20 @@ const StudentDetailHeader = (props: {
         : [];
 
     const total = documents.length;
-    // Only count non-archived documents that need signature
-    const needingSignature = documents.filter(
-      (doc: any) =>
-        doc.signature_required &&
-        doc.status === 'GENERATED' &&
-        !doc.signed_at &&
-        !doc.archived_at
-    ).length;
+    // Only count non-archived documents that actually need user signatures
+    // Uses signature counts for accurate counting:
+    // - required_signatures_count: Total signatures needed from users (student, guardians)
+    // - completed_signatures_count: Signatures already collected
+    // - Documents with only drivingSchool placeholders have required_signatures_count = 0
+    const needingSignature = documents.filter((doc: any) => {
+      // Check if document is archived - either by archived_at timestamp OR by ARCHIVED status
+      const isArchived = Boolean(doc.archived_at) || doc.status === 'ARCHIVED';
+      if (isArchived) return false;
+      // Use signature counts for accurate determination
+      const requiredCount = doc.required_signatures_count ?? (doc.signature_required ? 1 : 0);
+      const completedCount = doc.completed_signatures_count ?? (doc.status === 'SIGNED' ? requiredCount : 0);
+      return requiredCount > 0 && completedCount < requiredCount;
+    }).length;
 
     return { total, needingSignature };
   }, [documentsResponse]);
@@ -561,6 +569,18 @@ const StudentDetailHeader = (props: {
       });
   }, [student, openModal, closeModal]);
 
+  const openSignDocumentsQR = useCallback(() => {
+    if (!student) return;
+    openModal(
+      <DocumentSignQRModalContent
+        onClose={closeModal}
+        studentId={student.id}
+        studentName={`${student.first_name} ${student.last_name}`}
+      />,
+      { size: 'xl' }
+    );
+  }, [student, openModal, closeModal]);
+
   // Build dropdown buttons - conditionally include reapply button
   // Booking-related buttons (exam, drive, theory) are disabled when credit limit is exceeded
   const dropdownButtons = useMemo(() => {
@@ -782,6 +802,19 @@ const StudentDetailHeader = (props: {
                 </span>
               )}
             </Button>
+
+            {/* Sign Documents Button - Only show if there are unsigned documents */}
+            {documentCounts.needingSignature > 0 && (
+              <Button
+                onClick={openSignDocumentsQR}
+                variant="solid"
+                color="primary"
+                className="flex items-center gap-2"
+              >
+                <PiQrCode className="h-5 w-5" />
+                <span>{tCommon('studentDocuments.signDocuments' as any)}</span>
+              </Button>
+            )}
 
             {canUpdate && (
               <ButtonGroupComponent

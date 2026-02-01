@@ -10,6 +10,7 @@ import {
 } from '@/data/api/helper/fahrschule/payment-collection-data';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // =============================================================================
 // Query Hooks
@@ -133,6 +134,8 @@ export function usePaymentRecords(params?: {
 export function useProcessPayment() {
   const queryClient = useQueryClient();
   const t = useTranslations('paymentCollection');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async (input: TPaymentCollectionInput) => {
@@ -167,7 +170,7 @@ export function useProcessPayment() {
       }
       const message =
         error.response?.data?.message || error.message || t('messages.paymentError');
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 }
@@ -178,6 +181,8 @@ export function useProcessPayment() {
 export function useVoidPayment() {
   const queryClient = useQueryClient();
   const t = useTranslations('paymentCollection');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({ paymentId, reason }: { paymentId: string; reason: string }) => {
@@ -196,7 +201,7 @@ export function useVoidPayment() {
     onError: (error: any) => {
       const message =
         error.response?.data?.message || error.message || t('messages.voidError');
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 }

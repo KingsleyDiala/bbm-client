@@ -37,6 +37,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import compareObjects from '@/utils/compare-objects';
 import { UserCreateInput } from '@/data/api/helper/user';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 registerLocale('de', de);
 
 const SelectDropdown = dynamic(
@@ -53,10 +54,12 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
 
 export default function PersonalInfoView() {
   const t = useTranslations('common.account.settings.personalInfo');
+  const commonT = useTranslations('common');
   const { user: authUser } = useAuth();
   const accessToken = process.env.NEXT_PUBLIC_MAP_BOX_ACCESS_TOKEN as string;
   const queryClient = useQueryClient();
   const userId = authUser?.id;
+  const { showError } = useFeedbackModal();
 
   // Initialize form methods first with empty/default values
   const methods = useForm<PersonalInfoFormTypes>({
@@ -78,9 +81,9 @@ export default function PersonalInfoView() {
   // Handle error (v5 pattern)
   React.useEffect(() => {
     if (user.error) {
-      toast.error(t('errors.loadUser'));
+      showError(t('errors.loadUser'), { title: commonT('error') });
     }
-  }, [user.error, t]);
+  }, [user.error, t, showError, commonT]);
 
   // Update form values when user data changes
   React.useEffect(() => {
@@ -116,7 +119,7 @@ export default function PersonalInfoView() {
 
       toast.success(<Text as="b">{t('saveSuccess')}</Text>);
     } catch (error) {
-      toast.error(t('errors.saveData'));
+      showError(t('errors.saveData'), { title: commonT('error') });
     }
   };
 

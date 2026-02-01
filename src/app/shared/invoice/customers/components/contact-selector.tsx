@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+// @ts-ignore - react-dom types missing
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import { PiMagnifyingGlass, PiX, PiEnvelope, PiPhone, PiCheck } from 'react-icons/pi';

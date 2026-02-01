@@ -29,12 +29,15 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack';
 import CreateSenderPresetModal from '@/app/shared/invoice/sender-presets/create-sender-preset-modal';
 import DeleteSenderPresetModal from '@/app/shared/invoice/sender-presets/delete-sender-preset-modal';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 export default function SenderPresetsPage() {
   const t = useTranslations('standalone-invoice');
+  const commonT = useTranslations('common');
   const { user } = useAuth();
   const businessId = user?.entityId || '';
   const { openModal } = useStackedModal();
+  const { showError } = useFeedbackModal();
 
   const { data: presets = [], isLoading } = useSenderPresets({
     business_id: businessId,
@@ -82,7 +85,7 @@ export default function SenderPresetsPage() {
       await setDefaultPreset.mutateAsync({ presetId, businessId });
       toast.success(t('senderPresets.setDefaultSuccess'));
     } catch {
-      toast.error(t('senderPresets.error'));
+      showError(t('senderPresets.error'), { title: commonT('error') });
     } finally {
       setSettingDefaultId(null);
     }

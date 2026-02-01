@@ -189,6 +189,13 @@ const studentApiHelper = {
     const response = await accountApi.post('/fahrschule/students', data);
     return response;
   },
+  generateDocumentSignSession: async (params: {
+    student_id: string;
+    document_ids?: string[];
+  }): Promise<AxiosResponse<{ data: { token: string; expires_at: string } }>> => {
+    const response = await apiClient.post('/document-sign-sessions', params);
+    return response;
+  },
 };
 
 export default studentApiHelper;

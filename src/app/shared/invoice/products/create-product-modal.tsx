@@ -101,7 +101,7 @@ export default function CreateProductModal({
   const categories = categoriesData?.categories || [];
 
   // Create schema with translations
-  const schema = createProductSchema((key, params) => tForms(key, params));
+  const schema = createProductSchema((key, params) => tForms(key as any, params as Record<string, string | number | Date> | undefined));
 
   const {
     register,

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { usePathname } from 'next/navigation';
 import { Popover } from '@/components/ui/popover';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Title } from '@/components/ui/text';
@@ -136,7 +135,6 @@ export default function HelpDropdown() {
   const isMobile = useMedia('(max-width: 480px)', false);
   const [isOpen, setIsOpen] = useState(false);
   const { openModal, closeModal } = useStackedModal();
-  const pathname = usePathname();
   const t = useTranslations('helpCenter');
 
   const handleReportIssue = () => {

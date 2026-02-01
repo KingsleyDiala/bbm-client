@@ -184,18 +184,8 @@ api.interceptors.response.use(
         // Check for token family breach (critical security event)
         if (isTokenFamilyBreachError(error)) {
           console.error('[API Client] TOKEN_FAMILY_BREACH - Possible session hijacking');
-
-          // Show security alert if toast is available
-          if (typeof window !== 'undefined') {
-            import('react-hot-toast').then(({ toast }) => {
-              toast.error(
-                'Sicherheitswarnung: Sie wurden aus Sicherheitsgründen abgemeldet. Bitte überprüfen Sie Ihre Kontoaktivität.',
-                { duration: 10000 }
-              );
-            }).catch(() => {
-              // Toast not available, continue without notification
-            });
-          }
+          // Note: User will be redirected to sign-in page where they can see security notifications
+          // Toast notification removed to avoid module-level UI dependency
         }
 
         // Force logout - don't try to refresh revoked tokens

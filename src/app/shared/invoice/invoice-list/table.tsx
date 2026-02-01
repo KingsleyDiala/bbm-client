@@ -177,7 +177,7 @@ export default function InvoiceTable({
     () =>
       getColumns({
         data,
-        sortConfig,
+        sortConfig: sortConfig as { key: string; direction: 'asc' | 'desc' },
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
         onDeleteItem,

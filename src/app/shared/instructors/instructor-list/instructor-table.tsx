@@ -17,7 +17,6 @@ import ActionConfirmationBody from '../../action-confirmation-body';
 import { IoArchiveOutline } from 'react-icons/io5';
 import ActionConfirmationFooter from '../../action-confirmation-footer';
 import { LuArchiveRestore } from 'react-icons/lu';
-import { BsTrash3 } from 'react-icons/bs';
 import { useDisclosure } from '@heroui/react';
 import UpdateAvailability from '../availability';
 import { useQuery } from '@tanstack/react-query';
@@ -29,6 +28,8 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import { isAxiosError } from 'axios';
 import AlertComponent from '@/components/alert';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -129,6 +130,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
   const { openModal, closeModal } = useStackedModal();
   const { isOpen, onClose, onOpen, onOpenChange } = useDisclosure();
   const { canRead, canUpdate, canDelete } = useEntityPermissions('instructors');
+  const { showError } = useFeedbackModal();
 
   const [pageSize, setPageSize] = useState<number>(25);
   const [instructor, setInstructor] = useState<TInstructor>();
@@ -248,10 +250,10 @@ const InstructorsList: React.FC<IInstructorsList> = ({
         closeModal();
         toast.success(t('toast.success.archived'));
       } catch (error) {
-        toast.error(t('toast.errors.archiveFailed'));
+        showError(t('toast.errors.archiveFailed'), { title: t('error') });
       }
     },
-    [t, closeModal, store]
+    [t, closeModal, store, showError]
   );
 
   const onRestoreItem = useCallback(async (id: string) => {
@@ -266,9 +268,9 @@ const InstructorsList: React.FC<IInstructorsList> = ({
       closeModal();
       toast.success(t('toast.success.restored'));
     } catch (error) {
-      toast.error(t('toast.errors.restoreFailed'));
+      showError(t('toast.errors.restoreFailed'), { title: t('error') });
     }
-  }, []);
+  }, [showError, t, closeModal, store]);
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
@@ -295,11 +297,11 @@ const InstructorsList: React.FC<IInstructorsList> = ({
           { size: 'lg' }
         );
       } else {
-        toast.error(t('toast.errors.deleteFailed'));
+        showError(t('toast.errors.deleteFailed'), { title: t('error') });
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [showError, t, closeModal, openModal]);
 
   const handleConfirmArchive = (id: string) => {
     if (id) {
@@ -363,29 +365,20 @@ const InstructorsList: React.FC<IInstructorsList> = ({
   const handleConfirmDelete = (id: string) => {
     if (id) {
       openModal(
-        <ActionConfirmationBody
-          heading={t('dialogs.buttons.delete')}
+        <DeleteConfirmationModal
+          title={t('dialogs.buttons.delete')}
           description={`${t('dialogs.confirmations.actionCannotBeUndone')}\n${t(
             'dialogs.confirmations.deletePermanentWithId',
             { id }
           )}`}
-          className={'bg-red-50 px-5 py-5 dark:bg-red-950 dark:bg-opacity-30'}
-          icon={<BsTrash3 size={'70px'} className="mt-3 text-red" />}
+          itemName={`ID: ${id}`}
+          onConfirm={() => onDeleteItem(id)}
+          onClose={closeModal}
         />,
         {
-          noPadding: true,
+          size: 'md',
           isDismissible: true,
           isOpen: true,
-          header: <></>,
-          footer: (
-            <ActionConfirmationFooter
-              acceptTitle={t('dialogs.buttons.delete')}
-              rejectTitle={t('dialogs.buttons.cancel')}
-              onAccept={() => onDeleteItem(id)}
-              onReject={() => closeModal()}
-              color="danger"
-            />
-          ),
         }
       );
     }

@@ -19,8 +19,9 @@ import {
   getCostEstimatePdfUrl,
 } from '@/data/api/helper/fahrschule/cost-estimate-data';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
-import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import SendEmailModal from './send-email-modal';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const FilterElement = dynamic(() => import('./filter-element'), { ssr: false });
 
@@ -60,7 +61,7 @@ const CostEstimatesTable = ({ className }: CostEstimateTableProps) => {
   const t = useTranslations('costEstimate');
   const tCommon = useTranslations('common');
   const { openModal, closeModal } = useStackedModal();
-  const confirmationModal = useConfirmationModal();
+  const { showError } = useFeedbackModal();
 
   // Fetch cost estimates
   const { data: estimatesResponse, isLoading: isQueryLoading } =
@@ -93,15 +94,16 @@ const CostEstimatesTable = ({ className }: CostEstimateTableProps) => {
       // Open PDF in new tab
       window.open(pdfUrl, '_blank');
     } catch (error: any) {
-      toast.error(
+      showError(
         error?.response?.data?.message ||
           error?.message ||
-          t('errors.pdfGenerationFailed')
+          t('errors.pdfGenerationFailed'),
+        { title: t('errors.title') }
       );
     } finally {
       setPreviewingEstimateId(null);
     }
-  }, [t]);
+  }, [t, showError]);
 
   const onDownloadPdf = useCallback(
     (estimateId: string, estimateNumber: string) => {
@@ -118,16 +120,17 @@ const CostEstimatesTable = ({ className }: CostEstimateTableProps) => {
           },
           onError: (error: any) => {
             setDownloadingEstimateId(null);
-            toast.error(
+            showError(
               error?.response?.data?.message ||
                 error?.message ||
-                t('errors.downloadFailed')
+                t('errors.downloadFailed'),
+              { title: t('errors.title') }
             );
           },
         }
       );
     },
-    [downloadPdf, t]
+    [downloadPdf, t, showError]
   );
 
   const onSendEmail = useCallback(
@@ -141,28 +144,38 @@ const CostEstimatesTable = ({ className }: CostEstimateTableProps) => {
 
   const onDelete = useCallback(
     (estimate: CostEstimate) => {
-      confirmationModal({
-        title: t('deleteConfirm.title'),
-        description: t('deleteConfirm.message', {
-          number: estimate.estimate_number_formatted || `#${estimate.estimate_number}`,
-        }),
-        confirmLabel: tCommon('actions.delete'),
-        confirmColor: 'danger',
-        onConfirm: async () => {
-          try {
-            await deleteMutation.mutateAsync(estimate.id);
-            toast.success(t('messages.deleted'));
-          } catch (error: any) {
-            toast.error(
-              error?.response?.data?.message ||
-                error?.message ||
-                t('errors.deleteFailed')
-            );
-          }
-        },
-      });
+      const estimateNumber = estimate.estimate_number_formatted || `#${estimate.estimate_number}`;
+
+      openModal(
+        <DeleteConfirmationModal
+          title={t('deleteConfirm.title')}
+          description={t('deleteConfirm.message', { number: estimateNumber })}
+          itemName={estimateNumber}
+          onConfirm={async () => {
+            try {
+              await deleteMutation.mutateAsync(estimate.id);
+              toast.success(t('messages.deleted'));
+              closeModal();
+            } catch (error: any) {
+              showError(
+                error?.response?.data?.message ||
+                  error?.message ||
+                  t('errors.deleteFailed'),
+                { title: t('errors.title') }
+              );
+            }
+          }}
+          onClose={closeModal}
+          isLoading={deleteMutation.isPending}
+        />,
+        {
+          size: 'md',
+          isDismissible: true,
+          isOpen: true,
+        }
+      );
     },
-    [confirmationModal, deleteMutation, t, tCommon]
+    [openModal, closeModal, deleteMutation, t, showError]
   );
 
   // ============================================================================

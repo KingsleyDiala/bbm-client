@@ -3,6 +3,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api-client';
 import toast from 'react-hot-toast';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { useTranslations } from 'next-intl';
 
 // Types
 export type IssueReportStatus =
@@ -118,6 +120,8 @@ export function useIssueReports(page = 1, limit = 20) {
 // Hook for creating issue reports
 export function useCreateIssueReport() {
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
+  const t = useTranslations();
 
   return useMutation({
     mutationFn: createIssueReport,
@@ -128,8 +132,11 @@ export function useCreateIssueReport() {
       });
       toast.success(data.message);
     },
-    onError: (error: Error) => {
-      toast.error(error.message);
+    onError: (error: any) => {
+      showError(
+        error.response?.data?.message || error.message || t('error.general'),
+        { title: t('error.title') }
+      );
     },
   });
 }
@@ -145,6 +152,8 @@ async function deleteIssueReport(id: string): Promise<{ success: boolean; messag
 // Hook for deleting issue reports
 export function useDeleteIssueReport() {
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
+  const t = useTranslations();
 
   return useMutation({
     mutationFn: deleteIssueReport,
@@ -155,8 +164,11 @@ export function useDeleteIssueReport() {
       });
       toast.success(data.message);
     },
-    onError: (error: Error) => {
-      toast.error(error.message);
+    onError: (error: any) => {
+      showError(
+        error.response?.data?.message || error.message || t('error.general'),
+        { title: t('error.title') }
+      );
     },
   });
 }

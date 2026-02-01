@@ -10,6 +10,7 @@ import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
 import { isAxiosError } from 'axios';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { getLocalTimeZone } from '@internationalized/date';
 import AlertComponent from '@/components/alert';
@@ -61,6 +62,7 @@ export default function LessonTable(props: LessonTableProps) {
   const store = useTrainingCourseStore();
   const showAlert = useAlert();
   const { canUpdate, canDelete } = useEntityPermissions('lessons');
+  const { showError } = useFeedbackModal();
 
   // Helper function to check if any attendance has a signature
   const hasSignedAttendances = (lessonId: string): boolean => {
@@ -164,11 +166,13 @@ export default function LessonTable(props: LessonTableProps) {
         closeModal();
         toast.success(t('toast.success.deleted'));
       } catch (error) {
-        toast.error(t('toast.errors.deleteFailed'));
+        showError(t('toast.errors.deleteFailed'), {
+          title: t('error'),
+        });
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     },
-    []
+    [showError, t]
   );
 
   const deleteMutation = useMutation({ mutationFn: onDeleteItem });
@@ -230,7 +234,9 @@ export default function LessonTable(props: LessonTableProps) {
 
       toast.success(t('toast.success.archived'));
     } catch (error) {
-      toast.error(t('toast.errors.archiveFailed'));
+      showError(t('toast.errors.archiveFailed'), {
+        title: t('error'),
+      });
     }
   };
 
@@ -280,10 +286,12 @@ export default function LessonTable(props: LessonTableProps) {
         closeModal();
         toast.success(t('toast.success.restored'));
       } catch (error) {
-        toast.error(t('toast.errors.restoreFailed'));
+        showError(t('toast.errors.restoreFailed'), {
+          title: t('error'),
+        });
       }
     },
-    []
+    [showError, t]
   );
 
   const restoreMutation = useMutation({ mutationFn: onRestoreItem });
@@ -332,10 +340,12 @@ export default function LessonTable(props: LessonTableProps) {
         closeModal();
         toast.success(t('toast.success.updated'));
       } catch (error) {
-        toast.error(t('toast.errors.updateFailed'));
+        showError(t('toast.errors.updateFailed'), {
+          title: t('error'),
+        });
       }
     },
-    []
+    [showError, t]
   );
 
   const cancelMutation = useMutation({ mutationFn: onCancelItem });
@@ -406,11 +416,13 @@ export default function LessonTable(props: LessonTableProps) {
             description: error.response.data.message,
           });
         } else {
-          toast.error(t('toast.errors.updateFailed'));
+          showError(t('toast.errors.updateFailed'), {
+            title: t('error'),
+          });
         }
       }
     },
-    [store, t, showAlert]
+    [store, t, showAlert, showError]
   );
 
   // View lesson history

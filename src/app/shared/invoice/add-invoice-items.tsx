@@ -25,13 +25,7 @@ import { useStackedModal } from '../modal-views/modal-stack';
 import CreateProductModal from './products/create-product-modal';
 import { Product } from '@/data/api/helper/standalone/product-data';
 import { InvoiceFormInput } from '@/utils/validators/create-invoice.schema';
-
-const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat('de-DE', {
-    style: 'currency',
-    currency: 'EUR',
-  }).format(value);
-};
+import { formatCurrency } from '@/utils/format-currency';
 
 // quantity component for invoice
 function QuantityInput({

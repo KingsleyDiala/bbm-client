@@ -321,7 +321,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       clearTimeout(timeoutId);
 
       if (response.ok) {
-        const result = await response.json();
+        const result = (await response.json()) as { success?: boolean; data?: { sessions_revoked?: number } };
         // Verify backend confirmed revocation
         if (result.success && result.data?.sessions_revoked !== undefined) {
           console.log(

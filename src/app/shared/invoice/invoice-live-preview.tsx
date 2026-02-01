@@ -4,6 +4,7 @@ import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { format } from 'date-fns';
 import { de } from 'date-fns/locale';
+import { throttle } from 'lodash';
 import { PiX } from 'react-icons/pi';
 import { QRCodeSVG } from 'qrcode.react';
 import { ActionIcon } from '@/components/ui/action-icon';
@@ -12,6 +13,7 @@ import { SenderOption } from '@/data/api/helper/standalone/sender-preset-data';
 import { Customer } from '@/data/api/helper/standalone/customer-data';
 import { BankAccountOption } from '@/data/api/helper/standalone/bank-account-preset-data';
 import cn from '@/utils/class-names';
+import { formatCurrencyValue } from '@/utils/format-currency';
 
 // ============================================================================
 // TYPES
@@ -99,12 +101,8 @@ const CONTINUATION_PAGE_HEADER = TABLE_HEADER_HEIGHT + 15; // Just table header 
 // HELPER FUNCTIONS
 // ============================================================================
 
-const formatCurrency = (value: number): string => {
-  return new Intl.NumberFormat('de-DE', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value);
-};
+// Use the shared formatCurrencyValue utility
+const formatCurrency = formatCurrencyValue;
 
 // Calculate height for a line item based on description length
 const getItemHeight = (item: InvoiceItem): number => {
@@ -282,7 +280,7 @@ export default function InvoiceLivePreview({
     }
   }, []);
 
-  // Set up ResizeObserver to track container size changes
+  // Set up ResizeObserver to track container size changes with throttling
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -290,14 +288,21 @@ export default function InvoiceLivePreview({
     // Initial scale calculation
     updateScale();
 
-    // Observe resize
+    // Throttle the resize callback to prevent performance issues
+    const throttledUpdateScale = throttle(updateScale, 100, {
+      leading: true,
+      trailing: true,
+    });
+
+    // Observe resize with throttled callback
     const resizeObserver = new ResizeObserver(() => {
-      updateScale();
+      throttledUpdateScale();
     });
     resizeObserver.observe(container);
 
     return () => {
       resizeObserver.disconnect();
+      throttledUpdateScale.cancel();
     };
   }, [updateScale]);
 

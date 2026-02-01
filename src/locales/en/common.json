@@ -193,13 +193,13 @@
     "cannotBook": "Cannot book",
     "bookingRestricted": "Booking restricted",
     "expiredApplicationWarning": "Expired Application",
-    "expiredApplicationTooltip": "The license application for class {{className}} expired on {{expiryDate}}. Exam bookings are not possible until a new application is submitted.",
-    "expiredApplicationsMultiple": "{{count}} expired applications",
+    "expiredApplicationTooltip": "The license application for class {className} expired on {expiryDate}. Exam bookings are not possible until a new application is submitted.",
+    "expiredApplicationsMultiple": "{count} expired applications",
     "reapplyForClass": "Reapply",
     "reapplyDescription": "Submit a new license application for this class as the previous one has expired.",
     "applicationExpired": "Application expired",
     "cannotBookExamExpired": "Exam booking not possible - license application expired",
-    "examBookingBlockedExpired": "The license application for class {{className}} has expired. Please submit a new application to book exams.",
+    "examBookingBlockedExpired": "The license application for class {className} has expired. Please submit a new application to book exams.",
     "noExpiredApplications": "No expired applications found",
     "noStudentFound": "No student found"
   },
@@ -215,6 +215,7 @@
   },
   "studentDocuments": {
     "title": "Student Documents",
+    "signDocuments": "Sign Documents",
     "noDocumentsFound": "No documents found",
     "failedToLoadDocuments": "Failed to load documents",
     "viewDocument": "View document",
@@ -242,7 +243,17 @@
     },
     "info": {
       "noMissingDocuments": "All document types are already generated"
-    }
+    },
+    "scanQRInstruction": "Scan this QR code with the tablet to start signing",
+    "expiresIn": "Expires in {time}",
+    "instructions": "Instructions",
+    "instruction1": "Open the BABM mobile app on the tablet",
+    "instruction2": "Login as an admin user",
+    "instruction3": "Navigate to the QR Scanner",
+    "instruction4": "Scan this QR code",
+    "instruction5": "Follow the on-screen instructions to sign documents",
+    "regenerateQR": "Regenerate QR Code",
+    "qrExpired": "QR code has expired"
   },
   "studentClassManagement": {
     "existingLicenses": "Existing Licenses",
@@ -281,6 +292,7 @@
   "next": "Next",
   "previous": "Previous",
   "close": "Close",
+  "student": "Student",
   "rbac": {
     "accessDenied": "Access Denied",
     "noPermissionToAssignStudents": "You do not have permission to assign students to an instructor.",
@@ -1186,6 +1198,7 @@
   "signingOut": "You are being signed out.",
   "pleaseWait": "Please wait a moment.",
   "signOutError": "Oops, something went wrong during sign out. You will still be signed out.",
+  "signOutTimeout": "Sign out is taking too long. Redirecting...",
   "userLoadError": "Error loading user data",
   "all": "All",
   "unread": "Unread",

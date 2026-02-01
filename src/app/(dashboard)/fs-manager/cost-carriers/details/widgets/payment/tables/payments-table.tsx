@@ -10,7 +10,8 @@ import { getColumns } from './columns';
 import toast from 'react-hot-toast';
 import creditTransactionApi from '@/data/api/fs-manager/credit-transaction-api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import AlertComponent from '@/components/alert';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 import { QUERY_KEYS } from '@/config/query-config';
 import useBenefactorStore from 'store/fs-manager/benefactors';
@@ -56,6 +57,7 @@ export default function PaymentTable({
   const invalidateQuery = useQueryClient();
   const [_, copyToClipboard] = useCopyToClipboard();
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -63,7 +65,7 @@ export default function PaymentTable({
     },
   });
 
-  const onDeleteItem = React.useCallback(
+  const handleDeleteTransaction = React.useCallback(
     async (props: { transaction_id: string; benefactor_id: string }) => {
       try {
         await creditTransactionApi.deleteTransaction([props.transaction_id]);
@@ -75,44 +77,46 @@ export default function PaymentTable({
 
         // close prompt
         closeModal();
-        toast.success('Gelöscht');
-      } catch (error) {
-        toast.error(t('dialogs.errors.deleteError'));
+        toast.success(t('table.payment.deleted'));
+      } catch (error: any) {
+        showError(
+          error?.response?.data?.message ||
+            error?.message ||
+            t('dialogs.errors.deleteError'),
+          { title: t('error') }
+        );
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     },
     []
   );
 
-  const deleteMutation = useMutation({ mutationFn: onDeleteItem });
+  const deleteMutation = useMutation({ mutationFn: handleDeleteTransaction });
 
-  const deletePrompt = React.useCallback(
+  const onDeleteItem = React.useCallback(
     (transaction_id: string, benefactor_id: string) => {
       openModal(
-        <AlertComponent
-          title="Bist du dir absolut sicher?"
-          description={
-            'Dieser Zahlungseintrag wird endgültig gelöscht und kann nicht rückgängig gemacht werden.. Möchtest du den Vorgang fortsetzen?'
-          }
-          actionButton={{
-            isLoading: deleteMutation.isPending,
-            isDisabled: deleteMutation.isPending,
-            label: 'Fortsetzen',
-            color: 'danger',
-            onClick: async () =>
-              await deleteMutation.mutateAsync({
-                transaction_id: transaction_id,
-                benefactor_id: benefactor_id,
-              }),
+        <DeleteConfirmationModal
+          title={t('table.payment.delete')}
+          description={t('table.payment.deleteDescription')}
+          itemName={`ID: ${transaction_id}`}
+          onConfirm={async () => {
+            await deleteMutation.mutateAsync({
+              transaction_id: transaction_id,
+              benefactor_id: benefactor_id,
+            });
           }}
-          cancelButton={{
-            label: t('dialogs.buttons.cancel'),
-            onClick: () => closeModal(),
-          }}
-        />
+          onClose={closeModal}
+          isLoading={deleteMutation.isPending}
+        />,
+        {
+          size: 'md',
+          isDismissible: true,
+          isOpen: true,
+        }
       );
     },
-    [deleteMutation.isPending]
+    [openModal, closeModal, deleteMutation, t]
   );
 
   // Filter function
@@ -177,7 +181,7 @@ export default function PaymentTable({
         data: tableData,
         sortConfig,
         onHeaderCellClick,
-        onDeleteItem: deletePrompt,
+        onDeleteItem,
         onChecked: handleRowSelect,
         onCopy,
         onInvoicePdfView,

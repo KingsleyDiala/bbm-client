@@ -24,6 +24,7 @@ import React, { useEffect } from 'react';
 import AutocompleteInput from '@/components/ui/autocomplete';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface ICreateUpdateBranchForm {
   branch?: TBranch;
@@ -34,6 +35,7 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
   const router = useRouter();
   const countryStore = useCountriesStore();
   const formsT = useTranslations('forms');
+  const { showError } = useFeedbackModal();
 
   // Create schema with proper translation function
   const addBranchSchema = createAddBranchSchema((key: string, params?: any) =>
@@ -56,13 +58,11 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
   // Handle countries error
   useEffect(() => {
     if (countriesQuery.error) {
-      toast.error(
-        <Text as="b" className="font-semibold">
-          {formsT('branch.errors.fetchingCountries')}
-        </Text>
-      );
+      showError(formsT('branch.errors.fetchingCountries'), {
+        title: formsT('error')
+      });
     }
-  }, [countriesQuery.error, formsT]);
+  }, [countriesQuery.error, formsT, showError]);
 
   // Use to make api post request to crate new branch
   const createMutation = useMutation({ mutationFn: branchApi.create });
@@ -104,11 +104,9 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
         );
       }
     } catch (error: any) {
-      toast.error(
-        <Text as="b" className="font-semibold">
-          {formsT('branch.errors.updateFailed')}
-        </Text>
-      );
+      showError(formsT('branch.errors.updateFailed'), {
+        title: formsT('error')
+      });
     }
   };
 

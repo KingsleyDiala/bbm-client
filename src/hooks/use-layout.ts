@@ -27,7 +27,7 @@ const isomorphicLayoutAtom = atom<LAYOUT_OPTIONS>(getInitialLayout());
 
 const isomorphicLayoutAtomWithPersistence = atom(
   (get) => get(isomorphicLayoutAtom),
-  (get, set, newStorage: LAYOUT_OPTIONS) => {
+  (_get, set, newStorage: LAYOUT_OPTIONS) => {
     if (isValidLayout(newStorage)) {
       set(isomorphicLayoutAtom, newStorage);
       if (typeof window !== 'undefined') {

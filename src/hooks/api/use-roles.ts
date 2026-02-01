@@ -12,6 +12,7 @@ import {
 } from "@/data/api/helper/roles";
 import { QUERY_KEYS } from "@/config/query-config";
 import { useTranslations } from "next-intl";
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 /**
  * Helper to extract API error message with fallback
@@ -110,7 +111,9 @@ export const useFlatPermissions = () => {
  */
 export const useCreateRole = () => {
   const t = useTranslations("roles");
+  const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<TRole, Error, TCreateRoleData>({
     mutationFn: async (data) => {
@@ -129,7 +132,7 @@ export const useCreateRole = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t("errors.createFailed"));
-      toast.error(message);
+      showError(message, { title: tCommon("error") });
       console.error("Error creating role:", message);
     },
   });
@@ -140,7 +143,9 @@ export const useCreateRole = () => {
  */
 export const useUpdateRole = () => {
   const t = useTranslations("roles");
+  const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<TRole, Error, { id: string; data: TUpdateRoleData }>({
     mutationFn: async ({ id, data }) => {
@@ -160,7 +165,7 @@ export const useUpdateRole = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t("errors.updateFailed"));
-      toast.error(message);
+      showError(message, { title: tCommon("error") });
       console.error("Error updating role:", message);
     },
   });
@@ -171,7 +176,9 @@ export const useUpdateRole = () => {
  */
 export const useDeleteRole = () => {
   const t = useTranslations("roles");
+  const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<void, Error, string>({
     mutationFn: async (id) => {
@@ -189,7 +196,7 @@ export const useDeleteRole = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t("errors.deleteFailed"));
-      toast.error(message);
+      showError(message, { title: tCommon("error") });
       console.error("Error deleting role:", message);
     },
   });
@@ -200,7 +207,9 @@ export const useDeleteRole = () => {
  */
 export const useAssignRole = () => {
   const t = useTranslations("roles");
+  const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<void, Error, TAssignRoleData>({
     mutationFn: async (data) => {
@@ -218,7 +227,7 @@ export const useAssignRole = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t("errors.assignFailed"));
-      toast.error(message);
+      showError(message, { title: tCommon("error") });
       console.error("Error assigning role:", message);
     },
   });
@@ -226,7 +235,9 @@ export const useAssignRole = () => {
 
 export const useUnassignRole = () => {
   const t = useTranslations("roles");
+  const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<void, Error, TAssignRoleData>({
     mutationFn: async (data) => {
@@ -245,7 +256,7 @@ export const useUnassignRole = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t("errors.unassignFailed"));
-      toast.error(message);
+      showError(message, { title: tCommon("error") });
       console.error("Error removing role:", message);
     },
   });

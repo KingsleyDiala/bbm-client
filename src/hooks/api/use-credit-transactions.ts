@@ -15,6 +15,7 @@ import {
 } from '@/data/api/helper/fahrschule/credit-transaction-data';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 /**
  * Helper to extract API error message with fallback
@@ -116,7 +117,9 @@ export const useStudentTransactions = (
  */
 export const useTopUp = () => {
   const t = useTranslations('creditTransactions');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     TCreditTransaction,
@@ -142,7 +145,7 @@ export const useTopUp = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.topUpFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
       console.error('Error adding credit:', message);
     },
   });
@@ -153,7 +156,9 @@ export const useTopUp = () => {
  */
 export const useDeduct = () => {
   const t = useTranslations('creditTransactions');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     TCreditTransaction,
@@ -179,7 +184,7 @@ export const useDeduct = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.deductFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
       console.error('Error deducting amount:', message);
     },
   });
@@ -190,7 +195,9 @@ export const useDeduct = () => {
  */
 export const useRefund = () => {
   const t = useTranslations('creditTransactions');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     TCreditTransaction,
@@ -219,7 +226,7 @@ export const useRefund = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.refundFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
       console.error('Error processing refund:', message);
     },
   });
@@ -230,7 +237,9 @@ export const useRefund = () => {
  */
 export const useRecordInvoicePayment = () => {
   const t = useTranslations('creditTransactions');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     { invoice: any; transaction: TCreditTransaction },
@@ -266,7 +275,7 @@ export const useRecordInvoicePayment = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.fetchFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
       console.error('Error recording invoice payment:', message);
     },
   });
@@ -299,7 +308,9 @@ export const useCreditTransactions = (studentId: string | undefined) => {
  */
 export const useCreateCreditTransaction = () => {
   const t = useTranslations('creditTransactions');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<TCreditTransaction, Error, any>({
     mutationFn: async (data) => {
@@ -328,7 +339,7 @@ export const useCreateCreditTransaction = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.fetchFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
       console.error('Error creating credit transaction:', message);
     },
   });
@@ -339,7 +350,9 @@ export const useCreateCreditTransaction = () => {
  */
 export const useUpdateCreditTransaction = () => {
   const t = useTranslations('creditTransactions');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<TCreditTransaction, Error, { id: string; data: any }>({
     mutationFn: async ({ id, data }) => {
@@ -368,7 +381,7 @@ export const useUpdateCreditTransaction = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.fetchFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
       console.error('Error updating credit transaction:', message);
     },
   });
@@ -379,7 +392,9 @@ export const useUpdateCreditTransaction = () => {
  */
 export const useDeleteCreditTransaction = () => {
   const t = useTranslations('creditTransactions');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<void, Error, { ids: string[]; studentId?: string }>({
     mutationFn: async ({ ids }) => {
@@ -401,7 +416,7 @@ export const useDeleteCreditTransaction = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.fetchFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
       console.error('Error deleting credit transactions:', message);
     },
   });

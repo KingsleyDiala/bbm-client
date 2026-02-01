@@ -21,8 +21,6 @@ import { MdContentCopy, MdSettingsBackupRestore } from 'react-icons/md';
 import DeleteIcon from '@/components/icons/delete';
 import { RiMoneyEuroBoxLine } from 'react-icons/ri';
 import { PiMoney } from 'react-icons/pi';
-import { CommonTranslationFn } from '@/types/i18n';
-
 function getStatusBadge(status: string) {
   switch (status?.toLowerCase()) {
     case 'aktiv':
@@ -44,9 +42,10 @@ function getStatusBadge(status: string) {
 
 function getBalanceBadge(value: string, withoutColor?: boolean) {
   // Round the amount to 2 decimal places
-  const amount = parseFloat(value).toFixed(2);
+  const numericAmount = parseFloat(value);
+  const amount = numericAmount.toFixed(2);
 
-  switch (amount > 0 ? 'plus' : amount < 0 ? 'overdue' : 'paid') {
+  switch (numericAmount > 0 ? 'plus' : numericAmount < 0 ? 'overdue' : 'paid') {
     case 'plus':
       return (
         <div className="flex items-center">
@@ -102,7 +101,7 @@ type Columns = {
   onUpdate?: (benefactor: TBenefactor) => void;
   onEditCreditLimit?: (benefactor: TBenefactor) => void;
   onPaymentCollection?: (benefactor: TBenefactor) => void;
-  t: CommonTranslationFn;
+  t: (key: string, values?: Record<string, string | number>) => string;
 };
 
 const iconClasses =

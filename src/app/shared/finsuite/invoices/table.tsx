@@ -7,7 +7,6 @@ import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
-import toast from 'react-hot-toast';
 import { useTranslations } from 'next-intl';
 import {
   useInvoices,
@@ -15,6 +14,7 @@ import {
 } from '@/hooks/api/use-invoice-lifecycle';
 import { TrainingInvoiceWithRelations } from '@/data/api/helper/fahrschule/invoice-data';
 import { useInvoiceViewModal } from '@/components/invoice/invoice-view-modal';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const FilterElement = dynamic(() => import('./filter-element'), { ssr: false });
 
@@ -60,6 +60,7 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
   >(null);
   const t = useTranslations('invoice');
   const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   // Stacked modal hook for invoice view
   const { openInvoiceView } = useInvoiceViewModal();
@@ -105,10 +106,11 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
           },
           onError: (error: any) => {
             setDownloadingInvoiceId(null);
-            toast.error(
+            showError(
               error?.response?.data?.message ||
                 error?.message ||
-                t('errors.downloadFailed')
+                t('errors.downloadFailed'),
+              { title: t('errors.title') }
             );
           },
         }

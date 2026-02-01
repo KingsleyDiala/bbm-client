@@ -19,12 +19,12 @@ import { useTranslations } from 'next-intl';
 import { Spinner } from '@heroui/react';
 import { Avatar } from 'rizzui';
 import SimpleBar from 'simplebar-react';
-import { toast } from 'react-hot-toast';
 import cn from '@/utils/class-names';
 import type { TInstructor } from 'store/fs-manager/types';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // Store
 import {
@@ -220,6 +220,8 @@ export default function VehicleBookingWizard({
   className,
 }: VehicleBookingWizardProps) {
   const t = useTranslations('booking');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   // Local state for phase management
   const [phase, setPhase] = useState<'loading' | 'instructor-selection' | 'booking'>(
@@ -248,13 +250,13 @@ export default function VehicleBookingWizard({
         setPhase('instructor-selection');
       } catch (error) {
         console.error('Failed to fetch vehicle:', error);
-        toast.error(t('vehicle.fetchError'));
+        showError(t('vehicle.fetchError'), { title: tCommon('error') });
         onClose?.();
       }
     };
 
     fetchVehicle();
-  }, [vehicleId, t, onClose]);
+  }, [vehicleId, t, tCommon, showError, onClose]);
 
   // Handle instructor selection
   const handleInstructorSelect = useCallback(
@@ -292,12 +294,12 @@ export default function VehicleBookingWizard({
         setPhase('booking');
       } catch (error) {
         console.error('Failed to fetch instructor:', error);
-        toast.error(t('vehicle.instructorFetchError'));
+        showError(t('vehicle.instructorFetchError'), { title: tCommon('error') });
       } finally {
         setIsLoadingInstructor(false);
       }
     },
-    [initInstructorBooking, initialSlot, vehicle, setVehicleInStore, t]
+    [initInstructorBooking, initialSlot, vehicle, setVehicleInStore, t, tCommon, showError]
   );
 
   // Reset booking state on unmount

@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import {
   couponApiHelper,
   TCoupon,
@@ -114,6 +115,7 @@ export const useValidateCoupon = () => {
 export const useRedeemCoupon = () => {
   const t = useTranslations('creditTransactions');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<any, Error, RedeemCouponRequest>({
     mutationFn: async (data) => {
@@ -129,7 +131,7 @@ export const useRedeemCoupon = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.fetchFailed'));
-      toast.error(message);
+      showError(message, { title: t('error') });
       console.error('Error redeeming coupon:', message);
     },
   });
@@ -141,6 +143,7 @@ export const useRedeemCoupon = () => {
 export const useCreateCoupon = () => {
   const t = useTranslations('creditTransactions');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<TCoupon, Error, CreateCouponRequest>({
     mutationFn: async (data) => {
@@ -158,7 +161,7 @@ export const useCreateCoupon = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.fetchFailed'));
-      toast.error(message);
+      showError(message, { title: t('error') });
       console.error('Error creating coupon:', message);
     },
   });
@@ -170,6 +173,7 @@ export const useCreateCoupon = () => {
 export const useUpdateCoupon = () => {
   const t = useTranslations('creditTransactions');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<TCoupon, Error, { id: string; data: UpdateCouponRequest }>({
     mutationFn: async ({ id, data }) => {
@@ -188,7 +192,7 @@ export const useUpdateCoupon = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.fetchFailed'));
-      toast.error(message);
+      showError(message, { title: t('error') });
       console.error('Error updating coupon:', message);
     },
   });
@@ -200,6 +204,7 @@ export const useUpdateCoupon = () => {
 export const useDeleteCoupon = () => {
   const t = useTranslations('creditTransactions');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<void, Error, string>({
     mutationFn: async (id) => {
@@ -212,7 +217,7 @@ export const useDeleteCoupon = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.fetchFailed'));
-      toast.error(message);
+      showError(message, { title: t('error') });
       console.error('Error deleting coupon:', message);
     },
   });

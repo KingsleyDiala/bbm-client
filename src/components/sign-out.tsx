@@ -2,12 +2,12 @@
 
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import toast from 'react-hot-toast';
 import { useAlert } from '@/hooks/use-alert';
 import { Spinner } from '@heroui/react';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useAuth } from '@/lib/auth-context';
 import { useRouter } from 'next/navigation';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const SignOut = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -15,6 +15,7 @@ const SignOut = () => {
   const { t } = useCommonTranslation();
   const { logout } = useAuth();
   const router = useRouter();
+  const { showError } = useFeedbackModal();
 
   const handleSignOut = async () => {
     setIsLoading(true);
@@ -46,9 +47,9 @@ const SignOut = () => {
     } catch (error: any) {
       // Even if logout fails, still proceed with local cleanup
       if (error.message === 'Logout timeout') {
-        toast.error('Sign out is taking too long. Redirecting...');
+        showError(t('signOutTimeout' as any), { title: t('error') });
       } else {
-        toast.error(t('signOutError'));
+        showError(t('signOutError'), { title: t('error') });
       }
 
       // Force redirect to sign-in after a brief delay

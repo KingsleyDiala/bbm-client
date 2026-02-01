@@ -17,6 +17,7 @@ import ModalHeader from './modal-header';
 import DocumentList from './document-list';
 import { useTranslations } from 'next-intl';
 import Spinner from '@/components/ui/spinner';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface StudentDocumentsModalProps {
   student: TStudent;
@@ -37,6 +38,7 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
 }) => {
   const { openModal, closeModal } = useStackedModal();
   const showAlert = useAlert();
+  const { showError } = useFeedbackModal();
   const t = useTranslations('forms');
   const tCommon = useTranslations('common');
 
@@ -121,11 +123,22 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
   }, [availableDocumentTypes, documents]);
 
   // Count documents that need signatures
-  // A document needs signatures if it requires signatures and is not fully signed
+  // A document needs signatures if required_signatures_count > completed_signatures_count
+  // Archived documents should NEVER be counted as needing signatures
+  // Uses signature counts for accurate counting:
+  // - required_signatures_count: Total signatures needed from users (student, guardians)
+  // - completed_signatures_count: Signatures already collected
+  // - Documents with only drivingSchool placeholders have required_signatures_count = 0
   const documentsNeedingSignature = useMemo(() => {
-    return documents.filter(
-      (doc) => doc.signature_required && doc.status !== 'SIGNED'
-    ).length;
+    return documents.filter((doc) => {
+      // Check if document is archived - either by archived_at timestamp OR by ARCHIVED status
+      const isArchived = Boolean(doc.archived_at) || doc.status === 'ARCHIVED';
+      if (isArchived) return false;
+      // Use signature counts for accurate determination
+      const requiredCount = doc.required_signatures_count ?? (doc.signature_required ? 1 : 0);
+      const completedCount = doc.completed_signatures_count ?? (doc.status === 'SIGNED' ? requiredCount : 0);
+      return requiredCount > 0 && completedCount < requiredCount;
+    }).length;
   }, [documents]);
 
   // Check if a document can still be signed based on its current status
@@ -155,7 +168,7 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
 
   const handleViewDocument = async (document: TStudentDocument) => {
     if (!document.pdf_file_id) {
-      toast.error(t('studentDocuments.noFileForViewing'));
+      showError(t('studentDocuments.noFileForViewing'), { title: tCommon('error') });
       return;
     }
 
@@ -168,8 +181,11 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
       // Determine if document can be signed
       // Show sign button if signature is required and document is not fully signed
       // The backend keeps status as 'GENERATED' until all signatures are collected
+      // Archived documents can NEVER be signed
+      // Check if document is archived - either by archived_at timestamp OR by ARCHIVED status
+      const isArchived = Boolean(document.archived_at) || document.status === 'ARCHIVED';
       const canBeSigned =
-        document.signature_required && document.status !== 'SIGNED';
+        !isArchived && document.signature_required && document.status !== 'SIGNED';
 
       // Callback to refresh document URL (called after signing)
       const onRefreshDocument = async (): Promise<string | null> => {
@@ -251,15 +267,13 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
         error?.response?.data?.message ||
         error?.message ||
         t('studentDocuments.failedToOpenDocument');
-      toast.error(
-        `${t('studentDocuments.failedToOpenDocument')}: ${errorMessage}`
-      );
+      showError(errorMessage, { title: tCommon('error') });
     }
   };
 
   const handleDownloadDocument = async (document: TStudentDocument) => {
     if (!document.pdf_file_id) {
-      toast.error(t('studentDocuments.noFileForDownload'));
+      showError(t('studentDocuments.noFileForDownload'), { title: tCommon('error') });
       return;
     }
 
@@ -276,9 +290,7 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
         error?.response?.data?.message ||
         error?.message ||
         t('studentDocuments.failedToDownloadDocument');
-      toast.error(
-        `${t('studentDocuments.failedToDownloadDocument')}: ${errorMessage}`
-      );
+      showError(errorMessage, { title: tCommon('error') });
     }
   };
 
@@ -373,13 +385,14 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
           },
         });
       } else {
-        // Use toast for other status codes
-        toast.error(
+        // Use feedback modal for other status codes
+        showError(
           typeof errorMessage === 'string'
             ? errorMessage
             : `Failed to generate ${documentType.label}: ${JSON.stringify(
                 errorMessage
-              )}`
+              )}`,
+          { title: tCommon('error') }
         );
       }
     } finally {
@@ -451,13 +464,14 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
               : JSON.stringify(errorMessage),
         });
       } else {
-        // Use toast for other status codes
-        toast.error(
+        // Use feedback modal for other status codes
+        showError(
           typeof errorMessage === 'string'
             ? errorMessage
             : `Failed to auto-generate documents: ${JSON.stringify(
                 errorMessage
-              )}`
+              )}`,
+          { title: tCommon('error') }
         );
       }
     } finally {

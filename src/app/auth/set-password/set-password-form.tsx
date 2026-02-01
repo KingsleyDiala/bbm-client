@@ -20,6 +20,7 @@ import {
   PiGooglePlayLogo,
   PiDeviceMobile,
 } from 'react-icons/pi';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 export default function SetPasswordForm() {
   const { t } = useAuthTranslation();
@@ -30,6 +31,7 @@ export default function SetPasswordForm() {
   const [fieldError, setFieldError] = useState<any[]>([]);
   const [token, setToken] = useState<string | null>(null);
   const [tokenError, setTokenError] = useState<string | null>(null);
+  const { showError } = useFeedbackModal();
 
   const setPasswordSchema = z
     .object({
@@ -66,7 +68,9 @@ export default function SetPasswordForm() {
 
   const onSubmit: SubmitHandler<SetPasswordSchema> = async (data) => {
     if (!token) {
-      toast.error(t('pages.setPassword.noValidToken'));
+      showError(t('pages.setPassword.noValidToken'), {
+        title: t('error' as any),
+      });
       return;
     }
 
@@ -133,7 +137,9 @@ export default function SetPasswordForm() {
         errorMessage = axiosError.response.data.message;
       }
 
-      toast.error(errorMessage);
+      showError(errorMessage, {
+        title: t('error' as any),
+      });
     } finally {
       setLoading(false);
     }

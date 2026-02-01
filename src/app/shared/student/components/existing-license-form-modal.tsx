@@ -13,7 +13,6 @@ import {
   useCommonTranslation,
   useFormsTranslation,
 } from '@/hooks/use-translation';
-import toast from 'react-hot-toast';
 import SimpleBar from 'simplebar-react';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
@@ -23,6 +22,7 @@ import FilePreviewModal from '@/app/shared/file/manager/file-list/file-preview-m
 import type { CreateExistingLicensePayload } from '@/data/api/fs-manager/student-class-api';
 import type { ExistingLicenseFormModalProps } from './types';
 import 'simplebar-react/dist/simplebar.min.css';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const MultiSelect = dynamic(() => import('@/components/ui/multi-select'), {
   ssr: false,
@@ -39,6 +39,7 @@ export default function ExistingLicenseFormModal({
 }: ExistingLicenseFormModalProps) {
   const { t } = useFormsTranslation();
   const { t: tCommon } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const [isLoading, setIsLoading] = useState(false);
   const [classId, setClassId] = useState(license?.class_id || '');
   const [issueDate, setIssueDate] = useState<Date | null>(
@@ -79,7 +80,7 @@ export default function ExistingLicenseFormModal({
         { size: '4xl', isDismissible: true }
       );
     } catch (error) {
-      toast.error(tCommon('studentClassManagement.errors.failedToLoadFile'));
+      showError(tCommon('studentClassManagement.errors.failedToLoadFile'), { title: tCommon('error') });
     } finally {
       setIsViewingProof(false);
     }
@@ -147,11 +148,11 @@ export default function ExistingLicenseFormModal({
 
   const handleSubmit = async () => {
     if (!isEditing && !isResubmit && !classId) {
-      toast.error(tCommon('forms.validation.required'));
+      showError(tCommon('forms.validation.required'), { title: tCommon('error') });
       return;
     }
     if (!issueDate) {
-      toast.error(tCommon('forms.validation.required'));
+      showError(tCommon('forms.validation.required'), { title: tCommon('error') });
       return;
     }
 

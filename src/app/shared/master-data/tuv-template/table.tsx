@@ -11,13 +11,13 @@ import ControlledTable from '@/components/controlled-table';
 import { useMutation } from '@tanstack/react-query';
 import { TTuv, tuvsData } from '@/data/api/helper/fahrschule/tuv';
 import toast from 'react-hot-toast';
-import { Text } from 'rizzui';
 import useTuvStore from 'store/fs-manager/master-data/tuv-store';
 import CreateUpdateTuvModalView from '../modal/tuvs/create-update-tuv';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
-import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const TuvTable = ({
   className,
@@ -31,9 +31,9 @@ const TuvTable = ({
   const { openModal, closeModal } = useStackedModal();
   const store = useTuvStore();
   const [pageSize, setPageSize] = useState(10);
-  const openConfirmationModal = useConfirmationModal();
   const { canUpdate, canDelete } = useEntityPermissions('tuvs');
   const t = useTranslations('common');
+  const { showError } = useFeedbackModal();
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
       handleSort(value);
@@ -53,30 +53,42 @@ const TuvTable = ({
       );
     },
     onError: (error: any) => {
-      toast.error(
-        <Text as="b" className="font-semibold">
-          {error?.response?.data?.message || error?.message || t('tuv.errors.deleteFailed')}
-        </Text>
+      showError(
+        error?.response?.data?.message || error?.message || t('tuv.errors.deleteFailed'),
+        { title: t('error') }
       );
     },
   });
 
   // Refactored delete logic to use confirmation modal
   const onDeleteItem = (id: string | string[]) => {
-    openConfirmationModal({
-      title: t('modals.confirmations.deleteTitle'),
-      description: Array.isArray(id)
-        ? t('modals.confirmations.deleteTuvMultiple', { count: id.length })
-        : t('modals.confirmations.deleteTuv'),
-      confirmLabel: t('delete'),
-      onConfirm: () => {
-        if (typeof id === 'string') {
-          mutate.mutateAsync([id]);
-        } else {
-          mutate.mutateAsync(id);
+    const itemName = typeof id === 'string' ? id : `${id.length} ${t('tuvs')}`;
+
+    openModal(
+      <DeleteConfirmationModal
+        title={t('modals.confirmations.deleteTitle')}
+        description={
+          Array.isArray(id)
+            ? t('modals.confirmations.deleteTuvMultiple', { count: id.length })
+            : t('modals.confirmations.deleteTuv')
         }
-      },
-    });
+        itemName={itemName}
+        onConfirm={async () => {
+          if (typeof id === 'string') {
+            await mutate.mutateAsync([id]);
+          } else {
+            await mutate.mutateAsync(id);
+          }
+          closeModal();
+        }}
+        onClose={closeModal}
+      />,
+      {
+        size: 'md',
+        isDismissible: true,
+        isOpen: true,
+      }
+    );
   };
   const onEditItem = React.useCallback(
     (item: TTuv) => {

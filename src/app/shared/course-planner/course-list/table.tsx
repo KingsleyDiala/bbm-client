@@ -11,6 +11,7 @@ import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { getLocalTimeZone } from '@internationalized/date';
 import toISODateFormat from '@/utils/to-iso-date-format';
 import { useQuery } from '@tanstack/react-query';
@@ -56,6 +57,7 @@ export default function CourseTable() {
   const { t } = useCommonTranslation();
   const openLessonModal = useOpenLessonModal();
   const { canCreate, canUpdate, canDelete } = useEntityPermissions('lessons');
+  const { showError } = useFeedbackModal();
 
   // Fetch courses
   const apiRequest = useQuery({
@@ -86,10 +88,12 @@ export default function CourseTable() {
       const message =
         error?.response?.data?.message ||
         'Fehler beim Laden von Daten! Versuch es noch einmal.';
-      toast.error(message);
+      showError(message, {
+        title: t('error'),
+      });
       store.setCourses([]);
     }
-  }, [apiRequest.error]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [apiRequest.error, showError, t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Filter function
   const applyFilters = (
@@ -186,11 +190,13 @@ export default function CourseTable() {
       handleDelete(id);
       toast.success('Kurs gelöscht');
     } catch (error) {
-      toast.error(t('dialogs.errors.deleteError'));
+      showError(t('dialogs.errors.deleteError'), {
+        title: t('error'),
+      });
       console.error(error);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [showError, t]);
 
   const onArchiveItem = useCallback(async (id: string) => {
     try {
@@ -201,9 +207,11 @@ export default function CourseTable() {
       store.updateCourse(response.data.data);
       toast.success('Kurs erfolgreich archiviert');
     } catch (error) {
-      toast.error(t('dialogs.errors.archiveError'));
+      showError(t('dialogs.errors.archiveError'), {
+        title: t('error'),
+      });
     }
-  }, []);
+  }, [showError, t]);
 
   const onRestoreItem = useCallback(async (id: string) => {
     try {
@@ -214,9 +222,11 @@ export default function CourseTable() {
       store.updateCourse(response.data.data);
       toast.success('Kurs erfolgreich wiederhergestellt');
     } catch (error) {
-      toast.error(t('dialogs.errors.restoreError'));
+      showError(t('dialogs.errors.restoreError'), {
+        title: t('error'),
+      });
     }
-  }, []);
+  }, [showError, t]);
 
   const onCourseInfo = (lessons: TLesson[], course: TTrainingCourse) => {
     openModal(

@@ -22,6 +22,7 @@ import { getDocumentStatusBadge } from '@/app/shared/finsuite/document-templates
 import cn from '@/utils/class-names';
 import { Accordion, AccordionItem } from '@heroui/react';
 import { sanitizeHtml } from '@/utils/sanitize-html';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface DocumentPreviewModalProps {
   template: TDocumentTemplate;
@@ -52,6 +53,7 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
   const { t: tCommon } = useCommonTranslation();
   // Cast t to accept any string key for dynamic translation keys
   const t = tCommon as (key: string) => string;
+  const { showError } = useFeedbackModal();
 
   // Create translated options
   const formatOptions = [
@@ -128,19 +130,19 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
 
       if (isAxiosError(error)) {
         if (error.response?.status === 404) {
-          toast.error(t('templateNotFound'));
+          showError(t('templateNotFound'), { title: t('error') });
         } else if (error.response?.status === 403) {
-          toast.error(t('noPermissionToViewTemplate'));
+          showError(t('noPermissionToViewTemplate'), { title: t('error') });
         } else if (error.response?.status === 400) {
-          toast.error(t('invalidTemplateData'));
+          showError(t('invalidTemplateData'), { title: t('error') });
         } else {
-          toast.error(t('failedToGeneratePreview'));
+          showError(t('failedToGeneratePreview'), { title: t('error') });
         }
       } else {
-        toast.error(t('failedToGeneratePreview'));
+        showError(t('failedToGeneratePreview'), { title: t('error') });
       }
     }
-  }, [error, t]);
+  }, [error, t, showError]);
 
   const downloadPreview = useCallback(() => {
     if (!previewResponse?.success || !previewResponse.data?.preview_data)
@@ -171,9 +173,9 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
       toast.success(t('previewDownloadedSuccessfully'));
     } catch (error) {
       console.error('Download error:', error);
-      toast.error(t('failedToDownloadPreview'));
+      showError(t('failedToDownloadPreview'), { title: t('error') });
     }
-  }, [previewResponse, options.format, template.name]);
+  }, [previewResponse, options.format, template.name, t, showError]);
 
   const handleClose = useCallback(() => {
     closeModal();

@@ -16,10 +16,12 @@ import trainingHourApi from '@/data/api/fs-manager/finSuite/training-details';
 import { IFilterState } from '../../instructors/instructor-list/instructor-table';
 import FilterElement from './filter-element';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import TrainingHoursFormModalView from '../modal/create-edit-training-hours';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface TrainingHoursTableProps {
   className?: string;
@@ -47,6 +49,7 @@ const TrainingHoursTable = ({
   const queryClient = useQueryClient();
   const confirmationModal = useConfirmationModal();
   const { closeModal, openModal } = useStackedModal();
+  const { showError } = useFeedbackModal();
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -83,7 +86,7 @@ const TrainingHoursTable = ({
             toast.success(t('toast.success.archived'));
             closeModal();
           } catch (error) {
-            toast.error(t('toast.errors.archiveFailed'));
+            showError(t('toast.errors.archiveFailed'), { title: t('error') });
           }
         },
       });
@@ -93,25 +96,32 @@ const TrainingHoursTable = ({
 
   // Handle delete
   const onDelete = useCallback(async (id: string) => {
-    confirmationModal({
-      title: t('dialogs.buttons.delete'),
-      description: t('dialogs.confirmations.deletePermanent'),
-      confirmLabel: t('dialogs.buttons.delete'),
-      confirmColor: 'danger',
-      onConfirm: async () => {
-        try {
-          await trainingHourApi.update(id, {
-            deleted_at: new Date().toISOString(),
-          });
-          store.removeTrainingHour(id);
-          toast.success(t('toast.success.deleted'));
-          closeModal();
-        } catch (error) {
-          toast.error(t('toast.errors.deleteFailed'));
-        }
-      },
-    });
-  }, []);
+    openModal(
+      <DeleteConfirmationModal
+        title={t('dialogs.buttons.delete')}
+        description={t('dialogs.confirmations.deletePermanent')}
+        itemName={`ID: ${id}`}
+        onConfirm={async () => {
+          try {
+            await trainingHourApi.update(id, {
+              deleted_at: new Date().toISOString(),
+            });
+            store.removeTrainingHour(id);
+            toast.success(t('toast.success.deleted'));
+            closeModal();
+          } catch (error) {
+            showError(t('toast.errors.deleteFailed'), { title: t('error') });
+          }
+        }}
+        onClose={closeModal}
+      />,
+      {
+        size: 'md',
+        isDismissible: true,
+        isOpen: true,
+      }
+    );
+  }, [openModal, closeModal, store, t]);
 
   // Handle restore
   const onRestore = useCallback(async (id: string) => {
@@ -130,7 +140,7 @@ const TrainingHoursTable = ({
           toast.success(t('toast.success.restored'));
           closeModal();
         } catch (error) {
-          toast.error(t('toast.errors.restoreFailed'));
+          showError(t('toast.errors.restoreFailed'), { title: t('error') });
         }
       },
     });
