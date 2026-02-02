@@ -447,6 +447,7 @@ function EmojiPickerContent({
 }: {
   onSelect: (emoji: string) => void;
 }) {
+  const t = useTranslations('email.compose');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>('smileys');
   const [recentEmojis, setRecentEmojis] = useState<string[]>([]);
@@ -506,7 +507,7 @@ function EmojiPickerContent({
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Emoji suchen..."
+          placeholder={t('emojiPicker.searchPlaceholder')}
           className={cn(
             'w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-8 text-sm',
             'focus:border-primary focus:bg-gray-0 focus:outline-none focus:ring-1 focus:ring-primary/30'
@@ -554,7 +555,7 @@ function EmojiPickerContent({
             className="mb-3"
           >
             <div className="mb-1.5 text-xs font-medium text-gray-500">
-              Zuletzt verwendet
+              {t('emojiPicker.recentlyUsed')}
             </div>
             <div className="grid grid-cols-8 gap-0.5">
               {recentEmojis.map((emoji, index) => (
@@ -581,7 +582,7 @@ function EmojiPickerContent({
             className="mb-3"
           >
             <div className="mb-1.5 text-xs font-medium text-gray-500">
-              {cat.name}
+              {t(`emojiPicker.categories.${cat.id}`)}
             </div>
             <div className="grid grid-cols-8 gap-0.5">
               {cat.emojis.map((emo: string, idx: number) => (
@@ -601,7 +602,7 @@ function EmojiPickerContent({
         {/* No results */}
         {filteredCategories.length === 0 && (
           <div className="py-8 text-center text-sm text-gray-500">
-            Keine Emojis gefunden
+            {t('emojiPicker.noEmojisFound')}
           </div>
         )}
       </div>

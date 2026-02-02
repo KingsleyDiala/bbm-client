@@ -29,20 +29,15 @@ import BuiltYearFilter from './built-year-filter';
 import { PiXBold } from 'react-icons/pi';
 import FilterWithSearch from '@/components/filter-with-search';
 import hasSearchedParams from '@/utils/has-searched-params';
-import { useTheme } from 'next-themes';
-import { useColorPresetName } from '@/hooks/use-theme-color';
-import cn from '@/utils/class-names';
 
 export default function FilterDrawerView() {
   const { state, reset, applyFilter, clearFilter } =
     useFilterControls<typeof initialState>(initialState);
   const isWide = useMedia('(min-width: 1537px)', false);
   const { closeDrawer } = useDrawer();
-  const { theme } = useTheme();
-  const { colorPresetName } = useColorPresetName();
 
   return (
-    <div className="relative flex h-full w-full flex-col bg-white px-5 py-3.5 dark:bg-gray-50">
+    <div className="relative flex h-full w-full flex-col bg-gray-0 px-5 py-3.5">
       <div className="-mx-5 mb-6 flex items-center justify-between border-b border-gray-200 px-4 pb-4">
         <Title as="h5" className="font-semibold">
           More Filters
@@ -154,12 +149,12 @@ export default function FilterDrawerView() {
           <KeywordFilter state={state} applyFilter={applyFilter} />
         </div>
       </SimpleBar>
-      <div className="sticky bottom-0 flex items-center justify-center gap-3 bg-white pb-3 pt-5 dark:bg-gray-50">
+      <div className="sticky bottom-0 flex items-center justify-center gap-3 bg-gray-0 pb-3 pt-5">
         {hasSearchedParams() ? (
           <Button
             size="lg"
             variant="outline"
-            className="w-full dark:bg-gray-100 dark:text-white"
+            className="w-full"
             onClick={() => {
               reset();
               closeDrawer();
@@ -171,12 +166,7 @@ export default function FilterDrawerView() {
         <Button
           size="lg"
           onClick={() => closeDrawer()}
-          className={cn(
-            'w-full capitalize',
-            theme === 'dark' &&
-              colorPresetName === 'black' &&
-              'dark:text-gray-0'
-          )}
+          className="w-full capitalize"
           color="primary"
         >
           Show results

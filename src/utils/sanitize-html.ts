@@ -86,9 +86,10 @@ const ALLOWED_ATTR = [
  */
 export function sanitizeHtml(html: string): string {
   // SSR fallback - DOMPurify requires window/document
-  // Content will be sanitized on client hydration
+  // Return empty string during SSR to prevent unsanitized HTML from being rendered
+  // Content will be properly sanitized and rendered on client hydration
   if (typeof window === 'undefined') {
-    return html;
+    return '';
   }
 
   return DOMPurify.sanitize(html, {
