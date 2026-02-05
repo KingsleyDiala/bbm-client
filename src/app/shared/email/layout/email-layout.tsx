@@ -77,6 +77,9 @@ const previewVariants = {
 interface EmailLayoutContextType {
   selectedEmailId: string | null;
   setSelectedEmailId: (id: string | null) => void;
+  /** Ordered list of email IDs in current view (for prev/next navigation) */
+  emailIds: string[];
+  setEmailIds: (ids: string[]) => void;
   isSidebarOpen: boolean;
   toggleSidebar: () => void;
   showPreview: boolean;
@@ -123,6 +126,7 @@ export function EmailLayout({
   const isDesktop = useMedia('(min-width: 1024px)', false);
 
   const [selectedEmailId, setSelectedEmailId] = useState<string | null>(null);
+  const [emailIds, setEmailIds] = useState<string[]>([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [showPreview, setShowPreview] = useState(false);
 
@@ -145,6 +149,8 @@ export function EmailLayout({
   const contextValue: EmailLayoutContextType = {
     selectedEmailId,
     setSelectedEmailId: handleSelectEmail,
+    emailIds,
+    setEmailIds,
     isSidebarOpen,
     toggleSidebar,
     showPreview,
@@ -188,7 +194,7 @@ export function EmailLayout({
                     Zuruck zur Liste
                   </span>
                 </div>
-                <div className="flex-1 overflow-auto">{preview}</div>
+                <div className="flex-1 overflow-hidden">{preview}</div>
               </motion.div>
             ) : (
               <motion.div
@@ -262,7 +268,7 @@ export function EmailLayout({
           )}
 
           {/* Email List */}
-          <div className="flex h-full w-80 flex-shrink-0 flex-col border-r border-gray-200">
+          <div className="flex h-full w-80 flex-shrink-0 flex-col overflow-hidden border-r border-gray-200">
             {list}
           </div>
 
@@ -276,7 +282,7 @@ export function EmailLayout({
                   animate="visible"
                   exit="hidden"
                   variants={previewVariants}
-                  className="h-full overflow-auto"
+                  className="h-full overflow-hidden"
                 >
                   {preview}
                 </motion.div>
@@ -351,7 +357,7 @@ export function EmailLayout({
         )}
 
         {/* Email List */}
-        <div className="flex h-full w-96 flex-shrink-0 flex-col border-r border-gray-200">
+        <div className="flex h-full w-96 flex-shrink-0 flex-col overflow-hidden border-r border-gray-200">
           {list}
         </div>
 
@@ -365,7 +371,7 @@ export function EmailLayout({
                 animate="visible"
                 exit="hidden"
                 variants={previewVariants}
-                className="h-full overflow-auto"
+                className="h-full overflow-hidden"
               >
                 {preview}
               </motion.div>

@@ -13,6 +13,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { tokenManager } from './token-manager';
 import { getSessionId, generateRequestId } from './request-context';
+import { LOCALE_COOKIE_NAME } from '@/utils/cookies';
 import { getDeviceFingerprint } from './device-fingerprint';
 
 // =============================================================================
@@ -109,7 +110,7 @@ const getLocaleFromCookie = (): string => {
     const cookies = document.cookie.split(';');
     for (const cookie of cookies) {
       const [name, value] = cookie.trim().split('=');
-      if (name === 'NEXT_LOCALE') {
+      if (name === LOCALE_COOKIE_NAME) {
         return value || 'de';
       }
     }

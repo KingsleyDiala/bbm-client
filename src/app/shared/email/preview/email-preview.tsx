@@ -43,12 +43,15 @@ export interface EmailPreviewProps {
   onDelete?: (emailId: string) => void;
   /** Callback when archive is clicked */
   onArchive?: (emailId: string) => void;
+  /** Callback when read/unread is toggled (used by More Options menu) */
+  onToggleRead?: (emailId: string) => void;
   /** Callback when reply is sent */
   onSendReply?: (data: {
     to: string;
     cc: string[];
     bcc: string[];
     content: string;
+    attachments: File[];
     originalEmailId: string;
   }) => void;
   /** Callback when reply is scheduled */
@@ -57,14 +60,18 @@ export interface EmailPreviewProps {
     cc: string[];
     bcc: string[];
     content: string;
+    scheduledAt: Date;
+    attachments: File[];
     originalEmailId: string;
   }) => void;
   /** Callback when attachment download is clicked */
   onDownloadAttachment?: (attachment: Attachment) => void;
-  /** Callback when attachment preview is clicked */
-  onPreviewAttachment?: (attachment: Attachment) => void;
+  /** Function to get download URL for attachment preview */
+  getAttachmentDownloadUrl?: (attachmentId: string) => Promise<string>;
   /** Whether a reply is being sent */
   isSendingReply?: boolean;
+  /** Whether the last reply was sent successfully (triggers content clearing) */
+  replySendSuccess?: boolean;
   /** Custom class name */
   className?: string;
 }
@@ -120,11 +127,13 @@ export function EmailPreview({
   onPrint,
   onDelete,
   onArchive,
+  onToggleRead,
   onSendReply,
   onScheduleReply,
   onDownloadAttachment,
-  onPreviewAttachment,
+  getAttachmentDownloadUrl,
   isSendingReply = false,
+  replySendSuccess = false,
   className,
 }: EmailPreviewProps) {
   const t = useTranslations('email');
@@ -157,7 +166,13 @@ export function EmailPreview({
 
   // Reply handlers
   const handleSendReply = useCallback(
-    (data: { to: string; cc: string[]; bcc: string[]; content: string }) => {
+    (data: {
+      to: string;
+      cc: string[];
+      bcc: string[];
+      content: string;
+      attachments: File[];
+    }) => {
       if (!email) return;
       onSendReply?.({
         ...data,
@@ -168,7 +183,14 @@ export function EmailPreview({
   );
 
   const handleScheduleReply = useCallback(
-    (data: { to: string; cc: string[]; bcc: string[]; content: string }) => {
+    (data: {
+      to: string;
+      cc: string[];
+      bcc: string[];
+      content: string;
+      scheduledAt: Date;
+      attachments: File[];
+    }) => {
       if (!email) return;
       onScheduleReply?.({
         ...data,
@@ -225,6 +247,7 @@ export function EmailPreview({
         currentIndex={currentIndex}
         totalEmails={totalEmails}
         isFlagged={email.isFlagged}
+        isRead={email.isRead}
         onPrevious={handlePrevious}
         onNext={handleNext}
         onBack={onBack}
@@ -232,11 +255,12 @@ export function EmailPreview({
         onPrint={() => onPrint?.(email)}
         onDelete={() => onDelete?.(email.id)}
         onArchive={() => onArchive?.(email.id)}
+        onToggleRead={() => onToggleRead?.(email.id)}
         showBackButton={isMobile}
       />
 
-      {/* Scrollable email content */}
-      <SimpleBar className="flex-1">
+      {/* Scrollable email content including reply */}
+      <SimpleBar className="min-h-0 flex-1">
         <AnimatePresence mode="wait">
           <motion.div
             key={email.id}
@@ -260,21 +284,22 @@ export function EmailPreview({
               <EmailAttachments
                 attachments={email.attachments}
                 onDownload={onDownloadAttachment}
-                onPreview={onPreviewAttachment}
+                getDownloadUrl={getAttachmentDownloadUrl}
               />
             )}
+
+            {/* Inline reply composer */}
+            <InlineReply
+              to={email.from.email}
+              cc={email.cc}
+              onSend={handleSendReply}
+              onSchedule={handleScheduleReply}
+              isSending={isSendingReply}
+              sendSuccess={replySendSuccess}
+            />
           </motion.div>
         </AnimatePresence>
       </SimpleBar>
-
-      {/* Inline reply composer */}
-      <InlineReply
-        to={email.from.email}
-        cc={email.cc}
-        onSend={handleSendReply}
-        onSchedule={handleScheduleReply}
-        isSending={isSendingReply}
-      />
     </div>
   );
 }

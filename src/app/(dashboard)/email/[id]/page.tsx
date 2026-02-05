@@ -1,16 +1,19 @@
 'use client';
 
-import { useMemo, useCallback } from 'react';
+import { useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { Spinner } from '@heroui/react';
 import { motion } from 'framer-motion';
 import { format } from 'date-fns';
-import { de } from 'date-fns/locale';
+import { de, enUS } from 'date-fns/locale';
 import cn from '@/utils/class-names';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
 import { Button } from 'rizzui';
 import { routes } from '@/config/routes';
+import { sanitizeHtml } from '@/utils/sanitize-html';
+import { useLocale } from 'next-intl';
 import {
   useEmail,
   useToggleEmailStar,
@@ -41,6 +44,9 @@ import {
 export default function EmailDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const t = useTranslations('email');
+  const tCommon = useTranslations('common');
+  const locale = useLocale();
   const emailId = params.id as string;
 
   // Fetch the email
@@ -53,11 +59,11 @@ export default function EmailDetailPage() {
   const deleteEmail = useDeleteEmail();
 
   // Mark as read when viewing
-  useMemo(() => {
+  useEffect(() => {
     if (email && email.status === 'UNREAD') {
       markAsRead.mutate(emailId);
     }
-  }, [email, emailId, markAsRead]);
+  }, [email?.status, emailId, markAsRead]);
 
   const handleBack = useCallback(() => {
     router.back();
@@ -95,7 +101,12 @@ export default function EmailDetailPage() {
 
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr);
-    return format(date, "EEEE, d. MMMM yyyy 'um' HH:mm 'Uhr'", { locale: de });
+    const dateLocale = locale === 'de' ? de : enUS;
+    const formatString =
+      locale === 'de'
+        ? "EEEE, d. MMMM yyyy 'um' HH:mm 'Uhr'"
+        : "EEEE, MMMM d, yyyy 'at' h:mm a";
+    return format(date, formatString, { locale: dateLocale });
   };
 
   const formatFileSize = (bytes: number) => {
@@ -115,9 +126,9 @@ export default function EmailDetailPage() {
   if (error || !email) {
     return (
       <div className="flex h-[calc(100vh-180px)] flex-col items-center justify-center gap-4">
-        <p className="text-gray-500">E-Mail nicht gefunden</p>
+        <p className="text-gray-500">{t('errors.emailNotFound')}</p>
         <Button onClick={handleBack} variant="outline">
-          Zuruck
+          {tCommon('back')}
         </Button>
       </div>
     );
@@ -141,7 +152,7 @@ export default function EmailDetailPage() {
           >
             <PiArrowLeft className="h-5 w-5" />
           </ActionIcon>
-          <span className="text-sm font-medium text-gray-700">Zuruck</span>
+          <span className="text-sm font-medium text-gray-700">{tCommon('back')}</span>
         </div>
 
         <div className="flex items-center gap-1">
@@ -158,7 +169,7 @@ export default function EmailDetailPage() {
             variant="text"
             size="sm"
             onClick={handleDelete}
-            title="Loschen"
+            title={t('preview.delete')}
             className="text-gray-500 hover:text-red-600"
           >
             <PiTrash className="h-4 w-4" />
@@ -167,7 +178,7 @@ export default function EmailDetailPage() {
             variant="text"
             size="sm"
             onClick={handleToggleStar}
-            title={email.is_starred ? 'Markierung entfernen' : 'Markieren'}
+            title={email.is_starred ? t('preview.unstar') : t('preview.star')}
             className={cn(
               'hover:text-yellow-500',
               email.is_starred ? 'text-yellow-500' : 'text-gray-500'
@@ -182,7 +193,7 @@ export default function EmailDetailPage() {
           <ActionIcon
             variant="text"
             size="sm"
-            title="Weitere Optionen"
+            title={t('preview.moreOptions')}
             className="text-gray-500 hover:text-gray-700"
           >
             <PiDotsThreeVertical className="h-4 w-4" />
@@ -243,12 +254,12 @@ export default function EmailDetailPage() {
               </p>
             </div>
             <div className="mt-1 text-sm text-gray-600">
-              <span className="text-gray-500">An: </span>
+              <span className="text-gray-500">{t('compose.to')}: </span>
               {email.to.map((r) => r.name || r.email).join(', ')}
             </div>
             {email.cc && email.cc.length > 0 && (
               <div className="text-sm text-gray-600">
-                <span className="text-gray-500">Cc: </span>
+                <span className="text-gray-500">{t('compose.cc')}: </span>
                 {email.cc.map((r) => r.name || r.email).join(', ')}
               </div>
             )}
@@ -258,7 +269,11 @@ export default function EmailDetailPage() {
         {/* Email Body */}
         <div className="prose prose-sm max-w-none">
           {email.body_html ? (
-            <div dangerouslySetInnerHTML={{ __html: email.body_html }} />
+            <div
+              dangerouslySetInnerHTML={{
+                __html: sanitizeHtml(email.body_html || ''),
+              }}
+            />
           ) : (
             <div className="whitespace-pre-wrap">{email.body_text}</div>
           )}
@@ -269,7 +284,7 @@ export default function EmailDetailPage() {
           <div className="mt-6 border-t border-gray-200 pt-4">
             <h3 className="mb-3 flex items-center gap-2 text-sm font-medium text-gray-700">
               <PiPaperclip className="h-4 w-4" />
-              Anhange ({email.attachments.length})
+              {t('preview.attachments')} ({email.attachments.length})
             </h3>
             <div className="grid gap-2 sm:grid-cols-2">
               {email.attachments.map((attachment) => (
@@ -309,7 +324,7 @@ export default function EmailDetailPage() {
           className="flex-1 sm:flex-none"
         >
           <PiArrowBendUpLeft className="me-2 h-4 w-4" />
-          Antworten
+          {t('preview.reply')}
         </Button>
         <Button
           onClick={handleForward}
@@ -317,7 +332,7 @@ export default function EmailDetailPage() {
           className="flex-1 sm:flex-none"
         >
           <PiArrowBendUpRight className="me-2 h-4 w-4" />
-          Weiterleiten
+          {t('preview.forward')}
         </Button>
       </div>
     </motion.div>

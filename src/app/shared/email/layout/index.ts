@@ -10,3 +10,6 @@ export type {
 
 export { EmailList } from './email-list';
 export type { EmailListProps, EmailItem } from './email-list';
+
+export { MobileDrawer } from './mobile-drawer';
+export type { MobileDrawerProps } from './mobile-drawer';

@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { Spinner } from '@heroui/react';
 import cn from '@/utils/class-names';
@@ -18,6 +19,7 @@ import {
   useSetDefaultEmailAccount,
 } from '@/hooks/api/use-email-accounts';
 import { TEmailAccount, TEmailAccountStatus } from '@/data/api/email';
+import { EmailAccountFormModal } from '@/app/shared/email/settings/email-account-form-modal';
 import {
   PiArrowLeft,
   PiPlus,
@@ -38,14 +40,6 @@ const statusColors: Record<TEmailAccountStatus, { bg: string; text: string }> =
     ERROR: { bg: 'bg-red-100', text: 'text-red-700' },
     PENDING: { bg: 'bg-yellow-100', text: 'text-yellow-700' },
   };
-
-// Status labels (German)
-const statusLabels: Record<TEmailAccountStatus, string> = {
-  ACTIVE: 'Aktiv',
-  INACTIVE: 'Inaktiv',
-  ERROR: 'Fehler',
-  PENDING: 'Ausstehend',
-};
 
 interface AccountCardProps {
   account: TEmailAccount;
@@ -68,6 +62,7 @@ function AccountCard({
   isSyncing,
   isTesting,
 }: AccountCardProps) {
+  const t = useTranslations('email');
   const statusStyle = statusColors[account.status];
 
   return (
@@ -88,7 +83,7 @@ function AccountCard({
                   variant="flat"
                   className="bg-primary/10 text-primary"
                 >
-                  Standard
+                  {t('common.default')}
                 </Badge>
               )}
             </div>
@@ -99,7 +94,7 @@ function AccountCard({
                 variant="flat"
                 className={cn(statusStyle.bg, statusStyle.text)}
               >
-                {statusLabels[account.status]}
+                {t(`accounts.status.${account.status}`)}
               </Badge>
               <Text className="text-xs text-gray-400">{account.provider}</Text>
             </div>
@@ -112,7 +107,7 @@ function AccountCard({
               variant="text"
               size="sm"
               onClick={onSetDefault}
-              title="Als Standard setzen"
+              title={t('accounts.setDefault')}
               className="text-gray-400 hover:text-yellow-500"
             >
               <PiStar className="h-4 w-4" />
@@ -123,7 +118,7 @@ function AccountCard({
             size="sm"
             onClick={onTestConnection}
             disabled={isTesting}
-            title="Verbindung testen"
+            title={t('accounts.testConnection')}
             className="text-gray-400 hover:text-primary"
           >
             {isTesting ? (
@@ -137,7 +132,7 @@ function AccountCard({
             size="sm"
             onClick={onSync}
             disabled={isSyncing}
-            title="Synchronisieren"
+            title={t('accounts.sync')}
             className="text-gray-400 hover:text-primary"
           >
             {isSyncing ? (
@@ -150,7 +145,7 @@ function AccountCard({
             variant="text"
             size="sm"
             onClick={onEdit}
-            title="Bearbeiten"
+            title={t('accounts.edit')}
             className="text-gray-400 hover:text-gray-600"
           >
             <PiPencil className="h-4 w-4" />
@@ -159,7 +154,7 @@ function AccountCard({
             variant="text"
             size="sm"
             onClick={onDelete}
-            title="Loschen"
+            title={t('accounts.delete')}
             className="text-gray-400 hover:text-red-600"
           >
             <PiTrash className="h-4 w-4" />
@@ -177,7 +172,7 @@ function AccountCard({
       {account.last_sync_at && (
         <div className="mt-3 flex items-center gap-2 text-xs text-gray-500">
           <PiArrowsClockwise className="h-3 w-3" />
-          Letzte Synchronisation:{' '}
+          {t('accounts.lastSync')}:{' '}
           {new Date(account.last_sync_at).toLocaleString('de-DE', {
             dateStyle: 'short',
             timeStyle: 'short',
@@ -201,6 +196,8 @@ function AccountCard({
  */
 export default function EmailAccountsSettingsPage() {
   const router = useRouter();
+  const t = useTranslations('email');
+  const tCommon = useTranslations('common');
   const { openModal, closeModal } = useStackedModal();
 
   // Fetch accounts
@@ -217,38 +214,14 @@ export default function EmailAccountsSettingsPage() {
   const [testingIds, setTestingIds] = useState<Set<string>>(new Set());
 
   const handleAddAccount = useCallback(() => {
-    // TODO: Open add account modal
-    openModal(
-      <div>
-        <h2 className="mb-4 text-lg font-semibold">E-Mail-Konto hinzufugen</h2>
-        <p className="text-gray-500">
-          Diese Funktion wird bald verfugbar sein.
-        </p>
-        <div className="mt-4 flex justify-end">
-          <Button onClick={closeModal}>Schliesen</Button>
-        </div>
-      </div>,
-      { size: 'lg' }
-    );
+    openModal(<EmailAccountFormModal onClose={closeModal} />, { size: '3xl' });
   }, [openModal, closeModal]);
 
   const handleEditAccount = useCallback(
     (account: TEmailAccount) => {
-      // TODO: Open edit account modal
       openModal(
-        <div>
-          <h2 className="mb-4 text-lg font-semibold">
-            E-Mail-Konto bearbeiten
-          </h2>
-          <p className="text-gray-500">Konto: {account.email}</p>
-          <p className="mt-2 text-gray-500">
-            Diese Funktion wird bald verfugbar sein.
-          </p>
-          <div className="mt-4 flex justify-end">
-            <Button onClick={closeModal}>Schliesen</Button>
-          </div>
-        </div>,
-        { size: 'lg' }
+        <EmailAccountFormModal account={account} onClose={closeModal} />,
+        { size: '3xl' }
       );
     },
     [openModal, closeModal]
@@ -259,15 +232,14 @@ export default function EmailAccountsSettingsPage() {
       openModal(
         <div>
           <h2 className="mb-4 text-lg font-semibold text-red-600">
-            E-Mail-Konto loschen?
+            {t('accounts.deleteConfirmTitle')}
           </h2>
           <p className="text-gray-600">
-            Mochten Sie das Konto <strong>{account.email}</strong> wirklich
-            loschen? Alle synchronisierten E-Mails werden ebenfalls entfernt.
+            {t('accounts.deleteConfirmDescription', { email: account.email })}
           </p>
           <div className="mt-6 flex justify-end gap-3">
             <Button variant="outline" onClick={closeModal}>
-              Abbrechen
+              {tCommon('cancel')}
             </Button>
             <Button
               color="danger"
@@ -276,14 +248,14 @@ export default function EmailAccountsSettingsPage() {
                 closeModal();
               }}
             >
-              Loschen
+              {t('accounts.delete')}
             </Button>
           </div>
         </div>,
         { size: 'sm' }
       );
     },
-    [openModal, closeModal, deleteAccount]
+    [openModal, closeModal, deleteAccount, t, tCommon]
   );
 
   const handleSyncAccount = useCallback(
@@ -337,12 +309,12 @@ export default function EmailAccountsSettingsPage() {
     return (
       <div className="flex h-[calc(100vh-180px)] flex-col items-center justify-center gap-4">
         <PiWarningCircle className="h-12 w-12 text-red-500" />
-        <p className="text-gray-500">Fehler beim Laden der E-Mail-Konten</p>
+        <p className="text-gray-500">{t('accounts.errors.loadFailed')}</p>
         <Button
           onClick={() => router.push(routes.email.settings)}
           variant="outline"
         >
-          Zuruck
+          {tCommon('back')}
         </Button>
       </div>
     );
@@ -366,11 +338,13 @@ export default function EmailAccountsSettingsPage() {
           >
             <PiArrowLeft className="h-5 w-5" />
           </ActionIcon>
-          <h1 className="text-xl font-semibold text-gray-900">E-Mail-Konten</h1>
+          <h1 className="text-xl font-semibold text-gray-900">
+            {t('accounts.title')}
+          </h1>
         </div>
         <Button color="primary" onClick={handleAddAccount}>
           <PiPlus className="me-2 h-4 w-4" />
-          Konto hinzufugen
+          {t('accounts.addAccount')}
         </Button>
       </div>
 
@@ -396,15 +370,14 @@ export default function EmailAccountsSettingsPage() {
           <div className="flex flex-col items-center justify-center py-16">
             <PiEnvelope className="mb-4 h-16 w-16 text-gray-300" />
             <h3 className="mb-2 text-lg font-medium text-gray-900">
-              Keine E-Mail-Konten
+              {t('accounts.noAccounts')}
             </h3>
             <p className="mb-6 text-center text-gray-500">
-              Fugen Sie ein E-Mail-Konto hinzu, um E-Mails zu senden und zu
-              empfangen.
+              {t('accounts.noAccountsDescription')}
             </p>
             <Button color="primary" onClick={handleAddAccount}>
               <PiPlus className="me-2 h-4 w-4" />
-              Erstes Konto hinzufugen
+              {t('accounts.addFirstAccount')}
             </Button>
           </div>
         )}

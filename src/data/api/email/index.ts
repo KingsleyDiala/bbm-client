@@ -25,9 +25,15 @@ export {
   type TEmailAccountStatus,
   type TCreateEmailAccountData,
   type TUpdateEmailAccountData,
+  // Scheduled Email types
+  type TScheduledEmail,
+  type TScheduledEmailStatus,
+  type TScheduleEmailData,
+  type TUpdateScheduledEmailData,
   // Response types
   type ApiResponse,
   type PaginatedResponse,
+  type TEmailStats,
   type TEmailStatsResponse,
   type TConnectionTestResponse,
 } from './email-api';

@@ -115,6 +115,7 @@
     "react-hot-toast": "^2.4.1",
     "react-hotkeys-hook": "^5.1.0",
     "react-icons": "^4.12.0",
+    "react-letter": "^0.4.0",
     "react-phone-input-2": "^2.15.1",
     "react-player": "^2.16.0",
     "react-quill": "^2.0.0",

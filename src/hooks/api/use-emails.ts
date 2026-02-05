@@ -8,6 +8,8 @@ import {
   TEmailStatus,
   TEmailFilters,
   TEmailSearchParams,
+  TScheduledEmail,
+  TEmailAttachment,
   PaginatedResponse,
 } from '@/data/api/email';
 import { QUERY_KEYS } from '@/config/query-config';
@@ -73,13 +75,14 @@ export const useEmail = (id: string | undefined) => {
 /**
  * Hook to fetch email statistics
  */
-export const useEmailStats = () => {
+export const useEmailStats = (emailAccountId?: string) => {
   return useQuery({
-    queryKey: [QUERY_KEYS.EMAIL_STATS],
+    queryKey: [QUERY_KEYS.EMAIL_STATS, emailAccountId],
     queryFn: async () => {
-      const response = await emailApi.getStats();
+      const response = await emailApi.getStats(emailAccountId);
       return response.data.data;
     },
+    enabled: !!emailAccountId,
     staleTime: 30000, // 30 seconds
     refetchInterval: 60000, // 1 minute
   });
@@ -100,6 +103,106 @@ export const useSearchEmails = (
     },
     enabled: enabled && !!params.query,
     placeholderData: (previousData) => previousData,
+  });
+};
+
+// ============================================================================
+// DRAFT QUERY HOOKS
+// ============================================================================
+
+/**
+ * Hook to fetch drafts with optional filters
+ */
+export const useDrafts = (filters?: TEmailFilters) => {
+  return useQuery<PaginatedResponse<TEmail>, Error>({
+    queryKey: [QUERY_KEYS.EMAIL_DRAFTS, filters],
+    queryFn: async () => {
+      const response = await emailApi.getDrafts(filters);
+      return response.data;
+    },
+    placeholderData: (previousData) => previousData,
+  });
+};
+
+/**
+ * Hook to fetch a single draft by ID
+ */
+export const useDraft = (id: string | undefined) => {
+  return useQuery<TEmail, Error>({
+    queryKey: [QUERY_KEYS.EMAIL_DRAFT, id],
+    queryFn: async () => {
+      if (!id) throw new Error('Draft ID is required');
+      const response = await emailApi.getDraft(id);
+      return response.data.data;
+    },
+    enabled: !!id,
+  });
+};
+
+// ============================================================================
+// SCHEDULED EMAIL QUERY HOOKS
+// ============================================================================
+
+/**
+ * Hook to fetch scheduled emails with optional filters
+ */
+export const useScheduledEmails = (filters?: TEmailFilters) => {
+  return useQuery<PaginatedResponse<TScheduledEmail>, Error>({
+    queryKey: [QUERY_KEYS.SCHEDULED_EMAILS, filters],
+    queryFn: async () => {
+      const response = await emailApi.getScheduledEmails(filters);
+      return response.data;
+    },
+    placeholderData: (previousData) => previousData,
+  });
+};
+
+/**
+ * Hook to fetch a single scheduled email by ID
+ */
+export const useScheduledEmail = (id: string | undefined) => {
+  return useQuery<TScheduledEmail, Error>({
+    queryKey: [QUERY_KEYS.SCHEDULED_EMAIL, id],
+    queryFn: async () => {
+      if (!id) throw new Error('Scheduled email ID is required');
+      const response = await emailApi.getScheduledEmail(id);
+      return response.data.data;
+    },
+    enabled: !!id,
+  });
+};
+
+// ============================================================================
+// ATTACHMENT QUERY HOOKS
+// ============================================================================
+
+/**
+ * Hook to fetch attachments for an email
+ */
+export const useEmailAttachments = (emailId: string | undefined) => {
+  return useQuery<TEmailAttachment[], Error>({
+    queryKey: [QUERY_KEYS.EMAIL_ATTACHMENTS, emailId],
+    queryFn: async () => {
+      if (!emailId) throw new Error('Email ID is required');
+      const response = await emailApi.getAttachments(emailId);
+      return response.data.data || [];
+    },
+    enabled: !!emailId,
+  });
+};
+
+/**
+ * Hook to fetch a single attachment by ID
+ */
+export const useEmailAttachment = (attachmentId: string | undefined) => {
+  return useQuery<TEmailAttachment, Error>({
+    queryKey: [QUERY_KEYS.EMAIL_ATTACHMENT, attachmentId],
+    queryFn: async () => {
+      if (!attachmentId) throw new Error('Attachment ID is required');
+      const response = await emailApi.getAttachment(attachmentId);
+      return response.data.data;
+    },
+    enabled: !!attachmentId,
   });
 };
 
@@ -411,6 +514,168 @@ export const useRemoveLabelFromEmail = () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.EMAILS] });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.EMAIL, emailId] });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.EMAIL_LABELS] });
+    },
+  });
+};
+
+// ============================================================================
+// SEND/REPLY/SCHEDULE MUTATION HOOKS
+// ============================================================================
+
+/**
+ * Hook to send an email
+ */
+export const useSendEmail = () => {
+  const t = useTranslations('email');
+  const tCommon = useTranslations('common');
+  const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
+
+  return useMutation<
+    TEmail,
+    Error,
+    {
+      to: string[];
+      cc?: string[];
+      bcc?: string[];
+      subject: string;
+      body_html: string;
+      body_text?: string;
+      attachments?: File[];
+    }
+  >({
+    mutationFn: async (data) => {
+      const response = await emailApi.sendEmail(data);
+      return response.data.data;
+    },
+    onSuccess: () => {
+      toast.success(
+        getSuccessMessage({ message: t('success.sent') }, t('success.sent'))
+      );
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.EMAILS] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.EMAIL_STATS] });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t('errors.sendFailed'));
+      showError(message, { title: tCommon('error') });
+      console.error('Error sending email:', message);
+    },
+  });
+};
+
+/**
+ * Hook to reply to an email
+ */
+export const useSendReply = () => {
+  const t = useTranslations('email');
+  const tCommon = useTranslations('common');
+  const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
+
+  return useMutation<
+    TEmail,
+    Error,
+    {
+      emailId: string;
+      body_html: string;
+      body_text?: string;
+      cc?: string[];
+      bcc?: string[];
+      attachments?: File[];
+    }
+  >({
+    mutationFn: async ({ emailId, ...data }) => {
+      const response = await emailApi.replyToEmail(emailId, data);
+      return response.data.data;
+    },
+    onSuccess: (_, { emailId }) => {
+      toast.success(
+        getSuccessMessage({ message: t('success.replySent') }, t('success.replySent'))
+      );
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.EMAILS] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.EMAIL, emailId] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.EMAIL_STATS] });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t('errors.replyFailed'));
+      showError(message, { title: tCommon('error') });
+      console.error('Error sending reply:', message);
+    },
+  });
+};
+
+/**
+ * Hook to schedule an email
+ */
+export const useScheduleEmail = () => {
+  const t = useTranslations('email');
+  const tCommon = useTranslations('common');
+  const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
+
+  return useMutation<
+    TScheduledEmail,
+    Error,
+    {
+      to: string[];
+      cc?: string[];
+      bcc?: string[];
+      subject: string;
+      body_html: string;
+      body_text?: string;
+      scheduled_for: string;
+      attachments?: File[];
+    }
+  >({
+    mutationFn: async (data) => {
+      const response = await emailApi.scheduleEmail(data);
+      return response.data.data;
+    },
+    onSuccess: () => {
+      toast.success(
+        getSuccessMessage(
+          { message: t('success.scheduled') },
+          t('success.scheduled')
+        )
+      );
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.SCHEDULED_EMAILS] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.EMAIL_STATS] });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t('errors.scheduleFailed'));
+      showError(message, { title: tCommon('error') });
+      console.error('Error scheduling email:', message);
+    },
+  });
+};
+
+/**
+ * Hook to cancel a scheduled email
+ */
+export const useCancelScheduledEmail = () => {
+  const t = useTranslations('email');
+  const tCommon = useTranslations('common');
+  const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
+
+  return useMutation<void, Error, string>({
+    mutationFn: async (id) => {
+      await emailApi.cancelScheduledEmail(id);
+    },
+    onSuccess: () => {
+      toast.success(
+        getSuccessMessage(
+          { message: t('success.scheduleCancelled') },
+          t('success.scheduleCancelled')
+        )
+      );
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.SCHEDULED_EMAILS] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.EMAIL_STATS] });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t('errors.cancelScheduleFailed'));
+      showError(message, { title: tCommon('error') });
+      console.error('Error cancelling scheduled email:', message);
     },
   });
 };

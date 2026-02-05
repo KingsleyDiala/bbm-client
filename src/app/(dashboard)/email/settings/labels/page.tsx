@@ -19,6 +19,7 @@ import {
   useUpdateEmailLabel,
   useDeleteEmailLabel,
 } from '@/hooks/api/use-email-labels';
+import { useEmailAccounts } from '@/hooks/api/use-email-accounts';
 import { TEmailLabel } from '@/data/api/email';
 import {
   PiArrowLeft,
@@ -207,6 +208,10 @@ export default function EmailLabelsSettingsPage() {
   const router = useRouter();
   const { openModal, closeModal } = useStackedModal();
 
+  // Fetch email accounts to get the default account ID
+  const { data: accounts } = useEmailAccounts();
+  const defaultEmailAccountId = accounts?.[0]?.id;
+
   // Fetch labels
   const { data: labels, isLoading, error } = useEmailLabels();
 
@@ -216,6 +221,10 @@ export default function EmailLabelsSettingsPage() {
   const deleteLabel = useDeleteEmailLabel();
 
   const handleAddLabel = useCallback(() => {
+    if (!defaultEmailAccountId) {
+      console.warn('No email account available for creating labels');
+      return;
+    }
     openModal(
       <div>
         <h2 className="mb-4 text-lg font-semibold text-gray-900">
@@ -223,9 +232,15 @@ export default function EmailLabelsSettingsPage() {
         </h2>
         <LabelForm
           onSubmit={(data) => {
-            createLabel.mutate(data, {
-              onSuccess: () => closeModal(),
-            });
+            createLabel.mutate(
+              {
+                email_account_id: defaultEmailAccountId,
+                ...data,
+              },
+              {
+                onSuccess: () => closeModal(),
+              }
+            );
           }}
           onCancel={closeModal}
           isSubmitting={createLabel.isPending}
@@ -234,7 +249,7 @@ export default function EmailLabelsSettingsPage() {
       </div>,
       { size: 'sm' }
     );
-  }, [openModal, closeModal, createLabel]);
+  }, [openModal, closeModal, createLabel, defaultEmailAccountId]);
 
   const handleEditLabel = useCallback(
     (label: TEmailLabel) => {

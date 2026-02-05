@@ -10,5 +10,11 @@ export type { EmailBodyProps, EmailSender } from './email-body';
 export { EmailAttachments } from './email-attachments';
 export type { EmailAttachmentsProps, Attachment } from './email-attachments';
 
+export { AttachmentPreviewModal } from './attachment-preview-modal';
+export type { AttachmentPreviewModalProps } from './attachment-preview-modal';
+
+export { ImageLightbox } from './image-lightbox';
+export type { ImageLightboxProps } from './image-lightbox';
+
 export { InlineReply } from './inline-reply';
 export type { InlineReplyProps } from './inline-reply';

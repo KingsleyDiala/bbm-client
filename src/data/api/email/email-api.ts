@@ -71,6 +71,7 @@ export interface TEmailLabel {
 }
 
 export interface TCreateLabelData {
+  email_account_id: string;
   name: string;
   color?: string;
 }
@@ -141,6 +142,10 @@ export interface TCreateEmailAccountData {
   smtp_port?: number;
   username?: string;
   password?: string;
+  // Separate SSL settings for IMAP and SMTP
+  imap_ssl?: boolean;
+  smtp_ssl?: boolean;
+  /** @deprecated Use imap_ssl and smtp_ssl instead */
   use_ssl?: boolean;
   // OAuth settings (for Gmail/Outlook)
   oauth_token?: string;
@@ -155,12 +160,59 @@ export interface TUpdateEmailAccountData {
   smtp_port?: number;
   username?: string;
   password?: string;
+  // Separate SSL settings for IMAP and SMTP
+  imap_ssl?: boolean;
+  smtp_ssl?: boolean;
+  /** @deprecated Use imap_ssl and smtp_ssl instead */
   use_ssl?: boolean;
   is_default?: boolean;
 }
 
+// Scheduled Email types
+export type TScheduledEmailStatus = 'PENDING' | 'SENT' | 'FAILED' | 'CANCELLED';
+
+export interface TScheduledEmail {
+  id: string;
+  account_id: string;
+  to: TEmailRecipient[];
+  cc?: TEmailRecipient[];
+  bcc?: TEmailRecipient[];
+  subject: string;
+  body_text?: string;
+  body_html?: string;
+  scheduled_for: string;
+  status: TScheduledEmailStatus;
+  sent_at?: string;
+  error_message?: string;
+  attachments?: TEmailAttachment[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TScheduleEmailData {
+  to: string[];
+  cc?: string[];
+  bcc?: string[];
+  subject: string;
+  body_html: string;
+  body_text?: string;
+  scheduled_for: string;
+  attachments?: File[];
+}
+
+export interface TUpdateScheduledEmailData {
+  to?: string[];
+  cc?: string[];
+  bcc?: string[];
+  subject?: string;
+  body_html?: string;
+  body_text?: string;
+  scheduled_for?: string;
+}
+
 // Filter and pagination types
 export interface TEmailFilters {
+  email_account_id?: string;
   folder?: TEmailFolder;
   status?: TEmailStatus;
   is_starred?: boolean;
@@ -208,16 +260,19 @@ export interface PaginatedResponse<T> {
   };
 }
 
+export interface TEmailStats {
+  inbox: number;
+  unread: number;
+  starred: number;
+  sent: number;
+  drafts: number;
+  trash: number;
+  spam: number;
+}
+
 export interface TEmailStatsResponse {
   success: boolean;
-  data: {
-    inbox_count: number;
-    unread_count: number;
-    sent_count: number;
-    draft_count: number;
-    trash_count: number;
-    spam_count: number;
-  };
+  data: TEmailStats;
 }
 
 export interface TConnectionTestResponse {
@@ -331,8 +386,11 @@ export const emailApi = {
   /**
    * Get email statistics (counts per folder)
    */
-  getStats: async (): Promise<AxiosResponse<TEmailStatsResponse>> => {
-    const response = await accountApi.get('/email/stats');
+  getStats: async (emailAccountId?: string): Promise<AxiosResponse<TEmailStatsResponse>> => {
+    const response = await accountApi.get(
+      '/email/stats',
+      emailAccountId ? { email_account_id: emailAccountId } : undefined
+    );
     return response;
   },
 
@@ -343,7 +401,7 @@ export const emailApi = {
     id: string
   ): Promise<AxiosResponse<ApiResponse<TEmail>>> => {
     const response = await accountApi.patch(`/email/messages/${id}`, {
-      status: 'READ',
+      is_read: true,
     });
     return response;
   },
@@ -355,7 +413,7 @@ export const emailApi = {
     id: string
   ): Promise<AxiosResponse<ApiResponse<TEmail>>> => {
     const response = await accountApi.patch(`/email/messages/${id}`, {
-      status: 'UNREAD',
+      is_read: false,
     });
     return response;
   },
@@ -627,7 +685,16 @@ export const emailApi = {
    */
   syncAccount: async (
     id: string
-  ): Promise<AxiosResponse<ApiResponse<{ sync_started: boolean }>>> => {
+  ): Promise<
+    AxiosResponse<
+      ApiResponse<{
+        folder: string;
+        synced: number;
+        errors: string[];
+        lastUid?: number;
+      }>
+    >
+  > => {
     const response = await accountApi.post(`/email/accounts/${id}/sync`);
     return response;
   },
@@ -641,6 +708,498 @@ export const emailApi = {
     const response = await accountApi.patch(`/email/accounts/${id}`, {
       is_default: true,
     });
+    return response;
+  },
+
+  // ---------------------------------------------------------------------------
+  // Compose Operations (Send & Draft)
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Send an email
+   * Supports FormData for file attachments
+   */
+  sendEmail: async (data: {
+    to: string[];
+    cc?: string[];
+    bcc?: string[];
+    subject: string;
+    body_html: string;
+    body_text?: string;
+    attachments?: File[];
+  }): Promise<AxiosResponse<ApiResponse<TEmail>>> => {
+    // Use FormData if there are attachments
+    if (data.attachments && data.attachments.length > 0) {
+      const formData = new FormData();
+      formData.append('to', JSON.stringify(data.to));
+      if (data.cc && data.cc.length > 0) {
+        formData.append('cc', JSON.stringify(data.cc));
+      }
+      if (data.bcc && data.bcc.length > 0) {
+        formData.append('bcc', JSON.stringify(data.bcc));
+      }
+      formData.append('subject', data.subject);
+      formData.append('body_html', data.body_html);
+      if (data.body_text) {
+        formData.append('body_text', data.body_text);
+      }
+      data.attachments.forEach((file) => {
+        formData.append('attachments', file);
+      });
+
+      const response = await accountApi.post('/email/send', formData);
+      return response;
+    }
+
+    // Regular JSON request without attachments
+    const response = await accountApi.post('/email/send', {
+      to: data.to,
+      cc: data.cc,
+      bcc: data.bcc,
+      subject: data.subject,
+      body_html: data.body_html,
+      body_text: data.body_text,
+    });
+    return response;
+  },
+
+  /**
+   * Save a new draft
+   * Supports FormData for file attachments
+   */
+  saveDraft: async (data: {
+    to?: string[];
+    cc?: string[];
+    bcc?: string[];
+    subject?: string;
+    body_html?: string;
+    body_text?: string;
+    attachments?: File[];
+  }): Promise<AxiosResponse<ApiResponse<TEmail>>> => {
+    // Use FormData if there are attachments
+    if (data.attachments && data.attachments.length > 0) {
+      const formData = new FormData();
+      if (data.to && data.to.length > 0) {
+        formData.append('to', JSON.stringify(data.to));
+      }
+      if (data.cc && data.cc.length > 0) {
+        formData.append('cc', JSON.stringify(data.cc));
+      }
+      if (data.bcc && data.bcc.length > 0) {
+        formData.append('bcc', JSON.stringify(data.bcc));
+      }
+      if (data.subject) {
+        formData.append('subject', data.subject);
+      }
+      if (data.body_html) {
+        formData.append('body_html', data.body_html);
+      }
+      if (data.body_text) {
+        formData.append('body_text', data.body_text);
+      }
+      data.attachments.forEach((file) => {
+        formData.append('attachments', file);
+      });
+
+      const response = await accountApi.post('/email/drafts', formData);
+      return response;
+    }
+
+    // Regular JSON request without attachments
+    const response = await accountApi.post('/email/drafts', {
+      to: data.to,
+      cc: data.cc,
+      bcc: data.bcc,
+      subject: data.subject,
+      body_html: data.body_html,
+      body_text: data.body_text,
+    });
+    return response;
+  },
+
+  /**
+   * Update an existing draft
+   * Supports FormData for file attachments
+   */
+  updateDraft: async (
+    id: string,
+    data: {
+      to?: string[];
+      cc?: string[];
+      bcc?: string[];
+      subject?: string;
+      body_html?: string;
+      body_text?: string;
+      attachments?: File[];
+    }
+  ): Promise<AxiosResponse<ApiResponse<TEmail>>> => {
+    // Use FormData if there are attachments
+    if (data.attachments && data.attachments.length > 0) {
+      const formData = new FormData();
+      if (data.to && data.to.length > 0) {
+        formData.append('to', JSON.stringify(data.to));
+      }
+      if (data.cc && data.cc.length > 0) {
+        formData.append('cc', JSON.stringify(data.cc));
+      }
+      if (data.bcc && data.bcc.length > 0) {
+        formData.append('bcc', JSON.stringify(data.bcc));
+      }
+      if (data.subject) {
+        formData.append('subject', data.subject);
+      }
+      if (data.body_html) {
+        formData.append('body_html', data.body_html);
+      }
+      if (data.body_text) {
+        formData.append('body_text', data.body_text);
+      }
+      data.attachments.forEach((file) => {
+        formData.append('attachments', file);
+      });
+
+      const response = await accountApi.patch(`/email/drafts/${id}`, formData);
+      return response;
+    }
+
+    // Regular JSON request without attachments
+    const response = await accountApi.patch(`/email/drafts/${id}`, {
+      to: data.to,
+      cc: data.cc,
+      bcc: data.bcc,
+      subject: data.subject,
+      body_html: data.body_html,
+      body_text: data.body_text,
+    });
+    return response;
+  },
+
+  // ---------------------------------------------------------------------------
+  // Draft Operations
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Get all drafts
+   */
+  getDrafts: async (
+    filters?: TEmailFilters
+  ): Promise<AxiosResponse<PaginatedResponse<TEmail>>> => {
+    const response = await accountApi.get('/email/drafts', filters);
+    return response;
+  },
+
+  /**
+   * Get a single draft by ID
+   */
+  getDraft: async (id: string): Promise<AxiosResponse<ApiResponse<TEmail>>> => {
+    const response = await accountApi.get(`/email/drafts/${id}`);
+    return response;
+  },
+
+  /**
+   * Delete a draft
+   */
+  deleteDraft: async (id: string): Promise<AxiosResponse<ApiResponse<null>>> => {
+    const response = await accountApi.delete(`/email/drafts/${id}`);
+    return response;
+  },
+
+  /**
+   * Send a draft (converts draft to sent email)
+   */
+  sendDraft: async (
+    id: string
+  ): Promise<AxiosResponse<ApiResponse<TEmail>>> => {
+    const response = await accountApi.post(`/email/drafts/${id}/send`);
+    return response;
+  },
+
+  // ---------------------------------------------------------------------------
+  // Scheduled Email Operations
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Get all scheduled emails
+   */
+  getScheduledEmails: async (
+    filters?: TEmailFilters
+  ): Promise<AxiosResponse<PaginatedResponse<TScheduledEmail>>> => {
+    const response = await accountApi.get('/email/scheduled', filters);
+    return response;
+  },
+
+  /**
+   * Get a single scheduled email by ID
+   */
+  getScheduledEmail: async (
+    id: string
+  ): Promise<AxiosResponse<ApiResponse<TScheduledEmail>>> => {
+    const response = await accountApi.get(`/email/scheduled/${id}`);
+    return response;
+  },
+
+  /**
+   * Schedule an email for later sending
+   */
+  scheduleEmail: async (data: {
+    to: string[];
+    cc?: string[];
+    bcc?: string[];
+    subject: string;
+    body_html: string;
+    body_text?: string;
+    scheduled_for: string;
+    attachments?: File[];
+  }): Promise<AxiosResponse<ApiResponse<TScheduledEmail>>> => {
+    // Use FormData if there are attachments
+    if (data.attachments && data.attachments.length > 0) {
+      const formData = new FormData();
+      formData.append('to', JSON.stringify(data.to));
+      if (data.cc && data.cc.length > 0) {
+        formData.append('cc', JSON.stringify(data.cc));
+      }
+      if (data.bcc && data.bcc.length > 0) {
+        formData.append('bcc', JSON.stringify(data.bcc));
+      }
+      formData.append('subject', data.subject);
+      formData.append('body_html', data.body_html);
+      if (data.body_text) {
+        formData.append('body_text', data.body_text);
+      }
+      formData.append('scheduled_for', data.scheduled_for);
+      data.attachments.forEach((file) => {
+        formData.append('attachments', file);
+      });
+
+      const response = await accountApi.post('/email/schedule', formData);
+      return response;
+    }
+
+    const response = await accountApi.post('/email/schedule', {
+      to: data.to,
+      cc: data.cc,
+      bcc: data.bcc,
+      subject: data.subject,
+      body_html: data.body_html,
+      body_text: data.body_text,
+      scheduled_for: data.scheduled_for,
+    });
+    return response;
+  },
+
+  /**
+   * Update a scheduled email
+   */
+  updateScheduledEmail: async (
+    id: string,
+    data: {
+      to?: string[];
+      cc?: string[];
+      bcc?: string[];
+      subject?: string;
+      body_html?: string;
+      body_text?: string;
+      scheduled_for?: string;
+    }
+  ): Promise<AxiosResponse<ApiResponse<TScheduledEmail>>> => {
+    const response = await accountApi.patch(`/email/scheduled/${id}`, data);
+    return response;
+  },
+
+  /**
+   * Cancel a scheduled email
+   */
+  cancelScheduledEmail: async (
+    id: string
+  ): Promise<AxiosResponse<ApiResponse<null>>> => {
+    const response = await accountApi.delete(`/email/scheduled/${id}`);
+    return response;
+  },
+
+  // ---------------------------------------------------------------------------
+  // Reply & Forward Operations
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Reply to an email
+   */
+  replyToEmail: async (
+    id: string,
+    data: {
+      body_html: string;
+      body_text?: string;
+      cc?: string[];
+      bcc?: string[];
+      attachments?: File[];
+    }
+  ): Promise<AxiosResponse<ApiResponse<TEmail>>> => {
+    // Use FormData if there are attachments
+    if (data.attachments && data.attachments.length > 0) {
+      const formData = new FormData();
+      formData.append('body_html', data.body_html);
+      if (data.body_text) {
+        formData.append('body_text', data.body_text);
+      }
+      if (data.cc && data.cc.length > 0) {
+        formData.append('cc', JSON.stringify(data.cc));
+      }
+      if (data.bcc && data.bcc.length > 0) {
+        formData.append('bcc', JSON.stringify(data.bcc));
+      }
+      data.attachments.forEach((file) => {
+        formData.append('attachments', file);
+      });
+
+      const response = await accountApi.post(
+        `/email/messages/${id}/reply`,
+        formData
+      );
+      return response;
+    }
+
+    const response = await accountApi.post(`/email/messages/${id}/reply`, {
+      body_html: data.body_html,
+      body_text: data.body_text,
+      cc: data.cc,
+      bcc: data.bcc,
+    });
+    return response;
+  },
+
+  /**
+   * Forward an email
+   */
+  forwardEmail: async (
+    id: string,
+    data: {
+      to: string[];
+      body_html?: string;
+      body_text?: string;
+      cc?: string[];
+      bcc?: string[];
+      attachments?: File[];
+    }
+  ): Promise<AxiosResponse<ApiResponse<TEmail>>> => {
+    // Use FormData if there are attachments
+    if (data.attachments && data.attachments.length > 0) {
+      const formData = new FormData();
+      formData.append('to', JSON.stringify(data.to));
+      if (data.body_html) {
+        formData.append('body_html', data.body_html);
+      }
+      if (data.body_text) {
+        formData.append('body_text', data.body_text);
+      }
+      if (data.cc && data.cc.length > 0) {
+        formData.append('cc', JSON.stringify(data.cc));
+      }
+      if (data.bcc && data.bcc.length > 0) {
+        formData.append('bcc', JSON.stringify(data.bcc));
+      }
+      data.attachments.forEach((file) => {
+        formData.append('attachments', file);
+      });
+
+      const response = await accountApi.post(
+        `/email/messages/${id}/forward`,
+        formData
+      );
+      return response;
+    }
+
+    const response = await accountApi.post(`/email/messages/${id}/forward`, {
+      to: data.to,
+      body_html: data.body_html,
+      body_text: data.body_text,
+      cc: data.cc,
+      bcc: data.bcc,
+    });
+    return response;
+  },
+
+  // ---------------------------------------------------------------------------
+  // Attachment Operations
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Upload attachments (returns temporary IDs for use in compose)
+   */
+  uploadAttachment: async (
+    file: File
+  ): Promise<AxiosResponse<ApiResponse<TEmailAttachment>>> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await accountApi.post(
+      '/email/attachments/upload',
+      formData
+    );
+    return response;
+  },
+
+  /**
+   * Get all attachments for an email
+   */
+  getAttachments: async (
+    emailId: string
+  ): Promise<AxiosResponse<ApiResponse<TEmailAttachment[]>>> => {
+    const response = await accountApi.get(
+      `/email/messages/${emailId}/attachments`
+    );
+    return response;
+  },
+
+  /**
+   * Get a single attachment by ID
+   */
+  getAttachment: async (
+    attachmentId: string
+  ): Promise<AxiosResponse<ApiResponse<TEmailAttachment>>> => {
+    const response = await accountApi.get(
+      `/email/attachments/${attachmentId}`
+    );
+    return response;
+  },
+
+  /**
+   * Download an attachment (returns blob)
+   * First fetches the pre-signed download URL from the API, then downloads the file
+   */
+  downloadAttachment: async (attachmentId: string): Promise<AxiosResponse<Blob>> => {
+    // Get the pre-signed download URL from our API
+    const urlResponse = await accountApi.get(`/email/attachments/${attachmentId}/download`);
+    const downloadUrl = urlResponse.data?.data?.url;
+
+    if (!downloadUrl) {
+      throw new Error('Download URL not available');
+    }
+
+    // Fetch the actual file from the pre-signed URL
+    const response = await fetch(downloadUrl);
+    if (!response.ok) {
+      throw new Error(`Failed to download attachment: ${response.statusText}`);
+    }
+
+    const blob = await response.blob();
+
+    // Return in AxiosResponse-like format for compatibility
+    return {
+      data: blob,
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+      config: {} as any,
+    };
+  },
+
+  /**
+   * Delete a temporary attachment (before email is sent)
+   */
+  deleteAttachment: async (
+    attachmentId: string
+  ): Promise<AxiosResponse<ApiResponse<null>>> => {
+    const response = await accountApi.delete(
+      `/email/attachments/${attachmentId}`
+    );
     return response;
   },
 };

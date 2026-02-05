@@ -270,19 +270,30 @@ export const useSyncEmailAccount = () => {
   const queryClient = useQueryClient();
   const { showError } = useFeedbackModal();
 
-  return useMutation<{ sync_started: boolean }, Error, string>({
+  return useMutation<
+    {
+      success: boolean;
+      message?: string;
+      data: { folder: string; synced: number; errors: string[] };
+    },
+    Error,
+    string
+  >({
     mutationFn: async (id) => {
       const response = await emailApi.syncAccount(id);
-      return response.data.data;
+      return response.data;
     },
-    onSuccess: (data) => {
-      if (data.sync_started) {
+    onSuccess: (result) => {
+      if (result.success) {
         toast.success(
-          getSuccessMessage(
-            { message: t('accounts.success.syncStarted') },
-            t('accounts.success.syncStarted')
-          )
+          result.message || t('accounts.success.syncCompleted')
         );
+      } else {
+        // Backend returned 200 but success: false (sync completed with errors)
+        const message =
+          result.message || t('accounts.errors.syncFailed');
+        showError(message, { title: tCommon('error') });
+        console.warn('Sync completed with errors:', result.data?.errors);
       }
       // Invalidate emails to show any new synced emails
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.EMAILS] });

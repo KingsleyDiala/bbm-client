@@ -455,6 +455,55 @@ html[data-theme='dark'] input:-webkit-autofill:active {
 }
 
 /* ................................................... */
+/* ?Email Content Styling */
+/* Base styles for email content to ensure readability */
+/* ................................................... */
+.email-content-wrapper {
+  background-color: #ffffff;
+  color: #1a1a1a;
+  padding: 1.5rem;
+  border-radius: 0.5rem;
+}
+
+/* Ensure all text elements have proper contrast */
+.email-content-wrapper p,
+.email-content-wrapper span,
+.email-content-wrapper div,
+.email-content-wrapper td,
+.email-content-wrapper th,
+.email-content-wrapper li {
+  color: inherit;
+}
+
+/* Style blockquotes for email threads */
+.email-content-wrapper blockquote {
+  border-left: 3px solid #d1d5db;
+  margin: 1rem 0;
+  padding-left: 1rem;
+  color: #4b5563;
+}
+
+/* ................................................... */
+/* ?Email Content Dark Mode */
+/* Emails contain hardcoded inline colors from senders.
+   In dark mode, we invert the entire email content and
+   then reverse-invert images/videos so they look normal. */
+/* ................................................... */
+[data-theme='dark'] .email-content-wrapper,
+html.dark .email-content-wrapper {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+[data-theme='dark'] .email-content-wrapper img,
+[data-theme='dark'] .email-content-wrapper video,
+[data-theme='dark'] .email-content-wrapper [style*='background-image'],
+html.dark .email-content-wrapper img,
+html.dark .email-content-wrapper video,
+html.dark .email-content-wrapper [style*='background-image'] {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* ................................................... */
 /* ?React Datepicker Styling */
 /* ................................................... */
 .react-datepicker-popper {

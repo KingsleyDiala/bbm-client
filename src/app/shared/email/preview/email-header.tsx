@@ -1,8 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Tooltip } from '@/components/ui/tooltip';
+import { Popover } from '@/components/ui/popover';
 import cn from '@/utils/class-names';
 import {
   PiCaretLeft,
@@ -13,6 +15,8 @@ import {
   PiTrash,
   PiArchive,
   PiDotsThreeVertical,
+  PiEnvelope,
+  PiEnvelopeOpen,
 } from 'react-icons/pi';
 
 export interface EmailHeaderProps {
@@ -22,6 +26,8 @@ export interface EmailHeaderProps {
   totalEmails: number;
   /** Whether the email is flagged/bookmarked */
   isFlagged?: boolean;
+  /** Whether the email is read */
+  isRead?: boolean;
   /** Callback when navigating to previous email */
   onPrevious?: () => void;
   /** Callback when navigating to next email */
@@ -36,6 +42,8 @@ export interface EmailHeaderProps {
   onDelete?: () => void;
   /** Callback when archive button is clicked */
   onArchive?: () => void;
+  /** Callback when read/unread is toggled */
+  onToggleRead?: () => void;
   /** Whether to show back button (typically for mobile) */
   showBackButton?: boolean;
   /** Custom class name */
@@ -46,6 +54,7 @@ export function EmailHeader({
   currentIndex,
   totalEmails,
   isFlagged = false,
+  isRead = true,
   onPrevious,
   onNext,
   onBack,
@@ -53,10 +62,12 @@ export function EmailHeader({
   onPrint,
   onDelete,
   onArchive,
+  onToggleRead,
   showBackButton = false,
   className,
 }: EmailHeaderProps) {
   const t = useTranslations('email');
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const canGoPrevious = currentIndex > 1;
   const canGoNext = currentIndex < totalEmails;
 
@@ -104,7 +115,7 @@ export function EmailHeader({
             </ActionIcon>
           </Tooltip>
 
-          <span className="min-w-[60px] text-center text-sm text-gray-600">
+          <span className="min-w-[60px] text-center text-sm text-gray-700">
             {t('preview.emailCounter', {
               current: currentIndex,
               total: totalEmails,
@@ -134,7 +145,7 @@ export function EmailHeader({
       {/* Right section: Action buttons */}
       <div className="flex items-center gap-1">
         <Tooltip
-          content={() => (isFlagged ? t('preview.unstar') : t('preview.star'))}
+          content={() => (isFlagged ? t('preview.unflag') : t('preview.flag'))}
           placement="bottom"
         >
           <ActionIcon
@@ -145,9 +156,9 @@ export function EmailHeader({
               'transition-colors',
               isFlagged
                 ? 'text-orange-500 hover:text-orange-600'
-                : 'text-gray-500 hover:text-orange-500'
+                : 'text-gray-600 hover:text-orange-500'
             )}
-            aria-label={isFlagged ? t('preview.unstar') : t('preview.star')}
+            aria-label={isFlagged ? t('preview.unflag') : t('preview.flag')}
           >
             {isFlagged ? (
               <PiFlagFill className="h-4 w-4" />
@@ -162,7 +173,7 @@ export function EmailHeader({
             variant="text"
             size="sm"
             onClick={onPrint}
-            className="text-gray-500 hover:text-gray-700"
+            className="text-gray-600 hover:text-gray-800"
             aria-label={t('preview.print')}
           >
             <PiPrinter className="h-4 w-4" />
@@ -174,7 +185,7 @@ export function EmailHeader({
             variant="text"
             size="sm"
             onClick={onArchive}
-            className="text-gray-500 hover:text-gray-700"
+            className="text-gray-600 hover:text-gray-800"
             aria-label={t('preview.archive')}
           >
             <PiArchive className="h-4 w-4" />
@@ -186,23 +197,52 @@ export function EmailHeader({
             variant="text"
             size="sm"
             onClick={onDelete}
-            className="text-gray-500 hover:text-red-600"
+            className="text-gray-600 hover:text-red-600"
             aria-label={t('preview.delete')}
           >
             <PiTrash className="h-4 w-4" />
           </ActionIcon>
         </Tooltip>
 
-        <Tooltip content={() => t('preview.moreOptions')} placement="bottom">
-          <ActionIcon
-            variant="text"
-            size="sm"
-            className="text-gray-500 hover:text-gray-700"
-            aria-label={t('preview.moreOptions')}
-          >
-            <PiDotsThreeVertical className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
+        {/* More Options dropdown */}
+        <Popover
+          isOpen={isMenuOpen}
+          setIsOpen={setIsMenuOpen}
+          placement="bottom-end"
+          shadow="sm"
+          content={() => (
+            <div className="min-w-[180px] py-1">
+              <button
+                type="button"
+                onClick={() => {
+                  onToggleRead?.();
+                  setIsMenuOpen(false);
+                }}
+                className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100"
+              >
+                {isRead ? (
+                  <PiEnvelope className="h-4 w-4 text-gray-500" />
+                ) : (
+                  <PiEnvelopeOpen className="h-4 w-4 text-gray-500" />
+                )}
+                <span>
+                  {isRead ? t('preview.markUnread') : t('preview.markRead')}
+                </span>
+              </button>
+            </div>
+          )}
+        >
+          <span>
+            <ActionIcon
+              variant="text"
+              size="sm"
+              className="text-gray-600 hover:text-gray-800"
+              aria-label={t('preview.moreOptions')}
+            >
+              <PiDotsThreeVertical className="h-4 w-4" />
+            </ActionIcon>
+          </span>
+        </Popover>
       </div>
     </div>
   );

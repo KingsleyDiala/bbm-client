@@ -182,6 +182,15 @@ export const QUERY_KEYS = {
   EMAIL_TEMPLATE: 'email_template',
   EMAIL_ACCOUNTS: 'email_accounts',
   EMAIL_ACCOUNT: 'email_account',
+  // Email Drafts
+  EMAIL_DRAFTS: 'email_drafts',
+  EMAIL_DRAFT: 'email_draft',
+  // Scheduled Emails
+  SCHEDULED_EMAILS: 'scheduled_emails',
+  SCHEDULED_EMAIL: 'scheduled_email',
+  // Email Attachments
+  EMAIL_ATTACHMENTS: 'email_attachments',
+  EMAIL_ATTACHMENT: 'email_attachment',
 };
 
 /**

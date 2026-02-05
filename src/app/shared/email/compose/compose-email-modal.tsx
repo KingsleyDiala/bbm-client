@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Button, Input, Text, Textarea } from 'rizzui';
 import { PiPaperPlaneTilt, PiPaperclip, PiX } from 'react-icons/pi';
+import { useSendEmail, useSaveDraft } from '@/hooks/api/use-email-compose';
 
 type ComposeFormData = z.infer<ReturnType<typeof createComposeSchema>>;
 
@@ -50,8 +51,10 @@ export function ComposeEmailModal({
   const [showCc, setShowCc] = useState(false);
   const [showBcc, setShowBcc] = useState(false);
   const [attachments, setAttachments] = useState<File[]>([]);
-  const [isSending, setIsSending] = useState(false);
-  const [isSavingDraft, setIsSavingDraft] = useState(false);
+
+  // Use the email compose hooks
+  const { sendEmail, isSending } = useSendEmail();
+  const { saveDraft, isSaving: isSavingDraft } = useSaveDraft();
 
   const composeSchema = createComposeSchema(t);
 
@@ -60,6 +63,7 @@ export function ComposeEmailModal({
     handleSubmit,
     formState: { errors },
     reset,
+    getValues,
   } = useForm<ComposeFormData>({
     resolver: zodResolver(composeSchema),
     defaultValues: {
@@ -95,29 +99,50 @@ export function ComposeEmailModal({
   };
 
   const onSubmit = async (data: ComposeFormData) => {
-    setIsSending(true);
     try {
-      // TODO: Implement send email API call
-      console.log('Sending email:', data, attachments);
-      // await sendEmail(data, attachments);
+      // Convert plain text body to HTML for the API
+      const bodyHtml = data.body.replace(/\n/g, '<br>');
+
+      await sendEmail({
+        to: [data.to],
+        cc: data.cc ? [data.cc] : undefined,
+        bcc: data.bcc ? [data.bcc] : undefined,
+        subject: data.subject,
+        body_html: bodyHtml,
+        body_text: data.body,
+        attachments: attachments.length > 0 ? attachments : undefined,
+      });
+
       onClose();
     } catch (error) {
+      // Error is already handled by the hook (shows feedback modal)
       console.error('Error sending email:', error);
-    } finally {
-      setIsSending(false);
     }
   };
 
   const handleSaveDraft = async () => {
-    setIsSavingDraft(true);
+    const formValues = getValues();
+
     try {
-      // TODO: Implement save draft API call
-      console.log('Saving draft...');
+      // Convert plain text body to HTML for the API
+      const bodyHtml = formValues.body
+        ? formValues.body.replace(/\n/g, '<br>')
+        : undefined;
+
+      await saveDraft({
+        to: formValues.to ? [formValues.to] : undefined,
+        cc: formValues.cc ? [formValues.cc] : undefined,
+        bcc: formValues.bcc ? [formValues.bcc] : undefined,
+        subject: formValues.subject || undefined,
+        body_html: bodyHtml,
+        body_text: formValues.body || undefined,
+        attachments: attachments.length > 0 ? attachments : undefined,
+      });
+
       onClose();
     } catch (error) {
+      // Error is already handled by the hook (shows feedback modal)
       console.error('Error saving draft:', error);
-    } finally {
-      setIsSavingDraft(false);
     }
   };
 
