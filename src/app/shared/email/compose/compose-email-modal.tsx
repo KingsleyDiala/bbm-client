@@ -13,9 +13,11 @@ import {
   useSaveDraft,
   useScheduleEmail,
 } from '@/hooks/api/use-email-compose';
+import { useEmailTemplates } from '@/hooks/api/use-email-templates';
 import { RichTextEditor } from './rich-text-editor';
 import { SchedulePicker } from './schedule-picker';
 import { AttachmentPreview, type EmailAttachment } from './attachment-preview';
+import { TemplateSelector, type EmailTemplate } from './template-selector';
 
 type ComposeFormData = z.infer<ReturnType<typeof createComposeSchema>>;
 
@@ -67,6 +69,17 @@ export function ComposeEmailModal({
   const [bodyError, setBodyError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Fetch templates
+  const { data: templatesData, isLoading: isLoadingTemplates } = useEmailTemplates();
+  const templates: EmailTemplate[] =
+    templatesData?.map((t) => ({
+      id: t.id,
+      name: t.name,
+      subject: t.subject || '',
+      body: t.body_html || '',
+      category: t.category || 'general',
+    })) || [];
+
   // Use the email compose hooks
   const { sendEmail, isSending } = useSendEmail();
   const { saveDraft, isSaving: isSavingDraft } = useSaveDraft();
@@ -80,6 +93,7 @@ export function ComposeEmailModal({
     formState: { errors },
     reset,
     getValues,
+    setValue,
   } = useForm<ComposeFormData>({
     resolver: zodResolver(composeSchema),
     defaultValues: {
@@ -128,6 +142,19 @@ export function ComposeEmailModal({
       return prev.filter((a) => a.id !== id);
     });
   }, []);
+
+  // Handle template selection
+  const handleSelectTemplate = useCallback(
+    (template: EmailTemplate) => {
+      // Set subject if not already set
+      if (template.subject && !getValues('subject')) {
+        setValue('subject', template.subject);
+      }
+      // Set body
+      setBodyHtml(template.body);
+    },
+    [getValues, setValue]
+  );
 
   const onSubmit = async (data: ComposeFormData) => {
     // Validate email account ID
@@ -388,6 +415,15 @@ export function ComposeEmailModal({
         {/* Footer Actions */}
         <div className="flex items-center justify-between border-t border-gray-200 pt-4">
           <div className="flex items-center gap-2">
+            {/* Template Selector */}
+            <TemplateSelector
+              templates={templates}
+              onSelect={handleSelectTemplate}
+              isLoading={isLoadingTemplates}
+              disabled={isSubmitting}
+              variant="button"
+            />
+
             {/* Schedule Picker */}
             <SchedulePicker
               value={scheduledAt}

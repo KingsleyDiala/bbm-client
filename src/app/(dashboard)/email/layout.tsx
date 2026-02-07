@@ -917,6 +917,7 @@ export default function EmailLayoutPage({
   const isSettingsPage = pathname.includes('/email/settings');
   const isComposePage = pathname === routes.email.compose;
   const isScheduledPage = pathname === routes.email.scheduled;
+  const isTemplatesPage = pathname.includes('/email/templates');
   const isDetailPage =
     pathname.match(/^\/email\/[^/]+$/) &&
     ![
@@ -951,8 +952,8 @@ export default function EmailLayoutPage({
     );
   }, [openModal, closeModal, accounts]);
 
-  // For settings/compose/detail/scheduled pages, render children directly
-  if (isSettingsPage || isComposePage || isDetailPage || isScheduledPage) {
+  // For settings/compose/detail/scheduled/templates pages, render children directly
+  if (isSettingsPage || isComposePage || isDetailPage || isScheduledPage || isTemplatesPage) {
     return <>{children}</>;
   }
 

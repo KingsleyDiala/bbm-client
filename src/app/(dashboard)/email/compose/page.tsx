@@ -10,7 +10,13 @@ import { useTranslations } from 'next-intl';
 import { routes } from '@/config/routes';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Button, Input, Text } from 'rizzui';
-import { PiArrowLeft, PiPaperPlaneTilt, PiTrash, PiX } from 'react-icons/pi';
+import {
+  PiArrowLeft,
+  PiPaperPlaneTilt,
+  PiTrash,
+  PiX,
+  PiFileText,
+} from 'react-icons/pi';
 import { RichTextEditor } from '@/app/shared/email/compose/rich-text-editor';
 import { SchedulePicker } from '@/app/shared/email/compose/schedule-picker';
 import {
@@ -146,6 +152,28 @@ export default function EmailComposePage() {
       }
     }
   }, [scheduledEmail, setValue]);
+
+  // Load template from localStorage if coming from template selection
+  useEffect(() => {
+    const selectedTemplate = localStorage.getItem('selectedTemplate');
+    if (selectedTemplate) {
+      try {
+        const template = JSON.parse(selectedTemplate) as {
+          id: string;
+          name: string;
+          subject?: string;
+          body_html?: string;
+        };
+        // Apply template to form
+        setValue('subject', template.subject || '');
+        setBodyHtml(template.body_html || '');
+        // Clear from localStorage after applying
+        localStorage.removeItem('selectedTemplate');
+      } catch (error) {
+        console.error('Failed to load template:', error);
+      }
+    }
+  }, [setValue]);
 
   const handleBack = useCallback(() => {
     // Clean up object URLs
@@ -581,6 +609,23 @@ export default function EmailComposePage() {
                 onChange={setScheduledAt}
                 disabled={isSubmitting}
               />
+            )}
+
+            {/* Templates - Navigate to dedicated page */}
+            {!isEditMode && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  router.push(`${routes.email.templates}?mode=select`)
+                }
+                className="gap-1.5"
+                title={t('compose.insertTemplate')}
+              >
+                <PiFileText className="h-4 w-4" />
+                <span>{t('compose.useTemplate')}</span>
+              </Button>
             )}
           </div>
 

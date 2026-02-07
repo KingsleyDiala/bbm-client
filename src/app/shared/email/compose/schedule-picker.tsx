@@ -109,12 +109,12 @@ function TimeInput({
         max={23}
         disabled={disabled}
         className={cn(
-          'w-12 rounded-md border border-gray-300 px-2 py-1.5 text-center text-sm',
+          'w-12 rounded-md border border-gray-300 bg-gray-0 px-2 py-1.5 text-center text-sm text-gray-900',
           'focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30',
-          disabled && 'cursor-not-allowed bg-gray-100'
+          disabled && 'cursor-not-allowed opacity-50'
         )}
       />
-      <span className="text-gray-500">:</span>
+      <span className="text-gray-900">:</span>
       <input
         type="number"
         value={value.minutes.toString().padStart(2, '0')}
@@ -124,9 +124,9 @@ function TimeInput({
         step={5}
         disabled={disabled}
         className={cn(
-          'w-12 rounded-md border border-gray-300 px-2 py-1.5 text-center text-sm',
+          'w-12 rounded-md border border-gray-300 bg-gray-0 px-2 py-1.5 text-center text-sm text-gray-900',
           'focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30',
-          disabled && 'cursor-not-allowed bg-gray-100'
+          disabled && 'cursor-not-allowed opacity-50'
         )}
       />
     </div>
@@ -204,7 +204,7 @@ function SchedulePickerContent({
       {/* Header */}
       <div className="mb-3 flex items-center justify-between border-b border-gray-200 pb-3">
         <div className="flex items-center gap-2">
-          <PiClock className="h-5 w-5 text-gray-600" />
+          <PiClock className="h-5 w-5 text-gray-900" />
           <span className="font-medium text-gray-900">
             {t('scheduling.title')}
           </span>
@@ -212,7 +212,7 @@ function SchedulePickerContent({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-md p-1 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700"
+          className="rounded-md p-1 text-gray-900 transition-colors hover:bg-gray-100"
         >
           <PiX className="h-4 w-4" />
         </button>
@@ -293,12 +293,12 @@ function SchedulePickerContent({
             disabled={disabled}
             className={cn(
               'mt-2 flex w-full items-center gap-2 rounded-lg border border-dashed border-gray-300 px-3 py-2.5 text-left transition-colors',
-              'hover:border-gray-400 hover:bg-gray-50',
+              'hover:border-gray-400 hover:bg-gray-100',
               disabled && 'cursor-not-allowed opacity-50'
             )}
           >
-            <PiCalendarBlank className="h-5 w-5 text-gray-500" />
-            <span className="text-sm text-gray-700">
+            <PiCalendarBlank className="h-5 w-5 text-gray-900" />
+            <span className="text-sm text-gray-900">
               {t('scheduling.custom')}
             </span>
           </button>
@@ -307,7 +307,7 @@ function SchedulePickerContent({
         /* Custom date/time picker */
         <div className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700">
+            <label className="mb-1.5 block text-sm font-medium text-gray-900">
               {t('scheduling.date')}
             </label>
             <DatePicker
@@ -322,7 +322,7 @@ function SchedulePickerContent({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-700">
+            <label className="mb-1.5 block text-sm font-medium text-gray-900">
               {t('scheduling.time')}
             </label>
             <TimeInput value={time} onChange={setTime} disabled={disabled} />

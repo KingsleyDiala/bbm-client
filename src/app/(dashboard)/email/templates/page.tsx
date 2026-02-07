@@ -17,6 +17,7 @@ import {
 } from '@/hooks/api/use-email-templates';
 import { TEmailTemplate } from '@/data/api/email';
 import { TemplateFormModal } from '@/app/shared/email/templates/template-form-modal';
+import { DeleteTemplateModal } from '@/app/shared/email/templates/delete-template-modal';
 import {
   PiArrowLeft,
   PiPlus,
@@ -39,21 +40,39 @@ interface TemplateCardProps {
   template: TEmailTemplate;
   onEdit: () => void;
   onDelete: () => void;
+  onSelect?: () => void;
+  isSelectionMode?: boolean;
 }
 
-function TemplateCard({ template, onEdit, onDelete }: TemplateCardProps) {
+function TemplateCard({
+  template,
+  onEdit,
+  onDelete,
+  onSelect,
+  isSelectionMode,
+}: TemplateCardProps) {
   const t = useTranslations('email');
-  const categoryStyle = categoryColors[template.category || 'general'] || categoryColors.general;
+  const categoryStyle =
+    categoryColors[template.category || 'general'] || categoryColors.general;
 
   // Get preview text from body
   const previewText = useMemo(() => {
     if (!template.body_html && !template.body_text) return '';
-    const text = template.body_text || template.body_html?.replace(/<[^>]*>/g, '') || '';
+    const text =
+      template.body_text || template.body_html?.replace(/<[^>]*>/g, '') || '';
     return text.length > 100 ? text.substring(0, 100) + '...' : text;
   }, [template.body_html, template.body_text]);
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-gray-0 p-4 transition-shadow hover:shadow-md">
+    <div
+      className={cn(
+        'rounded-lg border border-gray-200 bg-gray-0 p-4 transition-shadow',
+        isSelectionMode
+          ? 'cursor-pointer hover:border-primary hover:shadow-md'
+          : 'hover:shadow-md'
+      )}
+      onClick={isSelectionMode ? onSelect : undefined}
+    >
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <div className="flex items-center gap-2">
@@ -66,32 +85,47 @@ function TemplateCard({ template, onEdit, onDelete }: TemplateCardProps) {
               {t(`templates.categories.${template.category || 'general'}`)}
             </Badge>
           </div>
-          <p className="mt-1 text-sm font-medium text-gray-700">{template.subject}</p>
+          <p className="mt-1 text-sm font-medium text-gray-700">
+            {template.subject}
+          </p>
           {previewText && (
             <p className="mt-2 text-sm text-gray-500">{previewText}</p>
           )}
         </div>
 
-        <div className="flex items-center gap-1">
-          <ActionIcon
-            variant="text"
+        {isSelectionMode ? (
+          <Button
+            color="primary"
             size="sm"
-            onClick={onEdit}
-            title={t('templates.editTemplate')}
-            className="text-gray-400 hover:text-gray-600"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect?.();
+            }}
           >
-            <PiPencil className="h-4 w-4" />
-          </ActionIcon>
-          <ActionIcon
-            variant="text"
-            size="sm"
-            onClick={onDelete}
-            title={t('templates.deleteTemplate')}
-            className="text-gray-400 hover:text-red-600"
-          >
-            <PiTrash className="h-4 w-4" />
-          </ActionIcon>
-        </div>
+            {t('templates.useTemplate')}
+          </Button>
+        ) : (
+          <div className="flex items-center gap-1">
+            <ActionIcon
+              variant="text"
+              size="sm"
+              onClick={onEdit}
+              title={t('templates.editTemplate')}
+              className="text-gray-400 hover:text-gray-600"
+            >
+              <PiPencil className="h-4 w-4" />
+            </ActionIcon>
+            <ActionIcon
+              variant="text"
+              size="sm"
+              onClick={onDelete}
+              title={t('templates.deleteTemplate')}
+              className="text-gray-400 hover:text-red-600"
+            >
+              <PiTrash className="h-4 w-4" />
+            </ActionIcon>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -113,12 +147,22 @@ export default function EmailTemplatesPage() {
   const tCommon = useTranslations('common');
   const { openModal, closeModal } = useStackedModal();
 
+  // Check if in selection mode (coming from compose)
+  const searchParams = new URLSearchParams(
+    typeof window !== 'undefined' ? window.location.search : ''
+  );
+  const isSelectionMode = searchParams.get('mode') === 'select';
+
   // State for filters
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   // Fetch templates
-  const { data: templates, isLoading, error } = useEmailTemplates(
+  const {
+    data: templates,
+    isLoading,
+    error,
+  } = useEmailTemplates(
     selectedCategory ? { category: selectedCategory } : undefined
   );
 
@@ -151,15 +195,34 @@ export default function EmailTemplatesPage() {
     return counts;
   }, [templates]);
 
+  // Handle template selection (when in selection mode)
+  const handleSelectTemplate = useCallback(
+    (template: TEmailTemplate) => {
+      // Store selected template in localStorage for compose form to pick up
+      localStorage.setItem(
+        'selectedTemplate',
+        JSON.stringify({
+          id: template.id,
+          name: template.name,
+          subject: template.subject,
+          body_html: template.body_html,
+        })
+      );
+      // Navigate back to compose
+      router.push(routes.email.compose);
+    },
+    [router]
+  );
+
   const handleAddTemplate = useCallback(() => {
-    openModal(<TemplateFormModal onClose={closeModal} />, { size: 'lg' });
+    openModal(<TemplateFormModal onClose={closeModal} />, { size: '4xl' });
   }, [openModal, closeModal]);
 
   const handleEditTemplate = useCallback(
     (template: TEmailTemplate) => {
       openModal(
         <TemplateFormModal template={template} onClose={closeModal} />,
-        { size: 'lg' }
+        { size: '4xl' }
       );
     },
     [openModal, closeModal]
@@ -168,35 +231,27 @@ export default function EmailTemplatesPage() {
   const handleDeleteTemplate = useCallback(
     (template: TEmailTemplate) => {
       openModal(
-        <div>
-          <h2 className="mb-4 text-lg font-semibold text-red-600">
-            {t('templates.deleteTemplate')}
-          </h2>
-          <p className="text-gray-600">
-            {tCommon('deleteConfirmation')}
-          </p>
-          <p className="mt-2 font-medium text-gray-900">{template.name}</p>
-          <div className="mt-6 flex justify-end gap-3">
-            <Button variant="outline" onClick={closeModal}>
-              {tCommon('cancel')}
-            </Button>
-            <Button
-              color="danger"
-              onClick={() => {
-                deleteTemplate.mutate(template.id, {
-                  onSuccess: () => closeModal(),
-                });
-              }}
-              isLoading={deleteTemplate.isPending}
-            >
-              {tCommon('delete')}
-            </Button>
-          </div>
-        </div>,
-        { size: 'sm' }
+        <DeleteTemplateModal
+          templateName={template.name}
+          onConfirm={async () => {
+            await new Promise<void>((resolve, reject) => {
+              deleteTemplate.mutate(template.id, {
+                onSuccess: () => {
+                  closeModal();
+                  resolve();
+                },
+                onError: (error) => {
+                  reject(error);
+                },
+              });
+            });
+          }}
+          onClose={closeModal}
+        />,
+        { size: 'md' }
       );
     },
-    [openModal, closeModal, deleteTemplate, t, tCommon]
+    [openModal, closeModal, deleteTemplate]
   );
 
   if (isLoading) {
@@ -237,19 +292,27 @@ export default function EmailTemplatesPage() {
           <ActionIcon
             variant="text"
             size="sm"
-            onClick={() => router.push(routes.email.home)}
+            onClick={() =>
+              router.push(
+                isSelectionMode ? routes.email.compose : routes.email.home
+              )
+            }
             className="text-gray-600 hover:text-gray-900"
           >
             <PiArrowLeft className="h-5 w-5" />
           </ActionIcon>
           <h1 className="text-xl font-semibold text-gray-900">
-            {t('templates.title')}
+            {isSelectionMode
+              ? t('templates.selectTemplate')
+              : t('templates.title')}
           </h1>
         </div>
-        <Button color="primary" onClick={handleAddTemplate}>
-          <PiPlus className="me-2 h-4 w-4" />
-          {t('templates.addTemplate')}
-        </Button>
+        {!isSelectionMode && (
+          <Button color="primary" onClick={handleAddTemplate}>
+            <PiPlus className="me-2 h-4 w-4" />
+            {t('templates.addTemplate')}
+          </Button>
+        )}
       </div>
 
       {/* Search and Filter Bar */}
@@ -259,6 +322,7 @@ export default function EmailTemplatesPage() {
           <div className="relative w-full sm:w-80">
             <PiMagnifyingGlass className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
             <Input
+              color="primary"
               placeholder={t('templates.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -283,11 +347,15 @@ export default function EmailTemplatesPage() {
                 variant={selectedCategory === category ? 'solid' : 'outline'}
                 color={selectedCategory === category ? 'primary' : 'DEFAULT'}
                 onClick={() =>
-                  setSelectedCategory(selectedCategory === category ? null : category)
+                  setSelectedCategory(
+                    selectedCategory === category ? null : category
+                  )
                 }
               >
                 {t(`templates.categories.${category}`)}
-                {categoryCounts[category] ? ` (${categoryCounts[category]})` : ''}
+                {categoryCounts[category]
+                  ? ` (${categoryCounts[category]})`
+                  : ''}
               </Button>
             ))}
           </div>
@@ -304,6 +372,8 @@ export default function EmailTemplatesPage() {
                 template={template}
                 onEdit={() => handleEditTemplate(template)}
                 onDelete={() => handleDeleteTemplate(template)}
+                onSelect={() => handleSelectTemplate(template)}
+                isSelectionMode={isSelectionMode}
               />
             ))}
           </div>
