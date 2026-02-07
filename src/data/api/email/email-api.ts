@@ -173,10 +173,10 @@ export type TScheduledEmailStatus = 'PENDING' | 'SENT' | 'FAILED' | 'CANCELLED';
 
 export interface TScheduledEmail {
   id: string;
-  account_id: string;
-  to: TEmailRecipient[];
-  cc?: TEmailRecipient[];
-  bcc?: TEmailRecipient[];
+  email_account_id: string;
+  to_addresses: string[];
+  cc_addresses?: string[];
+  bcc_addresses?: string[];
   subject: string;
   body_text?: string;
   body_html?: string;
@@ -720,6 +720,7 @@ export const emailApi = {
    * Supports FormData for file attachments
    */
   sendEmail: async (data: {
+    email_account_id: string;
     to: string[];
     cc?: string[];
     bcc?: string[];
@@ -731,6 +732,7 @@ export const emailApi = {
     // Use FormData if there are attachments
     if (data.attachments && data.attachments.length > 0) {
       const formData = new FormData();
+      formData.append('email_account_id', data.email_account_id);
       formData.append('to', JSON.stringify(data.to));
       if (data.cc && data.cc.length > 0) {
         formData.append('cc', JSON.stringify(data.cc));
@@ -753,6 +755,7 @@ export const emailApi = {
 
     // Regular JSON request without attachments
     const response = await accountApi.post('/email/send', {
+      email_account_id: data.email_account_id,
       to: data.to,
       cc: data.cc,
       bcc: data.bcc,
@@ -942,6 +945,7 @@ export const emailApi = {
    * Schedule an email for later sending
    */
   scheduleEmail: async (data: {
+    email_account_id: string;
     to: string[];
     cc?: string[];
     bcc?: string[];
@@ -954,6 +958,7 @@ export const emailApi = {
     // Use FormData if there are attachments
     if (data.attachments && data.attachments.length > 0) {
       const formData = new FormData();
+      formData.append('email_account_id', data.email_account_id);
       formData.append('to', JSON.stringify(data.to));
       if (data.cc && data.cc.length > 0) {
         formData.append('cc', JSON.stringify(data.cc));
@@ -976,6 +981,7 @@ export const emailApi = {
     }
 
     const response = await accountApi.post('/email/schedule', {
+      email_account_id: data.email_account_id,
       to: data.to,
       cc: data.cc,
       bcc: data.bcc,
@@ -989,6 +995,7 @@ export const emailApi = {
 
   /**
    * Update a scheduled email
+   * Supports FormData for file attachments
    */
   updateScheduledEmail: async (
     id: string,
@@ -1000,8 +1007,49 @@ export const emailApi = {
       body_html?: string;
       body_text?: string;
       scheduled_for?: string;
+      attachments?: File[];
+      /** IDs of existing attachments to keep */
+      keep_attachment_ids?: string[];
     }
   ): Promise<AxiosResponse<ApiResponse<TScheduledEmail>>> => {
+    // Use FormData if there are new attachments or we need to specify which to keep
+    if (
+      (data.attachments && data.attachments.length > 0) ||
+      data.keep_attachment_ids !== undefined
+    ) {
+      const formData = new FormData();
+
+      if (data.to) formData.append('to', JSON.stringify(data.to));
+      if (data.cc) formData.append('cc', JSON.stringify(data.cc));
+      if (data.bcc) formData.append('bcc', JSON.stringify(data.bcc));
+      if (data.subject) formData.append('subject', data.subject);
+      if (data.body_html) formData.append('body_html', data.body_html);
+      if (data.body_text) formData.append('body_text', data.body_text);
+      if (data.scheduled_for) formData.append('scheduled_for', data.scheduled_for);
+
+      // Add keep_attachment_ids if specified (always send, even if empty array)
+      if (data.keep_attachment_ids !== undefined) {
+        formData.append(
+          'keep_attachment_ids',
+          JSON.stringify(data.keep_attachment_ids)
+        );
+      }
+
+      // Add new attachments
+      if (data.attachments && data.attachments.length > 0) {
+        data.attachments.forEach((file) => {
+          formData.append('attachments', file);
+        });
+      }
+
+      const response = await accountApi.patch(
+        `/email/scheduled/${id}`,
+        formData
+      );
+      return response;
+    }
+
+    // Regular JSON request without attachments
     const response = await accountApi.patch(`/email/scheduled/${id}`, data);
     return response;
   },

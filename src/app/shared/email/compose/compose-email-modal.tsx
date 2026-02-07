@@ -1,18 +1,25 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslations } from 'next-intl';
 import { ActionIcon } from '@/components/ui/action-icon';
-import { Button, Input, Text, Textarea } from 'rizzui';
-import { PiPaperPlaneTilt, PiPaperclip, PiX } from 'react-icons/pi';
-import { useSendEmail, useSaveDraft } from '@/hooks/api/use-email-compose';
+import { Button, Input, Text } from 'rizzui';
+import { PiPaperPlaneTilt, PiX } from 'react-icons/pi';
+import {
+  useSendEmail,
+  useSaveDraft,
+  useScheduleEmail,
+} from '@/hooks/api/use-email-compose';
+import { RichTextEditor } from './rich-text-editor';
+import { SchedulePicker } from './schedule-picker';
+import { AttachmentPreview, type EmailAttachment } from './attachment-preview';
 
 type ComposeFormData = z.infer<ReturnType<typeof createComposeSchema>>;
 
-// Create validation schema with translations
+// Create validation schema with translations (body removed since editor manages it)
 function createComposeSchema(t: (key: string) => string) {
   return z.object({
     to: z
@@ -30,12 +37,13 @@ function createComposeSchema(t: (key: string) => string) {
       .optional()
       .or(z.literal('')),
     subject: z.string().min(1, t('validation.subjectRequired')),
-    body: z.string().min(1, t('validation.messageRequired')),
   });
 }
 
 interface ComposeEmailModalProps {
   onClose: () => void;
+  /** Email account ID required for sending and scheduling */
+  emailAccountId: string;
   replyTo?: {
     email: string;
     subject: string;
@@ -45,16 +53,24 @@ interface ComposeEmailModalProps {
 
 export function ComposeEmailModal({
   onClose,
+  emailAccountId,
   replyTo,
 }: ComposeEmailModalProps) {
   const t = useTranslations('email');
   const [showCc, setShowCc] = useState(false);
   const [showBcc, setShowBcc] = useState(false);
-  const [attachments, setAttachments] = useState<File[]>([]);
+  const [attachments, setAttachments] = useState<EmailAttachment[]>([]);
+  const [bodyHtml, setBodyHtml] = useState(
+    replyTo?.body ? `<p><br></p><hr><p>${replyTo.body}</p>` : ''
+  );
+  const [scheduledAt, setScheduledAt] = useState<Date | null>(null);
+  const [bodyError, setBodyError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Use the email compose hooks
   const { sendEmail, isSending } = useSendEmail();
   const { saveDraft, isSaving: isSavingDraft } = useSaveDraft();
+  const { scheduleEmail, isScheduling } = useScheduleEmail();
 
   const composeSchema = createComposeSchema(t);
 
@@ -71,46 +87,89 @@ export function ComposeEmailModal({
       cc: '',
       bcc: '',
       subject: replyTo?.subject ? `Re: ${replyTo.subject}` : '',
-      body: replyTo?.body ? `\n\n---\n${replyTo.body}` : '',
     },
   });
 
-  const handleAddAttachment = useCallback(() => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.multiple = true;
-    input.onchange = (e) => {
-      const files = (e.target as HTMLInputElement).files;
-      if (files) {
-        setAttachments((prev) => [...prev, ...Array.from(files)]);
+  // Handle attachment upload
+  const handleAttachClick = useCallback(() => {
+    fileInputRef.current?.click();
+  }, []);
+
+  const handleFileChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length > 0) {
+        const newAttachments: EmailAttachment[] = files.map((file) => ({
+          id: crypto.randomUUID(),
+          file,
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          previewUrl: file.type.startsWith('image/')
+            ? URL.createObjectURL(file)
+            : undefined,
+        }));
+        setAttachments((prev) => [...prev, ...newAttachments]);
       }
-    };
-    input.click();
-  }, []);
+      // Reset input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    },
+    []
+  );
 
-  const handleRemoveAttachment = useCallback((index: number) => {
-    setAttachments((prev) => prev.filter((_, i) => i !== index));
+  const handleRemoveAttachment = useCallback((id: string) => {
+    setAttachments((prev) => {
+      const attachment = prev.find((a) => a.id === id);
+      if (attachment?.previewUrl) {
+        URL.revokeObjectURL(attachment.previewUrl);
+      }
+      return prev.filter((a) => a.id !== id);
+    });
   }, []);
-
-  const formatFileSize = (bytes: number) => {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
 
   const onSubmit = async (data: ComposeFormData) => {
-    try {
-      // Convert plain text body to HTML for the API
-      const bodyHtml = data.body.replace(/\n/g, '<br>');
+    // Validate email account ID
+    if (!emailAccountId) {
+      console.error('Email account ID is missing');
+      setBodyError('Email account ID is required');
+      return;
+    }
 
-      await sendEmail({
+    // Validate body
+    const trimmedBody = bodyHtml.trim();
+    if (!trimmedBody || trimmedBody === '<p></p>') {
+      setBodyError(t('validation.messageRequired'));
+      return;
+    }
+    setBodyError(null);
+
+    try {
+      const emailData = {
+        email_account_id: emailAccountId,
         to: [data.to],
         cc: data.cc ? [data.cc] : undefined,
         bcc: data.bcc ? [data.bcc] : undefined,
         subject: data.subject,
         body_html: bodyHtml,
-        body_text: data.body,
-        attachments: attachments.length > 0 ? attachments : undefined,
+        attachments:
+          attachments.length > 0 ? attachments.map((a) => a.file) : undefined,
+      };
+
+      // Schedule or send immediately
+      if (scheduledAt) {
+        await scheduleEmail({
+          ...emailData,
+          scheduled_for: scheduledAt.toISOString(),
+        });
+      } else {
+        await sendEmail(emailData);
+      }
+
+      // Clean up object URLs
+      attachments.forEach((a) => {
+        if (a.previewUrl) URL.revokeObjectURL(a.previewUrl);
       });
 
       onClose();
@@ -124,19 +183,19 @@ export function ComposeEmailModal({
     const formValues = getValues();
 
     try {
-      // Convert plain text body to HTML for the API
-      const bodyHtml = formValues.body
-        ? formValues.body.replace(/\n/g, '<br>')
-        : undefined;
-
       await saveDraft({
         to: formValues.to ? [formValues.to] : undefined,
         cc: formValues.cc ? [formValues.cc] : undefined,
         bcc: formValues.bcc ? [formValues.bcc] : undefined,
         subject: formValues.subject || undefined,
-        body_html: bodyHtml,
-        body_text: formValues.body || undefined,
-        attachments: attachments.length > 0 ? attachments : undefined,
+        body_html: bodyHtml || undefined,
+        attachments:
+          attachments.length > 0 ? attachments.map((a) => a.file) : undefined,
+      });
+
+      // Clean up object URLs
+      attachments.forEach((a) => {
+        if (a.previewUrl) URL.revokeObjectURL(a.previewUrl);
       });
 
       onClose();
@@ -147,15 +206,32 @@ export function ComposeEmailModal({
   };
 
   const handleDiscard = useCallback(() => {
+    // Clean up object URLs
+    attachments.forEach((a) => {
+      if (a.previewUrl) URL.revokeObjectURL(a.previewUrl);
+    });
     reset();
     setAttachments([]);
+    setBodyHtml('');
+    setScheduledAt(null);
     onClose();
-  }, [reset, onClose]);
+  }, [reset, onClose, attachments]);
+
+  const isSubmitting = isSending || isScheduling;
 
   return (
     <div className="flex max-h-[85vh] flex-col">
+      {/* Hidden file input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        className="hidden"
+        onChange={handleFileChange}
+      />
+
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+      <div className="flex items-center justify-between border-b border-gray-200 pb-4">
         <h2 className="text-lg font-semibold text-gray-900">
           {t('compose.newEmail')}
         </h2>
@@ -188,7 +264,7 @@ export function ComposeEmailModal({
                 type="email"
                 placeholder={t('compose.recipientPlaceholder')}
                 className="flex-1"
-                inputClassName="border-0 focus:ring-0 px-0"
+                inputClassName="border-0 focus:ring-0 px-2"
                 error={errors.to?.message}
               />
               <div className="flex gap-1">
@@ -227,7 +303,7 @@ export function ComposeEmailModal({
                   type="email"
                   placeholder={t('compose.ccPlaceholder')}
                   className="flex-1"
-                  inputClassName="border-0 focus:ring-0 px-0"
+                  inputClassName="border-0 focus:ring-0 px-2"
                   error={errors.cc?.message}
                 />
                 <ActionIcon
@@ -255,7 +331,7 @@ export function ComposeEmailModal({
                   type="email"
                   placeholder={t('compose.bccPlaceholder')}
                   className="flex-1"
-                  inputClassName="border-0 focus:ring-0 px-0"
+                  inputClassName="border-0 focus:ring-0 px-2"
                   error={errors.bcc?.message}
                 />
                 <ActionIcon
@@ -277,71 +353,47 @@ export function ComposeEmailModal({
               {...register('subject')}
               placeholder={t('compose.subject')}
               className="w-full"
-              inputClassName="border-0 focus:ring-0 px-0 font-medium"
+              inputClassName="border-0 px-2 focus:ring-0 px-2 font-medium"
               error={errors.subject?.message}
             />
           </div>
 
-          {/* Body */}
-          <div className="px-6 py-4">
-            <Textarea
-              color="primary"
-              {...register('body')}
+          {/* Rich Text Editor */}
+          <div className=" py-4">
+            <RichTextEditor
               placeholder={t('compose.body')}
-              className="w-full"
-              textareaClassName="border-0 focus:ring-0 px-0 resize-none min-h-[200px]"
-              error={errors.body?.message}
+              initialContent={bodyHtml}
+              onChange={setBodyHtml}
+              minHeight="300px"
+              disabled={isSubmitting}
+              onAttachClick={handleAttachClick}
             />
+            {bodyError && (
+              <Text className="mt-1 text-sm text-red-500">{bodyError}</Text>
+            )}
           </div>
 
           {/* Attachments */}
           {attachments.length > 0 && (
             <div className="border-t border-gray-200 px-6 py-4">
-              <Text className="mb-2 text-sm font-medium text-gray-700">
-                {t('compose.attachmentsCount', { count: attachments.length })}
-              </Text>
-              <div className="flex flex-wrap gap-2">
-                {attachments.map((file, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2"
-                  >
-                    <PiPaperclip className="h-4 w-4 text-gray-500" />
-                    <div className="min-w-0">
-                      <p className="truncate text-sm text-gray-700">
-                        {file.name}
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        {formatFileSize(file.size)}
-                      </p>
-                    </div>
-                    <ActionIcon
-                      variant="text"
-                      size="sm"
-                      onClick={() => handleRemoveAttachment(index)}
-                      className="text-gray-400 hover:text-red-600"
-                    >
-                      <PiX className="h-3 w-3" />
-                    </ActionIcon>
-                  </div>
-                ))}
-              </div>
+              <AttachmentPreview
+                attachments={attachments}
+                onRemove={handleRemoveAttachment}
+                disabled={isSubmitting}
+              />
             </div>
           )}
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between border-t border-gray-200 px-6 py-4">
+        <div className="flex items-center justify-between border-t border-gray-200 pt-4">
           <div className="flex items-center gap-2">
-            <ActionIcon
-              variant="outline"
-              size="sm"
-              onClick={handleAddAttachment}
-              title={t('compose.addAttachment')}
-              className="text-gray-500 hover:text-gray-700"
-            >
-              <PiPaperclip className="h-4 w-4" />
-            </ActionIcon>
+            {/* Schedule Picker */}
+            <SchedulePicker
+              value={scheduledAt}
+              onChange={setScheduledAt}
+              disabled={isSubmitting}
+            />
           </div>
 
           <div className="flex items-center gap-2">
@@ -350,18 +402,18 @@ export function ComposeEmailModal({
               variant="outline"
               onClick={handleSaveDraft}
               isLoading={isSavingDraft}
-              disabled={isSending}
+              disabled={isSubmitting}
             >
               {t('compose.saveDraft')}
             </Button>
             <Button
               color="primary"
               type="submit"
-              isLoading={isSending}
+              isLoading={isSubmitting}
               disabled={isSavingDraft}
             >
               <PiPaperPlaneTilt className="me-2 h-4 w-4" />
-              {t('compose.send')}
+              {scheduledAt ? t('compose.sendScheduled') : t('compose.send')}
             </Button>
           </div>
         </div>

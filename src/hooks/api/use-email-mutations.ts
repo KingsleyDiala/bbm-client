@@ -300,6 +300,52 @@ export const useRemoveLabelsFromEmail = () => {
   };
 };
 
+/**
+ * Hook to assign labels to an email (replaces all existing labels)
+ *
+ * @example
+ * const { assignLabels, isAssigning } = useAssignEmailLabels();
+ *
+ * const handleAssignLabels = async () => {
+ *   await assignLabels({ id: emailId, label_ids: ['label1', 'label2'] });
+ * };
+ */
+export const useAssignEmailLabels = () => {
+  const t = useTranslations('email');
+  const tCommon = useTranslations('common');
+  const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
+
+  const mutation = useMutation<TEmail, Error, { id: string; label_ids: string[] }>({
+    mutationFn: async ({ id, label_ids }) => {
+      const response = await emailApi.update(id, { label_ids });
+      return response.data.data;
+    },
+    onSuccess: async (_, { id }) => {
+      toast.success(t('labels.success.assigned'));
+      // Refetch queries to ensure fresh data before modal closes
+      await Promise.all([
+        queryClient.refetchQueries({ queryKey: [QUERY_KEYS.EMAILS] }),
+        queryClient.refetchQueries({ queryKey: [QUERY_KEYS.EMAIL, id] }),
+        queryClient.refetchQueries({ queryKey: [QUERY_KEYS.EMAIL_LABELS] }),
+      ]);
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t('labels.errors.assignFailed'));
+      showError(message, { title: tCommon('error') });
+      console.error('Error assigning labels:', message);
+    },
+  });
+
+  return {
+    assignLabels: mutation.mutateAsync,
+    isAssigning: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    error: mutation.error,
+    reset: mutation.reset,
+  };
+};
+
 // ============================================================================
 // BULK OPERATION MUTATION HOOKS
 // ============================================================================

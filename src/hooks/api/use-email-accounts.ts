@@ -284,11 +284,7 @@ export const useSyncEmailAccount = () => {
       return response.data;
     },
     onSuccess: (result) => {
-      if (result.success) {
-        toast.success(
-          result.message || t('accounts.success.syncCompleted')
-        );
-      } else {
+      if (!result.success) {
         // Backend returned 200 but success: false (sync completed with errors)
         const message =
           result.message || t('accounts.errors.syncFailed');

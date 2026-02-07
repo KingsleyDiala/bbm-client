@@ -1,5 +1,6 @@
 {
   "title": "Email",
+  "loading": "Loading...",
   "breadcrumb": {
     "home": "Home",
     "apps": "Apps"
@@ -60,6 +61,7 @@
     "unstar": "Unstar",
     "flag": "Flag",
     "unflag": "Unflag",
+    "manageLabels": "Manage Labels",
     "print": "Print",
     "attachments": "Attachments",
     "download": "Download",
@@ -76,6 +78,7 @@
   },
   "compose": {
     "newEmail": "New Email",
+    "editScheduled": "Edit Scheduled Email",
     "newMessage": "New Message",
     "close": "Close",
     "to": "To",
@@ -85,6 +88,7 @@
     "body": "Write your message...",
     "send": "Send",
     "sendScheduled": "Send Scheduled",
+    "updateScheduled": "Update Schedule",
     "schedule": "Schedule",
     "discard": "Discard",
     "saveDraft": "Save as Draft",
@@ -114,6 +118,10 @@
     "bccPlaceholder": "bcc@example.com",
     "dropFilesHere": "Drop files here",
     "toolbar": {
+      "normal": "Normal",
+      "heading1": "Heading 1",
+      "heading2": "Heading 2",
+      "heading3": "Heading 3",
       "bold": "Bold",
       "italic": "Italic",
       "underline": "Underline",
@@ -192,12 +200,14 @@
     "success": {
       "created": "Label created successfully",
       "updated": "Label updated successfully",
-      "deleted": "Label deleted"
+      "deleted": "Label deleted",
+      "assigned": "Labels assigned successfully"
     },
     "errors": {
       "createFailed": "Failed to create label",
       "updateFailed": "Failed to update label",
-      "deleteFailed": "Failed to delete label"
+      "deleteFailed": "Failed to delete label",
+      "assignFailed": "Failed to assign labels"
     },
     "colors": {
       "blue": "Blue",
@@ -337,7 +347,8 @@
     "bulkDeleteFailed": "Failed to delete emails",
     "bulkUpdateFailed": "Failed to update emails",
     "markAllReadFailed": "Failed to mark emails as read",
-    "emailNotFound": "Email not found"
+    "emailNotFound": "Email not found",
+    "noEmailAccount": "No email account available"
   },
   "success": {
     "sent": "Email sent successfully",
@@ -440,7 +451,11 @@
     "previous": "Previous attachment",
     "next": "Next attachment",
     "size": "Size",
-    "date": "Date"
+    "date": "Date",
+    "videoNotSupported": "Your browser does not support video playback.",
+    "audioNotSupported": "Your browser does not support audio playback.",
+    "fileTooLarge": "File too large for full preview",
+    "loadError": "File could not be loaded"
   },
   "accounts": {
     "title": "Email Accounts",

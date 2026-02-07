@@ -113,6 +113,7 @@ function PdfPreview({ url }: { url: string }) {
  * Video Preview Component
  */
 function VideoPreview({ url, mimeType }: { url: string; mimeType: string }) {
+  const t = useTranslations('email');
   return (
     <video
       controls
@@ -121,7 +122,7 @@ function VideoPreview({ url, mimeType }: { url: string; mimeType: string }) {
       preload="metadata"
     >
       <source src={url} type={mimeType} />
-      Ihr Browser unterstützt keine Videowiedergabe.
+      {t('attachments.videoNotSupported')}
     </video>
   );
 }
@@ -138,6 +139,7 @@ function AudioPreview({
   mimeType: string;
   filename: string;
 }) {
+  const t = useTranslations('email');
   return (
     <div className="flex flex-col items-center gap-4 rounded-lg bg-gray-100 p-8">
       <div className="flex h-24 w-24 items-center justify-center rounded-full bg-primary/10">
@@ -158,7 +160,7 @@ function AudioPreview({
       <p className="text-sm font-medium text-gray-900">{filename}</p>
       <audio controls className="w-full max-w-md" preload="metadata">
         <source src={url} type={mimeType} />
-        Ihr Browser unterstützt keine Audiowiedergabe.
+        {t('attachments.audioNotSupported')}
       </audio>
     </div>
   );
@@ -168,9 +170,11 @@ function AudioPreview({
  * Text Preview Component
  */
 function TextPreview({ url }: { url: string }) {
+  const t = useTranslations('email');
   const [content, setContent] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
+  const fileTooLargeMessage = t('attachments.fileTooLarge');
 
   useEffect(() => {
     setIsLoading(true);
@@ -184,7 +188,7 @@ function TextPreview({ url }: { url: string }) {
       .then((text) => {
         // Limit text display to prevent performance issues
         if (text.length > 100000) {
-          setContent(text.slice(0, 100000) + '\n\n... (Datei zu groß für vollständige Vorschau)');
+          setContent(text.slice(0, 100000) + `\n\n... (${fileTooLargeMessage})`);
         } else {
           setContent(text);
         }
@@ -194,7 +198,7 @@ function TextPreview({ url }: { url: string }) {
         setError(true);
         setIsLoading(false);
       });
-  }, [url]);
+  }, [url, fileTooLargeMessage]);
 
   if (isLoading) {
     return (
@@ -208,7 +212,7 @@ function TextPreview({ url }: { url: string }) {
     return (
       <div className="flex flex-col items-center justify-center p-8 text-center">
         <PiWarning className="mb-2 h-12 w-12 text-red-500" />
-        <p className="text-gray-600">Datei konnte nicht geladen werden</p>
+        <p className="text-gray-600">{t('attachments.loadError')}</p>
       </div>
     );
   }

@@ -189,9 +189,14 @@ export function FeedbackModalContent({
       )}
 
       {/* Message */}
-      <p className={cn('text-center text-gray-600', title ? 'mt-2' : 'mt-4')}>
-        {message}
-      </p>
+      <div
+        className={cn(
+          'max-h-[300px] w-full overflow-y-auto text-center text-gray-600',
+          title ? 'mt-2' : 'mt-4'
+        )}
+      >
+        <p className="whitespace-pre-wrap break-words">{message}</p>
+      </div>
 
       {/* Action buttons */}
       <div

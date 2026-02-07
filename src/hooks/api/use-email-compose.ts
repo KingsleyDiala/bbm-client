@@ -34,6 +34,7 @@ const getSuccessMessage = (
 // ============================================================================
 
 export interface SendEmailData {
+  email_account_id: string;
   to: string[];
   cc?: string[];
   bcc?: string[];
@@ -77,6 +78,7 @@ export interface ForwardEmailData {
 }
 
 export interface ScheduleEmailData {
+  email_account_id: string;
   to: string[];
   cc?: string[];
   bcc?: string[];

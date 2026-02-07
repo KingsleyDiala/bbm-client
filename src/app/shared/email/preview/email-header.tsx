@@ -17,6 +17,7 @@ import {
   PiDotsThreeVertical,
   PiEnvelope,
   PiEnvelopeOpen,
+  PiTag,
 } from 'react-icons/pi';
 
 export interface EmailHeaderProps {
@@ -44,6 +45,8 @@ export interface EmailHeaderProps {
   onArchive?: () => void;
   /** Callback when read/unread is toggled */
   onToggleRead?: () => void;
+  /** Callback when manage labels button is clicked */
+  onManageLabels?: () => void;
   /** Whether to show back button (typically for mobile) */
   showBackButton?: boolean;
   /** Custom class name */
@@ -63,6 +66,7 @@ export function EmailHeader({
   onDelete,
   onArchive,
   onToggleRead,
+  onManageLabels,
   showBackButton = false,
   className,
 }: EmailHeaderProps) {
@@ -165,6 +169,18 @@ export function EmailHeader({
             ) : (
               <PiFlag className="h-4 w-4" />
             )}
+          </ActionIcon>
+        </Tooltip>
+
+        <Tooltip content={() => t('preview.manageLabels')} placement="bottom">
+          <ActionIcon
+            variant="text"
+            size="sm"
+            onClick={onManageLabels}
+            className="text-gray-600 hover:text-gray-800"
+            aria-label={t('preview.manageLabels')}
+          >
+            <PiTag className="h-4 w-4" />
           </ActionIcon>
         </Tooltip>
 

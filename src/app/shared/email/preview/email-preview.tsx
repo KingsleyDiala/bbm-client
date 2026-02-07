@@ -13,6 +13,7 @@ import { InlineReply } from './inline-reply';
 
 export interface Email {
   id: string;
+  email_account_id?: string;
   from: EmailSender;
   to: string[];
   cc?: string[];
@@ -45,6 +46,8 @@ export interface EmailPreviewProps {
   onArchive?: (emailId: string) => void;
   /** Callback when read/unread is toggled (used by More Options menu) */
   onToggleRead?: (emailId: string) => void;
+  /** Callback when manage labels is clicked */
+  onManageLabels?: (emailId: string, currentLabelIds: string[]) => void;
   /** Callback when reply is sent */
   onSendReply?: (data: {
     to: string;
@@ -128,6 +131,7 @@ export function EmailPreview({
   onDelete,
   onArchive,
   onToggleRead,
+  onManageLabels,
   onSendReply,
   onScheduleReply,
   onDownloadAttachment,
@@ -256,6 +260,13 @@ export function EmailPreview({
         onDelete={() => onDelete?.(email.id)}
         onArchive={() => onArchive?.(email.id)}
         onToggleRead={() => onToggleRead?.(email.id)}
+        onManageLabels={() => {
+          if (email.labels) {
+            onManageLabels?.(email.id, email.labels.map(l => l.id));
+          } else {
+            onManageLabels?.(email.id, []);
+          }
+        }}
         showBackButton={isMobile}
       />
 

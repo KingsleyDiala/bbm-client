@@ -1,5 +1,6 @@
 {
   "title": "E-Mail",
+  "loading": "Laden...",
   "breadcrumb": {
     "home": "Home",
     "apps": "Apps"
@@ -60,6 +61,7 @@
     "unstar": "Markierung entfernen",
     "flag": "Markieren",
     "unflag": "Markierung entfernen",
+    "manageLabels": "Labels verwalten",
     "print": "Drucken",
     "attachments": "Anhänge",
     "download": "Herunterladen",
@@ -76,6 +78,7 @@
   },
   "compose": {
     "newEmail": "Neue E-Mail",
+    "editScheduled": "Geplante E-Mail bearbeiten",
     "newMessage": "Neue Nachricht",
     "close": "Schließen",
     "to": "An",
@@ -85,6 +88,7 @@
     "body": "Nachricht schreiben...",
     "send": "Senden",
     "sendScheduled": "Geplant senden",
+    "updateScheduled": "Zeitplan aktualisieren",
     "schedule": "Planen",
     "discard": "Verwerfen",
     "saveDraft": "Als Entwurf speichern",
@@ -114,6 +118,10 @@
     "bccPlaceholder": "bcc@example.com",
     "dropFilesHere": "Dateien hier ablegen",
     "toolbar": {
+      "normal": "Normal",
+      "heading1": "Überschrift 1",
+      "heading2": "Überschrift 2",
+      "heading3": "Überschrift 3",
       "bold": "Fett",
       "italic": "Kursiv",
       "underline": "Unterstrichen",
@@ -192,12 +200,14 @@
     "success": {
       "created": "Label erfolgreich erstellt",
       "updated": "Label erfolgreich aktualisiert",
-      "deleted": "Label gelöscht"
+      "deleted": "Label gelöscht",
+      "assigned": "Labels erfolgreich zugewiesen"
     },
     "errors": {
       "createFailed": "Fehler beim Erstellen des Labels",
       "updateFailed": "Fehler beim Aktualisieren des Labels",
-      "deleteFailed": "Fehler beim Löschen des Labels"
+      "deleteFailed": "Fehler beim Löschen des Labels",
+      "assignFailed": "Fehler beim Zuweisen der Labels"
     },
     "colors": {
       "blue": "Blau",
@@ -319,7 +329,8 @@
     "bulkDeleteFailed": "E-Mails konnten nicht gelöscht werden",
     "bulkUpdateFailed": "E-Mails konnten nicht aktualisiert werden",
     "markAllReadFailed": "E-Mails konnten nicht als gelesen markiert werden",
-    "emailNotFound": "E-Mail nicht gefunden"
+    "emailNotFound": "E-Mail nicht gefunden",
+    "noEmailAccount": "Kein E-Mail-Konto verfügbar"
   },
   "scheduled": {
     "title": "Geplante E-Mails",
@@ -440,7 +451,11 @@
     "previous": "Vorheriger Anhang",
     "next": "Nächster Anhang",
     "size": "Größe",
-    "date": "Datum"
+    "date": "Datum",
+    "videoNotSupported": "Ihr Browser unterstützt keine Videowiedergabe.",
+    "audioNotSupported": "Ihr Browser unterstützt keine Audiowiedergabe.",
+    "fileTooLarge": "Datei zu groß für vollständige Vorschau",
+    "loadError": "Datei konnte nicht geladen werden"
   },
   "accounts": {
     "title": "E-Mail-Konten",

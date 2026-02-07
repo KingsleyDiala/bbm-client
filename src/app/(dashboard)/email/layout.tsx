@@ -22,9 +22,10 @@ import {
   useSendReply,
   useScheduleEmail,
 } from '@/hooks/api/use-emails';
+import { useAssignEmailLabels } from '@/hooks/api/use-email-mutations';
 import { useEmailAccounts } from '@/hooks/api/use-email-accounts';
 import { useAutoEmailSync } from '@/hooks/api/use-auto-email-sync';
-import { useEmailLabels } from '@/hooks/api/use-email-labels';
+import { useEmailLabels, useEmailLabel } from '@/hooks/api/use-email-labels';
 import { TEmailFolder, emailApi } from '@/data/api/email';
 import { routes } from '@/config/routes';
 import { Spinner } from '@heroui/react';
@@ -34,6 +35,7 @@ import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-
 import PageHeader from '@/app/shared/page-header';
 import { ComposeEmailModal } from '@/app/shared/email/compose/compose-email-modal';
 import { AddLabelModal } from '@/app/shared/email/labels/add-label-modal';
+import { AssignLabelsModal } from '@/app/shared/email/labels/assign-labels-modal';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { EmailPreview } from '@/app/shared/email/preview';
 import type { Email as PreviewEmail } from '@/app/shared/email/preview';
@@ -63,19 +65,27 @@ const folderTranslationKeys: Record<TEmailFolder, string> = {
 
 interface EmailListWrapperProps {
   emailAccountId?: string;
+  activeLabel?: string;
 }
 
-function EmailListWrapper({ emailAccountId }: EmailListWrapperProps) {
+function EmailListWrapper({
+  emailAccountId,
+  activeLabel,
+}: EmailListWrapperProps) {
   const t = useTranslations('email');
   const pathname = usePathname();
   const { setEmailIds } = useEmailLayout();
+
+  // Fetch label data if viewing a label
+  const { data: labelData } = useEmailLabel(activeLabel);
 
   // Determine current folder from pathname
   const currentFolder = useMemo(() => {
     if (
       pathname.includes('/email/marked') ||
       pathname.includes('/email/starred') ||
-      pathname.includes('/email/important')
+      pathname.includes('/email/important') ||
+      pathname.includes('/email/label/')
     ) {
       return undefined; // These are filtered views, not folders
     }
@@ -88,7 +98,7 @@ function EmailListWrapper({ emailAccountId }: EmailListWrapperProps) {
     pathname.includes('/email/starred') ||
     pathname.includes('/email/important');
 
-  // Fetch emails based on current folder/filter
+  // Fetch emails based on current folder/filter/label
   const {
     data: emailsData,
     isLoading,
@@ -97,6 +107,7 @@ function EmailListWrapper({ emailAccountId }: EmailListWrapperProps) {
     email_account_id: emailAccountId,
     folder: currentFolder,
     is_starred: isStarredFilter ? true : undefined,
+    label_ids: activeLabel ? [activeLabel] : undefined,
   });
 
   // Auto-sync on focus, visibility change, and periodic interval
@@ -123,6 +134,7 @@ function EmailListWrapper({ emailAccountId }: EmailListWrapperProps) {
 
   // Get the list title
   const getTitle = () => {
+    if (activeLabel && labelData) return labelData.name;
     if (pathname.includes('/email/marked')) return t('sidebar.marked');
     if (pathname.includes('/email/starred')) return t('sidebar.marked');
     if (pathname.includes('/email/important')) return t('sidebar.important');
@@ -168,9 +180,7 @@ function EmailListWrapper({ emailAccountId }: EmailListWrapperProps) {
         isRead: email.is_read === true,
         isStarred: email.is_starred as boolean,
         hasAttachment: email.has_attachments as boolean,
-        labels: (email.labels as Array<{ name: string }>)?.map(
-          (l) => l.name
-        ),
+        labels: (email.labels as Array<{ name: string }>)?.map((l) => l.name),
       };
     });
   }, [emailsData]);
@@ -285,13 +295,19 @@ interface EmailSidebarWrapperProps {
   labels?: Array<{ id: string; name: string; color?: string }>;
   /** The default email account ID for creating labels */
   defaultEmailAccountId?: string;
+  /** The currently active label ID */
+  activeLabel?: string;
 }
 
-function EmailSidebarWrapper({ labels, defaultEmailAccountId }: EmailSidebarWrapperProps) {
+function EmailSidebarWrapper({
+  labels,
+  defaultEmailAccountId,
+  activeLabel,
+}: EmailSidebarWrapperProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const params = useParams();
   const { openModal, closeModal } = useStackedModal();
+  const { setSelectedEmailId } = useEmailLayout();
 
   // Fetch email stats for folder badges
   const { data: stats } = useEmailStats(defaultEmailAccountId);
@@ -314,12 +330,10 @@ function EmailSidebarWrapper({ labels, defaultEmailAccountId }: EmailSidebarWrap
       return 'inbox';
     if (pathname === routes.email.sent) return 'sent';
     if (pathname === routes.email.drafts) return 'drafts';
-    if (
-      pathname === routes.email.deleted ||
-      pathname === routes.email.trash
-    )
+    if (pathname === routes.email.deleted || pathname === routes.email.trash)
       return 'trash';
     if (pathname === routes.email.spam) return 'spam';
+    if (pathname === routes.email.archive) return 'archive';
     if (
       pathname === routes.email.marked ||
       pathname === routes.email.starred ||
@@ -330,16 +344,11 @@ function EmailSidebarWrapper({ labels, defaultEmailAccountId }: EmailSidebarWrap
     return 'inbox';
   }, [pathname]);
 
-  // Determine active label from params
-  const activeLabel = useMemo(() => {
-    if (pathname.includes('/email/label/')) {
-      return params.id as string;
-    }
-    return undefined;
-  }, [pathname, params]);
-
   const handleFolderSelect = useCallback(
     (folderId: string) => {
+      // Clear selected email when switching folders
+      setSelectedEmailId(null);
+
       switch (folderId) {
         case 'inbox':
           router.push(routes.email.home);
@@ -357,8 +366,7 @@ function EmailSidebarWrapper({ labels, defaultEmailAccountId }: EmailSidebarWrap
           router.push(routes.email.spam);
           break;
         case 'archive':
-          // Archive doesn't have a dedicated route yet, fallback to inbox
-          router.push(routes.email.home);
+          router.push(routes.email.archive);
           break;
         case 'trash':
           router.push(routes.email.trash);
@@ -370,14 +378,16 @@ function EmailSidebarWrapper({ labels, defaultEmailAccountId }: EmailSidebarWrap
           router.push(routes.email.home);
       }
     },
-    [router]
+    [router, setSelectedEmailId]
   );
 
   const handleLabelSelect = useCallback(
     (labelId: string) => {
+      // Clear selected email when switching labels
+      setSelectedEmailId(null);
       router.push(routes.email.label(labelId));
     },
-    [router]
+    [router, setSelectedEmailId]
   );
 
   const handleAddLabel = useCallback(() => {
@@ -386,7 +396,10 @@ function EmailSidebarWrapper({ labels, defaultEmailAccountId }: EmailSidebarWrap
       return;
     }
     openModal(
-      <AddLabelModal emailAccountId={defaultEmailAccountId} onClose={closeModal} />,
+      <AddLabelModal
+        emailAccountId={defaultEmailAccountId}
+        onClose={closeModal}
+      />,
       { size: 'sm' }
     );
   }, [openModal, closeModal, defaultEmailAccountId]);
@@ -417,14 +430,13 @@ function EmailPreviewWrapper() {
   const { selectedEmailId, setShowPreview, setSelectedEmailId, emailIds } =
     useEmailLayout();
   const printFrameRef = useRef<HTMLIFrameElement | null>(null);
+  const { openModal, closeModal } = useStackedModal();
 
   // Track reply send success for clearing the inline reply content
   const [replySendSuccess, setReplySendSuccess] = useState(false);
 
   // Fetch full email details when selected
-  const { data: emailData, isLoading } = useEmail(
-    selectedEmailId ?? undefined
-  );
+  const { data: emailData, isLoading } = useEmail(selectedEmailId ?? undefined);
 
   // Mutations for preview actions
   const toggleStar = useToggleEmailStar();
@@ -434,6 +446,7 @@ function EmailPreviewWrapper() {
   const deleteEmail = useDeleteEmail();
   const sendReply = useSendReply();
   const scheduleEmail = useScheduleEmail();
+  const { assignLabels } = useAssignEmailLabels();
   const showConfirm = useConfirmationModal();
 
   // Reset success state after it's been consumed by InlineReply
@@ -469,10 +482,8 @@ function EmailPreviewWrapper() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const raw = emailData as any;
 
-    const fromEmail =
-      raw.from?.email || raw.from_address || '';
-    const fromName =
-      raw.from?.name || raw.from_name || fromEmail;
+    const fromEmail = raw.from?.email || raw.from_address || '';
+    const fromName = raw.from?.name || raw.from_name || fromEmail;
 
     const toAddresses: string[] =
       raw.to?.map((r: { email: string; name?: string }) =>
@@ -494,13 +505,15 @@ function EmailPreviewWrapper() {
         id: att.id,
         filename: att.filename,
         size: att.size || 0,
-        mimeType: att.mime_type || att.content_type || 'application/octet-stream',
+        mimeType:
+          att.mime_type || att.content_type || 'application/octet-stream',
         url: att.url,
       })
     );
 
     return {
       id: raw.id,
+      email_account_id: raw.email_account_id,
       from: {
         name: fromName,
         email: fromEmail,
@@ -512,6 +525,7 @@ function EmailPreviewWrapper() {
       date: new Date(raw.received_at || raw.created_at),
       htmlContent: raw.body_html || raw.body_text || '',
       attachments,
+      labels: raw.labels || [],
       isRead: raw.is_read === true,
       isStarred: raw.is_starred === true,
       isFlagged: raw.is_starred === true,
@@ -566,7 +580,14 @@ function EmailPreviewWrapper() {
             <div class="email">${email.from.email}</div>
             <div class="meta">
               <span>${t('compose.to')}: ${email.to.join(', ')}</span>
-              <span>${email.date.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+              <span>${email.date.toLocaleDateString('de-DE', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}</span>
             </div>
             <div class="subject">${email.subject}</div>
           </div>
@@ -679,9 +700,10 @@ function EmailPreviewWrapper() {
     }) => {
       // For scheduled replies, we need to get the subject from the original email
       // and send as a new scheduled email
-      if (!previewEmail) return;
+      if (!previewEmail || !previewEmail.email_account_id) return;
 
       scheduleEmail.mutate({
+        email_account_id: previewEmail.email_account_id,
         to: [data.to],
         cc: data.cc.length > 0 ? data.cc : undefined,
         bcc: data.bcc.length > 0 ? data.bcc : undefined,
@@ -722,7 +744,9 @@ function EmailPreviewWrapper() {
     async (attachmentId: string): Promise<string> => {
       // Import accountApi to get the download info
       const { accountApi } = await import('@/utils/api-core');
-      const response = await accountApi.get(`/email/attachments/${attachmentId}/download`);
+      const response = await accountApi.get(
+        `/email/attachments/${attachmentId}/download`
+      );
       const downloadInfo = response.data?.data;
 
       if (!downloadInfo?.url) {
@@ -750,6 +774,37 @@ function EmailPreviewWrapper() {
     []
   );
 
+  // Manage labels handler: open modal to assign/remove labels
+  const handleManageLabels = useCallback(
+    (emailId: string, currentLabelIds: string[]) => {
+      if (!previewEmail?.email_account_id) {
+        console.error('No email_account_id found in previewEmail');
+        return;
+      }
+
+      openModal(
+        <AssignLabelsModal
+          emailAccountId={previewEmail.email_account_id}
+          currentLabelIds={currentLabelIds}
+          onSave={async (labelIds) => {
+            try {
+              await assignLabels({
+                id: emailId,
+                label_ids: labelIds,
+              });
+              closeModal();
+            } catch (error) {
+              console.error('Error saving labels:', error);
+            }
+          }}
+          onClose={closeModal}
+        />,
+        { size: 'lg' }
+      );
+    },
+    [openModal, closeModal, assignLabels, previewEmail]
+  );
+
   // Build a minimal emails array with just IDs for navigation
   const navigationEmails = useMemo(
     () => emailIds.map((id) => ({ id }) as PreviewEmail),
@@ -757,9 +812,7 @@ function EmailPreviewWrapper() {
   );
 
   if (!selectedEmailId) {
-    return (
-      <EmailPreview email={null} />
-    );
+    return <EmailPreview email={null} />;
   }
 
   if (isLoading) {
@@ -781,6 +834,7 @@ function EmailPreviewWrapper() {
       onDelete={handleDelete}
       onArchive={handleArchive}
       onToggleRead={handleToggleRead}
+      onManageLabels={handleManageLabels}
       onSendReply={handleSendReply}
       onScheduleReply={handleScheduleReply}
       onDownloadAttachment={handleDownloadAttachment}
@@ -826,7 +880,16 @@ export default function EmailLayoutPage({
 }) {
   const t = useTranslations('email');
   const pathname = usePathname();
+  const params = useParams();
   const { openModal, closeModal } = useStackedModal();
+
+  // Determine active label from params
+  const activeLabel = useMemo(() => {
+    if (pathname.includes('/email/label/')) {
+      return params.id as string;
+    }
+    return undefined;
+  }, [pathname, params]);
 
   // Fetch email accounts to check if configured
   const { data: accounts, isLoading: isLoadingAccounts } = useEmailAccounts();
@@ -863,6 +926,7 @@ export default function EmailLayoutPage({
       'sent',
       'important',
       'spam',
+      'archive',
       'trash',
       'deleted',
       'scheduled',
@@ -873,8 +937,19 @@ export default function EmailLayoutPage({
     ].includes(pathname.split('/').pop() || '');
 
   const handleComposeEmail = useCallback(() => {
-    openModal(<ComposeEmailModal onClose={closeModal} />, { size: '5xl' });
-  }, [openModal, closeModal]);
+    const defaultAccountId = accounts?.[0]?.id;
+    if (!defaultAccountId) {
+      console.error('No email account available');
+      return;
+    }
+    openModal(
+      <ComposeEmailModal
+        onClose={closeModal}
+        emailAccountId={defaultAccountId}
+      />,
+      { size: '5xl' }
+    );
+  }, [openModal, closeModal, accounts]);
 
   // For settings/compose/detail/scheduled pages, render children directly
   if (isSettingsPage || isComposePage || isDetailPage || isScheduledPage) {
@@ -932,9 +1007,15 @@ export default function EmailLayoutPage({
           <EmailSidebarWrapper
             labels={sidebarLabels}
             defaultEmailAccountId={accounts?.[0]?.id}
+            activeLabel={activeLabel}
           />
         }
-        list={<EmailListWrapper emailAccountId={accounts?.[0]?.id} />}
+        list={
+          <EmailListWrapper
+            emailAccountId={accounts?.[0]?.id}
+            activeLabel={activeLabel}
+          />
+        }
         preview={<EmailPreviewWrapper />}
       >
         {children}

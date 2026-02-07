@@ -55,12 +55,16 @@ function FolderItem({ folder, isActive, onClick }: FolderItemProps) {
       className={cn(
         'flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors',
         isActive
-          ? 'bg-primary text-gray-0'
+          ? 'bg-primary text-gray-0 dark:text-gray-900'
           : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
       )}
     >
       <div className="flex items-center gap-3">
-        <span className={cn(isActive ? 'text-gray-0' : 'text-gray-600')}>
+        <span
+          className={cn(
+            isActive ? 'text-gray-0 dark:text-gray-900' : 'text-gray-600'
+          )}
+        >
           {folder.icon}
         </span>
         <span className="font-medium">{folder.name}</span>
@@ -72,8 +76,8 @@ function FolderItem({ folder, isActive, onClick }: FolderItemProps) {
           className={cn(
             'min-w-[24px] justify-center rounded-full',
             isActive
-              ? 'bg-gray-0/20 text-gray-0'
-              : 'bg-primary text-gray-0'
+              ? 'bg-gray-0/20 text-gray-0 dark:text-gray-900'
+              : 'bg-primary text-gray-0 dark:text-gray-900'
           )}
         >
           {folder.count}

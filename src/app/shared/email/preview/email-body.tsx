@@ -125,7 +125,7 @@ export function EmailBody({
               className="flex-shrink-0"
             />
           ) : (
-            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 text-base font-semibold text-primary">
+            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/20 text-base font-semibold text-primary">
               {getInitials(sender.name)}
             </div>
           )}

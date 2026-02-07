@@ -84,6 +84,7 @@ export const useScheduleEmail = () => {
     TScheduledEmail,
     Error,
     {
+      email_account_id: string;
       to: string[];
       cc?: string[];
       bcc?: string[];
@@ -137,6 +138,8 @@ export const useUpdateScheduledEmail = () => {
         body_html?: string;
         body_text?: string;
         scheduled_for?: string;
+        attachments?: File[];
+        keep_attachment_ids?: string[];
       };
     }
   >({

@@ -214,6 +214,7 @@ export const routes = {
     sent: '/email/sent',
     important: '/email/important',
     spam: '/email/spam',
+    archive: '/email/archive',
     trash: '/email/trash',
     deleted: '/email/deleted',
     scheduled: '/email/scheduled',

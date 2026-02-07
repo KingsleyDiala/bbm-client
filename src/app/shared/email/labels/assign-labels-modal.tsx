@@ -8,7 +8,10 @@ import cn from '@/utils/class-names';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Button } from 'rizzui';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
-import { useEmailLabels, useCreateEmailLabel } from '@/hooks/api/use-email-labels';
+import {
+  useEmailLabels,
+  useCreateEmailLabel,
+} from '@/hooks/api/use-email-labels';
 import { TEmailLabel } from '@/data/api/email';
 import { LabelDot } from './label-dot';
 import { LabelForm, LabelFormValues } from './label-form';
@@ -101,7 +104,7 @@ export function AssignLabelsModal({
 
   const handleCreateLabel = useCallback(() => {
     openModal(
-      <div className="p-1">
+      <div>
         <h2 className="mb-4 text-lg font-semibold text-gray-900">
           {t('labels.createLabel')}
         </h2>
@@ -128,7 +131,7 @@ export function AssignLabelsModal({
           submitLabel={t('common.create')}
         />
       </div>,
-      { size: 'sm' }
+      { size: 'lg' }
     );
   }, [openModal, closeModal, createLabel, t, emailAccountId]);
 
@@ -140,7 +143,7 @@ export function AssignLabelsModal({
   return (
     <div className="flex max-h-[70vh] flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+      <div className="flex items-center justify-between border-b border-gray-200 pb-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
             <PiTag className="h-5 w-5 text-primary" />
@@ -166,7 +169,7 @@ export function AssignLabelsModal({
       </div>
 
       {/* Search */}
-      <div className="border-b border-gray-200 px-6 py-3">
+      <div className="border-b border-gray-200 py-3">
         <div className="relative">
           <PiMagnifyingGlass className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input
@@ -180,7 +183,7 @@ export function AssignLabelsModal({
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-auto px-6 py-4">
+      <div className="flex-1 overflow-auto py-4">
         {isLoading ? (
           <div className="flex items-center justify-center py-8">
             <Spinner color="primary" size="md" variant="dots" />
@@ -234,7 +237,7 @@ export function AssignLabelsModal({
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-between border-t border-gray-200 px-6 py-4">
+      <div className="flex items-center justify-between border-t border-gray-200 pt-4">
         <div className="text-sm text-gray-500">
           {selectedIds.length > 0
             ? t('labels.selectedCount', { count: selectedIds.length })

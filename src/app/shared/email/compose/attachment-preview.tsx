@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, forwardRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import {
@@ -140,21 +140,20 @@ function getFileColor(mimeType: string, fileName: string): string {
 /**
  * Single attachment item
  */
-function AttachmentItem({
-  attachment,
-  onRemove,
-  onRetry,
-  onDownload,
-  compact = false,
-  disabled = false,
-}: {
-  attachment: EmailAttachment;
-  onRemove: () => void;
-  onRetry?: () => void;
-  onDownload?: () => void;
-  compact?: boolean;
-  disabled?: boolean;
-}) {
+const AttachmentItem = forwardRef<
+  HTMLDivElement,
+  {
+    attachment: EmailAttachment;
+    onRemove: () => void;
+    onRetry?: () => void;
+    onDownload?: () => void;
+    compact?: boolean;
+    disabled?: boolean;
+  }
+>(function AttachmentItem(
+  { attachment, onRemove, onRetry, onDownload, compact = false, disabled = false },
+  ref
+) {
   const FileIcon = getFileIcon(attachment.type, attachment.name);
   const colorClasses = getFileColor(attachment.type, attachment.name);
 
@@ -165,6 +164,7 @@ function AttachmentItem({
 
   return (
     <motion.div
+      ref={ref}
       layout
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -288,7 +288,7 @@ function AttachmentItem({
       </div>
     </motion.div>
   );
-}
+});
 
 /**
  * AttachmentPreview - Display and manage email attachments
