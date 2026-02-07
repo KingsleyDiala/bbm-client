@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, createContext, useContext } from 'react';
+import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMedia } from '@/hooks/use-media';
 import cn from '@/utils/class-names';
@@ -118,6 +119,7 @@ export function EmailLayout({
   children,
   className,
 }: EmailLayoutProps) {
+  const t = useTranslations('email');
   const isMobile = useMedia('(max-width: 767px)', false);
   const isTablet = useMedia(
     '(min-width: 768px) and (max-width: 1023px)',
@@ -191,7 +193,7 @@ export function EmailLayout({
                     <PiCaretLeft className="h-5 w-5" />
                   </ActionIcon>
                   <span className="text-sm font-medium text-gray-700">
-                    Zuruck zur Liste
+                    {t('preview.backToList')}
                   </span>
                 </div>
                 <div className="flex-1 overflow-hidden">{preview}</div>
@@ -237,7 +239,7 @@ export function EmailLayout({
               >
                 <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
                   <span className="text-sm font-semibold text-gray-900">
-                    Ordner
+                    {t('sidebar.folders')}
                   </span>
                   <ActionIcon
                     variant="text"
@@ -294,7 +296,7 @@ export function EmailLayout({
                   exit={{ opacity: 0 }}
                   className="flex h-full items-center justify-center text-gray-500"
                 >
-                  Wahlen Sie eine E-Mail aus, um sie anzuzeigen
+                  {t('preview.selectEmailToView')}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -383,7 +385,7 @@ export function EmailLayout({
                 exit={{ opacity: 0 }}
                 className="flex h-full items-center justify-center text-gray-500"
               >
-                Wahlen Sie eine E-Mail aus, um sie anzuzeigen
+                {t('preview.selectEmailToView')}
               </motion.div>
             )}
           </AnimatePresence>

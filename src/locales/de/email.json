@@ -97,6 +97,7 @@
     "attachments": "Anhänge",
     "attachmentsCount": "Anhänge ({count})",
     "insertTemplate": "Vorlage einfügen",
+    "useTemplate": "Vorlage verwenden",
     "insertEmoji": "Emoji einfügen",
     "emojiPicker": {
       "searchPlaceholder": "Emoji suchen...",
@@ -272,6 +273,8 @@
   },
   "templates": {
     "title": "E-Mail-Vorlagen",
+    "selectTemplate": "Vorlage auswählen",
+    "useTemplate": "Vorlage verwenden",
     "addTemplate": "Vorlage hinzufügen",
     "editTemplate": "Vorlage bearbeiten",
     "deleteTemplate": "Vorlage löschen",
@@ -291,7 +294,18 @@
       "invoices": "Rechnungen",
       "reminders": "Erinnerungen",
       "notifications": "Benachrichtigungen"
-    }
+    },
+    "success": {
+      "created": "Vorlage erfolgreich erstellt",
+      "updated": "Vorlage erfolgreich aktualisiert",
+      "deleted": "Vorlage erfolgreich gelöscht"
+    },
+    "deleteConfirmationMessage": "Möchten Sie diese Vorlage wirklich löschen?",
+    "deleteWarning": "Diese Aktion kann nicht rückgängig gemacht werden. Geben Sie 'delete' ein, um zu bestätigen.",
+    "deleteInputLabel": "Geben Sie 'delete' ein, um zu bestätigen",
+    "deleteInputPlaceholder": "delete",
+    "deleteInputError": "Bitte geben Sie 'delete' ein, um fortzufahren",
+    "deleting": "Wird gelöscht..."
   },
   "validation": {
     "recipientRequired": "Empfänger ist erforderlich",
@@ -455,7 +469,11 @@
     "videoNotSupported": "Ihr Browser unterstützt keine Videowiedergabe.",
     "audioNotSupported": "Ihr Browser unterstützt keine Audiowiedergabe.",
     "fileTooLarge": "Datei zu groß für vollständige Vorschau",
-    "loadError": "Datei konnte nicht geladen werden"
+    "loadError": "Datei konnte nicht geladen werden",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "resetZoom": "Zoom zurücksetzen",
+    "imageLoadError": "Bild konnte nicht geladen werden"
   },
   "accounts": {
     "title": "E-Mail-Konten",

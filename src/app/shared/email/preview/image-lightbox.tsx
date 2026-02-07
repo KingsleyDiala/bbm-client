@@ -301,7 +301,7 @@ export function ImageLightbox({
                       ? 'text-gray-0 hover:bg-gray-0/20'
                       : 'cursor-not-allowed text-gray-600'
                   )}
-                  aria-label="Verkleinern"
+                  aria-label={t('attachments.zoomOut')}
                 >
                   <PiMagnifyingGlassMinus className="h-5 w-5" />
                 </button>
@@ -318,7 +318,7 @@ export function ImageLightbox({
                       ? 'text-gray-0 hover:bg-gray-0/20'
                       : 'cursor-not-allowed text-gray-600'
                   )}
-                  aria-label="Vergrößern"
+                  aria-label={t('attachments.zoomIn')}
                 >
                   <PiMagnifyingGlassPlus className="h-5 w-5" />
                 </button>
@@ -326,7 +326,7 @@ export function ImageLightbox({
                   type="button"
                   onClick={handleResetZoom}
                   className="rounded p-1 text-gray-0 transition-colors hover:bg-gray-0/20"
-                  aria-label="Zoom zurücksetzen"
+                  aria-label={t('attachments.resetZoom')}
                 >
                   <PiArrowsOutSimple className="h-5 w-5" />
                 </button>
@@ -347,7 +347,7 @@ export function ImageLightbox({
                 type="button"
                 onClick={onClose}
                 className="rounded-lg p-2 text-gray-0 transition-colors hover:bg-gray-0/10"
-                aria-label="Schließen"
+                aria-label={t('common.close')}
               >
                 <PiX className="h-5 w-5" />
               </button>
@@ -376,7 +376,7 @@ export function ImageLightbox({
             {error ? (
               <div className="flex flex-col items-center gap-4 text-center">
                 <PiWarning className="h-16 w-16 text-red-500" />
-                <p className="text-gray-400">Bild konnte nicht geladen werden</p>
+                <p className="text-gray-400">{t('attachments.imageLoadError')}</p>
               </div>
             ) : (
               imageUrl && (

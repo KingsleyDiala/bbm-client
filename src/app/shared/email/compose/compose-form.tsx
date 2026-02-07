@@ -4,6 +4,7 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { useDropzone } from 'react-dropzone';
+import DOMPurify from 'dompurify';
 import { EditorContent, EditorContext, useEditor } from '@tiptap/react';
 import { StarterKit } from '@tiptap/starter-kit';
 import { Link } from '@tiptap/extension-link';
@@ -25,6 +26,7 @@ import {
   PiTextAlignLeft,
   PiTextAlignCenter,
   PiTextAlignRight,
+  PiFileText,
 } from 'react-icons/pi';
 import cn from '@/utils/class-names';
 import { Button } from '@/components/ui/button';
@@ -38,7 +40,9 @@ import {
 import { AttachmentPreview, type EmailAttachment } from './attachment-preview';
 import { SchedulePicker } from './schedule-picker';
 import { EmojiPicker } from './emoji-picker';
-import { TemplateSelector, type EmailTemplate } from './template-selector';
+import { type EmailTemplate } from './template-selector';
+import { useRouter } from 'next/navigation';
+import { routes } from '@/config/routes';
 
 /**
  * Compose mode types
@@ -290,6 +294,7 @@ export function ComposeForm({
   showCcBccInitially = false,
 }: ComposeFormProps) {
   const t = useTranslations('email.compose');
+  const router = useRouter();
 
   // Form state
   const [to, setTo] = useState<EmailRecipient[]>(initialDraft?.to || []);
@@ -307,6 +312,17 @@ export function ComposeForm({
   );
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Cleanup Object URLs on unmount to prevent memory leaks
+  useEffect(() => {
+    return () => {
+      attachments.forEach((attachment) => {
+        if (attachment.previewUrl) {
+          URL.revokeObjectURL(attachment.previewUrl);
+        }
+      });
+    };
+  }, [attachments]);
 
   // Initialize values based on mode and original email
   useEffect(() => {
@@ -385,6 +401,17 @@ export function ComposeForm({
   useEffect(() => {
     if (!editor || !originalEmail) return;
 
+    // Sanitize the original email body to prevent XSS attacks
+    const sanitizedBody = DOMPurify.sanitize(originalEmail.body, {
+      ALLOWED_TAGS: [
+        'p', 'br', 'b', 'i', 'u', 'strong', 'em', 'a', 'ul', 'ol', 'li',
+        'blockquote', 'div', 'span', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+        'img', 'table', 'thead', 'tbody', 'tr', 'td', 'th',
+      ],
+      ALLOWED_ATTR: ['href', 'src', 'alt', 'style', 'class', 'target'],
+      ALLOW_DATA_ATTR: false,
+    });
+
     if (mode === 'reply' || mode === 'replyAll') {
       const senderName = originalEmail.from.name || originalEmail.from.email;
       const dateStr = new Date().toLocaleDateString();
@@ -396,7 +423,7 @@ export function ComposeForm({
         <br><br>
         <div style="border-left: 2px solid #ccc; padding-left: 12px; margin-left: 0; color: #666;">
           <p>${wroteText}</p>
-          ${originalEmail.body}
+          ${sanitizedBody}
         </div>
       `;
       editor.commands.setContent(quotedContent);
@@ -410,7 +437,7 @@ export function ComposeForm({
           <p>${t('forward.from')} ${senderName}</p>
           <p>${t('forward.subject')} ${originalEmail.subject}</p>
           <br>
-          ${originalEmail.body}
+          ${sanitizedBody}
         </div>
       `;
       editor.commands.setContent(forwardedContent);
@@ -718,15 +745,17 @@ export function ComposeForm({
           {/* Schedule */}
           <SchedulePicker value={scheduledAt} onChange={setScheduledAt} />
 
-          {/* Templates */}
-          {templates.length > 0 && (
-            <TemplateSelector
-              templates={templates}
-              onSelect={handleTemplateSelect}
-              isLoading={isLoadingTemplates}
-              variant="icon"
-            />
-          )}
+          {/* Templates - Navigate to dedicated page */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => router.push(`${routes.email.templates}?mode=select`)}
+            className="gap-1.5"
+            title={t('insertTemplate')}
+          >
+            <PiFileText className="h-4 w-4" />
+            <span>{t('useTemplate')}</span>
+          </Button>
         </div>
 
         <div className="flex items-center gap-2">
