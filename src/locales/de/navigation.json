@@ -75,6 +75,7 @@
   },
 
   "email": {
+    "description": "E-Mail-Verwaltung",
     "inbox": "Posteingang",
     "compose": "Verfassen",
     "sent": "Gesendet",
@@ -84,6 +85,7 @@
   },
 
   "invoices": {
+    "description": "Rechnungen erstellen und verwalten",
     "overview": "Übersicht",
     "create": "Erstellen",
     "customers": "Kunden",
@@ -93,6 +95,7 @@
   },
 
   "fsManager": {
+    "description": "Verwalten Sie Ihre Fahrschule",
     "students": "Fahrschüler",
     "instructors": "Fahrlehrer",
     "vehicles": "Fahrzeuge",
@@ -104,6 +107,10 @@
     "masterData": "Stammdaten",
     "drivingSchool": "Fahrschule",
     "deletionRequests": "Löschungsanfragen"
+  },
+
+  "account": {
+    "personalInformation": "Persönliche Informationen"
   },
 
   "settings": {

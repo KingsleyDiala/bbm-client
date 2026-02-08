@@ -15,7 +15,7 @@ import {
   PiMagnifyingGlassDuotone,
 } from 'react-icons/pi';
 import cn from '@/utils/class-names';
-import { menuItems } from '@/layouts/lithium/lithium-menu-items';
+import { useTranslatedMenuItems } from '@/layouts/lithium/lithium-menu-items';
 import HeaderMenuLeft from '@/layouts/lithium/lithium-header-left-menu';
 import { useFilteredMenuItems } from '@/hooks/use-filtered-menu-items';
 import { useEffect, useState } from 'react';
@@ -32,7 +32,8 @@ import { useUnreadNotificationCount } from '@/hooks/use-notifications';
 function HeaderMenusLeft() {
   const pathname = usePathname();
   const [hoveredMenu, setHoveredMenu] = useState<string>('');
-  const filteredMenuItems = useFilteredMenuItems(menuItems);
+  const rawMenuItems = useTranslatedMenuItems();
+  const filteredMenuItems = useFilteredMenuItems(rawMenuItems);
 
   useEffect(() => {
     setHoveredMenu('');

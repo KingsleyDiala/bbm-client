@@ -1,234 +1,276 @@
+'use client';
+
 import { routes } from '@/config/routes';
 import {
-  PiCurrencyDollarDuotone,
-  PiUserGear,
-  PiUser,
-  PiFolderLock,
-  PiMagnifyingGlass,
-  PiLayout,
+  PiMagnifyingGlassDuotone,
+  PiUserDuotone,
+  PiGearDuotone,
+  PiFolderLockDuotone,
   PiFolderNotchDuotone,
-  PiLifebuoy,
+  PiAddressBookDuotone,
+  PiCurrencyDollarDuotone,
+  PiLifebuoyDuotone,
+  PiEnvelopeDuotone,
 } from 'react-icons/pi';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
-import { IoColorPaletteOutline } from 'react-icons/io5';
-import { MdOutlineLightMode } from 'react-icons/md';
+import { useNavigationTranslation } from '@/hooks/use-translation';
 
-// Note: do not add href in the label object, it is rendering as label
-export const menuItems = [
-  // label start
-  {
-    name: 'navigation:sectionLabels.overview',
-  },
-  // label end
-  {
-    name: 'navigation:menu.fahrschule',
-    href: routes.drivingSchool,
-    icon: <GiOverdrive />,
-    badge: '',
-  },
+export interface MenuItem {
+  name: string;
+  href?: string;
+  icon?: React.ReactNode;
+  badge?: string;
+  index?: string;
+  dropdownItems?: {
+    name: string;
+    href: string;
+    badge?: string;
+  }[];
+}
 
-  // label start
-  {
-    name: 'navigation:sectionLabels.appsKit',
-  },
-  // label end
+export function useTranslatedMenuItems(): MenuItem[] {
+  const { t } = useNavigationTranslation();
 
-  {
-    name: 'Rechnungen',
-    href: '#',
-    icon: <PiCurrencyDollarDuotone />,
-    dropdownItems: [
-      {
-        name: 'Übersicht',
-        href: routes.invoice.home,
-      },
-      {
-        name: 'Erstellen',
-        href: routes.invoice.create,
-      },
-      {
-        name: 'Kunden',
-        href: routes.invoice.customers,
-      },
-      {
-        name: 'Produkte',
-        href: routes.invoice.products,
-      },
-      // NOTE: Recurring invoices feature temporarily disabled - will be re-enabled later
-      // {
-      //   name: 'Wiederkehrend',
-      //   href: routes.invoice.recurring,
-      // },
-      {
-        name: 'Einstellungen',
-        href: routes.invoice.settings,
-      },
-    ],
-  },
-  {
-    name: 'navigation:menu.fsManager',
-    href: '#',
-    icon: <GiSteeringWheel />,
-    dropdownItems: [
-      {
-        name: 'navigation:fsManager.fahrschueler',
-        href: routes.fsManager.students.index,
-        badge: '',
-      },
-      {
-        name: 'navigation:fsManager.fahrlehrer',
-        href: routes.fsManager.instructors.index,
-        badge: '',
-      },
-      {
-        name: 'navigation:fsManager.fahrzeuge',
-        href: routes.fsManager.vehicles.index,
-        badge: '',
-      },
-      {
-        name: 'Weiterbildung',
-        href: routes.fsManager.furtherTraining,
-        badge: '',
-      },
-      {
-        name: 'navigation:fsManager.kostentraeger',
-        href: routes.fsManager.costCarriers.index,
-        badge: '',
-      },
-      {
-        name: 'navigation:fsManager.pruefungsplaner',
-        href: routes.fsManager.examPlanner.index,
-        badge: '',
-      },
-      {
-        name: 'navigation:fsManager.kursplanner',
-        href: routes.fsManager.coursePlanner.index,
-        badge: '',
-      },
-      {
-        name: 'Kontrolle',
-        href: routes.fsManager.control,
-        badge: '',
-      },
-      {
-        name: 'Erfassung',
-        href: routes.fsManager.entry,
-        badge: '',
-      },
-      {
-        name: 'DataSuite',
-        href: routes.fsManager.dataSuite,
-        badge: '',
-      },
-      {
-        name: 'navigation:fsManager.finSuite',
-        href: routes.fsManager.finSuite.index,
-        badge: '',
-      },
-      {
-        name: 'navigation:fsManager.stammdaten',
-        href: routes.fsManager.masterData.index,
-        badge: '',
-      },
-    ],
-  },
-  // {
-  //   name: 'Kalendar',
-  //   href: routes.eventCalendar,
-  //   icon: <PiCalendarPlus />,
-  // },
-  {
-    name: 'navigation:menu.fileManager',
-    href: routes.file.manager,
-    icon: <PiFolderNotchDuotone />,
-  },
-  // {
-  //   name: 'Roles & Permissions',
-  //   href: routes.rolesPermissions,
-  //   icon: <PiFolderLockDuotone />,
-  // },
+  return [
+    // Overview section
+    {
+      name: t('sectionLabels.overview'),
+    },
+    {
+      name: t('menu.drivingSchool'),
+      href: routes.drivingSchool,
+      icon: <GiOverdrive />,
+      badge: '',
+    },
 
-  // label start
-  {
-    name: 'navigation:sectionLabels.searchFilter',
-  },
-  {
-    name: 'navigation:menu.search',
-    href: routes.searchAndFilter.realEstate,
-    icon: <PiMagnifyingGlass />,
-    index: 'search',
-  },
-  // label end
-  // label start
-  {
-    name: 'navigation:sectionLabels.account',
-  },
-  {
-    name: 'navigation:breadcrumbs.personalInformation',
-    href: routes.searchAndFilter.realEstate,
-    icon: <PiUser />,
-  },
-  {
-    name: 'navigation:menu.accountSettings',
-    href: routes.searchAndFilter.realEstate,
-    icon: <PiUserGear />,
-  },
-  {
-    name: 'navigation:menu.rolesPermissions',
-    href: routes.rolesPermissions,
-    icon: <PiFolderLock />,
-  },
-  // label end
-  // label start
-  {
-    name: 'navigation:sectionLabels.settings',
-  },
-  {
-    name: 'navigation:menu.layout',
-    href: routes.searchAndFilter.realEstate,
-    icon: <PiLayout />,
-  },
-  {
-    name: 'navigation:menu.colors',
-    href: routes.searchAndFilter.realEstate,
-    icon: <IoColorPaletteOutline />,
-  },
-  {
-    name: 'navigation:menu.appearance',
-    href: routes.searchAndFilter.realEstate,
-    icon: <MdOutlineLightMode />,
-  },
-  // label end
-  // label start
-  {
-    name: 'navigation:sectionLabels.helpCenter',
-  },
-  {
-    name: 'navigation:menu.helpCenter',
-    href: '#',
-    icon: <PiLifebuoy />,
-    dropdownItems: [
-      {
-        name: 'navigation:helpCenter.home',
-        href: routes.helpCenter.index,
-        badge: '',
-      },
-      {
-        name: 'navigation:helpCenter.faqs',
-        href: routes.helpCenter.faqs,
-        badge: '',
-      },
-      {
-        name: 'navigation:helpCenter.guides',
-        href: routes.helpCenter.guides,
-        badge: '',
-      },
-      {
-        name: 'navigation:helpCenter.support',
-        href: routes.helpCenter.support,
-        badge: '',
-      },
-    ],
-  },
-  // label end
-];
+    // Apps Kit section
+    {
+      name: t('sectionLabels.appsKit'),
+    },
+    {
+      name: t('menu.fsManager'),
+      href: '#',
+      icon: <GiSteeringWheel />,
+      dropdownItems: [
+        {
+          name: t('fsManager.students'),
+          href: routes.fsManager.students.index,
+          badge: '',
+        },
+        {
+          name: t('fsManager.instructors'),
+          href: routes.fsManager.instructors.index,
+          badge: '',
+        },
+        {
+          name: t('fsManager.vehicles'),
+          href: routes.fsManager.vehicles.index,
+          badge: '',
+        },
+        {
+          name: t('fsManager.calendar'),
+          href: routes.fsManager.calendar,
+          badge: '',
+        },
+        {
+          name: t('fsManager.costCarriers'),
+          href: routes.fsManager.costCarriers.index,
+          badge: '',
+        },
+        {
+          name: t('fsManager.examPlanner'),
+          href: routes.fsManager.examPlanner.index,
+          badge: '',
+        },
+        {
+          name: t('fsManager.coursePlanner'),
+          href: routes.fsManager.coursePlanner.index,
+          badge: '',
+        },
+        {
+          name: t('fsManager.finSuite'),
+          href: routes.fsManager.finSuite.index,
+          badge: '',
+        },
+        {
+          name: t('fsManager.masterData'),
+          href: routes.fsManager.masterData.index,
+          badge: '',
+        },
+        {
+          name: t('fsManager.deletionRequests' as any),
+          href: routes.fsManager.masterData.deletionRequests.index,
+          badge: '',
+        },
+      ],
+    },
+    {
+      name: t('menu.invoices'),
+      href: '#',
+      icon: <PiCurrencyDollarDuotone />,
+      dropdownItems: [
+        {
+          name: t('invoices.overview'),
+          href: routes.invoice.home,
+          badge: '',
+        },
+        {
+          name: t('invoices.create'),
+          href: routes.invoice.create,
+          badge: '',
+        },
+        {
+          name: t('invoices.customers'),
+          href: routes.invoice.customers,
+          badge: '',
+        },
+        {
+          name: t('invoices.products'),
+          href: routes.invoice.products,
+          badge: '',
+        },
+        // NOTE: Recurring invoices feature temporarily disabled - will be re-enabled later
+        // {
+        //   name: t('invoices.recurring'),
+        //   href: routes.invoice.recurring,
+        //   badge: '',
+        // },
+        {
+          name: t('invoices.settings'),
+          href: routes.invoice.settings,
+          badge: '',
+        },
+      ],
+    },
+    {
+      name: t('menu.email' as any),
+      href: '#',
+      icon: <PiEnvelopeDuotone />,
+      dropdownItems: [
+        {
+          name: t('email.inbox' as any),
+          href: routes.email.inbox,
+          badge: '',
+        },
+        {
+          name: t('email.compose' as any),
+          href: routes.email.compose,
+          badge: '',
+        },
+        {
+          name: t('email.sent' as any),
+          href: routes.email.sent,
+          badge: '',
+        },
+        {
+          name: t('email.drafts' as any),
+          href: routes.email.drafts,
+          badge: '',
+        },
+        {
+          name: t('email.templates' as any),
+          href: routes.email.templates,
+          badge: '',
+        },
+        {
+          name: t('email.settings' as any),
+          href: routes.email.settings,
+          badge: '',
+        },
+      ],
+    },
+    {
+      name: t('contacts'),
+      href: routes.contacts.index,
+      icon: <PiAddressBookDuotone />,
+    },
+    {
+      name: t('menu.fileManager'),
+      href: routes.file.manager,
+      icon: <PiFolderNotchDuotone />,
+    },
+
+    // Search & Filter section
+    {
+      name: t('sectionLabels.searchFilter'),
+    },
+    {
+      name: t('menu.search'),
+      icon: <PiMagnifyingGlassDuotone />,
+      index: 'search',
+      href: routes.eventCalendar,
+    },
+
+    // Account section
+    {
+      name: t('sectionLabels.account'),
+    },
+    {
+      name: t('menu.accountSettings'),
+      href: routes.account.profileSettings,
+      icon: <PiUserDuotone />,
+    },
+    {
+      name: t('menu.rolesPermissions'),
+      href: routes.account.rolePermission,
+      icon: <PiFolderLockDuotone />,
+    },
+
+    // Settings section
+    {
+      name: t('sectionLabels.settings'),
+    },
+    {
+      name: t('menu.appSettings'),
+      href: '#',
+      icon: <PiGearDuotone />,
+      dropdownItems: [
+        {
+          name: t('settings.general'),
+          href: routes.settings.index,
+          badge: '',
+        },
+        {
+          name: t('settings.dataRetention'),
+          href: routes.settings.dataRetention,
+          badge: '',
+        },
+      ],
+    },
+
+    // Help Center section
+    {
+      name: t('sectionLabels.helpCenter'),
+    },
+    {
+      name: t('menu.helpCenter'),
+      href: '#',
+      icon: <PiLifebuoyDuotone />,
+      dropdownItems: [
+        {
+          name: t('helpCenter.home'),
+          href: routes.helpCenter.index,
+          badge: '',
+        },
+        {
+          name: t('helpCenter.faqs'),
+          href: routes.helpCenter.faqs,
+          badge: '',
+        },
+        {
+          name: t('helpCenter.guides'),
+          href: routes.helpCenter.guides,
+          badge: '',
+        },
+        {
+          name: t('helpCenter.support'),
+          href: routes.helpCenter.support,
+          badge: '',
+        },
+      ],
+    },
+  ];
+}
+
+// Export for backward compatibility (but consumers should use the hook)
+export const menuItems = [];

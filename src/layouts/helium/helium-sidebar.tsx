@@ -8,7 +8,7 @@ import { Collapse } from '@/components/ui/collapse';
 import cn from '@/utils/class-names';
 import { PiCaretDownBold } from 'react-icons/pi';
 import SimpleBar from '@/components/ui/simplebar';
-import { menuItems } from './helium-menu-items';
+import { useTranslatedMenuItems, MenuItem } from './helium-menu-items';
 import { useFilteredMenuItems } from '@/hooks/use-filtered-menu-items';
 import getStatusBadge from '@/components/get-status-badge';
 import SearchList from '@/components/search/search-list';
@@ -18,7 +18,8 @@ import Logo from '@/components/logo';
 export default function HeliumSidebar({ className }: { className?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState<boolean>(false);
-  const filteredMenuItems = useFilteredMenuItems(menuItems);
+  const rawMenuItems = useTranslatedMenuItems();
+  const menuItems = useFilteredMenuItems(rawMenuItems);
 
   return (
     <aside
@@ -27,14 +28,14 @@ export default function HeliumSidebar({ className }: { className?: string }) {
         className
       )}
     >
-      <div className="h-full bg-gray-900 p-1.5 pl-0  pr-1.5 dark:bg-gray-50 xl:rounded-2xl">
+      <div className="h-full overflow-hidden bg-gray-900 p-1.5 pl-0  pr-1.5 dark:bg-gray-50 xl:rounded-2xl">
         <div className="sticky top-0 z-40 flex justify-center px-6 pb-5 pt-5 2xl:px-8 2xl:pt-6">
           <Link href={'/'} aria-label="Site Logo">
             <Logo iconOnly className="max-w-20" />
           </Link>
         </div>
 
-        <SimpleBar className="h-[calc(100%-80px)]">
+        <SimpleBar className="h-[calc(100%-150px)] [&_.simplebar-content]:!overflow-x-hidden">
           <div className="mt-4 pb-3 3xl:mt-6">
             <Modal
               isOpen={open}
@@ -44,7 +45,7 @@ export default function HeliumSidebar({ className }: { className?: string }) {
             >
               <SearchList onClose={() => setOpen(false)} />
             </Modal>
-            {filteredMenuItems.map((item, index) => {
+            {menuItems.map((item: MenuItem, index: number) => {
               const isActive = pathname === (item?.href as string);
               const pathnameExistInDropdowns: any = item?.dropdownItems?.filter(
                 (dropdownItem) => dropdownItem.href === pathname

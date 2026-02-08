@@ -75,6 +75,7 @@
   },
 
   "email": {
+    "description": "Email Management",
     "inbox": "Inbox",
     "compose": "Compose",
     "sent": "Sent",
@@ -84,6 +85,7 @@
   },
 
   "invoices": {
+    "description": "Create and manage invoices",
     "overview": "Overview",
     "create": "Create",
     "customers": "Customers",
@@ -93,6 +95,7 @@
   },
 
   "fsManager": {
+    "description": "Manage your driving school",
     "students": "Students",
     "instructors": "Instructors",
     "vehicles": "Vehicles",
@@ -104,6 +107,10 @@
     "masterData": "Master Data",
     "drivingSchool": "Driving School",
     "deletionRequests": "Deletion Requests"
+  },
+
+  "account": {
+    "personalInformation": "Personal Information"
   },
 
   "settings": {

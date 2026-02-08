@@ -7,7 +7,7 @@ import {
   getActiveMainMenuIndex,
 } from '@/layouts/beryllium/beryllium-utils';
 import {
-  berylliumMenuItems,
+  useBerylliumMenuItems,
   MenuItemsType,
   berylliumMenuItemAtom,
 } from '@/layouts/beryllium/beryllium-fixed-menu-items';
@@ -95,6 +95,7 @@ export default function BerylliumLeftSidebarFixed() {
   const setMenuItems = useSetAtom(berylliumMenuItemAtom);
   const { expandedLeft, setExpandedLeft } = useBerylliumSidebars();
   const { permissions, account } = useAuth();
+  const berylliumMenuItems = useBerylliumMenuItems();
 
   // Filter main menu categories based on permissions
   const filteredMenuItems = useMemo(() => {
