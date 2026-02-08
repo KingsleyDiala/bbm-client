@@ -212,15 +212,6 @@ export function useTranslatedMenuItems(): MenuItemsType[] {
           ),
         },
         {
-          name: t('account.personalInformation' as any),
-          href: routes.account.personalInformation,
-          icon: (
-            <span>
-              <PiUserDuotone className="h-5 w-5" />
-            </span>
-          ),
-        },
-        {
           name: t('menu.rolesPermissions'),
           href: routes.account.rolePermission,
           icon: (

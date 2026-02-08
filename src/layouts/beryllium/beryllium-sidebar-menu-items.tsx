@@ -4,7 +4,6 @@ import { routes } from '@/config/routes';
 import {
   PiCurrencyDollarDuotone,
   PiMagnifyingGlass,
-  PiUser,
   PiUserGear,
   PiFolderLock,
   PiGear,
@@ -205,11 +204,6 @@ export function useBerylliumMenuItems(): BerylliumMenuItem[] {
     // Account section
     {
       name: t('sectionLabels.account'),
-    },
-    {
-      name: t('account.personalInformation' as any),
-      href: routes.account.personalInformation,
-      icon: <PiUser />,
     },
     {
       name: t('menu.accountSettings'),

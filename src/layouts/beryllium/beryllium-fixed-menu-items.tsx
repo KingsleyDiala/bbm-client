@@ -10,7 +10,6 @@ import {
   PiMagnifyingGlass,
   PiUserCircle,
   PiUserGear,
-  PiUser,
   PiFolderLock,
   PiFileImage,
   PiLifebuoy,
@@ -208,12 +207,6 @@ export function useBerylliumMenuItems(): MenuItemsType[] {
       title: t('sectionLabels.account'),
       icon: PiUserCircle,
       menuItems: [
-        {
-          name: t('account.personalInformation' as any),
-          href: routes.account.personalInformation,
-          icon: PiUser,
-          badge: '',
-        },
         {
           name: t('menu.accountSettings'),
           href: routes.account.profileSettings,
