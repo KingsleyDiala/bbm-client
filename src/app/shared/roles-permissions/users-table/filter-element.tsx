@@ -12,6 +12,7 @@ import { TUser, UserStatus } from '@/data/api/helper/user';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import Spinner from '@/components/ui/spinner';
+import { formatRoleName } from '@/utils/format-helpers';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -20,16 +21,6 @@ const SelectDropdown = dynamic(
     loading: () => <Spinner />,
   }
 );
-
-/**
- * Format role name from UPPER_CASE to Title Case
- */
-function formatRoleName(name: string): string {
-  return name
-    .split('_')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(' ');
-}
 
 type FilterElementProps = {
   isFiltered: boolean;

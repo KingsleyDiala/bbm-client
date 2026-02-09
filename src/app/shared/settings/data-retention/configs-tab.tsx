@@ -126,6 +126,9 @@ export default function ConfigsTab() {
                     {t('configTable.softDeleteDays')}
                   </th>
                   <th className="px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-gray-500">
+                    {t('configTable.archiveDays')}
+                  </th>
+                  <th className="px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-gray-500">
                     {t('configTable.minRetentionDays')}
                   </th>
                   <th className="px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-gray-500">
@@ -169,6 +172,20 @@ export default function ConfigsTab() {
                       <span className="ml-1 text-sm text-gray-500">
                         {config.soft_delete_days === 1 ? 'Tag' : 'Tage'}
                       </span>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-4 text-center">
+                      {config.archive_days ? (
+                        <>
+                          <span className="font-medium text-blue-600">
+                            {config.archive_days}
+                          </span>
+                          <span className="ml-1 text-sm text-gray-500">
+                            {config.archive_days === 1 ? 'Tag' : 'Tage'}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-gray-400">-</span>
+                      )}
                     </td>
                     <td className="whitespace-nowrap px-4 py-4 text-center">
                       {config.min_retention_days > 0 ? (

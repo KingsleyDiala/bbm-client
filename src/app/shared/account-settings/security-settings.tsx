@@ -28,10 +28,9 @@ import {
 } from '@/hooks/api/use-two-factor';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import TwoFactorSetupModal from './two-factor-setup-modal';
+import { downloadBackupCodes } from '@/utils/download-helpers';
 
 export default function SecuritySettingsView() {
-  const t = useTranslations('common.security');
-
   return (
     <div className="mx-auto w-full max-w-screen-lg space-y-8 pt-6 @container">
       <TwoFactorSection />
@@ -107,7 +106,7 @@ function TwoFactorSection() {
             <span className="text-gray-500">{t('twoFactor.method')}</span>
             <span className="font-medium text-gray-700">
               {status.method === 'totp'
-                ? 'TOTP (Authenticator App)'
+                ? t('twoFactor.methodTotp')
                 : status.method}
             </span>
           </div>
@@ -219,7 +218,7 @@ function TrustedDevicesSection() {
               >
                 <div className="space-y-1">
                   <Text className="font-medium text-gray-700">
-                    {device.device_name || device.browser || 'Unknown Device'}
+                    {device.device_name || device.browser || t('trustedDevices.unknownDevice')}
                     {device.os ? ` (${device.os})` : ''}
                   </Text>
                   <div className="flex gap-4 text-xs text-gray-400">
@@ -326,6 +325,7 @@ function DisableTwoFactorModal({ onClose }: { onClose: () => void }) {
 // Regenerate Backup Codes Modal content
 function RegenerateBackupCodesModal({ onClose }: { onClose: () => void }) {
   const t = useTranslations('common.security.regenerate');
+  const tBackup = useTranslations('common.security.backupCodes');
   const regenerateMutation = useRegenerateBackupCodes();
   const [code, setCode] = useState('');
   const [backupCodes, setBackupCodes] = useState<string[]>([]);
@@ -343,17 +343,12 @@ function RegenerateBackupCodesModal({ onClose }: { onClose: () => void }) {
   }, [backupCodes]);
 
   const handleDownload = useCallback(() => {
-    const content = `BABM - Backup Codes\n${'='.repeat(
-      30
-    )}\n\n${backupCodes.join('\n')}\n\nEach code can only be used once.`;
-    const blob = new Blob([content], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'babm-backup-codes.txt';
-    a.click();
-    URL.revokeObjectURL(url);
-  }, [backupCodes]);
+    downloadBackupCodes(backupCodes, {
+      title: tBackup('downloadTitle'),
+      singleUseNote: tBackup('singleUseNote'),
+      storeNote: tBackup('storeNote'),
+    });
+  }, [backupCodes, tBackup]);
 
   if (backupCodes.length > 0) {
     return (
@@ -382,16 +377,16 @@ function RegenerateBackupCodesModal({ onClose }: { onClose: () => void }) {
             ) : (
               <PiCopyBold className="mr-2 h-4 w-4" />
             )}
-            {copied ? 'Copied!' : 'Copy'}
+            {copied ? tBackup('copied') : tBackup('copy')}
           </Button>
           <Button variant="outline" className="flex-1" onClick={handleDownload}>
             <PiDownloadSimpleBold className="mr-2 h-4 w-4" />
-            Download
+            {tBackup('download')}
           </Button>
         </div>
 
         <Button className="w-full" onClick={onClose}>
-          Done
+          {tBackup('done')}
         </Button>
       </div>
     );

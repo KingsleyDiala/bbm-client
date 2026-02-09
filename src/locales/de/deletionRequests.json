@@ -26,7 +26,8 @@
   },
   "status": {
     "pending": "Ausstehend",
-    "reviewed": "Überprüft"
+    "approved": "Genehmigt",
+    "rejected": "Abgelehnt"
   },
   "actions": {
     "view": "Details anzeigen",
@@ -46,11 +47,14 @@
     "reason": "Begründung",
     "cancel": "Abbrechen",
     "confirmApprove": "Ja, Konto löschen",
-    "confirmReject": "Ja, ablehnen"
+    "confirmReject": "Ja, ablehnen",
+    "rejectionReasonLabel": "Begründung der Ablehnung",
+    "rejectionReasonPlaceholder": "Bitte geben Sie einen Grund für die Ablehnung an (optional). Der Benutzer wird diesen Grund sehen."
   },
   "viewModal": {
     "title": "Löschungsanfrage Details",
     "userInfo": "Benutzerinformationen",
+    "rejectionReason": "Begründung der Ablehnung",
     "close": "Schließen"
   },
   "toast": {

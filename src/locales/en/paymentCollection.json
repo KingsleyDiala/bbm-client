@@ -87,7 +87,16 @@
     "overpayment": "Overpayment",
     "overpaymentNote": "This amount will be credited to the payer's balance.",
     "notes": "Notes",
-    "notesPlaceholder": "Optional notes about the payment..."
+    "notesPlaceholder": "Optional notes about the payment...",
+    "couponDiscount": "Coupon discount",
+    "applyCoupon": "Apply coupon",
+    "couponCode": "Coupon code",
+    "couponPlaceholder": "Enter coupon code",
+    "couponApplied": "Coupon applied",
+    "couponRemove": "Remove",
+    "couponSaving": "You save",
+    "couponNotAvailable": "Coupons are only available for student payments",
+    "couponValidating": "Validating..."
   },
 
   "calculation": {
@@ -107,6 +116,7 @@
     "payer": "Payer",
     "invoicesAllocated": "Invoice Allocations",
     "creditApplied": "Credit Applied",
+    "couponApplied": "Coupon applied",
     "paymentMethods": "Payment Methods",
     "totalCollected": "Total Collected",
     "overpaymentCredited": "Overpayment Credited",

@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Text, Title } from '@/components/ui/text';
 import { Notification, isDeletionRequestMetadata } from '@/types/notifications';
@@ -11,9 +12,8 @@ type ActionType = 'approve' | 'reject';
 interface ConfirmActionModalProps {
   notification: Notification;
   actionType: ActionType;
-  onConfirm: () => void;
+  onConfirm: (rejectionReason?: string) => void;
   onCancel: () => void;
-  isLoading: boolean;
   t: (key: string, values?: Record<string, any>) => string;
 }
 
@@ -22,9 +22,10 @@ export default function ConfirmActionModal({
   actionType,
   onConfirm,
   onCancel,
-  isLoading,
   t,
 }: ConfirmActionModalProps) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState('');
   const metadata = notification.metadata;
   const isDeletionRequest = isDeletionRequestMetadata(metadata);
 
@@ -37,8 +38,13 @@ export default function ConfirmActionModal({
   const iconBgColor = isApprove ? 'bg-red-100' : 'bg-amber-100';
   const iconColor = isApprove ? 'text-red-600' : 'text-amber-600';
 
+  const handleConfirm = () => {
+    setIsLoading(true);
+    onConfirm(actionType === 'reject' ? rejectionReason || undefined : undefined);
+  };
+
   return (
-    <div className="p-6">
+    <div>
       {/* Icon */}
       <div className="mb-4 flex justify-center">
         <div
@@ -117,6 +123,30 @@ export default function ConfirmActionModal({
         </div>
       )}
 
+      {/* Rejection Reason */}
+      {!isApprove && (
+        <div className="mb-6">
+          <label
+            htmlFor="rejection-reason"
+            className="mb-1.5 block text-sm font-medium text-gray-700"
+          >
+            {t('confirmModal.rejectionReasonLabel')}
+          </label>
+          <textarea
+            id="rejection-reason"
+            value={rejectionReason}
+            onChange={(e) => setRejectionReason(e.target.value)}
+            placeholder={t('confirmModal.rejectionReasonPlaceholder')}
+            rows={3}
+            maxLength={500}
+            className="w-full rounded-lg border border-gray-300 p-3 text-sm text-gray-700 placeholder:text-gray-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          />
+          <span className="mt-1 block text-xs text-gray-400">
+            {rejectionReason.length}/500
+          </span>
+        </div>
+      )}
+
       {/* Actions */}
       <div className="flex justify-end gap-3">
         <Button variant="outline" onClick={onCancel} disabled={isLoading}>
@@ -124,7 +154,7 @@ export default function ConfirmActionModal({
         </Button>
         <Button
           color={isApprove ? 'danger' : 'warning'}
-          onClick={onConfirm}
+          onClick={handleConfirm}
           isLoading={isLoading}
         >
           {isApprove

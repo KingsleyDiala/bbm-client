@@ -23,6 +23,7 @@ const ACTION_COLORS: Record<
   ANONYMIZED: 'info',
   RESTORED: 'success',
   PURGED: 'primary',
+  ARCHIVED: 'info',
 };
 
 const ENTITY_OPTIONS: SelectOption[] = [
@@ -49,6 +50,7 @@ const ACTION_OPTIONS: SelectOption[] = [
   { value: 'ANONYMIZED', name: 'ANONYMIZED', label: 'Anonymisiert' },
   { value: 'RESTORED', name: 'RESTORED', label: 'Wiederhergestellt' },
   { value: 'PURGED', name: 'PURGED', label: 'Bereinigt' },
+  { value: 'ARCHIVED', name: 'ARCHIVED', label: 'Archiviert' },
 ];
 
 const PAGE_SIZE = 20;

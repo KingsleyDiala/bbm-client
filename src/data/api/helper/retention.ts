@@ -114,6 +114,27 @@ export type TRetentionLogStats = {
   pendingDeletion: number;
 };
 
+export type TRetentionConfigChangeLog = {
+  id: string;
+  action: string;
+  created_at: string;
+  account_id: string;
+  old_values: Record<string, unknown> | null;
+  new_values: Record<string, unknown> | null;
+};
+
+export type TRetentionHold = {
+  id: string;
+  entity_name: string;
+  entity_id: string | null;
+  reason: string;
+  notes: string | null;
+  placed_by: string;
+  placed_at: string;
+  released_at: string | null;
+  released_by: string | null;
+};
+
 // API Response types
 type TApiResponse<T> = {
   success: boolean;
@@ -172,6 +193,23 @@ export const retentionApi = {
     data: TRetentionConfigUpdate
   ): Promise<AxiosResponse<TApiResponse<TRetentionConfig>>> => {
     return accountApi.put(`${BASE_URL}/configs/${entityName}`, data);
+  },
+
+  /**
+   * Get change history for a retention configuration
+   */
+  getConfigHistory: async (
+    entityName: string,
+    params?: { limit?: number; offset?: number }
+  ): Promise<
+    AxiosResponse<
+      TApiResponse<{
+        logs: TRetentionConfigChangeLog[];
+        total: number;
+      }>
+    >
+  > => {
+    return accountApi.get(`${BASE_URL}/configs/${entityName}/history`, params);
   },
 
   // ============================================================================
@@ -290,5 +328,40 @@ export const retentionApi = {
     days: number = 30
   ): Promise<AxiosResponse<TApiResponse<TRetentionLogStats>>> => {
     return accountApi.get(`${BASE_URL}/logs/stats`, { days });
+  },
+
+  // ============================================================================
+  // Legal Hold Endpoints
+  // ============================================================================
+
+  /**
+   * Get legal holds
+   */
+  getHolds: async (params?: {
+    entityName?: string;
+    includeReleased?: boolean;
+  }): Promise<AxiosResponse<TApiResponse<TRetentionHold[]>>> => {
+    return accountApi.get(`${BASE_URL}/holds`, params);
+  },
+
+  /**
+   * Place a legal hold
+   */
+  placeHold: async (data: {
+    entity_name: string;
+    entity_id?: string | null;
+    reason: string;
+    notes?: string;
+  }): Promise<AxiosResponse<TApiResponse<TRetentionHold>>> => {
+    return accountApi.post(`${BASE_URL}/holds`, data);
+  },
+
+  /**
+   * Release a legal hold
+   */
+  releaseHold: async (
+    holdId: string
+  ): Promise<AxiosResponse<TApiResponse<TRetentionHold>>> => {
+    return accountApi.post(`${BASE_URL}/holds/${holdId}/release`);
   },
 };

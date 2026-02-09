@@ -18,17 +18,7 @@ import SelectBox, { SelectOption } from '@/components/ui/select';
 import { useUpdateUserStatus } from '@/hooks/api/use-users';
 import cn from '@/utils/class-names';
 import { useTranslations } from 'next-intl';
-
-/**
- * Convert role name from UPPER_CASE to Title Case
- * e.g., "ADMIN" -> "Admin", "FS_MANAGER" -> "Fs Manager"
- */
-function formatRoleName(name: string): string {
-  return name
-    .split('_')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(' ');
-}
+import { formatRoleName } from '@/utils/format-helpers';
 
 /**
  * Status color mapping

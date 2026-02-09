@@ -9,12 +9,14 @@
   "tabs": {
     "configs": "Configuration",
     "cleanup": "Cleanup",
-    "logs": "Logs"
+    "logs": "Logs",
+    "holds": "Legal Holds"
   },
   "configTable": {
     "entity": "Entity",
     "category": "Category",
     "softDeleteDays": "Retention (Days)",
+    "archiveDays": "Archive (Days)",
     "minRetentionDays": "Min. Retention",
     "allowHardDelete": "Immediate Delete",
     "requiresAnonymization": "Anonymization",
@@ -62,7 +64,9 @@
     "requiresAnonymization": "Requires Anonymization",
     "requiresAnonymizationHelp": "Personal data is anonymized before deletion (GDPR)",
     "legalBasis": "Legal Basis",
-    "legalBasisPlaceholder": "e.g., GDPR Art. 17, HGB § 257"
+    "legalBasisPlaceholder": "e.g., GDPR Art. 17, HGB § 257",
+    "changeHistory": "Change History",
+    "noHistory": "No changes have been recorded yet"
   },
   "cleanup": {
     "title": "Data Cleanup",
@@ -106,7 +110,8 @@
       "HARD_DELETED": "Hard Deleted",
       "ANONYMIZED": "Anonymized",
       "RESTORED": "Restored",
-      "PURGED": "Purged"
+      "PURGED": "Purged",
+      "ARCHIVED": "Archived"
     },
     "table": {
       "entity": "Entity",
@@ -140,7 +145,9 @@
     "cleanupCompleted": "{count} records have been cleaned up",
     "entityHardDeleted": "Record has been permanently deleted",
     "entitySoftDeleted": "Record has been deleted and will be permanently removed after the retention period",
-    "entityRestored": "Record has been restored"
+    "entityRestored": "Record has been restored",
+    "holdPlaced": "Legal hold placed successfully",
+    "holdReleased": "Legal hold released successfully"
   },
   "errors": {
     "fetchConfigsFailed": "Failed to load configurations",
@@ -152,7 +159,10 @@
     "fetchLogsFailed": "Failed to load logs",
     "fetchLogStatsFailed": "Failed to load statistics",
     "deleteFailed": "Deletion failed",
-    "restoreFailed": "Restoration failed"
+    "restoreFailed": "Restoration failed",
+    "fetchHoldsFailed": "Failed to load legal holds",
+    "placeHoldFailed": "Failed to place legal hold",
+    "releaseHoldFailed": "Failed to release legal hold"
   },
   "loading": {
     "configs": "Loading configurations...",
@@ -169,6 +179,33 @@
     "allowHardDelete": "Records without related data are immediately deleted",
     "requiresAnonymization": "Personal data is anonymized before deletion",
     "pendingCount": "Number of records scheduled for deletion"
+  },
+  "holds": {
+    "title": "Legal Holds",
+    "description": "Manage legal holds to prevent automated deletion of protected records",
+    "placeHold": "Place Hold",
+    "releaseHold": "Release Hold",
+    "placeHoldTitle": "Place Legal Hold",
+    "placeHoldDescription": "Place a legal hold to prevent automated deletion. Leave Entity ID empty to hold all records of this type.",
+    "entityName": "Entity Type",
+    "entityId": "Entity ID",
+    "entityIdPlaceholder": "Optional — specific record ID",
+    "entityIdHelp": "Leave empty to place a hold on all records of this entity type",
+    "reason": "Reason",
+    "reasonPlaceholder": "e.g., Pending litigation, regulatory investigation",
+    "notes": "Notes",
+    "notesPlaceholder": "Additional details about this hold",
+    "selectEntity": "Select entity type",
+    "placedAt": "Placed At",
+    "placedBy": "Placed By",
+    "status": "Status",
+    "active": "Active",
+    "released": "Released",
+    "allEntities": "All Records",
+    "noHolds": "No legal holds active",
+    "showReleased": "Show released",
+    "releaseConfirmTitle": "Release Legal Hold?",
+    "releaseConfirmMessage": "Releasing this hold will allow automated cleanup to process the affected records again. This action cannot be undone."
   },
   "validation": {
     "softDeleteDaysMin": "Retention period must be at least 1 day",

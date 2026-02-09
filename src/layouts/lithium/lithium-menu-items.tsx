@@ -110,7 +110,7 @@ export function useTranslatedMenuItems(): MenuItemsType[] {
             },
             {
               name: t('fsManager.deletionRequests'),
-              href: routes.fsManager.masterData.deletionRequests.index,
+              href: routes.fsManager.deletionRequests.index,
             },
           ],
         },

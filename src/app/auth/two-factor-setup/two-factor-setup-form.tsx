@@ -16,6 +16,7 @@ import {
   PiArrowLeftBold,
   PiWarningCircleBold,
 } from 'react-icons/pi';
+import { downloadBackupCodes } from '@/utils/download-helpers';
 
 type SetupStep = 'scan' | 'verify' | 'backup';
 
@@ -47,6 +48,31 @@ export default function TwoFactorSetupForm() {
 
   // Load pending data and initialize setup
   useEffect(() => {
+    const initializeSetup = async (partialToken: string) => {
+      setIsInitializing(true);
+      try {
+        const response = await fetch('/api/auth/2fa/setup/init', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ partialToken }),
+          credentials: 'include',
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.data) {
+          setQrCodeDataUrl(result.data.qrCodeDataUrl);
+          setManualEntryKey(result.data.manualEntryKey);
+        } else {
+          setError(result.message || t('errors.initFailed'));
+        }
+      } catch {
+        setError(t('errors.initFailed'));
+      } finally {
+        setIsInitializing(false);
+      }
+    };
+
     const stored = sessionStorage.getItem('2fa_setup_pending');
     if (!stored) {
       router.replace(routes.auth.signIn);
@@ -68,32 +94,7 @@ export default function TwoFactorSetupForm() {
       sessionStorage.removeItem('2fa_setup_pending');
       router.replace(routes.auth.signIn);
     }
-  }, [router]);
-
-  const initializeSetup = async (partialToken: string) => {
-    setIsInitializing(true);
-    try {
-      const response = await fetch('/api/auth/2fa/setup/init', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ partialToken }),
-        credentials: 'include',
-      });
-
-      const result = await response.json();
-
-      if (response.ok && result.data) {
-        setQrCodeDataUrl(result.data.qrCodeDataUrl);
-        setManualEntryKey(result.data.manualEntryKey);
-      } else {
-        setError(result.message || t('errors.initFailed'));
-      }
-    } catch {
-      setError(t('errors.initFailed'));
-    } finally {
-      setIsInitializing(false);
-    }
-  };
+  }, [router, t]);
 
   const handleVerifySetup = useCallback(async () => {
     if (!pendingData || !code.trim()) return;
@@ -169,15 +170,12 @@ export default function TwoFactorSetupForm() {
   }, [backupCodes]);
 
   const handleDownloadBackupCodes = useCallback(() => {
-    const content = `BABM - Backup Codes\n${'='.repeat(30)}\n\n${backupCodes.join('\n')}\n\nEach code can only be used once.\nStore these codes in a safe place.`;
-    const blob = new Blob([content], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'babm-backup-codes.txt';
-    a.click();
-    URL.revokeObjectURL(url);
-  }, [backupCodes]);
+    downloadBackupCodes(backupCodes, {
+      title: t('backupStep.downloadTitle'),
+      singleUseNote: t('backupStep.singleUseNote'),
+      storeNote: t('backupStep.storeNote'),
+    });
+  }, [backupCodes, t]);
 
   if (!pendingData) return null;
 
@@ -421,7 +419,7 @@ export default function TwoFactorSetupForm() {
             }}
           >
             <PiArrowLeftBold className="mr-1 h-4 w-4" />
-            {t('continue') === 'Continue' ? 'Back to Login' : 'Zurück zur Anmeldung'}
+            {t('backToLogin')}
           </Button>
         </div>
       )}

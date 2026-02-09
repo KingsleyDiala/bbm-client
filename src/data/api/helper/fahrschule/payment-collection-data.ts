@@ -62,6 +62,8 @@ export type TPaymentCollectionInput = {
   notes?: string;
   generateReceipt?: boolean;
   emailReceipt?: boolean;
+  couponCode?: string;
+  couponDiscountAmount?: number;
 };
 
 export type TPaymentAllocationResult = {

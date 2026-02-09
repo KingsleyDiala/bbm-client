@@ -2,7 +2,6 @@ import { CalendarEvent } from '@/types';
 import {
   PiMapPin,
   PiUserDuotone,
-  PiCheckCircleBold,
   PiWarning,
 } from 'react-icons/pi';
 import { Button, Text, Title, Badge } from 'rizzui';
@@ -30,7 +29,6 @@ import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-
 import ButtonGroupComponent from '@/components/ui/button-group';
 import { RiRefund2Fill } from 'react-icons/ri';
 import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
-import MarkCompletedWorkflow from './MarkCompletedWorkflow';
 import { useTheme } from 'next-themes';
 import { createCalendarEvent } from '@/utils/calendar/createCalendarEvent';
 import React from 'react';
@@ -306,7 +304,6 @@ function DetailsEvents({
     }[] = [];
 
     const isCancelled = event.status === TrainingAppointmentStatus.CANCELLED;
-    const isCompleted = event.status === TrainingAppointmentStatus.COMPLETED;
 
     if (!isCancelled) {
       // Edit
@@ -325,38 +322,6 @@ function DetailsEvents({
         });
       }
 
-      // Mark as completed
-      if (
-        !isCompleted &&
-        !isInFuture &&
-        event.type !== TrainingTestAppointmentTypes.Practical &&
-        event.status !== TrainingAppointmentStatus.FAILED &&
-        event.status !== TrainingAppointmentStatus.PASSED
-      ) {
-        actions.push({
-          label: t('appointments.markAsCompleted'),
-          description: t('appointments.markAsCompletedDescription'),
-          color: 'success',
-          onClick: () => {
-            const latestEvent = events.find((e) => e.id === event.id) || event;
-            const key = latestEvent.updated_at
-              ? typeof latestEvent.updated_at === 'string'
-                ? latestEvent.updated_at
-                : latestEvent.updated_at.toString()
-              : latestEvent.id;
-            openModal(
-              <MarkCompletedWorkflow
-                key={key}
-                appointment={latestEvent}
-                onClose={closeModal}
-              />,
-              { size: '2xl' }
-            );
-          },
-          startContent:
-            actions.length === 0 ? undefined : <PiCheckCircleBold size={30} />,
-        });
-      }
 
       // Cancel
       if (

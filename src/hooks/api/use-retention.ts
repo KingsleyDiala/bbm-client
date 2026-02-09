@@ -5,11 +5,13 @@ import {
   retentionApi,
   TRetentionConfig,
   TRetentionConfigUpdate,
+  TRetentionConfigChangeLog,
   TRetentionLog,
   TCleanupPreviewItem,
   TCleanupResult,
   TCleanupStatus,
   TRetentionLogStats,
+  TRetentionHold,
 } from '@/data/api/helper/retention';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
@@ -112,6 +114,28 @@ export const useUpdateRetentionConfig = () => {
       showError(message, { title: tCommon('error') });
       console.error('Error updating retention config:', message);
     },
+  });
+};
+
+/**
+ * Hook to fetch retention configuration change history
+ */
+export const useRetentionConfigHistory = (
+  entityName: string | undefined,
+  params?: { limit?: number; offset?: number }
+) => {
+  return useQuery<
+    { logs: TRetentionConfigChangeLog[]; total: number },
+    Error
+  >({
+    queryKey: [QUERY_KEYS.RETENTION_CONFIGS, 'history', entityName, params],
+    queryFn: async () => {
+      if (!entityName) throw new Error('Entity name is required');
+      const response = await retentionApi.getConfigHistory(entityName, params);
+      return response.data.data;
+    },
+    enabled: !!entityName,
+    staleTime: 30000,
   });
 };
 
@@ -321,6 +345,85 @@ export const useRestoreEntity = () => {
       const message = getErrorMessage(error, t('errors.restoreFailed'));
       showError(message, { title: tCommon('error') });
       console.error('Error restoring entity:', message);
+    },
+  });
+};
+
+// ============================================================================
+// LEGAL HOLD HOOKS
+// ============================================================================
+
+/**
+ * Hook to fetch legal holds
+ */
+export const useRetentionHolds = (params?: {
+  entityName?: string;
+  includeReleased?: boolean;
+}) => {
+  return useQuery<TRetentionHold[], Error>({
+    queryKey: [QUERY_KEYS.RETENTION_HOLDS, params],
+    queryFn: async () => {
+      const response = await retentionApi.getHolds(params);
+      return response.data.data || [];
+    },
+    staleTime: 30000,
+  });
+};
+
+/**
+ * Hook to place a legal hold
+ */
+export const usePlaceHold = () => {
+  const t = useTranslations('retention');
+  const tCommon = useTranslations('common');
+  const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
+
+  return useMutation<
+    TRetentionHold,
+    Error,
+    { entity_name: string; entity_id?: string | null; reason: string; notes?: string }
+  >({
+    mutationFn: async (data) => {
+      const response = await retentionApi.placeHold(data);
+      return response.data.data;
+    },
+    onSuccess: () => {
+      toast.success(t('success.holdPlaced'));
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.RETENTION_HOLDS],
+      });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t('errors.placeHoldFailed'));
+      showError(message, { title: tCommon('error') });
+    },
+  });
+};
+
+/**
+ * Hook to release a legal hold
+ */
+export const useReleaseHold = () => {
+  const t = useTranslations('retention');
+  const tCommon = useTranslations('common');
+  const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
+
+  return useMutation<TRetentionHold, Error, string>({
+    mutationFn: async (holdId) => {
+      const response = await retentionApi.releaseHold(holdId);
+      return response.data.data;
+    },
+    onSuccess: () => {
+      toast.success(t('success.holdReleased'));
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.RETENTION_HOLDS],
+      });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t('errors.releaseHoldFailed'));
+      showError(message, { title: tCommon('error') });
     },
   });
 };

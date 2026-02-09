@@ -101,6 +101,12 @@ export interface DeletionRequestMetadata {
   requestDate: string;
   reason: string | null;
   requestType: 'ACCOUNT_DELETION';
+  /** Set when the request is resolved (approved/rejected) */
+  resolvedAction?: 'approved' | 'rejected';
+  /** ISO date string of when the request was resolved */
+  resolvedAt?: string;
+  /** Reason provided by admin when rejecting the request */
+  rejectionReason?: string;
 }
 
 /**

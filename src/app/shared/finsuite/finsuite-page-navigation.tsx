@@ -47,6 +47,10 @@ export default function FinSuitePageNavigation() {
       value: routes.fsManager.finSuite.costEstimates.index,
     },
     {
+      label: t('navigation.finSuite.coupons' as any),
+      value: routes.fsManager.finSuite.coupons,
+    },
+    {
       label: t('navigation.finSuite.reconciliation' as any),
       value: routes.fsManager.finSuite.reconciliation.index,
       badge: pendingCount > 0 ? pendingCount : undefined,

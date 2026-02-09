@@ -14,7 +14,6 @@ import instructorApi from '@/data/api/fs-manager/instructor-api';
 import toast from 'react-hot-toast';
 import { getLocalTimeZone } from '@internationalized/date';
 import ActionConfirmationBody from '../../action-confirmation-body';
-import { IoArchiveOutline } from 'react-icons/io5';
 import ActionConfirmationFooter from '../../action-confirmation-footer';
 import { LuArchiveRestore } from 'react-icons/lu';
 import { useDisclosure } from '@heroui/react';
@@ -29,6 +28,7 @@ import { isAxiosError } from 'axios';
 import AlertComponent from '@/components/alert';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
+import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // Dynamic imports
@@ -312,26 +312,16 @@ const InstructorsList: React.FC<IInstructorsList> = ({
   const handleConfirmArchive = (id: string) => {
     if (id) {
       openModal(
-        <ActionConfirmationBody
-          heading="Fahrlehrer archiveiern"
-          description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?<br />Der Fahrlehrer mit der ID ${id} wird archiviert.`}
-          icon={<IoArchiveOutline size={'70px'} className="text-warning" />}
-          className="bg-warning-50 bg-opacity-50 p-5"
+        <ArchiveConfirmationModal
+          title={t('dialogs.titles.archive')}
+          description={t('dialogs.confirmations.archiveWithId', { id })}
+          itemName={`ID: ${id}`}
+          onConfirm={async () => await onArchiveItem(id)}
+          onClose={closeModal}
         />,
         {
-          noPadding: true,
+          size: 'md',
           isDismissible: true,
-          isOpen: true,
-          header: <></>,
-          footer: (
-            <ActionConfirmationFooter
-              acceptTitle={t('table.actions.archive')}
-              rejectTitle={t('dialogs.buttons.cancel')}
-              onAccept={() => onArchiveItem(id)}
-              onReject={() => closeModal()}
-              color="warning"
-            />
-          ),
         }
       );
     }

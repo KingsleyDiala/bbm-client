@@ -1,7 +1,7 @@
 'use client';
 
 import type { CalendarEvent } from '@/types';
-import React, { useCallback, useMemo, useRef } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { Calendar, dateFnsLocalizer, View } from 'react-big-calendar';
 import DetailsEvents from './components/details-event';
 import useEventCalendar from '@/hooks/use-event-calendar';
@@ -41,7 +41,15 @@ import { trainingAppointmentsApi } from '@/data/api/fs-manager/training-appointm
 import { isAxiosError } from 'axios';
 import { parse } from 'date-fns';
 import { Spinner } from '@heroui/react';
-import { PiGearSix } from 'react-icons/pi';
+import {
+  PiGearSix,
+  PiCalendarBlankBold,
+  PiProhibitBold,
+  PiClockBold,
+  PiSquaresFourBold,
+  PiHourglassBold,
+  PiEyeBold,
+} from 'react-icons/pi';
 import { Title } from '@/components/ui/text';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import useFsManagerStore from 'store/fs-manager';
@@ -56,7 +64,7 @@ import {
 import { useAlert } from '@/hooks/use-alert';
 import { useAuth } from '@/hooks/use-auth';
 import { PERMISSIONS } from '@/data/api/helper/auth';
-import { ActionIcon, Button, Switch } from 'rizzui';
+import { Switch } from 'rizzui';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const DnDCalendar = withDragAndDrop(Calendar);
@@ -210,38 +218,37 @@ export default function FSCalendar() {
   const [currentDate, setCurrentDate] = React.useState(
     selectedDate ? new Date(selectedDate) : new Date()
   );
-  const { calendarMode, showWeekends, setShowWeekends } = useFsManagerStore();
+  const {
+    calendarMode,
+    showWeekends,
+    setShowWeekends,
+    showCancelled,
+    setShowCancelled,
+    showPendingRequests,
+    setShowPendingRequests,
+    defaultView,
+    setDefaultView,
+    startHour,
+    setStartHour,
+    timeSlotInterval,
+    setTimeSlotInterval,
+  } = useFsManagerStore();
 
   // Settings dropdown state - lifted here to persist across toolbar re-renders
   const [isSettingsOpen, setIsSettingsOpen] = React.useState(false);
-  // Temporary state for settings - only applied when "Fertig" is clicked
-  const [tempShowWeekends, setTempShowWeekends] = React.useState(showWeekends);
 
-  // Ref for settings timeout cleanup
-  const settingsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Reset temp state when dropdown opens
-  React.useEffect(() => {
-    if (isSettingsOpen) {
-      setTempShowWeekends(showWeekends);
-    }
-  }, [isSettingsOpen, showWeekends]);
-
-  // Cleanup timeout on unmount
-  React.useEffect(() => {
-    return () => {
-      if (settingsTimeoutRef.current) {
-        clearTimeout(settingsTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  // Filter out cancelled events - they are always hidden from the calendar
+  // Filter events based on settings
   const visibleEvents = useMemo(() => {
     return events.filter((event) => {
-      return event.status !== TrainingAppointmentStatus.CANCELLED;
+      if (
+        event.status === TrainingAppointmentStatus.CANCELLED &&
+        !showCancelled
+      )
+        return false;
+      if ((event as any).isPendingRequest && !showPendingRequests) return false;
+      return true;
     });
-  }, [events]);
+  }, [events, showCancelled, showPendingRequests]);
 
   // Start and end of month for api fetch filtering
   const fetchStart = startOfMonth(subMonths(currentDate, 1));
@@ -756,8 +763,8 @@ export default function FSCalendar() {
       (a) => a.day.toString().toUpperCase() === dayName
     );
 
-    // Default to 8:00 AM, or use instructor's availability start time
-    let scrollHour = 8;
+    // Default to user's start hour setting, or use instructor's availability start time
+    let scrollHour = startHour;
     let scrollMinutes = 0;
 
     if (availability?.is_available && availability.from_time) {
@@ -774,7 +781,7 @@ export default function FSCalendar() {
       scrollHour,
       scrollMinutes
     );
-  }, [currentDate, instructorAvailability, today]);
+  }, [currentDate, instructorAvailability, today, startHour]);
 
   const { views, formats } = useMemo(
     () => ({
@@ -831,28 +838,27 @@ export default function FSCalendar() {
   // Custom toolbar component with weekend toggle
   // Note: isSettingsOpen state is lifted to FSCalendar to prevent reset on view change
   const CustomToolbar = ({ label, onNavigate, onView, view }: any) => {
-    // Apply settings when closing the popover - deferred to prevent glitching
-    const handleCloseAndApply = () => {
-      // Close popover first
-      setIsSettingsOpen(false);
+    const handleToggleWeekends = (checked: boolean) => {
+      setShowWeekends(checked);
+      if (!checked && view === 'week') {
+        onView('work_week');
+        setSelectedMode('work_week');
+      } else if (checked && view === 'work_week') {
+        onView('week');
+        setSelectedMode('week');
+      }
+    };
 
-      // Apply changes after a short delay to let the popover close smoothly
-      if (tempShowWeekends !== showWeekends) {
-        // Clear any existing timeout before setting a new one
-        if (settingsTimeoutRef.current) {
-          clearTimeout(settingsTimeoutRef.current);
-        }
-        settingsTimeoutRef.current = setTimeout(() => {
-          setShowWeekends(tempShowWeekends);
-          // Switch between week and work_week views
-          if (!tempShowWeekends && view === 'week') {
-            onView('work_week');
-            setSelectedMode('work_week');
-          } else if (tempShowWeekends && view === 'work_week') {
-            onView('week');
-            setSelectedMode('week');
-          }
-        }, 100);
+    const handleDefaultViewChange = (newView: string) => {
+      setDefaultView(newView as View);
+      // Apply immediately
+      if (newView === 'week') {
+        const actualView = showWeekends ? 'week' : 'work_week';
+        onView(actualView);
+        setSelectedMode(actualView);
+      } else {
+        onView(newView);
+        setSelectedMode(newView as View);
       }
     };
 
@@ -910,51 +916,195 @@ export default function FSCalendar() {
 
         {/* Settings menu button */}
         <div className="relative ml-2">
-          <ActionIcon
+          <button
+            type="button"
             onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-            size="sm"
-            variant="outline"
-            className="flex w-12 items-center justify-center p-0 hover:!border-primary"
+            className="rounded-md p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
           >
-            <PiGearSix className="" />
-          </ActionIcon>
+            <PiGearSix className="h-4 w-4" />
+          </button>
 
           {isSettingsOpen && (
-            <div className="absolute right-0 top-full z-50 mt-2 min-w-[280px] rounded-md border border-gray-200 bg-gray-0 p-3 shadow-lg">
-              <div className="flex flex-col gap-3">
+            <>
+              {/* Backdrop */}
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setIsSettingsOpen(false)}
+              />
+              <div className="absolute right-0 top-full z-50 mt-2 w-[340px] overflow-hidden rounded-lg border border-gray-200 bg-gray-0 shadow-xl">
                 {/* Header */}
-                <Title as="h5" className="font-semibold">
-                  {t('calendar.settings.title')}
-                </Title>
-
-                {/* Weekend toggle */}
-                <div className="flex items-center justify-between gap-4 pb-3">
-                  <div className="flex flex-col">
-                    <span className="text-md">
-                      {t('calendar.views.weekends' as any)}
-                    </span>
-                    {!isWeekView && (
-                      <span className="text-xs text-gray-400">
-                        {t('calendar.settings.weekendsOnlyHint')}
-                      </span>
-                    )}
-                  </div>
-                  <Switch
-                    color="primary"
-                    checked={tempShowWeekends}
-                    disabled={!isWeekView}
-                    onChange={(e) => setTempShowWeekends(e.target.checked)}
-                  />
+                <div className="border-b border-gray-100 px-5 py-4">
+                  <Title
+                    as="h5"
+                    className="text-base font-semibold text-gray-900"
+                  >
+                    {t('calendar.settings.title')}
+                  </Title>
+                  <p className="mt-0.5 text-xs text-gray-500">
+                    {t('calendar.settings.description' as any)}
+                  </p>
                 </div>
 
-                {/* Apply button */}
-                <div className="flex justify-end border-t border-gray-100 pt-3">
-                  <Button size="sm" onClick={handleCloseAndApply}>
-                    {t('calendar.views.done' as any)}
-                  </Button>
+                {/* Settings list */}
+                <div className="max-h-[400px] divide-y divide-gray-100 overflow-y-auto px-5">
+                  {/* Weekend toggle */}
+                  <div className="flex items-center gap-3.5 py-3.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100">
+                      <PiCalendarBlankBold className="h-4 w-4 text-gray-600" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900">
+                        {t('calendar.views.weekends' as any)}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {isWeekView
+                          ? t('calendar.settings.weekendsDescription' as any)
+                          : t('calendar.settings.weekendsOnlyHint')}
+                      </p>
+                    </div>
+                    <Switch
+                      color="primary"
+                      checked={showWeekends}
+                      disabled={!isWeekView}
+                      onChange={(e) => handleToggleWeekends(e.target.checked)}
+                    />
+                  </div>
+
+                  {/* Show cancelled appointments */}
+                  <div className="flex items-center gap-3.5 py-3.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100">
+                      <PiProhibitBold className="h-4 w-4 text-gray-600" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900">
+                        {t('calendar.settings.showCancelled' as any)}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {t('calendar.settings.showCancelledDescription' as any)}
+                      </p>
+                    </div>
+                    <Switch
+                      color="primary"
+                      checked={showCancelled}
+                      onChange={(e) => setShowCancelled(e.target.checked)}
+                    />
+                  </div>
+
+                  {/* Show pending requests (instructor mode only) */}
+                  <div className="flex items-center gap-3.5 py-3.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100">
+                      <PiEyeBold className="h-4 w-4 text-gray-600" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900">
+                        {t('calendar.settings.showPending' as any)}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {calendarMode === 'instructor'
+                          ? t('calendar.settings.showPendingDescription' as any)
+                          : t('calendar.settings.showPendingOnlyHint' as any)}
+                      </p>
+                    </div>
+                    <Switch
+                      color="primary"
+                      checked={showPendingRequests}
+                      disabled={calendarMode !== 'instructor'}
+                      onChange={(e) => setShowPendingRequests(e.target.checked)}
+                    />
+                  </div>
+
+                  {/* Default view */}
+                  <div className="flex items-center gap-3.5 py-3.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100">
+                      <PiSquaresFourBold className="h-4 w-4 text-gray-600" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900">
+                        {t('calendar.settings.defaultView' as any)}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {t('calendar.settings.defaultViewDescription' as any)}
+                      </p>
+                    </div>
+                    <select
+                      value={defaultView}
+                      onChange={(e) => handleDefaultViewChange(e.target.value)}
+                      className="appearance-none rounded-md border border-gray-200 bg-gray-0 bg-none px-2.5 py-1.5 text-xs font-medium text-gray-900 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                    >
+                      <option value="week">
+                        {t('calendar.views.week' as any)}
+                      </option>
+                      <option value="day">
+                        {t('calendar.views.day' as any)}
+                      </option>
+                      <option value="month">
+                        {t('calendar.views.month' as any)}
+                      </option>
+                    </select>
+                  </div>
+
+                  {/* Start hour */}
+                  <div className="flex items-center gap-3.5 py-3.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100">
+                      <PiClockBold className="h-4 w-4 text-gray-600" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900">
+                        {t('calendar.settings.startHour' as any)}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {t('calendar.settings.startHourDescription' as any)}
+                      </p>
+                    </div>
+                    <select
+                      value={startHour}
+                      onChange={(e) =>
+                        setStartHour(
+                          Number(e.target.value) as 6 | 7 | 8 | 9 | 10 | 11 | 12
+                        )
+                      }
+                      className="appearance-none rounded-md border border-gray-200 bg-gray-0 bg-none px-2.5 py-1.5 text-xs font-medium text-gray-900 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                    >
+                      {[6, 7, 8, 9, 10, 11, 12].map((h) => (
+                        <option key={h} value={h}>
+                          {`${h}:00`}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Time slot interval */}
+                  <div className="flex items-center gap-3.5 py-3.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100">
+                      <PiHourglassBold className="h-4 w-4 text-gray-600" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-gray-900">
+                        {t('calendar.settings.timeSlot' as any)}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {t('calendar.settings.timeSlotDescription' as any)}
+                      </p>
+                    </div>
+                    <select
+                      value={timeSlotInterval}
+                      onChange={(e) =>
+                        setTimeSlotInterval(
+                          Number(e.target.value) as 15 | 30 | 60
+                        )
+                      }
+                      className="appearance-none rounded-md border border-gray-200 bg-gray-0 bg-none px-2.5 py-1.5 text-xs font-medium text-gray-900 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                    >
+                      {[15, 30, 60].map((m) => (
+                        <option key={m} value={m}>
+                          {t('calendar.settings.minutes' as any, { count: m })}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
               </div>
-            </div>
+            </>
           )}
         </div>
       </div>
@@ -996,8 +1146,8 @@ export default function FSCalendar() {
             setShowWeekends(true);
           }
         }}
-        timeslots={4}
-        step={15}
+        timeslots={60 / timeSlotInterval}
+        step={timeSlotInterval}
         culture={'de'}
         defaultDate={selectedDate}
         onNavigate={(date) => {

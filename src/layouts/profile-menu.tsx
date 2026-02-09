@@ -26,8 +26,8 @@ function useTranslatedMenuItems() {
       href: routes.account.profileSettings,
     },
     {
-      name: t('activityLog'),
-      href: '#',
+      name: t('activityLog.title'),
+      href: routes.account.activityLog,
     },
   ];
 }

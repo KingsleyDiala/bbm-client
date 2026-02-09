@@ -354,6 +354,22 @@
       {
         "q": "How do I export financial data?",
         "a": "In each FinSuite section, there's an 'Export' button. Select date range and format (CSV, Excel, PDF). Ideal for tax advisors or accounting software."
+      },
+      {
+        "q": "How do I create a coupon?",
+        "a": "Go to FinSuite → Coupons → 'New Coupon'. Assign a unique code, a name, and select the discount type (percentage or fixed amount). You can optionally set start/end dates, maximum uses, and a minimum purchase amount."
+      },
+      {
+        "q": "What coupon types are available?",
+        "a": "There are two discount types: PERCENTAGE (e.g., 10% off the invoice amount) and FIXED AMOUNT (e.g., €20 off). Both types can be combined with validity periods, maximum usage limits, and minimum purchase amounts."
+      },
+      {
+        "q": "How do coupons work during payment collection?",
+        "a": "In the payment collection wizard, you can enter a coupon code for student payments. The discount is credited to the student's balance and reduces the amount to collect. The coupon is automatically marked as redeemed."
+      },
+      {
+        "q": "Can students redeem coupons in the app?",
+        "a": "Yes. Students can enter a coupon code when paying their invoices in the mobile app. The discount is instantly displayed and deducted from the invoice amount. Redemptions are tracked in the coupon management dashboard."
       }
     ],
     "documents": [

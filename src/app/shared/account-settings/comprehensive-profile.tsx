@@ -78,7 +78,7 @@ function ProfileHeader({
   return (
     <div
       className={cn(
-        'relative z-0 -mx-4 px-4 pt-28 before:absolute before:start-0 before:top-0 before:h-40 before:w-full before:bg-gradient-to-r before:from-[#F8E1AF] before:to-[#F6CFCF] @3xl:pt-[190px] @3xl:before:h-[calc(100%-120px)] dark:before:from-[#bca981] dark:before:to-[#cbb4b4] md:-mx-5 md:px-5 lg:-mx-8 lg:px-8 xl:-mx-6 xl:px-6 3xl:-mx-[33px] 3xl:px-[33px] 4xl:-mx-10 4xl:px-10',
+        'relative z-0 -mx-4 px-4 pt-28 before:absolute before:start-0 before:top-0 before:h-40 before:w-full before:bg-gradient-to-r before:from-[#F8E1AF] before:to-[#F6CFCF] @3xl:pt-[190px] @3xl:before:h-[calc(100%-120px)] md:-mx-5 md:px-5 lg:-mx-8 lg:px-8 xl:-mx-6 xl:px-6 3xl:-mx-[33px] 3xl:px-[33px] 4xl:-mx-10 4xl:px-10',
         layout === LAYOUT_OPTIONS.BERYLLIUM && expandedLeft
           ? 'before:start-5 3xl:before:start-[25px]'
           : 'xl:before:w-[calc(100%_+_10px)]'
@@ -139,9 +139,9 @@ export default function ComprehensiveProfileView() {
   const [isLoading, setIsLoading] = useState(false);
 
   const salutationOptions = [
-    { value: 'mr', name: 'Herr' },
-    { value: 'ms', name: 'Frau' },
-    { value: 'other', name: 'Divers' },
+    { value: 'mr', name: t('account.settings.personalInfo.sections.salutation.mr') },
+    { value: 'ms', name: t('account.settings.personalInfo.sections.salutation.ms') },
+    { value: 'other', name: t('account.settings.personalInfo.sections.salutation.other') },
   ];
 
   // Initialize form methods first with empty/default values
@@ -234,7 +234,7 @@ export default function ComprehensiveProfileView() {
         <ProfileHeader
           title={
             `${user?.first_name || ''} ${user?.middle_name ?? ''} ${user?.last_name || ''}`.trim() ||
-            'Guest'
+            t('account.settings.profileSettings.guest')
           }
           description={user?.email}
           url={user?.image?.url}
@@ -313,7 +313,7 @@ export default function ComprehensiveProfileView() {
             />
             <Input
               color="primary"
-              label="Zweiter Vorname (Optional)"
+              label={t('account.settings.personalInfo.sections.name.middleName')}
               placeholder="Alexander"
               {...methods.register('middle_name')}
               error={methods.formState.errors.middle_name?.message}
@@ -413,7 +413,7 @@ export default function ComprehensiveProfileView() {
           >
             <Input
               color="primary"
-              label="Straße und Hausnummer (Optional)"
+              label={t('account.settings.personalInfo.sections.address.street')}
               placeholder="Musterstraße 123"
               className="col-span-full"
               {...methods.register('address')}
@@ -421,7 +421,7 @@ export default function ComprehensiveProfileView() {
             />
             <Input
               color="primary"
-              label="Postleitzahl (Optional)"
+              label={t('account.settings.personalInfo.sections.address.postcode')}
               placeholder={t(
                 'account.settings.personalInfo.sections.address.postcodePlaceholder'
               )}
@@ -430,7 +430,7 @@ export default function ComprehensiveProfileView() {
             />
             <Input
               color="primary"
-              label="Stadt (Optional)"
+              label={t('account.settings.personalInfo.sections.address.city')}
               placeholder={t(
                 'account.settings.personalInfo.sections.address.cityPlaceholder'
               )}
@@ -439,7 +439,7 @@ export default function ComprehensiveProfileView() {
             />
             <Input
               color="primary"
-              label="Land (Optional)"
+              label={t('account.settings.personalInfo.sections.address.country')}
               placeholder={t(
                 'account.settings.personalInfo.sections.address.countryPlaceholder'
               )}
@@ -494,7 +494,7 @@ export default function ComprehensiveProfileView() {
                       'account.settings.personalInfo.sections.bio.title'
                     )}
                     className="[&_.ql-editor]:min-h-[100px]"
-                    labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"
+                    labelClassName="font-medium text-gray-700 mb-1.5"
                   />
                 )}
               />

@@ -5,6 +5,25 @@ import { cookies } from 'next/headers';
 export const dynamic = 'force-dynamic';
 
 /**
+ * Clear auth cookies on the response to prevent redirect loops.
+ * When validation fails permanently (revoked session, expired tokens),
+ * stale cookies must be removed so the sign-in page doesn't redirect back.
+ */
+function clearAuthCookies(response: NextResponse): NextResponse {
+  const authCookieNames = ['accessToken', 'refreshToken'];
+  authCookieNames.forEach((cookieName) => {
+    response.cookies.set(cookieName, '', {
+      path: '/',
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 0,
+    });
+  });
+  return response;
+}
+
+/**
  * Validate authentication status by checking cookies
  * Similar to their validateAuth implementation
  */
@@ -29,14 +48,26 @@ export async function GET(_request: NextRequest) {
       .map((cookie) => `${cookie.name}=${cookie.value}`)
       .join('; ');
 
+    // Forward client IP and User-Agent for accurate device tracking
+    const forwardHeaders: Record<string, string> = {
+      Cookie: cookieHeader,
+    };
+    const clientIp =
+      _request.headers.get('x-forwarded-for') || _request.ip || '';
+    if (clientIp) {
+      forwardHeaders['X-Forwarded-For'] = clientIp;
+    }
+    const userAgent = _request.headers.get('user-agent');
+    if (userAgent) {
+      forwardHeaders['User-Agent'] = userAgent;
+    }
+
     // Validate with backend using current cookies
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/accounts/validate`,
       {
         method: 'GET',
-        headers: {
-          Cookie: cookieHeader,
-        },
+        headers: forwardHeaders,
         credentials: 'include',
       }
     );
@@ -71,9 +102,12 @@ export async function GET(_request: NextRequest) {
     }
 
     if (response.status === 404) {
-      return NextResponse.json(
-        { isAuthenticated: false, user: null, notFound: true },
-        { status: 404 }
+      // Session not found — clear stale cookies
+      return clearAuthCookies(
+        NextResponse.json(
+          { isAuthenticated: false, user: null, notFound: true },
+          { status: 404 }
+        )
       );
     }
 
@@ -82,6 +116,7 @@ export async function GET(_request: NextRequest) {
       const result = (await response.json()) as any;
       if (result.error === 'REFRESH_TOKEN_RACE_CONDITION') {
         // Return a special response that the frontend can handle
+        // Don't clear cookies here — the client will retry
         return NextResponse.json(
           {
             isAuthenticated: false,
@@ -94,14 +129,21 @@ export async function GET(_request: NextRequest) {
       }
     }
 
-    return NextResponse.json(
-      { isAuthenticated: false, user: null },
-      { status: 401 }
+    // Auth failed permanently (401, or non-retryable error) — clear stale cookies
+    // This prevents the redirect loop: sign-in sees cookie → redirects to / → validate fails → sign-in → loop
+    return clearAuthCookies(
+      NextResponse.json(
+        { isAuthenticated: false, user: null },
+        { status: 401 }
+      )
     );
   } catch (error: any) {
-    return NextResponse.json(
-      { isAuthenticated: false, user: null },
-      { status: 500 }
+    // Network/server error — clear cookies to avoid getting stuck in a loop
+    return clearAuthCookies(
+      NextResponse.json(
+        { isAuthenticated: false, user: null },
+        { status: 500 }
+      )
     );
   }
 }

@@ -115,6 +115,7 @@ export const QUERY_KEYS = {
   RETENTION_CONFIGS: 'retention_configs',
   RETENTION_LOGS: 'retention_logs',
   RETENTION_CLEANUP: 'retention_cleanup',
+  RETENTION_HOLDS: 'retention_holds',
   // Calendar
   CALENDAR_FORM_DEPENDENCIES: 'calendar_form_dependencies',
   // Analytics
@@ -191,6 +192,8 @@ export const QUERY_KEYS = {
   // Email Attachments
   EMAIL_ATTACHMENTS: 'email_attachments',
   EMAIL_ATTACHMENT: 'email_attachment',
+  // Activity Log
+  MY_ACTIVITY_LOGS: 'my_activity_logs',
 };
 
 /**

@@ -178,7 +178,93 @@
     "expired": "Gutschein abgelaufen",
     "maxUsesReached": "Maximale Verwendungen erreicht",
     "notApplicable": "Nicht anwendbar für diese Kategorie",
-    "minPurchaseNotMet": "Mindestbestellwert nicht erreicht"
+    "minPurchaseNotMet": "Mindestbestellwert nicht erreicht",
+    "table": {
+      "columns": {
+        "code": "Code",
+        "name": "Name",
+        "discount": "Rabatt",
+        "categories": "Kategorien",
+        "usage": "Nutzung",
+        "validFrom": "Gültig ab",
+        "validUntil": "Gültig bis",
+        "status": "Status"
+      },
+      "unlimited": "Unbegrenzt",
+      "allCategories": "Alle",
+      "noExpiry": "Unbefristet",
+      "usageFormat": "{current} / {max}"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "expired": "Abgelaufen",
+      "exhausted": "Aufgebraucht"
+    },
+    "discountTypes": {
+      "PERCENTAGE": "Prozentual",
+      "FIXED_AMOUNT": "Festbetrag"
+    },
+    "categories": {
+      "THEORY": "Theorie",
+      "PRACTICE": "Praxis",
+      "SPECIAL_TRIP": "Sonderfahrt",
+      "FEE": "Gebühr",
+      "EXAM": "Prüfung",
+      "MATERIAL": "Material",
+      "ALL": "Alle Kategorien"
+    },
+    "filters": {
+      "status": "Status",
+      "discountType": "Rabattart",
+      "category": "Kategorie",
+      "selectStatus": "Status wählen...",
+      "selectDiscountType": "Rabattart wählen...",
+      "selectCategory": "Kategorie wählen..."
+    },
+    "form": {
+      "createTitle": "Gutschein erstellen",
+      "editTitle": "Gutschein bearbeiten",
+      "code": "Gutscheincode",
+      "codePlaceholder": "z.B. SOMMER2024",
+      "codeHint": "3-20 Zeichen, nur Buchstaben und Zahlen",
+      "name": "Anzeigename",
+      "namePlaceholder": "z.B. Sommerrabatt",
+      "description": "Beschreibung",
+      "descriptionPlaceholder": "Optionale Beschreibung...",
+      "discountType": "Rabattart",
+      "discountValue": "Rabattwert",
+      "minPurchaseAmount": "Mindestbestellwert",
+      "minPurchaseAmountHint": "Leer lassen für keinen Mindestwert",
+      "maxDiscountAmount": "Max. Rabattbetrag",
+      "maxDiscountAmountHint": "Nur für prozentuale Rabatte",
+      "maxUses": "Max. Verwendungen gesamt",
+      "maxUsesHint": "Leer lassen für unbegrenzt",
+      "maxUsesPerStudent": "Max. Verwendungen pro Schüler",
+      "maxUsesPerStudentHint": "Leer lassen für unbegrenzt",
+      "applicableCategories": "Anwendbare Kategorien",
+      "applicableCategoriesHint": "Leer lassen für alle Kategorien",
+      "validFrom": "Gültig ab",
+      "validUntil": "Gültig bis",
+      "validUntilHint": "Leer lassen für unbefristet",
+      "isActive": "Aktiv",
+      "save": "Speichern",
+      "create": "Erstellen"
+    },
+    "actions": {
+      "create": "Gutschein erstellen",
+      "edit": "Bearbeiten",
+      "delete": "Löschen"
+    },
+    "delete": {
+      "title": "Gutschein löschen",
+      "description": "Dieser Gutschein wird endgültig gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
+    },
+    "success": {
+      "created": "Gutschein erfolgreich erstellt",
+      "updated": "Gutschein erfolgreich aktualisiert",
+      "deleted": "Gutschein erfolgreich gelöscht"
+    }
   },
 
   "errors": {

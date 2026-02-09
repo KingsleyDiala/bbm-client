@@ -114,6 +114,7 @@ export const useValidateCoupon = () => {
  */
 export const useRedeemCoupon = () => {
   const t = useTranslations('creditTransactions');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
   const { showError } = useFeedbackModal();
 
@@ -131,7 +132,7 @@ export const useRedeemCoupon = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.fetchFailed'));
-      showError(message, { title: t('error') });
+      showError(message, { title: tCommon('error') });
       console.error('Error redeeming coupon:', message);
     },
   });
@@ -142,6 +143,7 @@ export const useRedeemCoupon = () => {
  */
 export const useCreateCoupon = () => {
   const t = useTranslations('creditTransactions');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
   const { showError } = useFeedbackModal();
 
@@ -153,7 +155,7 @@ export const useCreateCoupon = () => {
     onSuccess: (response) => {
       const message = getSuccessMessage(
         response as any,
-        t('success.transactionCreated')
+        t('coupons.success.created')
       );
       toast.success(message);
 
@@ -161,7 +163,7 @@ export const useCreateCoupon = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.fetchFailed'));
-      showError(message, { title: t('error') });
+      showError(message, { title: tCommon('error') });
       console.error('Error creating coupon:', message);
     },
   });
@@ -172,6 +174,7 @@ export const useCreateCoupon = () => {
  */
 export const useUpdateCoupon = () => {
   const t = useTranslations('creditTransactions');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
   const { showError } = useFeedbackModal();
 
@@ -184,7 +187,7 @@ export const useUpdateCoupon = () => {
       onSuccess: (response, { id }) => {
         const message = getSuccessMessage(
           response as any,
-          t('success.balanceUpdated')
+          t('coupons.success.updated')
         );
         toast.success(message);
 
@@ -193,7 +196,7 @@ export const useUpdateCoupon = () => {
       },
       onError: (error) => {
         const message = getErrorMessage(error, t('errors.fetchFailed'));
-        showError(message, { title: t('error') });
+        showError(message, { title: tCommon('error') });
         console.error('Error updating coupon:', message);
       },
     }
@@ -205,6 +208,7 @@ export const useUpdateCoupon = () => {
  */
 export const useDeleteCoupon = () => {
   const t = useTranslations('creditTransactions');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
   const { showError } = useFeedbackModal();
 
@@ -213,13 +217,13 @@ export const useDeleteCoupon = () => {
       await couponApiHelper.delete(id);
     },
     onSuccess: () => {
-      toast.success(t('success.transactionCreated'));
+      toast.success(t('coupons.success.deleted'));
 
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COUPONS] });
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.fetchFailed'));
-      showError(message, { title: t('error') });
+      showError(message, { title: tCommon('error') });
       console.error('Error deleting coupon:', message);
     },
   });

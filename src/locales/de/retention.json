@@ -9,12 +9,14 @@
   "tabs": {
     "configs": "Konfiguration",
     "cleanup": "Bereinigung",
-    "logs": "Protokolle"
+    "logs": "Protokolle",
+    "holds": "Aufbewahrungssperren"
   },
   "configTable": {
     "entity": "Entität",
     "category": "Kategorie",
     "softDeleteDays": "Aufbewahrung (Tage)",
+    "archiveDays": "Archiv (Tage)",
     "minRetentionDays": "Mindestaufbewahrung",
     "allowHardDelete": "Sofortiges Löschen",
     "requiresAnonymization": "Anonymisierung",
@@ -62,7 +64,9 @@
     "requiresAnonymization": "Anonymisierung erforderlich",
     "requiresAnonymizationHelp": "Personenbezogene Daten werden vor dem Löschen anonymisiert (DSGVO)",
     "legalBasis": "Rechtsgrundlage",
-    "legalBasisPlaceholder": "z.B. DSGVO Art. 17, HGB § 257"
+    "legalBasisPlaceholder": "z.B. DSGVO Art. 17, HGB § 257",
+    "changeHistory": "Änderungsverlauf",
+    "noHistory": "Es wurden noch keine Änderungen erfasst"
   },
   "cleanup": {
     "title": "Datenbereinigung",
@@ -106,7 +110,8 @@
       "HARD_DELETED": "Hart-Gelöscht",
       "ANONYMIZED": "Anonymisiert",
       "RESTORED": "Wiederhergestellt",
-      "PURGED": "Bereinigt"
+      "PURGED": "Bereinigt",
+      "ARCHIVED": "Archiviert"
     },
     "table": {
       "entity": "Entität",
@@ -140,7 +145,9 @@
     "cleanupCompleted": "{count} Datensätze wurden bereinigt",
     "entityHardDeleted": "Datensatz wurde endgültig gelöscht",
     "entitySoftDeleted": "Datensatz wurde gelöscht und wird nach Ablauf der Aufbewahrungsfrist endgültig entfernt",
-    "entityRestored": "Datensatz wurde wiederhergestellt"
+    "entityRestored": "Datensatz wurde wiederhergestellt",
+    "holdPlaced": "Aufbewahrungssperre wurde erfolgreich gesetzt",
+    "holdReleased": "Aufbewahrungssperre wurde erfolgreich aufgehoben"
   },
   "errors": {
     "fetchConfigsFailed": "Konfigurationen konnten nicht geladen werden",
@@ -152,7 +159,10 @@
     "fetchLogsFailed": "Protokolle konnten nicht geladen werden",
     "fetchLogStatsFailed": "Statistiken konnten nicht geladen werden",
     "deleteFailed": "Löschen fehlgeschlagen",
-    "restoreFailed": "Wiederherstellung fehlgeschlagen"
+    "restoreFailed": "Wiederherstellung fehlgeschlagen",
+    "fetchHoldsFailed": "Aufbewahrungssperren konnten nicht geladen werden",
+    "placeHoldFailed": "Aufbewahrungssperre konnte nicht gesetzt werden",
+    "releaseHoldFailed": "Aufbewahrungssperre konnte nicht aufgehoben werden"
   },
   "loading": {
     "configs": "Konfigurationen werden geladen...",
@@ -169,6 +179,33 @@
     "allowHardDelete": "Datensätze ohne verknüpfte Daten werden sofort gelöscht",
     "requiresAnonymization": "Personenbezogene Daten werden vor dem Löschen anonymisiert",
     "pendingCount": "Anzahl der zur Löschung vorgesehenen Datensätze"
+  },
+  "holds": {
+    "title": "Aufbewahrungssperren",
+    "description": "Verwalten Sie Aufbewahrungssperren, um die automatische Löschung geschützter Datensätze zu verhindern",
+    "placeHold": "Sperre setzen",
+    "releaseHold": "Sperre aufheben",
+    "placeHoldTitle": "Aufbewahrungssperre setzen",
+    "placeHoldDescription": "Setzen Sie eine Aufbewahrungssperre, um die automatische Löschung zu verhindern. Lassen Sie die Entitäts-ID leer, um alle Datensätze dieses Typs zu sperren.",
+    "entityName": "Entitätstyp",
+    "entityId": "Entitäts-ID",
+    "entityIdPlaceholder": "Optional — spezifische Datensatz-ID",
+    "entityIdHelp": "Leer lassen, um alle Datensätze dieses Entitätstyps zu sperren",
+    "reason": "Begründung",
+    "reasonPlaceholder": "z.B. Laufendes Verfahren, behördliche Untersuchung",
+    "notes": "Notizen",
+    "notesPlaceholder": "Zusätzliche Details zu dieser Sperre",
+    "selectEntity": "Entitätstyp auswählen",
+    "placedAt": "Gesetzt am",
+    "placedBy": "Gesetzt von",
+    "status": "Status",
+    "active": "Aktiv",
+    "released": "Aufgehoben",
+    "allEntities": "Alle Datensätze",
+    "noHolds": "Keine aktiven Aufbewahrungssperren",
+    "showReleased": "Aufgehobene anzeigen",
+    "releaseConfirmTitle": "Aufbewahrungssperre aufheben?",
+    "releaseConfirmMessage": "Das Aufheben dieser Sperre ermöglicht es der automatischen Bereinigung, die betroffenen Datensätze wieder zu verarbeiten. Diese Aktion kann nicht rückgängig gemacht werden."
   },
   "validation": {
     "softDeleteDaysMin": "Aufbewahrungsdauer muss mindestens 1 Tag sein",

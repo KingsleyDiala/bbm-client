@@ -17,6 +17,7 @@ import ControlledTable from '@/components/controlled-table';
 import VehicleContainerView from '@/app/(dashboard)/fs-manager/vehicles/create-edit/components/container';
 import AlertComponent from '@/components/alert';
 import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
+import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
@@ -314,21 +315,19 @@ export default function VehiclesTable() {
     (vehicle: TVehicle) => {
       if (vehicle) {
         openModal(
-          <AlertComponent
+          <ArchiveConfirmationModal
             title={t('dialogs.titles.archiveVehicle')}
             description={t('dialogs.confirmations.archiveVehicleDescription', {
               name: vehicle.name,
             })}
-            actionButton={{
-              onClick: async () => await onArchiveItem(vehicle.id),
-              label: t('dialogs.buttons.archive'),
-              color: 'warning',
-            }}
-            cancelButton={{
-              onClick: closeModal,
-              label: t('dialogs.buttons.cancel'),
-            }}
-          />
+            itemName={vehicle.name}
+            onConfirm={async () => await onArchiveItem(vehicle.id)}
+            onClose={closeModal}
+          />,
+          {
+            size: 'md',
+            isDismissible: true,
+          }
         );
       }
     },

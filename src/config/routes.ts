@@ -66,6 +66,7 @@ export const routes = {
       },
       overdueInvoices: '/fs-manager/finsuite/overdue-invoices',
       invoices: '/fs-manager/finsuite/invoices',
+      coupons: '/fs-manager/finsuite/coupons',
       settings: '/fs-manager/finsuite/settings',
       reconciliation: {
         index: '/fs-manager/finsuite/reconciliation',
@@ -113,9 +114,9 @@ export const routes = {
       companySettings: {
         index: '/fs-manager/master-data/company',
       },
-      deletionRequests: {
-        index: '/fs-manager/master-data/deletion-requests',
-      },
+    },
+    deletionRequests: {
+      index: '/fs-manager/deletion-requests',
     },
   },
   contacts: {
@@ -257,6 +258,7 @@ export const routes = {
     password: '/account/profile-settings/password',
     users: '/account/profile-settings/users',
     security: '/account/profile-settings/security',
+    activityLog: '/account/activity-log',
     rolePermission: '/roles-permissions',
   },
   settings: {

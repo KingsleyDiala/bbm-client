@@ -8,10 +8,11 @@ import cn from '@/utils/class-names';
 import ConfigsTab from './configs-tab';
 import CleanupTab from './cleanup-tab';
 import LogsTab from './logs-tab';
+import HoldsTab from './holds-tab';
 
-type RetentionTab = 'configs' | 'cleanup' | 'logs';
+type RetentionTab = 'configs' | 'cleanup' | 'logs' | 'holds';
 
-const TABS: RetentionTab[] = ['configs', 'cleanup', 'logs'];
+const TABS: RetentionTab[] = ['configs', 'cleanup', 'logs', 'holds'];
 
 export default function DataRetentionView() {
   const t = useTranslations('retention');
@@ -64,6 +65,9 @@ export default function DataRetentionView() {
             </Tab.Panel>
             <Tab.Panel>
               <LogsTab />
+            </Tab.Panel>
+            <Tab.Panel>
+              <HoldsTab />
             </Tab.Panel>
           </Tab.Panels>
         </Tab.Group>

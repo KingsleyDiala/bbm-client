@@ -52,6 +52,19 @@ const sleep = (ms: number): Promise<void> =>
 // =============================================================================
 
 // Types based on your existing user structure
+export interface AccountData {
+  id: string;
+  email: string;
+  entity_type: string;
+  entity_id: string;
+  user_id?: string;
+  first_name?: string;
+  last_name?: string;
+  entity?: Record<string, unknown>;
+  roles?: Array<{ id: string; role: { id: string; name: string } }>;
+  [key: string]: unknown;
+}
+
 export interface User {
   id: string;
   email: string;
@@ -59,7 +72,7 @@ export interface User {
   entityType: string;
   entityId: string;
   userId: string;
-  account: any;
+  account: AccountData;
   permissions: string[];
 }
 

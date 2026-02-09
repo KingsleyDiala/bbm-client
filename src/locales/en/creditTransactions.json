@@ -178,7 +178,93 @@
     "expired": "Coupon Expired",
     "maxUsesReached": "Maximum uses reached",
     "notApplicable": "Not applicable for this category",
-    "minPurchaseNotMet": "Minimum purchase amount not met"
+    "minPurchaseNotMet": "Minimum purchase amount not met",
+    "table": {
+      "columns": {
+        "code": "Code",
+        "name": "Name",
+        "discount": "Discount",
+        "categories": "Categories",
+        "usage": "Usage",
+        "validFrom": "Valid From",
+        "validUntil": "Valid Until",
+        "status": "Status"
+      },
+      "unlimited": "Unlimited",
+      "allCategories": "All",
+      "noExpiry": "No Expiry",
+      "usageFormat": "{current} / {max}"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "expired": "Expired",
+      "exhausted": "Exhausted"
+    },
+    "discountTypes": {
+      "PERCENTAGE": "Percentage",
+      "FIXED_AMOUNT": "Fixed Amount"
+    },
+    "categories": {
+      "THEORY": "Theory",
+      "PRACTICE": "Practice",
+      "SPECIAL_TRIP": "Special Trip",
+      "FEE": "Fee",
+      "EXAM": "Exam",
+      "MATERIAL": "Material",
+      "ALL": "All Categories"
+    },
+    "filters": {
+      "status": "Status",
+      "discountType": "Discount Type",
+      "category": "Category",
+      "selectStatus": "Select status...",
+      "selectDiscountType": "Select discount type...",
+      "selectCategory": "Select category..."
+    },
+    "form": {
+      "createTitle": "Create Coupon",
+      "editTitle": "Edit Coupon",
+      "code": "Coupon Code",
+      "codePlaceholder": "e.g. SUMMER2024",
+      "codeHint": "3-20 characters, letters and numbers only",
+      "name": "Display Name",
+      "namePlaceholder": "e.g. Summer Discount",
+      "description": "Description",
+      "descriptionPlaceholder": "Optional description...",
+      "discountType": "Discount Type",
+      "discountValue": "Discount Value",
+      "minPurchaseAmount": "Min. Purchase Amount",
+      "minPurchaseAmountHint": "Leave empty for no minimum",
+      "maxDiscountAmount": "Max. Discount Amount",
+      "maxDiscountAmountHint": "Only for percentage discounts",
+      "maxUses": "Max. Total Uses",
+      "maxUsesHint": "Leave empty for unlimited",
+      "maxUsesPerStudent": "Max. Uses per Student",
+      "maxUsesPerStudentHint": "Leave empty for unlimited",
+      "applicableCategories": "Applicable Categories",
+      "applicableCategoriesHint": "Leave empty for all categories",
+      "validFrom": "Valid From",
+      "validUntil": "Valid Until",
+      "validUntilHint": "Leave empty for no expiry",
+      "isActive": "Active",
+      "save": "Save",
+      "create": "Create"
+    },
+    "actions": {
+      "create": "Create Coupon",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "delete": {
+      "title": "Delete Coupon",
+      "description": "This coupon will be permanently deleted. This action cannot be undone."
+    },
+    "success": {
+      "created": "Coupon created successfully",
+      "updated": "Coupon updated successfully",
+      "deleted": "Coupon deleted successfully"
+    }
   },
 
   "errors": {

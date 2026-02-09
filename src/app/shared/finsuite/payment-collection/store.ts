@@ -42,6 +42,14 @@ export interface PaymentWizardState {
   applyCredit: boolean;
   creditToApply: number;
   paymentMethods: TPaymentMethodEntry[];
+  appliedCoupon: {
+    couponId: string;
+    code: string;
+    name: string;
+    discountAmount: number;
+    discountType: string;
+    discountValue: number;
+  } | null;
 
   // Step 4: Calculation Helper (Cash only)
   calculationData: TCalculationData | null;
@@ -78,6 +86,7 @@ const initialState: PaymentWizardState = {
   applyCredit: true,
   creditToApply: 0,
   paymentMethods: [],
+  appliedCoupon: null,
 
   calculationData: null,
 
@@ -154,13 +163,25 @@ export const effectiveCreditToApplyAtom = atom((get) => {
 });
 
 /**
- * Amount remaining to pay (after credit)
+ * Coupon discount amount (0 if no coupon applied)
+ */
+export const couponDiscountAtom = atom((get) => {
+  const state = get(paymentWizardAtom);
+  return state.appliedCoupon?.discountAmount ?? 0;
+});
+
+/**
+ * Amount remaining to pay (after credit and coupon discount)
  */
 export const amountToCollectAtom = atom((get) => {
   const totalDue = get(totalDueAtom);
   const effectiveCredit = get(effectiveCreditToApplyAtom);
+  const couponDiscount = get(couponDiscountAtom);
   // Round to avoid floating point precision issues
-  return Math.round(Math.max(0, totalDue - effectiveCredit) * 100) / 100;
+  return (
+    Math.round(Math.max(0, totalDue - effectiveCredit - couponDiscount) * 100) /
+    100
+  );
 });
 
 /**
@@ -374,6 +395,42 @@ export const toggleApplyCreditAtom = atom(null, (get, set) => {
     ...current,
     applyCredit: newApplyCredit,
     creditToApply: newApplyCredit ? current.payerInfo?.availableCredit ?? 0 : 0,
+  });
+});
+
+/**
+ * Apply a coupon (Step 3)
+ */
+export const applyCouponAtom = atom(
+  null,
+  (
+    get,
+    set,
+    coupon: {
+      couponId: string;
+      code: string;
+      name: string;
+      discountAmount: number;
+      discountType: string;
+      discountValue: number;
+    }
+  ) => {
+    const current = get(paymentWizardAtom);
+    set(paymentWizardAtom, {
+      ...current,
+      appliedCoupon: coupon,
+    });
+  }
+);
+
+/**
+ * Remove applied coupon (Step 3)
+ */
+export const removeCouponAtom = atom(null, (get, set) => {
+  const current = get(paymentWizardAtom);
+  set(paymentWizardAtom, {
+    ...current,
+    appliedCoupon: null,
   });
 });
 

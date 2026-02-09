@@ -13,7 +13,6 @@ import studentApi from '@/data/api/fs-manager/students-api';
 import { getLocalTimeZone } from '@internationalized/date';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
-import { IoArchiveOutline } from 'react-icons/io5';
 import { LuArchiveRestore } from 'react-icons/lu';
 import { useQuery } from '@tanstack/react-query';
 import { useCommonTranslation } from '@/hooks/use-translation';
@@ -35,6 +34,10 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
 const StudentEditForm = dynamic(() => import('./edit'), { ssr: false });
 const DeleteConfirmationModal = dynamic(
   () => import('@/components/ui/delete-confirmation-modal'),
+  { ssr: false }
+);
+const ArchiveConfirmationModal = dynamic(
+  () => import('@/components/ui/archive-confirmation-modal'),
   { ssr: false }
 );
 const ActionConfirmationBody = dynamic(
@@ -424,38 +427,22 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const handleConfirmArchive = useCallback(
     (id: string) => {
       if (id) {
-        const safeId = id || 'unknown';
-        const description =
-          safeId && safeId !== 'unknown'
-            ? t('dialogs.confirmations.archiveWithId', { id: safeId })
-            : t('dialogs.confirmations.archive');
-
         openModal(
-          <ActionConfirmationBody
-            heading={t('dialogs.titles.archive')}
-            description={description}
-            icon={<IoArchiveOutline size={'70px'} className="text-info mt-3" />}
+          <ArchiveConfirmationModal
+            title={t('dialogs.titles.archive')}
+            description={t('dialogs.confirmations.archiveWithId', { id })}
+            itemName={`ID: ${id}`}
+            onConfirm={async () => await onArchiveItem(id)}
+            onClose={closeModal}
           />,
           {
             size: 'md',
             isDismissible: true,
-            noPadding: true,
-            isOpen: true,
-            header: <></>,
-            footer: (
-              <ActionConfirmationFooter
-                acceptTitle={t('dialogs.buttons.archive')}
-                rejectTitle={t('dialogs.buttons.cancel')}
-                onAccept={() => onArchiveItem(id)}
-                onReject={() => closeModal()}
-                color="warning"
-              />
-            ),
           }
         );
       }
     },
-    [t]
+    [t, openModal, closeModal, onArchiveItem]
   );
   const handleConfirmRestore = useCallback(
     (id: string) => {

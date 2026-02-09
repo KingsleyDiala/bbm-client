@@ -33,6 +33,17 @@ export async function proxy2FARequest(
       headers['Cookie'] = cookieHeader;
     }
 
+    // Forward client IP and User-Agent so the backend records accurate device info
+    const clientIp =
+      request.headers.get('x-forwarded-for') || request.ip || '';
+    if (clientIp) {
+      headers['X-Forwarded-For'] = clientIp;
+    }
+    const userAgent = request.headers.get('user-agent');
+    if (userAgent) {
+      headers['User-Agent'] = userAgent;
+    }
+
     // Remove partialToken from body before forwarding (backend reads it from header)
     const forwardBody = body ? { ...body } : undefined;
     if (forwardBody) {
@@ -40,7 +51,7 @@ export async function proxy2FARequest(
     }
 
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}${backendPath}`,
+      `${process.env.API_URL || process.env.NEXT_PUBLIC_API_URL}${backendPath}`,
       {
         method,
         headers,

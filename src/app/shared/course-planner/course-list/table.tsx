@@ -29,6 +29,7 @@ import { CourseHistoryModal } from '@/components/audit/course-history-modal';
 import { getCourseProtectionStatus } from '@/utils/lesson-protection';
 import { useAlert } from '@/hooks/use-alert';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/course-planner/course-list/filter-element'),
@@ -303,15 +304,21 @@ export default function CourseTable() {
           `This will archive the course along with ${lessonCount} lessons (${signedAttendanceCount} have signed attendance records). ${studentCount} students are enrolled. Archived courses can be viewed but not modified.`;
       }
 
-      confirmationModal({
-        title: t('dialogs.titles.archive'),
-        description,
-        onConfirm: async () => await onArchiveItem(id),
-        confirmColor: 'warning',
-        confirmLabel: t('dialogs.buttons.archive'),
-      });
+      openModal(
+        <ArchiveConfirmationModal
+          title={t('dialogs.titles.archive')}
+          description={description}
+          itemName={`ID: ${id}`}
+          onConfirm={async () => await onArchiveItem(id)}
+          onClose={closeModal}
+        />,
+        {
+          size: 'md',
+          isDismissible: true,
+        }
+      );
     },
-    [confirmationModal, onArchiveItem, t, store.courses]
+    [openModal, closeModal, onArchiveItem, t, store.courses]
   );
 
   const handleConfirmDelete = useCallback(

@@ -19,7 +19,6 @@ import BenefactorContainerView from '@/app/(dashboard)/fs-manager/cost-carriers/
 import { QUERY_KEYS } from '@/config/query-config';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 import ActionConfirmationBody from '../../action-confirmation-body';
-import { IoArchiveOutline } from 'react-icons/io5';
 import ActionConfirmationFooter from '../../action-confirmation-footer';
 import { LuArchiveRestore } from 'react-icons/lu';
 import { BsTrash3 } from 'react-icons/bs';
@@ -29,6 +28,7 @@ import PaymentCollectionModal from '@/app/shared/finsuite/payment-collection/pay
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/cost-carriers/benefactor-list/filter-element'),
@@ -295,29 +295,16 @@ export default function CourseTable() {
   const handleConfirmArchive = (id: string) => {
     if (id) {
       openModal(
-        <ActionConfirmationBody
-          heading={t('dialogs.titles.archive')}
+        <ArchiveConfirmationModal
+          title={t('dialogs.titles.archive')}
           description={t('dialogs.confirmations.archiveWithId', { id })}
-          icon={<IoArchiveOutline size={'70px'} className="text-warning" />}
-          className="bg-warning-50 bg-opacity-50 p-5"
+          itemName={`ID: ${id}`}
+          onConfirm={async () => await onArchiveItem(id)}
+          onClose={closeModal}
         />,
         {
-          size: 'lg',
-          noPadding: true,
+          size: 'md',
           isDismissible: true,
-          isOpen: true,
-          header: <></>,
-          footer: (
-            <ActionConfirmationFooter
-              acceptTitle={t('dialogs.buttons.archive')}
-              rejectTitle={t('dialogs.buttons.cancel')}
-              onAccept={async () => {
-                await onArchiveItem(id);
-              }}
-              onReject={() => closeModal()}
-              color="warning"
-            />
-          ),
         }
       );
     }

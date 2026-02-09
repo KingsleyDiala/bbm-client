@@ -24,6 +24,7 @@ import { useLocale } from 'next-intl';
 import { useAlert } from '@/hooks/use-alert';
 import { LessonHistoryModal } from '@/components/audit/lesson-history-modal';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/course-planner/lesson-list/filter-element'),
@@ -245,28 +246,25 @@ export default function LessonTable(props: LessonTableProps) {
   const archivePrompt = useCallback(
     (props: { course_id: string; lesson_id: string }) => {
       openModal(
-        <AlertComponent
+        <ArchiveConfirmationModal
           title={t('dialogs.titles.archiveLesson')}
           description={t('dialogs.confirmations.archiveLessonDescription')}
-          actionButton={{
-            isLoading: archiveMutation.isPending,
-            isDisabled: archiveMutation.isPending,
-            label: t('dialogs.buttons.continue'),
-            onClick: async () =>
-              await archiveMutation.mutateAsync({
-                course_id: props.course_id,
-                lesson_id: props.lesson_id,
-              }),
-          }}
-          cancelButton={{
-            label: t('dialogs.buttons.cancel'),
-            onClick: () => closeModal(),
-          }}
+          onConfirm={async () =>
+            await archiveMutation.mutateAsync({
+              course_id: props.course_id,
+              lesson_id: props.lesson_id,
+            })
+          }
+          onClose={closeModal}
+          isLoading={archiveMutation.isPending}
         />,
-        {}
+        {
+          size: 'md',
+          isDismissible: true,
+        }
       );
     },
-    [archiveMutation.isPending]
+    [archiveMutation.isPending, openModal, closeModal, t]
   );
 
   const onRestoreItem = useCallback(
@@ -386,45 +384,6 @@ export default function LessonTable(props: LessonTableProps) {
     []
   );
 
-  // Toggle lesson completion status (mark as completed or revert to scheduled)
-  const onToggleCompletion = useCallback(
-    async (props: {
-      course_id: string;
-      lesson_id: string;
-      newStatus: LessonStatus;
-    }) => {
-      try {
-        await lessonApi.update(props.lesson_id, {
-          status: props.newStatus,
-        });
-
-        const course = await courseApi.getOne(props.course_id);
-
-        // Update record in the store
-        store.updateCourse(course.data.data);
-
-        toast.success(
-          props.newStatus === LessonStatus.COMPLETED
-            ? t('toast.success.lessonCompleted')
-            : t('toast.success.lessonMarkedScheduled')
-        );
-      } catch (error) {
-        // Handle backend error messages (e.g., pending attendances)
-        if (isAxiosError(error) && error.response?.data?.message) {
-          showAlert({
-            title: t('dialogs.titles.cannotComplete'),
-            description: error.response.data.message,
-          });
-        } else {
-          showError(t('toast.errors.updateFailed'), {
-            title: t('error'),
-          });
-        }
-      }
-    },
-    [store, t, showAlert, showError]
-  );
-
   // View lesson history
   const onViewHistory = useCallback(
     (lesson: TLesson) => {
@@ -456,7 +415,6 @@ export default function LessonTable(props: LessonTableProps) {
         onArchiveItem: canUpdate ? archivePrompt : undefined,
         onRestoreItem: canUpdate ? restorePrompt : undefined,
         onCancelItem: canUpdate ? cancelPrompt : undefined,
-        onToggleCompletion: canUpdate ? onToggleCompletion : undefined,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

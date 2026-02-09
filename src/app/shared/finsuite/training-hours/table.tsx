@@ -17,6 +17,7 @@ import { IFilterState } from '../../instructors/instructor-list/instructor-table
 import FilterElement from './filter-element';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
+import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
 import TrainingHoursFormModalView from '../modal/create-edit-training-hours';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useCommonTranslation } from '@/hooks/use-translation';
@@ -70,28 +71,34 @@ const TrainingHoursTable = ({
   // Handles archiving record
   const onArchive = useCallback(
     async (id: string) => {
-      confirmationModal({
-        title: t('dialogs.buttons.archive'),
-        description: t('dialogs.confirmations.archive'),
-        confirmLabel: t('dialogs.buttons.archive'),
-        confirmColor: 'warning',
-        onConfirm: async () => {
-          try {
-            const response = await trainingHourApi.update(id, {
-              archived_at: new Date().toISOString(),
-            });
-            queryClient.invalidateQueries({ queryKey: ['training-details'] });
-            // @ts-ignore
-            store.updateTrainingHour(response.data);
-            toast.success(t('toast.success.archived'));
-            closeModal();
-          } catch (error) {
-            showError(t('toast.errors.archiveFailed'), { title: t('error') });
-          }
-        },
-      });
+      openModal(
+        <ArchiveConfirmationModal
+          title={t('dialogs.buttons.archive')}
+          description={t('dialogs.confirmations.archive')}
+          itemName={`ID: ${id}`}
+          onConfirm={async () => {
+            try {
+              const response = await trainingHourApi.update(id, {
+                archived_at: new Date().toISOString(),
+              });
+              queryClient.invalidateQueries({ queryKey: ['training-details'] });
+              // @ts-ignore
+              store.updateTrainingHour(response.data);
+              toast.success(t('toast.success.archived'));
+              closeModal();
+            } catch (error) {
+              showError(t('toast.errors.archiveFailed'), { title: t('error') });
+            }
+          }}
+          onClose={closeModal}
+        />,
+        {
+          size: 'md',
+          isDismissible: true,
+        }
+      );
     },
-    [t]
+    [t, openModal, closeModal, queryClient, store, showError]
   );
 
   // Handle delete

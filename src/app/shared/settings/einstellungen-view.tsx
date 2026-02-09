@@ -46,7 +46,7 @@ export default function EinstellungenView() {
     breadcrumb: [
       {
         href: '/',
-        name: 'Dashboard',
+        name: t('breadcrumb.dashboard'),
       },
       {
         name: t('title'),

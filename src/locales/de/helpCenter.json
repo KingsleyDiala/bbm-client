@@ -354,6 +354,22 @@
       {
         "q": "Wie exportiere ich Finanzdaten?",
         "a": "In jedem FinSuite-Bereich gibt es einen 'Exportieren'-Button. Wählen Sie Datumsbereich und Format (CSV, Excel, PDF). Ideal für Steuerberater oder Buchhaltungssoftware."
+      },
+      {
+        "q": "Wie erstelle ich einen Gutschein?",
+        "a": "Gehen Sie zu FinSuite → Gutscheine → 'Neuer Gutschein'. Vergeben Sie einen eindeutigen Code, einen Namen und wählen Sie den Rabatttyp (Prozent oder Festbetrag). Sie können optional Start-/Enddatum, maximale Nutzungen und Mindestbestellwert festlegen."
+      },
+      {
+        "q": "Welche Gutscheintypen gibt es?",
+        "a": "Es gibt zwei Rabatttypen: PROZENT (z.B. 10% Rabatt auf den Rechnungsbetrag) und FESTBETRAG (z.B. 20€ Rabatt). Beide Typen können mit Gültigkeitszeiträumen, maximaler Nutzungsanzahl und Mindestbestellwerten kombiniert werden."
+      },
+      {
+        "q": "Wie funktionieren Gutscheine bei der Zahlungserfassung?",
+        "a": "Im Zahlungserfassungs-Assistenten können Sie bei Schülerzahlungen einen Gutscheincode eingeben. Der Rabatt wird als Guthaben (Credit) auf das Schülerkonto gebucht und reduziert den zu zahlenden Betrag. Der Gutschein wird automatisch als eingelöst markiert."
+      },
+      {
+        "q": "Können Schüler Gutscheine in der App einlösen?",
+        "a": "Ja. Schüler können beim Bezahlen ihrer Rechnungen in der mobilen App einen Gutscheincode eingeben. Der Rabatt wird sofort angezeigt und vom Rechnungsbetrag abgezogen. Die Einlösung wird in der Gutscheinverwaltung protokolliert."
       }
     ],
     "documents": [

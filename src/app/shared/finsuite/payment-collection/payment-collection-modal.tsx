@@ -185,6 +185,8 @@ export default function PaymentCollectionModal({
         notes: state.notes || undefined,
         generateReceipt: true,
         emailReceipt: true,
+        couponCode: state.appliedCoupon?.code || undefined,
+        couponDiscountAmount: state.appliedCoupon?.discountAmount || undefined,
       });
 
       setProcessResult({

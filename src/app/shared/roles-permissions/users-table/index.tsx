@@ -244,8 +244,7 @@ export default function UsersTable() {
           data={tableData}
           isLoading={isLoading || usersQuery.isLoading}
           showLoadingText={true}
-          // @ts-ignore
-          columns={visibleColumns}
+          columns={visibleColumns as any[]}
           paginatorOptions={{
             pageSize,
             setPageSize,

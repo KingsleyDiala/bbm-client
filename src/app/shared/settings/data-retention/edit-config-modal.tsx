@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -11,10 +11,19 @@ import SwitchComponent from '@/components/ui/switch-component';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Title } from '@/components/ui/text';
 import { TRetentionConfig } from '@/data/api/helper/retention';
-import { useUpdateRetentionConfig } from '@/hooks/api/use-retention';
+import {
+  useUpdateRetentionConfig,
+  useRetentionConfigHistory,
+} from '@/hooks/api/use-retention';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
-import { PiInfo, PiXBold } from 'react-icons/pi';
+import {
+  PiInfo,
+  PiXBold,
+  PiClockCounterClockwiseBold,
+  PiCaretDownBold,
+} from 'react-icons/pi';
 import { Tooltip } from 'rizzui';
+import { format } from 'date-fns';
 
 interface EditConfigModalProps {
   config: TRetentionConfig;
@@ -24,6 +33,9 @@ export default function EditConfigModal({ config }: EditConfigModalProps) {
   const t = useTranslations('retention');
   const { closeModal } = useStackedModal();
   const updateConfig = useUpdateRetentionConfig();
+  const [showHistory, setShowHistory] = useState(false);
+  const { data: historyData, isLoading: isHistoryLoading } =
+    useRetentionConfigHistory(showHistory ? config.entity_name : undefined);
 
   // Create validation schema dynamically based on min_retention_days
   const formSchema = z.object({
@@ -249,6 +261,84 @@ export default function EditConfigModal({ config }: EditConfigModalProps) {
               />
             )}
           />
+        </div>
+
+        {/* Change History */}
+        <div className="rounded-lg border border-gray-200">
+          <button
+            type="button"
+            className="flex w-full items-center justify-between p-4"
+            onClick={() => setShowHistory(!showHistory)}
+          >
+            <div className="flex items-center gap-2">
+              <PiClockCounterClockwiseBold className="h-4 w-4 text-gray-500" />
+              <span className="text-sm font-medium text-gray-700">
+                {t('editConfig.changeHistory')}
+              </span>
+            </div>
+            <PiCaretDownBold
+              className={`h-3.5 w-3.5 text-gray-400 transition-transform ${
+                showHistory ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+          {showHistory && (
+            <div className="border-t border-gray-200 px-4 pb-4">
+              {isHistoryLoading ? (
+                <p className="py-3 text-center text-sm text-gray-500">
+                  {t('loading.configs')}
+                </p>
+              ) : !historyData?.logs?.length ? (
+                <p className="py-3 text-center text-sm text-gray-500">
+                  {t('editConfig.noHistory')}
+                </p>
+              ) : (
+                <div className="mt-3 space-y-3">
+                  {historyData.logs.map((log) => (
+                    <div
+                      key={log.id}
+                      className="rounded-md border border-gray-100 bg-gray-50 p-3"
+                    >
+                      <p className="text-xs text-gray-500">
+                        {format(
+                          new Date(log.created_at),
+                          'dd.MM.yyyy HH:mm'
+                        )}
+                      </p>
+                      <div className="mt-1.5 space-y-1">
+                        {log.new_values &&
+                          Object.entries(
+                            log.new_values as Record<string, unknown>
+                          ).map(([field, newVal]) => {
+                            const oldVal =
+                              log.old_values?.[
+                                field as keyof typeof log.old_values
+                              ];
+                            return (
+                              <div
+                                key={field}
+                                className="flex items-center gap-1.5 text-xs"
+                              >
+                                <span className="font-medium text-gray-700">
+                                  {t(`editConfig.${field}` as any) || field}:
+                                </span>
+                                <span className="text-red-500 line-through">
+                                  {String(oldVal ?? '–')}
+                                </span>
+                                <span className="text-gray-400">&rarr;</span>
+                                <span className="font-medium text-green-600">
+                                  {String(newVal ?? '–')}
+                                </span>
+                              </div>
+                            );
+                          })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

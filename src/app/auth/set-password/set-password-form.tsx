@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { SubmitHandler, Controller } from 'react-hook-form';
 import { Password } from '@/components/ui/password';
@@ -34,22 +34,26 @@ export default function SetPasswordForm() {
   const [tokenError, setTokenError] = useState<string | null>(null);
   const { showError } = useFeedbackModal();
 
-  const setPasswordSchema = z
-    .object({
-      password: z
-        .string()
-        .min(8, t('pages.setPassword.passwordMinLength'))
-        .max(128, t('pages.setPassword.validation.maxLength'))
-        .regex(/[A-Z]/, t('pages.setPassword.validation.uppercase'))
-        .regex(/[a-z]/, t('pages.setPassword.validation.lowercase'))
-        .regex(/\d/, t('pages.setPassword.validation.number'))
-        .regex(/[@$!%*?&]/, t('pages.setPassword.validation.specialChar')),
-      confirmPassword: z.string(),
-    })
-    .refine((data) => data.password === data.confirmPassword, {
-      message: t('passwordsDoNotMatch'),
-      path: ['confirmPassword'],
-    });
+  const setPasswordSchema = useMemo(
+    () =>
+      z
+        .object({
+          password: z
+            .string()
+            .min(8, t('pages.setPassword.passwordMinLength'))
+            .max(128, t('pages.setPassword.validation.maxLength'))
+            .regex(/[A-Z]/, t('pages.setPassword.validation.uppercase'))
+            .regex(/[a-z]/, t('pages.setPassword.validation.lowercase'))
+            .regex(/\d/, t('pages.setPassword.validation.number'))
+            .regex(/[@$!%*?&]/, t('pages.setPassword.validation.specialChar')),
+          confirmPassword: z.string(),
+        })
+        .refine((data) => data.password === data.confirmPassword, {
+          message: t('passwordsDoNotMatch'),
+          path: ['confirmPassword'],
+        }),
+    [t]
+  );
 
   type SetPasswordSchema = z.infer<typeof setPasswordSchema>;
 

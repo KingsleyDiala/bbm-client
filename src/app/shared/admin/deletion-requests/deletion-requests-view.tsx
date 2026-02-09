@@ -33,7 +33,7 @@ const DELETION_REQUESTS_KEY = 'deletion-requests';
 export default function DeletionRequestsView() {
   const t = useTranslations('deletionRequests');
   const queryClient = useQueryClient();
-  const { openModal, closeModal } = useStackedModal();
+  const { openModal, closeModal, closeAll } = useStackedModal();
   const { showError } = useFeedbackModal();
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -56,29 +56,37 @@ export default function DeletionRequestsView() {
     ],
   };
 
-  // Fetch notifications (filtered for deletion requests)
+  // Fetch all non-archived deletion request notifications.
+  // Resolved requests stay non-archived (only cancellations archive).
+  // Pending vs All filtering is done client-side via metadata.resolvedAction.
   const { data, isLoading, refetch } = useQuery({
-    queryKey: [DELETION_REQUESTS_KEY, currentPage, pageSize, showOnlyPending],
+    queryKey: [DELETION_REQUESTS_KEY, currentPage, pageSize],
     queryFn: async () => {
       const response = await notificationsApiHelper.getAll({
         page: currentPage,
         pageSize,
         type: NotificationType.WARNING,
         priority: NotificationPriority.HIGH,
-        is_read: showOnlyPending ? false : undefined,
         is_archived: false,
       });
       return response.data;
     },
   });
 
-  // Filter for actual deletion requests (check metadata)
+  // Filter for actual deletion requests, then apply pending filter client-side
   const deletionRequests = useMemo(() => {
     if (!data?.data?.notifications) return [];
-    return data.data.notifications.filter((notification) =>
+    const allRequests = data.data.notifications.filter((notification) =>
       isDeletionRequestMetadata(notification.metadata)
     );
-  }, [data]);
+    if (showOnlyPending) {
+      return allRequests.filter((notification) => {
+        const metadata = notification.metadata;
+        return isDeletionRequestMetadata(metadata) && !metadata.resolvedAction;
+      });
+    }
+    return allRequests;
+  }, [data, showOnlyPending]);
 
   const pagination = data?.data?.pagination;
 
@@ -88,11 +96,9 @@ export default function DeletionRequestsView() {
       if (!isDeletionRequestMetadata(notification.metadata)) {
         throw new Error('Invalid notification metadata');
       }
-      // The entity_id contains the account ID to delete
       if (!notification.entity_id) {
         throw new Error('No account ID found in notification');
       }
-      // Use retention API to soft-delete the account
       const result = await retentionApi.deleteEntity(
         'Account',
         notification.entity_id,
@@ -103,9 +109,7 @@ export default function DeletionRequestsView() {
           forceSoftDelete: true,
         }
       );
-      // Mark notification as read and archive it
-      await notificationsApiHelper.markAsRead(notification.id);
-      await notificationsApiHelper.archive(notification.id);
+      await notificationsApiHelper.resolveDeletionRequest(notification.entity_id, 'approved');
       return result;
     },
     onSuccess: (_, notification) => {
@@ -116,7 +120,7 @@ export default function DeletionRequestsView() {
         );
       }
       queryClient.invalidateQueries({ queryKey: [DELETION_REQUESTS_KEY] });
-      closeModal();
+      closeAll();
     },
     onError: (error: any) => {
       showError(
@@ -130,10 +134,21 @@ export default function DeletionRequestsView() {
 
   // Reject mutation (archive the notification without deleting account)
   const rejectMutation = useMutation({
-    mutationFn: async (notification: Notification) => {
-      // Mark as read and archive to reject
-      await notificationsApiHelper.markAsRead(notification.id);
-      await notificationsApiHelper.archive(notification.id);
+    mutationFn: async ({
+      notification,
+      rejectionReason,
+    }: {
+      notification: Notification;
+      rejectionReason?: string;
+    }) => {
+      if (!notification.entity_id) {
+        throw new Error('No account ID found in notification');
+      }
+      await notificationsApiHelper.resolveDeletionRequest(
+        notification.entity_id,
+        'rejected',
+        rejectionReason
+      );
       return notification;
     },
     onSuccess: (notification) => {
@@ -144,7 +159,7 @@ export default function DeletionRequestsView() {
         );
       }
       queryClient.invalidateQueries({ queryKey: [DELETION_REQUESTS_KEY] });
-      closeModal();
+      closeAll();
     },
     onError: (error: any) => {
       showError(
@@ -165,7 +180,6 @@ export default function DeletionRequestsView() {
           actionType="approve"
           onConfirm={() => approveMutation.mutate(notification)}
           onCancel={closeModal}
-          isLoading={approveMutation.isPending}
           t={t}
         />,
         { size: 'md' }
@@ -181,9 +195,10 @@ export default function DeletionRequestsView() {
         <ConfirmActionModal
           notification={notification}
           actionType="reject"
-          onConfirm={() => rejectMutation.mutate(notification)}
+          onConfirm={(rejectionReason) =>
+            rejectMutation.mutate({ notification, rejectionReason })
+          }
           onCancel={closeModal}
-          isLoading={rejectMutation.isPending}
           t={t}
         />,
         { size: 'md' }
@@ -195,18 +210,45 @@ export default function DeletionRequestsView() {
   // Handle view details
   const handleView = useCallback(
     (notification: Notification) => {
-      // Mark as read when viewing
-      notificationsApiHelper.markAsRead(notification.id).then(() => {
-        queryClient.invalidateQueries({ queryKey: [DELETION_REQUESTS_KEY] });
-      });
+      // Mark as read when viewing (for notification badge count, not for filtering)
+      if (!notification.is_read) {
+        notificationsApiHelper.markAsRead(notification.id).then(() => {
+          queryClient.invalidateQueries({ queryKey: [DELETION_REQUESTS_KEY] });
+        });
+      }
 
       const metadata = notification.metadata;
       if (!isDeletionRequestMetadata(metadata)) return;
 
+      const resolved = !!metadata.resolvedAction;
+
       openModal(
-        <div className="p-6">
+        <div>
           <h3 className="mb-4 text-lg font-semibold">{t('viewModal.title')}</h3>
           <div className="space-y-4">
+            {/* Status badge at top */}
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium text-gray-500">
+                {t('columns.status')}:
+              </span>
+              <Badge
+                variant="flat"
+                color={
+                  metadata.resolvedAction === 'approved'
+                    ? 'success'
+                    : metadata.resolvedAction === 'rejected'
+                      ? 'danger'
+                      : 'warning'
+                }
+              >
+                {metadata.resolvedAction === 'approved'
+                  ? t('status.approved')
+                  : metadata.resolvedAction === 'rejected'
+                    ? t('status.rejected')
+                    : t('status.pending')}
+              </Badge>
+            </div>
+
             <div className="rounded-lg bg-gray-50 p-4">
               <h4 className="mb-3 font-medium text-gray-900">
                 {t('viewModal.userInfo')}
@@ -252,28 +294,36 @@ export default function DeletionRequestsView() {
                 <p className="text-sm text-gray-700">{metadata.reason}</p>
               </div>
             )}
+            {metadata.rejectionReason && (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+                <h4 className="mb-2 font-medium text-amber-900">
+                  {t('viewModal.rejectionReason')}
+                </h4>
+                <p className="text-sm text-amber-800">
+                  {metadata.rejectionReason}
+                </p>
+              </div>
+            )}
             <div className="flex justify-end gap-3 pt-4">
               <Button variant="outline" onClick={closeModal}>
                 {t('viewModal.close')}
               </Button>
-              <Button
-                color="danger"
-                onClick={() => {
-                  closeModal();
-                  handleApprove(notification);
-                }}
-              >
-                {t('actions.approve')}
-              </Button>
-              <Button
-                color="warning"
-                onClick={() => {
-                  closeModal();
-                  handleReject(notification);
-                }}
-              >
-                {t('actions.reject')}
-              </Button>
+              {!resolved && (
+                <>
+                  <Button
+                    color="danger"
+                    onClick={() => handleApprove(notification)}
+                  >
+                    {t('actions.approve')}
+                  </Button>
+                  <Button
+                    color="warning"
+                    onClick={() => handleReject(notification)}
+                  >
+                    {t('actions.reject')}
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         </div>,
@@ -291,8 +341,6 @@ export default function DeletionRequestsView() {
         onApprove: handleApprove,
         onReject: handleReject,
         onView: handleView,
-        isApproving: approveMutation.isPending,
-        isRejecting: rejectMutation.isPending,
         t,
       }),
     [
@@ -300,8 +348,6 @@ export default function DeletionRequestsView() {
       handleApprove,
       handleReject,
       handleView,
-      approveMutation.isPending,
-      rejectMutation.isPending,
       t,
     ]
   );
@@ -311,7 +357,14 @@ export default function DeletionRequestsView() {
     setCurrentPage(page);
   };
 
-  const pendingCount = deletionRequests.filter((n) => !n.is_read).length;
+  // Pending = no resolvedAction in metadata
+  const pendingCount = useMemo(() => {
+    if (!data?.data?.notifications) return 0;
+    return data.data.notifications.filter((notification) => {
+      const metadata = notification.metadata;
+      return isDeletionRequestMetadata(metadata) && !metadata.resolvedAction;
+    }).length;
+  }, [data]);
 
   return (
     <>
@@ -356,23 +409,25 @@ export default function DeletionRequestsView() {
           </div>
         </div>
 
-        {/* Table */}
-        <ControlledTable
-          isLoading={isLoading}
-          data={deletionRequests}
-          // @ts-expect-error - ControlledTable columns type mismatch with rc-table ColumnType generic
-          columns={columns}
-          variant="modern"
-          className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0"
-          paginatorOptions={{
-            pageSize,
-            setPageSize,
-            total: pagination?.totalItems || 0,
-            current: currentPage,
-            onChange: handlePaginate,
-          }}
-          tableFooter={null}
-        />
+        {/* Table - only show when there's data or loading */}
+        {(isLoading || deletionRequests.length > 0) && (
+          <ControlledTable
+            isLoading={isLoading}
+            data={deletionRequests}
+            // @ts-expect-error - ControlledTable columns type mismatch with rc-table ColumnType generic
+            columns={columns}
+            variant="modern"
+            className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0"
+            paginatorOptions={{
+              pageSize,
+              setPageSize,
+              total: pagination?.totalItems || 0,
+              current: currentPage,
+              onChange: handlePaginate,
+            }}
+            tableFooter={null}
+          />
+        )}
 
         {/* Empty state */}
         {!isLoading && deletionRequests.length === 0 && (

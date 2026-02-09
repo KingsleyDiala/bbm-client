@@ -6,57 +6,18 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import { Tooltip } from '@/components/ui/tooltip';
 import {
   Notification,
-  NotificationPriority,
   isDeletionRequestMetadata,
 } from '@/types/notifications';
 import { format } from 'date-fns';
 import { de } from 'date-fns/locale';
 import { PiCheck, PiX, PiEye } from 'react-icons/pi';
-import cn from '@/utils/class-names';
 
 export type DeletionRequestColumnsProps = {
   data: Notification[];
   onApprove: (notification: Notification) => void;
   onReject: (notification: Notification) => void;
   onView: (notification: Notification) => void;
-  isApproving: boolean;
-  isRejecting: boolean;
   t: (key: string, values?: Record<string, any>) => string;
-};
-
-const getPriorityBadge = (
-  priority: NotificationPriority,
-  t: (key: string) => string
-) => {
-  const priorityConfig: Record<
-    NotificationPriority,
-    { color: 'danger' | 'warning' | 'info' | 'secondary'; label: string }
-  > = {
-    [NotificationPriority.URGENT]: {
-      color: 'danger',
-      label: t('priority.urgent'),
-    },
-    [NotificationPriority.HIGH]: {
-      color: 'warning',
-      label: t('priority.high'),
-    },
-    [NotificationPriority.NORMAL]: {
-      color: 'info',
-      label: t('priority.normal'),
-    },
-    [NotificationPriority.LOW]: {
-      color: 'secondary',
-      label: t('priority.low'),
-    },
-  };
-
-  const config = priorityConfig[priority] || priorityConfig.NORMAL;
-
-  return (
-    <Badge variant="flat" color={config.color}>
-      {config.label}
-    </Badge>
-  );
 };
 
 const getUserTypeBadge = (
@@ -72,12 +33,35 @@ const getUserTypeBadge = (
   );
 };
 
+/**
+ * Get the resolution status from notification metadata
+ */
+function getResolutionStatus(
+  row: Notification,
+  t: (key: string) => string
+): { label: string; color: 'warning' | 'success' | 'danger' } {
+  const metadata = row.metadata;
+  if (isDeletionRequestMetadata(metadata) && metadata.resolvedAction) {
+    if (metadata.resolvedAction === 'approved') {
+      return { label: t('status.approved'), color: 'success' };
+    }
+    return { label: t('status.rejected'), color: 'danger' };
+  }
+  return { label: t('status.pending'), color: 'warning' };
+}
+
+/**
+ * Check if a deletion request has been resolved
+ */
+function isResolved(row: Notification): boolean {
+  const metadata = row.metadata;
+  return isDeletionRequestMetadata(metadata) && !!metadata.resolvedAction;
+}
+
 export const getColumns = ({
   onApprove,
   onReject,
   onView,
-  isApproving,
-  isRejecting,
   t,
 }: DeletionRequestColumnsProps) => [
   {
@@ -135,11 +119,9 @@ export const getColumns = ({
         return <span className="text-gray-500">-</span>;
       }
       return metadata.reason ? (
-        <Tooltip content={() => metadata.reason} placement="top">
-          <span className="line-clamp-2 cursor-help text-sm text-gray-700">
-            {metadata.reason}
-          </span>
-        </Tooltip>
+        <span className="line-clamp-2 text-sm text-gray-700">
+          {metadata.reason}
+        </span>
       ) : (
         <span className="text-sm italic text-gray-400">
           {t('noReasonProvided')}
@@ -148,22 +130,18 @@ export const getColumns = ({
     },
   },
   {
-    title: <HeaderCell title={t('columns.priority')} />,
-    dataIndex: 'priority',
-    key: 'priority',
-    width: 100,
-    render: (value: NotificationPriority) => getPriorityBadge(value, t),
-  },
-  {
     title: <HeaderCell title={t('columns.status')} />,
-    dataIndex: 'is_read',
+    dataIndex: 'metadata',
     key: 'status',
-    width: 100,
-    render: (isRead: boolean) => (
-      <Badge variant="flat" color={isRead ? 'secondary' : 'warning'}>
-        {isRead ? t('status.reviewed') : t('status.pending')}
-      </Badge>
-    ),
+    width: 120,
+    render: (_: any, row: Notification) => {
+      const status = getResolutionStatus(row, t);
+      return (
+        <Badge variant="flat" color={status.color}>
+          {status.label}
+        </Badge>
+      );
+    },
   },
   {
     title: <HeaderCell title={t('columns.actions')} className="justify-end" />,
@@ -173,6 +151,7 @@ export const getColumns = ({
     render: (_: any, row: Notification) => {
       const metadata = row.metadata;
       const canProcess = isDeletionRequestMetadata(metadata);
+      const resolved = isResolved(row);
 
       return (
         <div className="flex items-center justify-end gap-2">
@@ -185,7 +164,7 @@ export const getColumns = ({
               <PiEye className="h-4 w-4" />
             </ActionIcon>
           </Tooltip>
-          {canProcess && (
+          {canProcess && !resolved && (
             <>
               <Tooltip
                 content={() => t('actions.approve')}
@@ -197,11 +176,7 @@ export const getColumns = ({
                   variant="outline"
                   color="success"
                   onClick={() => onApprove(row)}
-                  disabled={isApproving || isRejecting}
-                  className={cn(
-                    'hover:border-green-500 hover:bg-green-50 hover:text-green-600',
-                    isApproving && 'cursor-not-allowed opacity-50'
-                  )}
+                  className="hover:border-green-500 hover:bg-green-50 hover:text-green-600"
                 >
                   <PiCheck className="h-4 w-4" />
                 </ActionIcon>
@@ -216,11 +191,7 @@ export const getColumns = ({
                   variant="outline"
                   color="danger"
                   onClick={() => onReject(row)}
-                  disabled={isApproving || isRejecting}
-                  className={cn(
-                    'hover:border-red-500 hover:bg-red-50 hover:text-red-600',
-                    isRejecting && 'cursor-not-allowed opacity-50'
-                  )}
+                  className="hover:border-red-500 hover:bg-red-50 hover:text-red-600"
                 >
                   <PiX className="h-4 w-4" />
                 </ActionIcon>

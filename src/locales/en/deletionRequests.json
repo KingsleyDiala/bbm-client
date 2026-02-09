@@ -26,7 +26,8 @@
   },
   "status": {
     "pending": "Pending",
-    "reviewed": "Reviewed"
+    "approved": "Approved",
+    "rejected": "Rejected"
   },
   "actions": {
     "view": "View Details",
@@ -46,11 +47,14 @@
     "reason": "Reason",
     "cancel": "Cancel",
     "confirmApprove": "Yes, Delete Account",
-    "confirmReject": "Yes, Reject"
+    "confirmReject": "Yes, Reject",
+    "rejectionReasonLabel": "Reason for Rejection",
+    "rejectionReasonPlaceholder": "Please provide a reason for rejecting this request (optional). The user will see this reason."
   },
   "viewModal": {
     "title": "Deletion Request Details",
     "userInfo": "User Information",
+    "rejectionReason": "Rejection Reason",
     "close": "Close"
   },
   "toast": {

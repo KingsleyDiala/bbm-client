@@ -13,6 +13,7 @@ import {
   PiCheckBold,
   PiWarningCircleBold,
 } from 'react-icons/pi';
+import { downloadBackupCodes } from '@/utils/download-helpers';
 import {
   useInitTwoFactorSetup,
   useVerifyTwoFactorSetup,
@@ -74,15 +75,12 @@ export default function TwoFactorSetupModal({ onClose }: TwoFactorSetupModalProp
   }, [backupCodes]);
 
   const handleDownload = useCallback(() => {
-    const content = `BABM - Backup Codes\n${'='.repeat(30)}\n\n${backupCodes.join('\n')}\n\nEach code can only be used once.\nStore these codes in a safe place.`;
-    const blob = new Blob([content], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'babm-backup-codes.txt';
-    a.click();
-    URL.revokeObjectURL(url);
-  }, [backupCodes]);
+    downloadBackupCodes(backupCodes, {
+      title: t('backupStep.downloadTitle'),
+      singleUseNote: t('backupStep.singleUseNote'),
+      storeNote: t('backupStep.storeNote'),
+    });
+  }, [backupCodes, t]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {

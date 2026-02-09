@@ -49,7 +49,7 @@ export type ComprehensiveProfileFormTypes = z.infer<
 
 // Default values helper - accepts raw API data with string dates and nested roles
 export const defaultComprehensiveProfileValues = (
-  user?: any
+  user?: Record<string, unknown>
 ): ComprehensiveProfileFormTypes => ({
   first_name: user?.first_name ?? '',
   last_name: user?.last_name ?? '',

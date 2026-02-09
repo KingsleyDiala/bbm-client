@@ -79,7 +79,7 @@ export function useVerifyTwoFactorSetup() {
       const response = await apiClient.post('/2fa/setup/verify', { code });
       return response.data.data;
     },
-    onSuccess: (_, __, ___) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEY_2FA_STATUS] });
       toast.success(t('twoFactorEnabled'));
     },

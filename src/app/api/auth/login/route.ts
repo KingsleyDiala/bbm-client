@@ -23,14 +23,27 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Forward client IP and User-Agent so the backend can record accurate
+    // device/location info in sessions, device sessions, and login logs.
+    const forwardHeaders: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    const clientIp =
+      request.headers.get('x-forwarded-for') || request.ip || '';
+    if (clientIp) {
+      forwardHeaders['X-Forwarded-For'] = clientIp;
+    }
+    const userAgent = request.headers.get('user-agent');
+    if (userAgent) {
+      forwardHeaders['User-Agent'] = userAgent;
+    }
+
     // Forward login request to backend
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/accounts/login`,
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: forwardHeaders,
         body: JSON.stringify({ email, password }),
         credentials: 'include',
       }
