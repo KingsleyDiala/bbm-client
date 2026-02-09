@@ -28,6 +28,7 @@ export default function SetPasswordForm() {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [entityType, setEntityType] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<any[]>([]);
   const [token, setToken] = useState<string | null>(null);
   const [tokenError, setTokenError] = useState<string | null>(null);
@@ -84,6 +85,7 @@ export default function SetPasswordForm() {
       );
 
       if (response.status === 200) {
+        setEntityType(response.data?.data?.entity_type || null);
         setIsSuccess(true);
         toast.success(
           response.data?.message || t('pages.setPassword.successTitle')
@@ -174,49 +176,51 @@ export default function SetPasswordForm() {
           {t('pages.setPassword.successMessage')}
         </Text>
 
-        {/* Mobile App Download Section */}
-        <div className="rounded-lg bg-gray-50 p-6">
-          <div className="mb-4 flex items-center justify-center gap-2 text-gray-700">
-            <PiDeviceMobile className="h-6 w-6" />
-            <Text className="font-semibold">
-              {t('pages.setPassword.downloadApp')}
-            </Text>
-          </div>
+        {/* Mobile App Download Section - Only for students */}
+        {entityType === 'STUDENT' && (
+          <div className="rounded-lg bg-gray-50 p-6">
+            <div className="mb-4 flex items-center justify-center gap-2 text-gray-700">
+              <PiDeviceMobile className="h-6 w-6" />
+              <Text className="font-semibold">
+                {t('pages.setPassword.downloadApp')}
+              </Text>
+            </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-            {/* App Store Button */}
-            <a
-              href="#" // TODO: Replace with actual App Store URL
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 px-6 py-3 text-gray-0 transition-colors hover:bg-gray-800"
-            >
-              <PiAppleLogo className="h-6 w-6" />
-              <div className="text-left">
-                <div className="text-xs opacity-80">Download on the</div>
-                <div className="font-semibold">
-                  {t('pages.setPassword.appStore')}
+            <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+              {/* App Store Button */}
+              <a
+                href="#" // TODO: Replace with actual App Store URL
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 px-6 py-3 text-gray-0 transition-colors hover:bg-gray-800"
+              >
+                <PiAppleLogo className="h-6 w-6" />
+                <div className="text-left">
+                  <div className="text-xs opacity-80">Download on the</div>
+                  <div className="font-semibold">
+                    {t('pages.setPassword.appStore')}
+                  </div>
                 </div>
-              </div>
-            </a>
+              </a>
 
-            {/* Google Play Button */}
-            <a
-              href="#" // TODO: Replace with actual Google Play URL
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 px-6 py-3 text-gray-0 transition-colors hover:bg-gray-800"
-            >
-              <PiGooglePlayLogo className="h-6 w-6" />
-              <div className="text-left">
-                <div className="text-xs opacity-80">Get it on</div>
-                <div className="font-semibold">
-                  {t('pages.setPassword.googlePlay')}
+              {/* Google Play Button */}
+              <a
+                href="#" // TODO: Replace with actual Google Play URL
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 px-6 py-3 text-gray-0 transition-colors hover:bg-gray-800"
+              >
+                <PiGooglePlayLogo className="h-6 w-6" />
+                <div className="text-left">
+                  <div className="text-xs opacity-80">Get it on</div>
+                  <div className="font-semibold">
+                    {t('pages.setPassword.googlePlay')}
+                  </div>
                 </div>
-              </div>
-            </a>
+              </a>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     );
   }
@@ -328,12 +332,7 @@ export default function SetPasswordForm() {
               autoComplete="new-password"
             />
 
-            {/* Mobile App Note */}
-            <div className="rounded-md bg-blue-50 p-3 text-center">
-              <Text className="text-sm text-blue-700">
-                {t('pages.setPassword.mobileAppNote')}
-              </Text>
-            </div>
+            {/* Mobile App Note - shown before submission, entity_type unknown yet */}
 
             <Button
               className="w-full"

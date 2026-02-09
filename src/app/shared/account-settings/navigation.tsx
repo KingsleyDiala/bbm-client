@@ -29,10 +29,6 @@ export default function ProfileSettingsNav() {
   const menuItems = [
     {
       label: t('profile'),
-      value: routes.account.personalInformation,
-    },
-    {
-      label: t('myDetails'),
       value: routes.account.profileSettings,
     },
     {
@@ -46,6 +42,10 @@ export default function ProfileSettingsNav() {
     {
       label: t('users'),
       value: routes.account.users,
+    },
+    {
+      label: t('security'),
+      value: routes.account.security,
     },
   ];
 

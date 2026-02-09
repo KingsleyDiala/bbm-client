@@ -7,6 +7,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslations } from 'next-intl';
+import { useAtom } from 'jotai';
+import { selectedEmailTemplateAtom } from '@/store/email-template-atom';
 import { routes } from '@/config/routes';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Button, Input, Text } from 'rizzui';
@@ -66,6 +68,7 @@ export default function EmailComposePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations('email');
+  const [selectedTemplate, setSelectedTemplate] = useAtom(selectedEmailTemplateAtom);
 
   // Check if we're editing a scheduled email
   const editId = searchParams.get('edit');
@@ -153,27 +156,16 @@ export default function EmailComposePage() {
     }
   }, [scheduledEmail, setValue]);
 
-  // Load template from localStorage if coming from template selection
+  // Load template from Jotai atom if coming from template selection
   useEffect(() => {
-    const selectedTemplate = localStorage.getItem('selectedTemplate');
     if (selectedTemplate) {
-      try {
-        const template = JSON.parse(selectedTemplate) as {
-          id: string;
-          name: string;
-          subject?: string;
-          body_html?: string;
-        };
-        // Apply template to form
-        setValue('subject', template.subject || '');
-        setBodyHtml(template.body_html || '');
-        // Clear from localStorage after applying
-        localStorage.removeItem('selectedTemplate');
-      } catch (error) {
-        console.error('Failed to load template:', error);
-      }
+      // Apply template to form
+      setValue('subject', selectedTemplate.subject || '');
+      setBodyHtml(selectedTemplate.body_html || '');
+      // Clear atom after applying
+      setSelectedTemplate(null);
     }
-  }, [setValue]);
+  }, [selectedTemplate, setSelectedTemplate, setValue]);
 
   const handleBack = useCallback(() => {
     // Clean up object URLs

@@ -13,6 +13,7 @@ import {
   PiEnvelopeDuotone,
   PiAddressBookDuotone,
 } from 'react-icons/pi';
+import { useMemo } from 'react';
 import { useNavigationTranslation } from '@/hooks/use-translation';
 
 export interface SubMenuItemType {
@@ -42,7 +43,7 @@ export interface MenuItemsType {
 export function useTranslatedMenuItems(): MenuItemsType[] {
   const { t } = useNavigationTranslation();
 
-  return [
+  return useMemo(() => [
     {
       id: '1',
       name: t('sectionLabels.overview'),
@@ -68,7 +69,7 @@ export function useTranslatedMenuItems(): MenuItemsType[] {
       dropdownItems: [
         {
           name: t('menu.fsManager'),
-          description: t('fsManager.description' as any) || 'Verwalten Sie Ihre Fahrschule',
+          description: t('fsManager.description'),
           icon: <GiSteeringWheel className="h-5 w-5" />,
           subMenuItems: [
             {
@@ -108,45 +109,45 @@ export function useTranslatedMenuItems(): MenuItemsType[] {
               href: routes.fsManager.masterData.index,
             },
             {
-              name: t('fsManager.deletionRequests' as any),
+              name: t('fsManager.deletionRequests'),
               href: routes.fsManager.masterData.deletionRequests.index,
             },
           ],
         },
         {
-          name: t('menu.email' as any),
-          description: t('email.description' as any) || 'E-Mail-Verwaltung',
+          name: t('menu.email'),
+          description: t('email.description'),
           icon: <PiEnvelopeDuotone className="h-5 w-5" />,
           subMenuItems: [
             {
-              name: t('email.inbox' as any),
+              name: t('email.inbox'),
               href: routes.email.inbox,
             },
             {
-              name: t('email.compose' as any),
+              name: t('email.compose'),
               href: routes.email.compose,
             },
             {
-              name: t('email.sent' as any),
+              name: t('email.sent'),
               href: routes.email.sent,
             },
             {
-              name: t('email.drafts' as any),
+              name: t('email.drafts'),
               href: routes.email.drafts,
             },
             {
-              name: t('email.templates' as any),
+              name: t('email.templates'),
               href: routes.email.templates,
             },
             {
-              name: t('email.settings' as any),
+              name: t('email.settings'),
               href: routes.email.settings,
             },
           ],
         },
         {
           name: t('menu.invoices'),
-          description: t('invoices.description' as any) || 'Rechnungen erstellen und verwalten',
+          description: t('invoices.description'),
           icon: <PiCurrencyDollarDuotone className="h-5 w-5" />,
           subMenuItems: [
             {
@@ -290,8 +291,6 @@ export function useTranslatedMenuItems(): MenuItemsType[] {
         },
       ],
     },
-  ];
+  ], [t]);
 }
 
-// Export for backward compatibility (but consumers should use the hook)
-export const menuItems: MenuItemsType[] = [];

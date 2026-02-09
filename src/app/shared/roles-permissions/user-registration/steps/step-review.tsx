@@ -216,10 +216,9 @@ export default function StepReview({
             label={t('review.activeSince')}
             value={formatDate(formData.access?.active_since)}
           />
-          <ReviewField
-            label={t('review.password')}
-            value={formData.access?.temporary_password ? '••••••••' : undefined}
-          />
+          <div className="mt-2 rounded-md bg-blue-50 px-3 py-2 text-xs text-blue-700">
+            {t('review.emailOnboardingNote')}
+          </div>
         </ReviewSection>
       </div>
 

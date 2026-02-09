@@ -408,7 +408,7 @@ export function ComposeForm({
         'blockquote', 'div', 'span', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
         'img', 'table', 'thead', 'tbody', 'tr', 'td', 'th',
       ],
-      ALLOWED_ATTR: ['href', 'src', 'alt', 'style', 'class', 'target'],
+      ALLOWED_ATTR: ['href', 'src', 'alt', 'class', 'target'],
       ALLOW_DATA_ATTR: false,
     });
 

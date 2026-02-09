@@ -13,6 +13,7 @@ import {
   PiEnvelopeDuotone,
 } from 'react-icons/pi';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
+import { useMemo } from 'react';
 import { useNavigationTranslation } from '@/hooks/use-translation';
 
 export interface MenuItem {
@@ -31,7 +32,7 @@ export interface MenuItem {
 export function useTranslatedMenuItems(): MenuItem[] {
   const { t } = useNavigationTranslation();
 
-  return [
+  return useMemo(() => [
     // Overview section
     {
       name: t('sectionLabels.overview'),
@@ -98,7 +99,7 @@ export function useTranslatedMenuItems(): MenuItem[] {
           badge: '',
         },
         {
-          name: t('fsManager.deletionRequests' as any),
+          name: t('fsManager.deletionRequests'),
           href: routes.fsManager.masterData.deletionRequests.index,
           badge: '',
         },
@@ -143,37 +144,37 @@ export function useTranslatedMenuItems(): MenuItem[] {
       ],
     },
     {
-      name: t('menu.email' as any),
+      name: t('menu.email'),
       href: '#',
       icon: <PiEnvelopeDuotone />,
       dropdownItems: [
         {
-          name: t('email.inbox' as any),
+          name: t('email.inbox'),
           href: routes.email.inbox,
           badge: '',
         },
         {
-          name: t('email.compose' as any),
+          name: t('email.compose'),
           href: routes.email.compose,
           badge: '',
         },
         {
-          name: t('email.sent' as any),
+          name: t('email.sent'),
           href: routes.email.sent,
           badge: '',
         },
         {
-          name: t('email.drafts' as any),
+          name: t('email.drafts'),
           href: routes.email.drafts,
           badge: '',
         },
         {
-          name: t('email.templates' as any),
+          name: t('email.templates'),
           href: routes.email.templates,
           badge: '',
         },
         {
-          name: t('email.settings' as any),
+          name: t('email.settings'),
           href: routes.email.settings,
           badge: '',
         },
@@ -269,8 +270,6 @@ export function useTranslatedMenuItems(): MenuItem[] {
         },
       ],
     },
-  ];
+  ], [t]);
 }
 
-// Export for backward compatibility (but consumers should use the hook)
-export const menuItems = [];

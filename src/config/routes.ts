@@ -256,10 +256,12 @@ export const routes = {
     personalInformation: '/account/profile-settings/personal-information',
     password: '/account/profile-settings/password',
     users: '/account/profile-settings/users',
+    security: '/account/profile-settings/security',
     rolePermission: '/roles-permissions',
   },
   settings: {
     index: '/settings',
+    security: '/settings/security',
     dataRetention: '/settings/data-retention',
     layout: '/settings/layout',
     colors: '/settings/colors',
@@ -286,6 +288,9 @@ export const routes = {
     forgotPassword: '/auth/forgot-password',
     // OTP
     otp: '/auth/otp',
+    // Two-Factor Authentication
+    twoFactor: '/auth/two-factor',
+    twoFactorSetup: '/auth/two-factor-setup',
   },
   signIn: '/auth/sign-in',
 };

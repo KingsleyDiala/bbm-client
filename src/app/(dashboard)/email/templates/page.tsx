@@ -1,9 +1,11 @@
 'use client';
 
 import { useState, useCallback, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useSetAtom } from 'jotai';
 import { motion } from 'framer-motion';
+import { selectedEmailTemplateAtom } from '@/store/email-template-atom';
 import { Spinner } from '@heroui/react';
 import cn from '@/utils/class-names';
 import { routes } from '@/config/routes';
@@ -146,11 +148,10 @@ export default function EmailTemplatesPage() {
   const t = useTranslations('email');
   const tCommon = useTranslations('common');
   const { openModal, closeModal } = useStackedModal();
+  const setSelectedTemplate = useSetAtom(selectedEmailTemplateAtom);
 
   // Check if in selection mode (coming from compose)
-  const searchParams = new URLSearchParams(
-    typeof window !== 'undefined' ? window.location.search : ''
-  );
+  const searchParams = useSearchParams();
   const isSelectionMode = searchParams.get('mode') === 'select';
 
   // State for filters
@@ -198,20 +199,17 @@ export default function EmailTemplatesPage() {
   // Handle template selection (when in selection mode)
   const handleSelectTemplate = useCallback(
     (template: TEmailTemplate) => {
-      // Store selected template in localStorage for compose form to pick up
-      localStorage.setItem(
-        'selectedTemplate',
-        JSON.stringify({
-          id: template.id,
-          name: template.name,
-          subject: template.subject,
-          body_html: template.body_html,
-        })
-      );
+      // Store selected template in Jotai atom for compose form to pick up
+      setSelectedTemplate({
+        id: template.id,
+        name: template.name,
+        subject: template.subject,
+        body_html: template.body_html,
+      });
       // Navigate back to compose
       router.push(routes.email.compose);
     },
-    [router]
+    [router, setSelectedTemplate]
   );
 
   const handleAddTemplate = useCallback(() => {

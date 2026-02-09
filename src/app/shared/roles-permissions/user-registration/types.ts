@@ -88,7 +88,7 @@ export const createContactSchema = (t: (key: string, params?: any) => string) =>
 
 export const createAccessSchema = (
   t: (key: string, params?: any) => string,
-  isEditMode: boolean = false
+  _isEditMode: boolean = false
 ) =>
   z.object({
     roles: z
@@ -99,15 +99,6 @@ export const createAccessSchema = (
       .string({ required_error: t('validation.required') })
       .min(1, { message: t('validation.required') }),
     active_since: z.date({ required_error: t('validation.invalidDate') }),
-    temporary_password: isEditMode
-      ? z
-          .string()
-          .max(200, { message: t('validation.maxLength', { maxLength: 200 }) })
-          .optional()
-      : z
-          .string({ required_error: t('validation.required') })
-          .min(1, { message: t('validation.required') })
-          .min(8, { message: t('validation.minLength', { minLength: 8 }) }),
   });
 
 // Combined schema for full form validation

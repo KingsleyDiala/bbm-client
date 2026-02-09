@@ -320,7 +320,8 @@
     "tabs": {
       "general": "General",
       "layout": "Layout",
-      "colors": "Colors"
+      "colors": "Colors",
+      "security": "Security"
     },
     "theme": {
       "title": "Appearance",
@@ -2520,6 +2521,7 @@
         "password": "Password",
         "notifications": "Notifications",
         "users": "Users",
+        "security": "Security",
         "backTo": "Back to"
       },
       "profileSettings": {
@@ -3283,5 +3285,78 @@
     "EXCUSE_LETTER": "Excuse Letter",
     "excuse_letter": "Excuse Letter",
     "entschuldigungsschreiben": "Excuse Letter"
+  },
+  "security": {
+    "title": "Security Settings",
+    "twoFactor": {
+      "title": "Two-Factor Authentication",
+      "description": "Add an extra layer of security to your account by requiring a verification code in addition to your password.",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "method": "Method",
+      "verifiedAt": "Enabled since",
+      "backupCodesRemaining": "Backup codes remaining",
+      "enable": "Enable 2FA",
+      "disable": "Disable 2FA",
+      "regenerateBackupCodes": "Regenerate Backup Codes"
+    },
+    "trustedDevices": {
+      "title": "Trusted Devices",
+      "description": "Devices that can skip two-factor authentication for 30 days.",
+      "noDevices": "No trusted devices",
+      "revokeAll": "Revoke All",
+      "revoke": "Revoke",
+      "trustedSince": "Trusted since",
+      "lastUsed": "Last used",
+      "expires": "Expires"
+    },
+    "disable": {
+      "title": "Disable Two-Factor Authentication",
+      "description": "Enter your password and a current verification code to disable 2FA.",
+      "password": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "code": "Verification Code",
+      "codePlaceholder": "Enter 6-digit code",
+      "confirm": "Disable 2FA",
+      "cancel": "Cancel"
+    },
+    "regenerate": {
+      "title": "Regenerate Backup Codes",
+      "description": "Enter a current verification code to regenerate your backup codes. This will invalidate all existing codes.",
+      "code": "Verification Code",
+      "codePlaceholder": "Enter 6-digit code",
+      "confirm": "Regenerate",
+      "cancel": "Cancel"
+    },
+    "twoFactorEnabled": "Two-factor authentication has been enabled",
+    "twoFactorDisabled": "Two-factor authentication has been disabled",
+    "backupCodesRegenerated": "Backup codes have been regenerated",
+    "deviceRevoked": "Device has been revoked",
+    "allDevicesRevoked": "All trusted devices have been revoked",
+    "errors": {
+      "initFailed": "Failed to initialize 2FA setup",
+      "verifyFailed": "Invalid verification code",
+      "disableFailed": "Failed to disable 2FA",
+      "regenerateFailed": "Failed to regenerate backup codes",
+      "revokeFailed": "Failed to revoke device"
+    }
+  },
+  "adminSecurity": {
+    "title": "Security Settings",
+    "description": "Configure security policies for all accounts in your organization.",
+    "enforcement": {
+      "title": "Two-Factor Authentication Policy",
+      "description": "Control whether two-factor authentication is required for all users in your organization.",
+      "optional": "Optional",
+      "optionalDescription": "Users can choose to enable 2FA voluntarily from their account settings.",
+      "requiredAll": "Required for All",
+      "requiredAllDescription": "All users will be required to set up 2FA on their next login. Users without 2FA will not be able to access the system until they complete setup.",
+      "currentPolicy": "Current Policy",
+      "warning": "Changing this setting to 'Required for All' will force all users without 2FA to set it up on their next login.",
+      "save": "Save Policy",
+      "saving": "Saving...",
+      "saved": "Security policy updated successfully",
+      "saveFailed": "Failed to update security policy"
+    }
   }
 }

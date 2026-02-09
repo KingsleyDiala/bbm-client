@@ -105,6 +105,8 @@ export type TCompanySettings = {
   sunday_is_open?: boolean;
   sunday_open_time?: string | null;
   sunday_close_time?: string | null;
+  // Security Settings
+  two_factor_enforcement?: 'OPTIONAL' | 'REQUIRED_ALL' | null;
   // Timestamps
   created_at: string;
   updated_at?: string | null;

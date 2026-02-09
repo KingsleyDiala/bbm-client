@@ -321,7 +321,8 @@
     "tabs": {
       "general": "Allgemein",
       "layout": "Layout",
-      "colors": "Farben"
+      "colors": "Farben",
+      "security": "Sicherheit"
     },
     "theme": {
       "title": "Erscheinungsbild",
@@ -2533,6 +2534,7 @@
         "password": "Passwort",
         "notifications": "Benachrichtigungen",
         "users": "Benutzer",
+        "security": "Sicherheit",
         "backTo": "Zurück zu"
       },
       "profileSettings": {
@@ -3298,5 +3300,78 @@
     "EXCUSE_LETTER": "Entschuldigungsschreiben",
     "excuse_letter": "Entschuldigungsschreiben",
     "entschuldigungsschreiben": "Entschuldigungsschreiben"
+  },
+  "security": {
+    "title": "Sicherheitseinstellungen",
+    "twoFactor": {
+      "title": "Zwei-Faktor-Authentifizierung",
+      "description": "Fügen Sie Ihrem Konto eine zusätzliche Sicherheitsebene hinzu, indem Sie neben Ihrem Passwort einen Bestätigungscode verlangen.",
+      "enabled": "Aktiviert",
+      "disabled": "Deaktiviert",
+      "method": "Methode",
+      "verifiedAt": "Aktiviert seit",
+      "backupCodesRemaining": "Verbleibende Backup-Codes",
+      "enable": "2FA aktivieren",
+      "disable": "2FA deaktivieren",
+      "regenerateBackupCodes": "Backup-Codes neu generieren"
+    },
+    "trustedDevices": {
+      "title": "Vertrauenswürdige Geräte",
+      "description": "Geräte, die die Zwei-Faktor-Authentifizierung für 30 Tage überspringen können.",
+      "noDevices": "Keine vertrauenswürdigen Geräte",
+      "revokeAll": "Alle widerrufen",
+      "revoke": "Widerrufen",
+      "trustedSince": "Vertraut seit",
+      "lastUsed": "Zuletzt verwendet",
+      "expires": "Läuft ab"
+    },
+    "disable": {
+      "title": "Zwei-Faktor-Authentifizierung deaktivieren",
+      "description": "Geben Sie Ihr Passwort und einen aktuellen Bestätigungscode ein, um 2FA zu deaktivieren.",
+      "password": "Passwort",
+      "passwordPlaceholder": "Passwort eingeben",
+      "code": "Bestätigungscode",
+      "codePlaceholder": "6-stelligen Code eingeben",
+      "confirm": "2FA deaktivieren",
+      "cancel": "Abbrechen"
+    },
+    "regenerate": {
+      "title": "Backup-Codes neu generieren",
+      "description": "Geben Sie einen aktuellen Bestätigungscode ein, um Ihre Backup-Codes neu zu generieren. Alle bestehenden Codes werden ungültig.",
+      "code": "Bestätigungscode",
+      "codePlaceholder": "6-stelligen Code eingeben",
+      "confirm": "Neu generieren",
+      "cancel": "Abbrechen"
+    },
+    "twoFactorEnabled": "Zwei-Faktor-Authentifizierung wurde aktiviert",
+    "twoFactorDisabled": "Zwei-Faktor-Authentifizierung wurde deaktiviert",
+    "backupCodesRegenerated": "Backup-Codes wurden neu generiert",
+    "deviceRevoked": "Gerät wurde widerrufen",
+    "allDevicesRevoked": "Alle vertrauenswürdigen Geräte wurden widerrufen",
+    "errors": {
+      "initFailed": "2FA-Einrichtung konnte nicht initialisiert werden",
+      "verifyFailed": "Ungültiger Bestätigungscode",
+      "disableFailed": "2FA konnte nicht deaktiviert werden",
+      "regenerateFailed": "Backup-Codes konnten nicht neu generiert werden",
+      "revokeFailed": "Gerät konnte nicht widerrufen werden"
+    }
+  },
+  "adminSecurity": {
+    "title": "Sicherheitseinstellungen",
+    "description": "Konfigurieren Sie die Sicherheitsrichtlinien für alle Konten in Ihrer Organisation.",
+    "enforcement": {
+      "title": "Zwei-Faktor-Authentifizierung Richtlinie",
+      "description": "Steuern Sie, ob die Zwei-Faktor-Authentifizierung für alle Benutzer in Ihrer Organisation erforderlich ist.",
+      "optional": "Optional",
+      "optionalDescription": "Benutzer können 2FA freiwillig in ihren Kontoeinstellungen aktivieren.",
+      "requiredAll": "Für alle erforderlich",
+      "requiredAllDescription": "Alle Benutzer müssen bei ihrer nächsten Anmeldung 2FA einrichten. Benutzer ohne 2FA können das System erst nutzen, wenn sie die Einrichtung abgeschlossen haben.",
+      "currentPolicy": "Aktuelle Richtlinie",
+      "warning": "Wenn Sie diese Einstellung auf 'Für alle erforderlich' ändern, werden alle Benutzer ohne 2FA gezwungen, diese bei der nächsten Anmeldung einzurichten.",
+      "save": "Richtlinie speichern",
+      "saving": "Speichern...",
+      "saved": "Sicherheitsrichtlinie erfolgreich aktualisiert",
+      "saveFailed": "Sicherheitsrichtlinie konnte nicht aktualisiert werden"
+    }
   }
 }

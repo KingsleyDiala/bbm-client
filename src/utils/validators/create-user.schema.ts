@@ -55,27 +55,12 @@ export const createUserSchema = (t: (key: string, params?: any) => string) =>
     salutation: z
       .string({ message: t('validation.required') })
       .max(10, { message: t('validation.maxLength', { maxLength: 10 }) }),
-    temporary_password: z
-      .string()
-      .min(1, { message: t('validation.required') })
-      .min(8, { message: t('validation.minLength', { minLength: 8 }) }),
   });
 
 // generate form types from zod validation schema
 export type CreateUserInput = z.infer<ReturnType<typeof createUserSchema>>;
 
 export const updateUserSchema = (t: (key: string, params?: any) => string) =>
-  createUserSchema(t)
-    .omit({
-      temporary_password: true,
-    })
-    .extend({
-      temporary_password: z
-        .string()
-        .max(200, {
-          message: t('validation.maxLength', { maxLength: 200 }),
-        })
-        .optional(),
-    });
+  createUserSchema(t).partial();
 
 export type UpdateUserInput = z.infer<ReturnType<typeof updateUserSchema>>;

@@ -14,7 +14,7 @@ import {
   createLoginSchema,
   LoginSchema,
 } from '@/utils/validators/login.schema';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import cn from '@/utils/class-names';
 import { useTranslations } from 'next-intl';
 
@@ -29,6 +29,7 @@ export default function SignInForm() {
   const [isLoading, setLoading] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams?.get('callbackUrl') || routes.home;
   const { login } = useAuth();
@@ -56,6 +57,22 @@ export default function SignInForm() {
             } else {
               // Map error codes to user-friendly messages
               switch (result.error) {
+                case 'TWO_FACTOR_REQUIRED':
+                  // Store 2FA data in sessionStorage and redirect
+                  sessionStorage.setItem(
+                    '2fa_pending',
+                    JSON.stringify(result.data)
+                  );
+                  router.push(routes.auth.twoFactor);
+                  return;
+                case 'TWO_FACTOR_SETUP_REQUIRED':
+                  // Store 2FA setup data in sessionStorage and redirect
+                  sessionStorage.setItem(
+                    '2fa_setup_pending',
+                    JSON.stringify(result.data)
+                  );
+                  router.push(routes.auth.twoFactorSetup);
+                  return;
                 case 'RATE_LIMITED':
                   setAuthError(authT('pages.signIn.errors.rateLimited'));
                   break;

@@ -283,7 +283,7 @@ export function useSearchLinks(): SearchLinkItem[] {
       },
       {
         translationKey: 'search.personalInformation',
-        href: routes.account.personalInformation,
+        href: routes.account.profileSettings,
         aliases: [
           'persönliche informationen',
           'personal information',

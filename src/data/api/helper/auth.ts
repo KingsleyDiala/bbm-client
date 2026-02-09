@@ -283,11 +283,16 @@ export const authApiHelper = {
     return httpClient.auth.verifyStudentEmail(token);
   },
 
-  // Set initial password for student (after email verification)
+  // Set initial password (after email verification)
   setInitialPassword: async (
     token: string,
     password: string
-  ): Promise<AxiosResponse<{ message: string }>> => {
+  ): Promise<
+    AxiosResponse<{
+      message: string;
+      data?: { entity_type?: string };
+    }>
+  > => {
     return httpClient.auth.setInitialPassword(token, password);
   },
 

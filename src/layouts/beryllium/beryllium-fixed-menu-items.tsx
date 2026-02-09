@@ -19,6 +19,7 @@ import {
 import { IoSettingsOutline } from 'react-icons/io5';
 import { atom } from 'jotai';
 import { GiSteeringWheel } from 'react-icons/gi';
+import { useMemo } from 'react';
 import { useNavigationTranslation } from '@/hooks/use-translation';
 
 export interface SubMenuItemType {
@@ -49,7 +50,7 @@ export interface MenuItemsType {
 export function useBerylliumMenuItems(): MenuItemsType[] {
   const { t } = useNavigationTranslation();
 
-  return [
+  return useMemo(() => [
     {
       id: '1',
       name: t('home'),
@@ -72,7 +73,7 @@ export function useBerylliumMenuItems(): MenuItemsType[] {
       menuItems: [
         {
           name: t('menu.fsManager'),
-          description: t('fsManager.description' as any),
+          description: t('fsManager.description'),
           icon: PiCar,
           subMenuItems: [
             {
@@ -112,45 +113,45 @@ export function useBerylliumMenuItems(): MenuItemsType[] {
               href: routes.fsManager.masterData.index,
             },
             {
-              name: t('fsManager.deletionRequests' as any),
+              name: t('fsManager.deletionRequests'),
               href: routes.fsManager.masterData.deletionRequests.index,
             },
           ],
         },
         {
-          name: t('menu.email' as any),
-          description: t('email.description' as any),
+          name: t('menu.email'),
+          description: t('email.description'),
           icon: PiEnvelopeDuotone,
           subMenuItems: [
             {
-              name: t('email.inbox' as any),
+              name: t('email.inbox'),
               href: routes.email.inbox,
             },
             {
-              name: t('email.compose' as any),
+              name: t('email.compose'),
               href: routes.email.compose,
             },
             {
-              name: t('email.sent' as any),
+              name: t('email.sent'),
               href: routes.email.sent,
             },
             {
-              name: t('email.drafts' as any),
+              name: t('email.drafts'),
               href: routes.email.drafts,
             },
             {
-              name: t('email.templates' as any),
+              name: t('email.templates'),
               href: routes.email.templates,
             },
             {
-              name: t('email.settings' as any),
+              name: t('email.settings'),
               href: routes.email.settings,
             },
           ],
         },
         {
           name: t('menu.invoices'),
-          description: t('invoices.description' as any),
+          description: t('invoices.description'),
           icon: PiCurrencyDollar,
           subMenuItems: [
             {
@@ -273,18 +274,13 @@ export function useBerylliumMenuItems(): MenuItemsType[] {
         },
       ],
     },
-  ];
+  ], [t]);
 }
 
-// For backward compatibility and atom usage
-const defaultMenuItems: MenuItemsType[] = [];
-export const berylliumMenuItems = defaultMenuItems;
-export const berylliumMenuItemAtom = atom<MenuItemsType>(
-  defaultMenuItems[0] || {
-    id: '1',
-    name: 'Home',
-    title: 'Overview',
-    icon: PiHouse,
-    menuItems: [],
-  }
-);
+export const berylliumMenuItemAtom = atom<MenuItemsType>({
+  id: '1',
+  name: '',
+  title: '',
+  icon: PiHouse,
+  menuItems: [],
+});

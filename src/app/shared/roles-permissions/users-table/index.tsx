@@ -14,11 +14,13 @@ import toast from 'react-hot-toast';
 import { Text } from 'rizzui';
 import ApiError from '@/components/ui/api-error';
 import CreateUser from '../create-user';
-import AlertComponent from '@/components/alert';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useTranslations } from 'next-intl';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import useAuth from '@/hooks/use-auth';
+import { PermissionGate } from '@/hooks/with-auth';
 const FilterElement = dynamic(
   () => import('@/app/shared/roles-permissions/users-table/filter-element'),
   { ssr: false }
@@ -39,6 +41,11 @@ export default function UsersTable() {
   const { openModal, closeModal } = useStackedModal();
   const { showError } = useFeedbackModal();
   const queryClient = useQueryClient();
+  const { can, entity } = useAuth();
+
+  const canCreate = can.createUsers();
+  const canUpdate = can.updateUsers();
+  const canDelete = can.deleteUsers();
   const usersQuery = useQuery({
     queryKey: [QUERY_KEYS.USERS],
     queryFn: () => userApi.getAll(),
@@ -126,39 +133,35 @@ export default function UsersTable() {
   } = useTable(tableDataSource, pageSize, applyFilters, filterState);
 
   const openPromptModal = useCallback(
-    (id: string) => {
-      const handleDeleteClick = async () => {
-        try {
-          await userApi.deleteUser({ ids: [id] });
-          await queryClient.invalidateQueries({ queryKey: ['users'] });
-          closeModal();
-          toast.success(<Text as="b">{t('deleteSuccess')}</Text>);
-          handleDelete(id);
-        } catch (error: any) {
-          showError(
-            error?.response?.data?.message ||
-              error?.message ||
-              t('deleteError'),
-            { title: tCommon('error') }
-          );
-        }
-      };
+    (user: TUser) => {
+      const userName = [user.first_name, user.middle_name, user.last_name]
+        .filter(Boolean)
+        .join(' ');
 
       openModal(
-        <AlertComponent
-          className="p-0"
+        <DeleteConfirmationModal
           title={t('deleteConfirmation.title')}
           description={t('deleteConfirmation.description')}
-          actionButton={{
-            onClick: handleDeleteClick,
-            color: 'danger',
-            label: t('deleteConfirmation.confirmButton'),
+          itemName={userName}
+          onConfirm={async () => {
+            try {
+              await userApi.deleteUser({ ids: [user.id] });
+              await queryClient.invalidateQueries({ queryKey: ['users'] });
+              closeModal();
+              toast.success(<Text as="b">{t('deleteSuccess')}</Text>);
+              handleDelete(user.id);
+            } catch (error: any) {
+              showError(
+                error?.response?.data?.message ||
+                  error?.message ||
+                  t('deleteError'),
+                { title: tCommon('error') }
+              );
+            }
           }}
-          cancelButton={{
-            label: t('deleteConfirmation.cancelButton'),
-            onClick: () => closeModal(),
-          }}
-        />
+          onClose={closeModal}
+        />,
+        { size: 'md', isDismissible: true }
       );
     },
     [openModal, closeModal, queryClient, handleDelete, t, tCommon, showError]
@@ -185,6 +188,9 @@ export default function UsersTable() {
         handleSelectAll,
         onEdit,
         t,
+        canUpdate,
+        canDelete,
+        currentUserId: entity.id ?? undefined,
       }),
     [
       tableDataSource,
@@ -197,6 +203,9 @@ export default function UsersTable() {
       handleSelectAll,
       onEdit,
       t,
+      canUpdate,
+      canDelete,
+      entity.id,
     ]
   );
 
@@ -214,33 +223,40 @@ export default function UsersTable() {
   }
 
   return (
-    <div className="mt-14">
-      <FilterElement
-        isFiltered={isFiltered}
-        filters={filters}
-        updateFilter={updateFilter}
-        handleReset={handleReset}
-        onSearch={handleSearch}
-        searchTerm={searchTerm}
-      />
-      <ControlledTable
-        variant="modern"
-        scroll={{ x: columnMinWidth }}
-        data={tableData}
-        isLoading={isLoading || usersQuery.isLoading}
-        showLoadingText={true}
-        // @ts-ignore
-        columns={visibleColumns}
-        paginatorOptions={{
-          pageSize,
-          setPageSize,
-          total: totalItems,
-          current: currentPage,
-          onChange: (page: number) => handlePaginate(page),
-        }}
-        tableFooter={<TableFooter checkedItems={selectedRowKeys} />}
-        className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"
-      />
-    </div>
+    <PermissionGate
+      permission="READ_USERS"
+      fallback={<ApiError error={{ status: 403 }} />}
+    >
+      <div className="mt-14">
+        <FilterElement
+          isFiltered={isFiltered}
+          filters={filters}
+          updateFilter={updateFilter}
+          handleReset={handleReset}
+          onSearch={handleSearch}
+          searchTerm={searchTerm}
+          canCreate={canCreate}
+          users={tableDataSource}
+        />
+        <ControlledTable
+          variant="modern"
+          scroll={{ x: columnMinWidth }}
+          data={tableData}
+          isLoading={isLoading || usersQuery.isLoading}
+          showLoadingText={true}
+          // @ts-ignore
+          columns={visibleColumns}
+          paginatorOptions={{
+            pageSize,
+            setPageSize,
+            total: totalItems,
+            current: currentPage,
+            onChange: (page: number) => handlePaginate(page),
+          }}
+          tableFooter={<TableFooter checkedItems={selectedRowKeys} />}
+          className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"
+        />
+      </div>
+    </PermissionGate>
   );
 }

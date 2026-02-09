@@ -11,11 +11,13 @@ import type { SettingsTab } from './einstellungen-view';
 interface SettingsNavProps {
   activeTab: SettingsTab;
   setActiveTab: (tab: SettingsTab) => void;
+  showSecurity?: boolean;
 }
 
 export default function SettingsNav({
   activeTab,
   setActiveTab,
+  showSecurity = false,
 }: SettingsNavProps) {
   const t = useTranslations('common.settings.tabs');
   const { layout } = useLayout();
@@ -25,6 +27,7 @@ export default function SettingsNav({
     { key: 'general', label: t('general') },
     { key: 'layout', label: t('layout') },
     { key: 'colors', label: t('colors') },
+    ...(showSecurity ? [{ key: 'security' as SettingsTab, label: t('security') }] : []),
   ];
 
   return (

@@ -24,11 +24,11 @@ export default function HeliumSidebar({ className }: { className?: string }) {
   return (
     <aside
       className={cn(
-        'fixed bottom-0 start-0 z-50 h-full w-[284px] dark:bg-gray-100/50 xl:p-5 2xl:w-[308px]',
+        'fixed bottom-0 start-0 z-50 h-full w-[284px] xl:p-5 2xl:w-[308px]',
         className
       )}
     >
-      <div className="h-full overflow-hidden bg-gray-900 p-1.5 pl-0  pr-1.5 dark:bg-gray-50 xl:rounded-2xl">
+      <div className="h-full overflow-hidden bg-gray-900 p-1.5 pl-0  pr-1.5 xl:rounded-2xl">
         <div className="sticky top-0 z-40 flex justify-center px-6 pb-5 pt-5 2xl:px-8 2xl:pt-6">
           <Link href={'/'} aria-label="Site Logo">
             <Logo iconOnly className="max-w-20" />
@@ -40,8 +40,8 @@ export default function HeliumSidebar({ className }: { className?: string }) {
             <Modal
               isOpen={open}
               onClose={() => setOpen(false)}
-              overlayClassName="dark:bg-opacity-20 dark:bg-gray-50 dark:backdrop-blur-sm"
-              containerClassName="dark:bg-gray-100/90 overflow-hidden"
+              overlayClassName="bg-opacity-20 bg-gray-50 backdrop-blur-sm"
+              containerClassName="bg-gray-100/90 overflow-hidden"
             >
               <SearchList onClose={() => setOpen(false)} />
             </Modal>
@@ -66,8 +66,8 @@ export default function HeliumSidebar({ className }: { className?: string }) {
                               className={cn(
                                 'group relative mx-3 flex cursor-pointer items-center justify-between rounded-md px-3 py-2 font-medium lg:my-1 2xl:mx-5 2xl:my-2',
                                 isDropdownOpen
-                                  ? 'before:top-2/5 text-white before:absolute before:-start-3 before:block before:h-4/5 before:w-1 before:rounded-ee-md before:rounded-se-md before:bg-white dark:text-primary dark:before:bg-primary 2xl:before:-start-5'
-                                  : 'text-gray-300/70 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-700'
+                                  ? 'before:top-2/5 text-gray-0 before:absolute before:-start-3 before:block before:h-4/5 before:w-1 before:rounded-ee-md before:rounded-se-md before:bg-gray-0 2xl:before:-start-5'
+                                  : 'text-gray-300/70 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-700'
                               )}
                             >
                               <span className="flex items-center">
@@ -76,8 +76,8 @@ export default function HeliumSidebar({ className }: { className?: string }) {
                                     className={cn(
                                       'me-2 inline-flex h-5 w-5 items-center justify-center rounded-md [&>svg]:h-[20px] [&>svg]:w-[20px]',
                                       isDropdownOpen
-                                        ? 'text-white dark:text-primary'
-                                        : 'text-gray-300/70 group-hover:text-gray-600 dark:text-gray-500 dark:group-hover:text-gray-500'
+                                        ? 'text-gray-0'
+                                        : 'text-gray-300/70 group-hover:text-gray-600'
                                     )}
                                   >
                                     {item?.icon}
@@ -112,8 +112,8 @@ export default function HeliumSidebar({ className }: { className?: string }) {
                                 className={cn(
                                   'group mx-3.5 mb-0.5 flex items-center justify-between rounded-md px-2.5 py-2 font-medium capitalize last-of-type:mb-1 lg:last-of-type:mb-2 2xl:mx-5 2xl:px-3.5',
                                   isChildActive
-                                    ? 'text-gray-200 dark:text-gray-700'
-                                    : 'text-gray-400 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-500'
+                                    ? 'text-gray-200'
+                                    : 'text-gray-400 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-700'
                                 )}
                               >
                                 <div className="flex items-center truncate">
@@ -143,8 +143,8 @@ export default function HeliumSidebar({ className }: { className?: string }) {
                           className={cn(
                             'group relative mx-3 my-0.5 flex cursor-pointer items-center justify-between rounded-md px-3 py-2 font-medium capitalize lg:my-1 2xl:mx-5 2xl:my-2',
                             isActive
-                              ? 'before:top-2/5 text-white before:absolute before:-start-3 before:block before:h-4/5 before:w-1 before:rounded-ee-md before:rounded-se-md before:bg-white dark:text-gray-900 2xl:before:-start-5'
-                              : 'text-gray-300/70 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-500 dark:hover:text-gray-700'
+                              ? 'before:top-2/5 text-gray-0 before:absolute before:-start-3 before:block before:h-4/5 before:w-1 before:rounded-ee-md before:rounded-se-md before:bg-gray-0 2xl:before:-start-5'
+                              : 'text-gray-300/70 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900'
                           )}
                         >
                           <div className="flex items-center truncate">
@@ -153,8 +153,8 @@ export default function HeliumSidebar({ className }: { className?: string }) {
                                 className={cn(
                                   'me-2 inline-flex h-5 w-5 items-center justify-center rounded-md transition-colors duration-200 [&>svg]:h-[20px] [&>svg]:w-[20px]',
                                   isActive
-                                    ? 'text-white dark:text-gray-900'
-                                    : 'text-gray-300/70 group-hover:text-gray-500 dark:text-gray-500 '
+                                    ? 'text-gray-0'
+                                    : 'text-gray-300/70 group-hover:text-gray-500'
                                 )}
                               >
                                 {item?.icon}
@@ -169,8 +169,8 @@ export default function HeliumSidebar({ className }: { className?: string }) {
                           className={cn(
                             'group relative mx-3 my-0.5 flex items-center justify-between rounded-md px-3 py-2 font-medium capitalize lg:my-1 2xl:mx-5 2xl:my-2',
                             isActive
-                              ? 'before:top-2/5 text-white before:absolute before:-start-3 before:block before:h-4/5 before:w-1 before:rounded-ee-md before:rounded-se-md before:bg-white dark:text-gray-900 2xl:before:-start-5'
-                              : 'text-gray-300/70 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-500 dark:hover:text-gray-700'
+                              ? 'before:top-2/5 text-gray-0 before:absolute before:-start-3 before:block before:h-4/5 before:w-1 before:rounded-ee-md before:rounded-se-md before:bg-gray-0 2xl:before:-start-5'
+                              : 'text-gray-300/70 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900'
                           )}
                         >
                           <div className="flex items-center truncate">
@@ -179,8 +179,8 @@ export default function HeliumSidebar({ className }: { className?: string }) {
                                 className={cn(
                                   'me-2 inline-flex h-5 w-5 items-center justify-center rounded-md transition-colors duration-200 [&>svg]:h-[20px] [&>svg]:w-[20px]',
                                   isActive
-                                    ? 'text-white dark:text-gray-900'
-                                    : 'text-gray-300/70 group-hover:text-gray-500 dark:text-gray-500 '
+                                    ? 'text-gray-0'
+                                    : 'text-gray-300/70 group-hover:text-gray-500'
                                 )}
                               >
                                 {item?.icon}
@@ -198,7 +198,7 @@ export default function HeliumSidebar({ className }: { className?: string }) {
                     <Title
                       as="h6"
                       className={cn(
-                        'mb-2 truncate px-6 text-xs font-normal uppercase tracking-widest text-gray-500 dark:text-gray-500 2xl:px-8',
+                        'mb-2 truncate px-6 text-xs font-normal uppercase tracking-widest text-gray-500 2xl:px-8',
                         index !== 0 && 'mt-6 3xl:mt-7'
                       )}
                     >

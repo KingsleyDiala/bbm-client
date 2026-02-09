@@ -23,10 +23,6 @@ function useTranslatedMenuItems() {
   return [
     {
       name: t('myProfile'),
-      href: routes.account.personalInformation,
-    },
-    {
-      name: t('accountSettings'),
       href: routes.account.profileSettings,
     },
     {

@@ -6,7 +6,6 @@ import cn from '@/utils/class-names';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
 import { DatePicker } from '@/components/ui/datepicker';
-import { Password } from 'rizzui';
 import type { FullUserSchemaType } from '../types';
 import { registerLocale } from 'react-datepicker';
 import { de, enUS } from 'date-fns/locale';
@@ -35,18 +34,19 @@ interface StepAccessProps {
   className?: string;
   isEditMode?: boolean;
   roles?: TRole[];
+  canManageRoles?: boolean;
 }
 
 export default function StepAccess({
   className,
   isEditMode = false,
   roles = [],
+  canManageRoles = true,
 }: StepAccessProps) {
   const t = useTranslations('roles.userRegistration');
   const tRoles = useTranslations('roles');
   const locale = useLocale();
   const {
-    register,
     control,
     formState: { errors },
   } = useFormContext<FullUserSchemaType>();
@@ -88,11 +88,12 @@ export default function StepAccess({
               options={roleOptions}
               value={value}
               onBlur={onBlur}
-              onChange={onChange}
+              onChange={canManageRoles ? onChange : undefined}
               name={name}
               label={t('access.role')}
               className="col-span-full"
               errorMessage={errors?.access?.roles?.message}
+              disabled={!canManageRoles}
             />
           )}
         />
@@ -141,20 +142,19 @@ export default function StepAccess({
           )}
         />
 
-        {/* Temporary Password */}
-        <Password
-          color="primary"
-          autoComplete="off"
-          {...register('access.temporary_password')}
-          label={isEditMode ? t('access.newPassword') : t('access.password')}
-          autoSave="off"
-          autoCorrect="off"
-          helperText={t('access.passwordHelperText')}
-          className="col-span-full"
-          placeholder={t('access.passwordPlaceholder')}
-          error={errors?.access?.temporary_password?.message}
-        />
       </div>
+
+      {/* Email Onboarding Info */}
+      {!isEditMode && (
+        <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
+          <h4 className="text-sm font-semibold text-blue-800">
+            {t('access.emailOnboardingTitle')}
+          </h4>
+          <p className="mt-1 text-sm text-blue-700">
+            {t('access.emailOnboardingDescription')}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
