@@ -274,7 +274,13 @@ const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
       // Use absolute positioning when portal is disabled (inside modals)
       // This ensures coordinates are calculated relative to the positioned ancestor
       strategy: disablePortal ? 'absolute' : 'fixed',
-      middleware: [offset(4), flip(), shift({ padding: 8 })],
+      middleware: [
+        offset(4),
+        // Disable flip when portal is disabled (e.g. inside modals) to prevent
+        // the dropdown from rendering above the input in constrained containers
+        ...(disablePortal ? [] : [flip()]),
+        shift({ padding: 8 }),
+      ],
       whileElementsMounted: autoUpdate,
     });
 

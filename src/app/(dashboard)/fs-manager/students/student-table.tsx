@@ -13,7 +13,6 @@ import studentApi from '@/data/api/fs-manager/students-api';
 import { getLocalTimeZone } from '@internationalized/date';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
-import { LuArchiveRestore } from 'react-icons/lu';
 import { useQuery } from '@tanstack/react-query';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useTranslations } from 'next-intl';
@@ -40,12 +39,8 @@ const ArchiveConfirmationModal = dynamic(
   () => import('@/components/ui/archive-confirmation-modal'),
   { ssr: false }
 );
-const ActionConfirmationBody = dynamic(
-  () => import('@/app/shared/action-confirmation-body'),
-  { ssr: false }
-);
-const ActionConfirmationFooter = dynamic(
-  () => import('@/app/shared/action-confirmation-footer'),
+const RestoreConfirmationModal = dynamic(
+  () => import('@/components/ui/restore-confirmation-modal'),
   { ssr: false }
 );
 const StudentDetailsView = dynamic(
@@ -376,8 +371,15 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         tableData.filter((student) => student.id !== id);
         toast.success(t('toast.success.archived'));
         closeModal();
-      } catch (error) {
-        showError(t('toast.errors.archiveError'), { title: t('error') });
+      } catch (error: unknown) {
+        closeModal();
+        const err = error as { response?: { data?: { message?: string } }; message?: string };
+        showError(
+          err?.response?.data?.message ||
+            err?.message ||
+            t('toast.errors.archiveError'),
+          { title: t('error') }
+        );
       }
     },
     [tableData, store, closeModal, t, showError]
@@ -395,8 +397,15 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         tableData.filter((student) => student.id !== id);
         toast.success(t('toast.success.restored'));
         closeModal();
-      } catch (error) {
-        showError(t('toast.errors.restoreError'), { title: t('error') });
+      } catch (error: unknown) {
+        closeModal();
+        const err = error as { response?: { data?: { message?: string } }; message?: string };
+        showError(
+          err?.response?.data?.message ||
+            err?.message ||
+            t('toast.errors.restoreError'),
+          { title: t('error') }
+        );
       }
     },
     [tableData, store, closeModal, t, showError]
@@ -410,9 +419,15 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         handleDelete(id);
         closeModal();
         toast.success(t('toast.success.deleted'));
-      } catch (error) {
-        showError(t('toast.errors.deleteError'), { title: t('error') });
-        console.error(error);
+      } catch (error: unknown) {
+        closeModal();
+        const err = error as { response?: { data?: { message?: string } }; message?: string };
+        showError(
+          err?.response?.data?.message ||
+            err?.message ||
+            t('toast.errors.deleteError'),
+          { title: t('error') }
+        );
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     },
@@ -454,27 +469,16 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
             : t('dialogs.confirmations.restore');
 
         openModal(
-          <ActionConfirmationBody
-            heading={t('dialogs.titles.restore')}
+          <RestoreConfirmationModal
+            title={t('dialogs.titles.restore')}
             description={description}
-            icon={<LuArchiveRestore size={'70px'} className="text-warning" />}
-            className="bg-warning-50 bg-opacity-50 p-5"
+            itemName={safeId !== 'unknown' ? `ID: ${safeId}` : undefined}
+            onConfirm={async () => await onRestoreItem(id)}
+            onClose={closeModal}
           />,
           {
             size: 'md',
-            noPadding: true,
             isDismissible: true,
-            isOpen: true,
-            header: <></>,
-            footer: (
-              <ActionConfirmationFooter
-                acceptTitle={t('dialogs.buttons.restore')}
-                rejectTitle={t('dialogs.buttons.cancel')}
-                onAccept={() => onRestoreItem(id)}
-                onReject={() => closeModal()}
-                color="warning"
-              />
-            ),
           }
         );
       }

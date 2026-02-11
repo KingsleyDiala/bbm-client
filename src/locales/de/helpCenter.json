@@ -210,6 +210,14 @@
       {
         "q": "Wie verwalte ich Kostenträger (Benefactors)?",
         "a": "Kostenträger sind Dritte, die für einen Schüler zahlen (z.B. Arbeitgeber, Eltern). Im Schülerprofil können Sie Kostenträger zuweisen und deren Übernahmeanteil konfigurieren. Rechnungen werden dann entsprechend aufgeteilt."
+      },
+      {
+        "q": "Warum kann ich einen Fahrschüler nicht löschen?",
+        "a": "Ein Fahrschüler kann nicht gelöscht werden, wenn eine der folgenden Bedingungen besteht: 1) Unbezahlte Rechnungen (Status Versendet oder Überfällig), 2) Zukünftige geplante Termine, 3) Unterschriebene Anwesenheitsnachweise aus abgeschlossenen Fahrstunden, 4) Offene Buchungsanfragen. Sie müssen diese Punkte zuerst klären."
+      },
+      {
+        "q": "Warum kann ich einen Fahrschüler nicht archivieren?",
+        "a": "Ein Fahrschüler kann nicht archiviert werden, wenn: 1) Unbezahlte Rechnungen vorliegen (Status Versendet oder Überfällig), 2) Zukünftige geplante Termine existieren. Begleichen Sie alle offenen Rechnungen und stornieren oder beenden Sie zukünftige Termine vor der Archivierung."
       }
     ],
     "instructors": [
@@ -236,6 +244,14 @@
       {
         "q": "Wie sehe ich die Auslastung eines Fahrlehrers?",
         "a": "Im Kalender können Sie einzelne Fahrlehrer filtern, um deren Termine zu sehen. In der Fahrlehrerliste sehen Sie Kennzahlen wie Anzahl aktiver Schüler, wöchentliche Stunden und geplante Termine."
+      },
+      {
+        "q": "Warum kann ich einen Fahrlehrer nicht löschen?",
+        "a": "Ein Fahrlehrer kann nicht gelöscht werden, wenn eine der folgenden Bedingungen besteht: 1) Aktive Fahrschüler sind noch zugewiesen, 2) Zukünftige geplante Termine, 3) Offene Buchungsanfragen, 4) Offene Schülertransfer-Anfragen, 5) Zukünftige Fahrstunden, 6) Unterschriebene Anwesenheitsnachweise. Klären Sie alle Punkte vor dem Löschen."
+      },
+      {
+        "q": "Warum kann ich einen Fahrlehrer nicht archivieren?",
+        "a": "Ein Fahrlehrer kann nicht archiviert werden, wenn: 1) Zukünftige geplante Fahrstunden existieren, 2) Zukünftige Termine geplant sind, 3) Offene Buchungsanfragen vorliegen. Stornieren oder beenden Sie ausstehende Termine vor der Archivierung."
       }
     ],
     "scheduling": [
@@ -312,6 +328,14 @@
       {
         "q": "Wie erstelle ich eine Gutschrift für eine Rückerstattung?",
         "a": "Gehen Sie zur ursprünglichen Rechnung oder zu FinSuite → Gutschrift erstellen. Wählen Sie Teil- oder Vollerstattung, geben Sie den Betrag ein und speichern Sie. Der Betrag wird dem Schülerguthaben gutgeschrieben."
+      },
+      {
+        "q": "Warum kann ich einen Kostenträger nicht löschen?",
+        "a": "Ein Kostenträger kann nicht gelöscht werden, wenn: 1) Unbezahlte Rechnungen vorliegen (Status Versendet oder Überfällig), 2) Aktive Fahrschüler noch verknüpft sind, 3) Ein offener Saldo besteht. Begleichen Sie alle Finanzen und lösen Sie Schülerverknüpfungen vor dem Löschen."
+      },
+      {
+        "q": "Warum kann ich einen Kostenträger nicht archivieren?",
+        "a": "Ein Kostenträger kann nicht archiviert werden, wenn: 1) Unbezahlte Rechnungen vorliegen (Status Versendet oder Überfällig), 2) Ein offener Saldo besteht. Stellen Sie sicher, dass alle Finanzen beglichen sind, bevor Sie archivieren."
       }
     ],
     "finsuite": [
@@ -444,6 +468,14 @@
       {
         "q": "Wie deaktiviere ich ein Fahrzeug?",
         "a": "Archivieren oder löschen Sie das Fahrzeug über die Fahrzeugdetails. Archivierte Fahrzeuge erscheinen nicht mehr bei Buchungen, aber historische Daten bleiben erhalten."
+      },
+      {
+        "q": "Warum kann ich ein Fahrzeug nicht löschen?",
+        "a": "Ein Fahrzeug kann nicht gelöscht werden, wenn: 1) Zukünftige Termine mit diesem Fahrzeug geplant sind, 2) Offene Buchungsanfragen dieses Fahrzeug referenzieren. Stornieren oder weisen Sie diese einem anderen Fahrzeug zu."
+      },
+      {
+        "q": "Warum kann ich ein Fahrzeug nicht archivieren?",
+        "a": "Ein Fahrzeug kann nicht archiviert werden, wenn zukünftige geplante Termine existieren. Stornieren oder weisen Sie die Termine einem anderen Fahrzeug zu, bevor Sie archivieren."
       }
     ],
     "settings": [

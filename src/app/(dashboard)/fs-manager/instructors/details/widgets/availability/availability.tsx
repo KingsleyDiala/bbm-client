@@ -26,8 +26,8 @@ interface Props {
  * @returns {JSX.Element} The rendered Payments component.
  */
 const Availability = (props: Props): JSX.Element => {
-  const disclosureName = 'payment';
-  const localStorageKey = 'student-detail-view';
+  const disclosureName = 'availability';
+  const localStorageKey = 'instructor-detail-view';
   const { t } = useCommonTranslation();
 
   const { isOpen, toggleDisclosure } = useDisclosureState(

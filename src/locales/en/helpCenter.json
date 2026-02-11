@@ -210,6 +210,14 @@
       {
         "q": "How do I manage Benefactors (third-party payers)?",
         "a": "Benefactors are third parties who pay for a student (e.g., employers, parents). In the student profile, you can assign benefactors and configure their coverage percentage. Invoices are then split accordingly."
+      },
+      {
+        "q": "Why can't I delete a student?",
+        "a": "A student cannot be deleted if any of the following conditions exist: 1) Unpaid invoices (status Sent or Overdue), 2) Future scheduled appointments, 3) Signed attendance records from completed lessons, 4) Pending booking requests. You must resolve these items before deletion is possible."
+      },
+      {
+        "q": "Why can't I archive a student?",
+        "a": "A student cannot be archived if they have: 1) Unpaid invoices (status Sent or Overdue), 2) Future scheduled appointments. Settle all outstanding invoices and cancel or complete future appointments before archiving."
       }
     ],
     "instructors": [
@@ -236,6 +244,14 @@
       {
         "q": "How do I see an instructor's utilization?",
         "a": "In the calendar, you can filter by individual instructors to see their appointments. In the instructor list, you can see metrics like number of active students, weekly hours, and scheduled appointments."
+      },
+      {
+        "q": "Why can't I delete an instructor?",
+        "a": "An instructor cannot be deleted if any of the following conditions exist: 1) Active students still assigned, 2) Future scheduled appointments, 3) Pending booking requests, 4) Pending student transfer requests, 5) Future lessons, 6) Signed attendance records. Resolve all of these before deletion."
+      },
+      {
+        "q": "Why can't I archive an instructor?",
+        "a": "An instructor cannot be archived if they have: 1) Future scheduled lessons, 2) Future appointments, 3) Pending booking requests. Cancel or complete pending items before archiving."
       }
     ],
     "scheduling": [
@@ -312,6 +328,14 @@
       {
         "q": "How do I create a credit note for a refund?",
         "a": "Go to the original invoice or to FinSuite → Create Credit Note. Choose partial or full refund, enter the amount, and save. The amount is credited to the student's balance."
+      },
+      {
+        "q": "Why can't I delete a cost carrier?",
+        "a": "A cost carrier (benefactor) cannot be deleted if: 1) Unpaid invoices exist (status Sent or Overdue), 2) Active students are still linked, 3) An outstanding balance remains. Settle finances and unlink students before deletion."
+      },
+      {
+        "q": "Why can't I archive a cost carrier?",
+        "a": "A cost carrier cannot be archived if they have: 1) Unpaid invoices (status Sent or Overdue), 2) An outstanding balance. Ensure all finances are settled before archiving."
       }
     ],
     "finsuite": [
@@ -444,6 +468,14 @@
       {
         "q": "How do I deactivate a vehicle?",
         "a": "Archive or delete the vehicle via the vehicle details. Archived vehicles no longer appear in bookings, but historical data is retained."
+      },
+      {
+        "q": "Why can't I delete a vehicle?",
+        "a": "A vehicle cannot be deleted if: 1) Future appointments are scheduled with this vehicle, 2) Pending booking requests reference this vehicle. Cancel or reassign these before deletion."
+      },
+      {
+        "q": "Why can't I archive a vehicle?",
+        "a": "A vehicle cannot be archived if it has future scheduled appointments. Cancel or reassign the appointments to another vehicle before archiving."
       }
     ],
     "settings": [

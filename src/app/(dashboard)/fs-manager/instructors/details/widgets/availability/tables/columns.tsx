@@ -19,15 +19,18 @@ export const getColumns = ({ t }: Columns) => {
       dataIndex: 'day',
       key: 'day',
       width: 40,
-      render: (value: string, row: TAvailability) => (
-        <Text
-          className={`font-medium text-gray-700 ${
-            !row.is_available && 'opacity-40'
-          }`}
-        >
-          {value}
-        </Text>
-      ),
+      render: (value: string, row: TAvailability) => {
+        const dayLabel = (t as (key: string) => string)(`dayNames.${value}`);
+        return (
+          <Text
+            className={`font-medium text-gray-700 ${
+              !row.is_available && 'opacity-40'
+            }`}
+          >
+            {dayLabel || value}
+          </Text>
+        );
+      },
     },
     {
       title: <HeaderCell title={t('forms.labels.timeFrom')} />,

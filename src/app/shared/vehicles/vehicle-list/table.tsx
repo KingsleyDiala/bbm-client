@@ -15,9 +15,9 @@ import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { getColumns } from '@/app/shared/vehicles/vehicle-list/columns';
 import ControlledTable from '@/components/controlled-table';
 import VehicleContainerView from '@/app/(dashboard)/fs-manager/vehicles/create-edit/components/container';
-import AlertComponent from '@/components/alert';
 import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
+import RestoreConfirmationModal from '@/components/ui/restore-confirmation-modal';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
@@ -197,8 +197,15 @@ export default function VehiclesTable() {
         handleDelete(id);
         toast.success(t('toast.success.vehicleDeleted'));
         closeModal();
-      } catch (error) {
-        showError(t('toast.errors.deletingVehicle'), { title: t('error') });
+      } catch (error: unknown) {
+        closeModal();
+        const err = error as { response?: { data?: { message?: string } }; message?: string };
+        showError(
+          err?.response?.data?.message ||
+            err?.message ||
+            t('toast.errors.deletingVehicle'),
+          { title: t('error') }
+        );
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     },
@@ -211,16 +218,23 @@ export default function VehiclesTable() {
         const vehicle = await vehicleApi.update({
           id,
           archived_at: new Date().toISOString() as unknown as Date,
-          status: 'ARCHIVIERT',
+          status: 'ARCHIVED',
         });
         store.updateVehicle(vehicle.data);
         toast.success(t('toast.success.vehicleArchived'));
         closeModal();
-      } catch (error) {
-        showError(t('toast.errors.archivingVehicle'), { title: t('error') });
+      } catch (error: unknown) {
+        closeModal();
+        const err = error as { response?: { data?: { message?: string } }; message?: string };
+        showError(
+          err?.response?.data?.message ||
+            err?.message ||
+            t('toast.errors.archivingVehicle'),
+          { title: t('error') }
+        );
       }
     },
-    [t, showError]
+    [t, showError, closeModal]
   );
   const onRestoreItem = useCallback(
     async (id: string) => {
@@ -233,11 +247,18 @@ export default function VehiclesTable() {
         store.updateVehicle(response.data);
         toast.success(t('toast.success.vehicleRestored'));
         closeModal();
-      } catch (error) {
-        showError(t('toast.errors.restoringVehicle'), { title: t('error') });
+      } catch (error: unknown) {
+        closeModal();
+        const err = error as { response?: { data?: { message?: string } }; message?: string };
+        showError(
+          err?.response?.data?.message ||
+            err?.message ||
+            t('toast.errors.restoringVehicle'),
+          { title: t('error') }
+        );
       }
     },
-    [t, showError]
+    [t, showError, closeModal]
   );
 
   const onStatusChange = useCallback(
@@ -338,21 +359,19 @@ export default function VehiclesTable() {
     (vehicle: TVehicle) => {
       if (vehicle) {
         openModal(
-          <AlertComponent
+          <RestoreConfirmationModal
             title={t('dialogs.titles.restoreVehicle')}
             description={t('dialogs.confirmations.restoreVehicleDescription', {
               name: vehicle.name,
             })}
-            actionButton={{
-              onClick: async () => await onRestoreItem(vehicle.id),
-              label: t('dialogs.buttons.restore'),
-              color: 'warning',
-            }}
-            cancelButton={{
-              onClick: closeModal,
-              label: t('dialogs.buttons.cancel'),
-            }}
-          />
+            itemName={vehicle.name}
+            onConfirm={async () => await onRestoreItem(vehicle.id)}
+            onClose={closeModal}
+          />,
+          {
+            size: 'md',
+            isDismissible: true,
+          }
         );
       }
     },

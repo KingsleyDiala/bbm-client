@@ -13,6 +13,10 @@
   "deleteConfirmInstruction": "Type \"{word}\" to confirm deletion",
   "archiveConfirmWord": "archive",
   "archiveConfirmInstruction": "Type \"{word}\" to confirm archiving",
+  "restoreConfirmWord": "restore",
+  "restoreConfirmInstruction": "Type \"{word}\" to confirm restoration",
+  "disableConfirmWord": "disable",
+  "disableConfirmInstruction": "Type \"{word}\" to confirm deactivation",
   "deleteConfirmation": {
     "typeToConfirm": "Type \"{word}\" to confirm"
   },
@@ -497,6 +501,11 @@
       "birthDate": "Date of Birth",
       "birthPlace": "Place of Birth",
       "gender": "Gender",
+      "genderValues": {
+        "male": "Male",
+        "female": "Female",
+        "diverse": "Diverse"
+      },
       "nationality": "Nationality",
       "status": "Status",
       "active": "Active",
@@ -1513,7 +1522,8 @@
     "setAsInactive": "Set vehicle as inactive",
     "setAsInMaintenance": "Set vehicle as in maintenance",
     "setAsDamaged": "Mark vehicle as damaged",
-    "setAsReserved": "Mark vehicle as reserved"
+    "setAsReserved": "Mark vehicle as reserved",
+    "archived": "Archived"
   },
   "vehicleStatuses": {
     "active": "Active",
@@ -1998,7 +2008,13 @@
       "selectTrainingType": "Select training type",
       "selectStatus": "Select status",
       "selectPriceList": "Select price list",
+      "selectVehicle": "Select vehicle",
+      "selectGender": "Select gender",
+      "selectBranch": "Select branch",
       "priceList": "Price List",
+      "vehicle": "Vehicle",
+      "branch": "Branch",
+      "registrationDate": "Registration Date",
       "reset": "Reset"
     },
     "columns": {
@@ -3140,6 +3156,8 @@
     "selectStudent": "Select student",
     "branch": "Branch",
     "selectBranch": "Select branch",
+    "class": "Class",
+    "selectClass": "Select class",
     "reset": "Reset"
   },
   "lessons": {
@@ -3334,6 +3352,22 @@
     }
   },
   "days": "days",
+  "dayNames": {
+    "MONDAY": "Monday",
+    "TUESDAY": "Tuesday",
+    "WEDNESDAY": "Wednesday",
+    "THURSDAY": "Thursday",
+    "FRIDAY": "Friday",
+    "SATURDAY": "Saturday",
+    "SUNDAY": "Sunday",
+    "Montag": "Monday",
+    "Dienstag": "Tuesday",
+    "Mittwoch": "Wednesday",
+    "Donnerstag": "Thursday",
+    "Freitag": "Friday",
+    "Samstag": "Saturday",
+    "Sonntag": "Sunday"
+  },
   "enabled": "Enabled",
   "disabled": "Disabled",
   "pageHeaders": {
@@ -3564,5 +3598,54 @@
       "saved": "Security policy updated successfully",
       "saveFailed": "Failed to update security policy"
     }
+  },
+  "mobileAccess": {
+    "title": "Mobile App Access",
+    "disabled": "Disabled",
+    "accessControl": "Access Control",
+    "featureRestrictions": "Feature Restrictions",
+    "activeSessions": "Active Sessions",
+    "lastLogin": "Last Login",
+    "mobileAccess": "Mobile Access",
+    "mobileLoginAccess": "Mobile Login Access",
+    "mobileLoginAccessDescription": "Allow the instructor to log in to the mobile app",
+    "pushNotifications": "Push Notifications",
+    "pushNotificationsDescription": "Send push notifications to the mobile device",
+    "availabilitySelfEdit": "Self-Edit Availability",
+    "availabilitySelfEditDescription": "Instructor can edit their own availability in the app",
+    "studentContactVisible": "Student Contact Details",
+    "studentContactVisibleDescription": "Show student phone number and email",
+    "studentContacts": "Student Contact Details",
+    "studentContactsDescription": "Show student phone number and email",
+    "lessonReadOnly": "Read-Only Lesson Mode",
+    "lessonReadOnlyDescription": "Lessons can only be viewed, not created or edited",
+    "lessonManagement": "Lesson Management",
+    "lessonManagementDescription": "Control lesson management access level",
+    "fullAccess": "Full Access",
+    "readOnly": "Read Only",
+    "revokeSession": "Terminate",
+    "documentAccess": "Document Access",
+    "documentAccessDescription": "Access to documents in the mobile app",
+    "offlineCaching": "Offline Data Caching",
+    "offlineCachingDescription": "Cache data for offline use",
+    "settingsUpdated": "Mobile settings updated",
+    "updateFailed": "Failed to update mobile settings",
+    "allSessionsRevoked": "All mobile sessions terminated",
+    "revokeAllFailed": "Failed to terminate sessions",
+    "sessionRevoked": "Session terminated",
+    "revokeSessionFailed": "Failed to terminate session",
+    "disableAccessTitle": "Disable Mobile Access",
+    "disableAccessDescription": "This will immediately log the instructor out of all mobile devices and prevent them from logging in to the app.",
+    "revokeAllTitle": "Terminate All Sessions",
+    "revokeAllDescription": "The instructor will be logged out of all mobile devices. They can log in again afterwards.",
+    "allSessions": "All Sessions",
+    "noActiveSessions": "No active mobile sessions",
+    "unknownDevice": "Unknown device",
+    "lastActive": "Last active:",
+    "revoke": "Terminate",
+    "revokeAll": "Terminate All",
+    "loadError": "Failed to load mobile settings",
+    "unknownBrowser": "Mobile",
+    "unknownOS": "Unknown"
   }
 }

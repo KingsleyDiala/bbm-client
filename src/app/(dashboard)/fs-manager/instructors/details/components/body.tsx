@@ -4,6 +4,7 @@ import PersonalInformation from '../widgets/personal-information/personal-inform
 import ProfileCard from '../widgets/profile-card/profile-card';
 import Appointment from '../widgets/appointment/appointment';
 import Vehicles from '../widgets/vehicles/vehicles';
+import MobileAccess from '../widgets/mobile-access/mobile-access';
 import { useParams } from 'next/navigation';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
@@ -11,6 +12,8 @@ import Availability from '../widgets/availability/availability';
 import Students from '../widgets/students/student';
 import { TInstructor } from 'store/fs-manager/types';
 import { DetailViewBodySkeleton } from '@/components/ui/detail-view-skeletons';
+import { useAuth } from '@/hooks/use-auth';
+import { PERMISSIONS } from '@/data/api/helper/auth';
 
 const InstructorDetailsBody = (props: {
   instructor?: TInstructor;
@@ -20,6 +23,8 @@ const InstructorDetailsBody = (props: {
   const store = useInstructorStore();
   const param = useParams();
   const [id, setId] = React.useState('');
+  const { can } = useAuth();
+  const canManageMobileAccess = can.hasPermission(PERMISSIONS.MANAGE_INSTRUCTOR_MOBILE_ACCESS);
 
   const instructor = props.instructor
     ? props.instructor
@@ -78,6 +83,9 @@ const InstructorDetailsBody = (props: {
               <Appointment
                 appointments={instructor?.training_appointments ?? []}
               />
+              {canManageMobileAccess && instructor?.id && (
+                <MobileAccess instructorId={instructor.id} />
+              )}
             </div>
           </SimpleBar>
         </div>

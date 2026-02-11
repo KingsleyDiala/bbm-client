@@ -10,38 +10,40 @@ import { ActionIcon, Tooltip } from 'rizzui';
 import { IoEyeOutline } from 'react-icons/io5';
 import { PiUserMinusBold } from 'react-icons/pi';
 import { TableTranslationFn } from '@/types/i18n';
+import { translateGender } from '@/utils/translate-gender';
 
-function getStatusBadge(status: string) {
-  switch (status.toLowerCase()) {
-    case 'ausstehend':
-      return (
-        <div className="flex items-center">
-          <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
-        </div>
-      );
-    case 'aktiv':
-      return (
-        <div className="flex items-center">
-          <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
-        </div>
-      );
-    case 'cancelled':
-      return (
-        <div className="flex items-center">
-          <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
-        </div>
-      );
-    default:
-      return (
-        <div className="flex items-center">
-          <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
-        </div>
-      );
-  }
+function getStatusBadge(status: string, t: TableTranslationFn) {
+  const getConfig = () => {
+    switch (status?.toUpperCase()) {
+      case 'ACTIVE':
+        return { color: 'success' as const, textClass: 'text-green-dark', label: t('studentStatus.active') };
+      case 'INACTIVE':
+        return { color: undefined, className: 'bg-gray-400', textClass: 'text-gray-600', label: t('studentStatus.inactive') };
+      case 'QUIT':
+        return { color: 'danger' as const, textClass: 'text-red-dark', label: t('studentStatus.quit') };
+      case 'TRANSFERRED_OUT':
+        return { color: 'warning' as const, textClass: 'text-orange-dark', label: t('studentStatus.transferredOut') };
+      case 'TRANSFERRED_IN':
+        return { color: 'info' as const, textClass: 'text-blue-dark', label: t('studentStatus.transferredIn') };
+      case 'COMPLETED':
+        return { color: 'success' as const, textClass: 'text-green-dark', label: t('studentStatus.completed') };
+      case 'SUSPENDED':
+        return { color: 'danger' as const, textClass: 'text-red-dark', label: t('studentStatus.suspended') };
+      case 'ARCHIVED':
+        return { color: undefined, className: 'bg-gray-400', textClass: 'text-gray-600', label: t('studentStatus.archived') };
+      default:
+        return { color: undefined, className: 'bg-gray-400', textClass: 'text-gray-600', label: status };
+    }
+  };
+
+  const config = getConfig();
+
+  return (
+    <div className="flex items-center">
+      <Badge renderAsDot color={config.color} className={config.className} />
+      <Text className={`ms-2 font-medium ${config.textClass}`}>{config.label}</Text>
+    </div>
+  );
 }
 
 type Columns = {
@@ -103,10 +105,10 @@ export const getColumns = ({ translate, ...props }: Columns) => {
       dataIndex: 'gender',
       key: 'gender',
       width: 100,
-      render: (value: any) => {
+      render: (value: string) => {
         return (
-          <Text className="font-medium text-gray-700 dark:text-gray-600">
-            {value}
+          <Text className="font-medium text-gray-700">
+            {translateGender(value, translate as (key: string) => string)}
           </Text>
         );
       },
@@ -135,7 +137,7 @@ export const getColumns = ({ translate, ...props }: Columns) => {
       width: 100,
       render: (value: any) => {
         return (
-          <Text className="font-medium text-gray-700 dark:text-gray-600">
+          <Text className="font-medium text-gray-700">
             {value}
           </Text>
         );
@@ -148,7 +150,7 @@ export const getColumns = ({ translate, ...props }: Columns) => {
       width: 150,
       render: (value: any) => {
         return (
-          <Text className="font-medium text-gray-800 dark:text-gray-800">
+          <Text className="font-medium text-gray-800">
             +{value}
           </Text>
         );
@@ -159,7 +161,7 @@ export const getColumns = ({ translate, ...props }: Columns) => {
       dataIndex: 'status',
       key: 'id',
       width: 80,
-      render: (value: string) => getStatusBadge(value),
+      render: (value: string) => getStatusBadge(value, translate),
     },
     {
       // Need to avoid this issue -> <td> elements in a large <table> do not have table headers.

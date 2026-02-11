@@ -13,6 +13,10 @@
   "deleteConfirmInstruction": "Geben Sie \"{word}\" ein, um das Löschen zu bestätigen",
   "archiveConfirmWord": "archivieren",
   "archiveConfirmInstruction": "Geben Sie \"{word}\" ein, um die Archivierung zu bestätigen",
+  "restoreConfirmWord": "wiederherstellen",
+  "restoreConfirmInstruction": "Geben Sie \"{word}\" ein, um die Wiederherstellung zu bestätigen",
+  "disableConfirmWord": "deaktivieren",
+  "disableConfirmInstruction": "Geben Sie \"{word}\" ein, um die Deaktivierung zu bestätigen",
   "deleteConfirmation": {
     "typeToConfirm": "Geben Sie \"{word}\" ein, um zu bestätigen"
   },
@@ -498,6 +502,11 @@
       "birthDate": "Geburtsdatum",
       "birthPlace": "Geburtsort",
       "gender": "Geschlecht",
+      "genderValues": {
+        "male": "Männlich",
+        "female": "Weiblich",
+        "diverse": "Divers"
+      },
       "nationality": "Staatsangehörigkeit",
       "status": "Status",
       "active": "Aktiv",
@@ -1524,7 +1533,8 @@
     "setAsInactive": "Fahrzeug als inaktiv setzen",
     "setAsInMaintenance": "Fahrzeug in Wartung setzen",
     "setAsDamaged": "Fahrzeug als beschädigt markieren",
-    "setAsReserved": "Fahrzeug als reserviert markieren"
+    "setAsReserved": "Fahrzeug als reserviert markieren",
+    "archived": "Archiviert"
   },
   "vehicleStatuses": {
     "active": "Aktiv",
@@ -2008,7 +2018,13 @@
       "selectTrainingType": "Ausbildungsart auswählen",
       "selectStatus": "Status auswählen",
       "selectPriceList": "Preisliste auswählen",
+      "selectVehicle": "Fahrzeug auswählen",
+      "selectGender": "Geschlecht auswählen",
+      "selectBranch": "Filiale auswählen",
       "priceList": "Preisliste",
+      "vehicle": "Fahrzeug",
+      "branch": "Filiale",
+      "registrationDate": "Anmeldedatum",
       "reset": "Zurücksetzen"
     },
     "columns": {
@@ -3155,6 +3171,8 @@
     "selectStudent": "Fahrschüler auswählen",
     "branch": "Filiale",
     "selectBranch": "Filiale auswählen",
+    "class": "Klasse",
+    "selectClass": "Klasse auswählen",
     "reset": "Zurücksetzen"
   },
   "lessons": {
@@ -3349,6 +3367,22 @@
     }
   },
   "days": "Tage",
+  "dayNames": {
+    "MONDAY": "Montag",
+    "TUESDAY": "Dienstag",
+    "WEDNESDAY": "Mittwoch",
+    "THURSDAY": "Donnerstag",
+    "FRIDAY": "Freitag",
+    "SATURDAY": "Samstag",
+    "SUNDAY": "Sonntag",
+    "Montag": "Montag",
+    "Dienstag": "Dienstag",
+    "Mittwoch": "Mittwoch",
+    "Donnerstag": "Donnerstag",
+    "Freitag": "Freitag",
+    "Samstag": "Samstag",
+    "Sonntag": "Sonntag"
+  },
   "enabled": "Aktiviert",
   "disabled": "Deaktiviert",
   "pageHeaders": {
@@ -3579,5 +3613,54 @@
       "saved": "Sicherheitsrichtlinie erfolgreich aktualisiert",
       "saveFailed": "Sicherheitsrichtlinie konnte nicht aktualisiert werden"
     }
+  },
+  "mobileAccess": {
+    "title": "Mobiler App-Zugriff",
+    "disabled": "Deaktiviert",
+    "accessControl": "Zugriffskontrolle",
+    "featureRestrictions": "Funktionseinschränkungen",
+    "activeSessions": "Aktive Sitzungen",
+    "lastLogin": "Letzte Anmeldung",
+    "mobileAccess": "Mobiler Zugriff",
+    "mobileLoginAccess": "Mobiler Login-Zugriff",
+    "mobileLoginAccessDescription": "Erlaubt dem Fahrlehrer, sich in der mobilen App anzumelden",
+    "pushNotifications": "Push-Benachrichtigungen",
+    "pushNotificationsDescription": "Push-Benachrichtigungen an das mobile Gerät senden",
+    "availabilitySelfEdit": "Verfügbarkeit selbst bearbeiten",
+    "availabilitySelfEditDescription": "Fahrlehrer kann eigene Verfügbarkeit in der App bearbeiten",
+    "studentContactVisible": "Schülerkontaktdaten",
+    "studentContactVisibleDescription": "Telefonnummer und E-Mail der Schüler anzeigen",
+    "studentContacts": "Schülerkontaktdaten",
+    "studentContactsDescription": "Telefonnummer und E-Mail der Schüler anzeigen",
+    "lessonReadOnly": "Nur-Ansicht-Modus für Fahrstunden",
+    "lessonReadOnlyDescription": "Fahrstunden können nur angezeigt, nicht erstellt oder bearbeitet werden",
+    "lessonManagement": "Fahrstundenverwaltung",
+    "lessonManagementDescription": "Zugriffsebene für die Fahrstundenverwaltung",
+    "fullAccess": "Voller Zugriff",
+    "readOnly": "Nur Ansicht",
+    "revokeSession": "Beenden",
+    "documentAccess": "Dokumentenzugriff",
+    "documentAccessDescription": "Zugriff auf Dokumente in der mobilen App",
+    "offlineCaching": "Offline-Datenspeicherung",
+    "offlineCachingDescription": "Daten für die Offline-Nutzung zwischenspeichern",
+    "settingsUpdated": "Mobile Einstellungen aktualisiert",
+    "updateFailed": "Mobile Einstellungen konnten nicht aktualisiert werden",
+    "allSessionsRevoked": "Alle mobilen Sitzungen beendet",
+    "revokeAllFailed": "Sitzungen konnten nicht beendet werden",
+    "sessionRevoked": "Sitzung beendet",
+    "revokeSessionFailed": "Sitzung konnte nicht beendet werden",
+    "disableAccessTitle": "Mobilen Zugriff deaktivieren",
+    "disableAccessDescription": "Dadurch wird der Fahrlehrer sofort aus allen mobilen Geräten abgemeldet und kann sich nicht mehr in der App anmelden.",
+    "revokeAllTitle": "Alle Sitzungen beenden",
+    "revokeAllDescription": "Der Fahrlehrer wird von allen mobilen Geräten abgemeldet. Er kann sich danach erneut anmelden.",
+    "allSessions": "Alle Sitzungen",
+    "noActiveSessions": "Keine aktiven mobilen Sitzungen",
+    "unknownDevice": "Unbekanntes Gerät",
+    "lastActive": "Zuletzt aktiv:",
+    "revoke": "Beenden",
+    "revokeAll": "Alle beenden",
+    "loadError": "Mobile Einstellungen konnten nicht geladen werden",
+    "unknownBrowser": "Mobil",
+    "unknownOS": "Unbekannt"
   }
 }

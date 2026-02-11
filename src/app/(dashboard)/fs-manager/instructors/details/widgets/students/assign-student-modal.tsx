@@ -196,12 +196,12 @@ const AssignStudentModal: React.FC<AssignStudentModalProps> = ({
         </p>
       </div>
 
-      {/* Body - scrollable */}
+      {/* Body */}
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-1 flex-col overflow-hidden"
+        className="flex flex-1 flex-col"
       >
-        <div className="flex-1 overflow-y-auto py-5">
+        <div className="relative flex-1 py-5">
           <Controller
             name="students"
             control={control}

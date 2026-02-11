@@ -5,6 +5,7 @@ import type { TInstructor } from 'store/fs-manager/types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { formatDate } from '@/utils/format-date';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useDisclosureState } from '@/hooks/use-disclosure-state';
 import { Popover } from '@/components/ui/popover';
 import { PiInfoBold } from 'react-icons/pi';
 import { createSafeMarkup } from '@/utils/sanitize-html';
@@ -17,6 +18,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
   instructor,
 }) => {
   const { t } = useCommonTranslation();
+  const { isOpen, toggleDisclosure } = useDisclosureState('instructor-detail-view', 'personal-information', true);
 
   const additionalInfo = instructor?.additional_info || '';
   const shouldShowPopover = additionalInfo.length > 100;
@@ -25,10 +27,10 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
 
   return (
     <div className="w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-50 dark:text-gray-800">
-      <Disclosure defaultOpen={true}>
+      <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
-            <Disclosure.Button className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-100 dark:text-gray-800">
+            <Disclosure.Button onClick={toggleDisclosure} className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-100 dark:text-gray-800">
               <h2>{t('personalInformation')}</h2>
               <PiCaretUpBold
                 className={`${

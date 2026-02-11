@@ -14,6 +14,10 @@ import {
   PiChalkboardTeacher,
   PiCalendar,
   PiReceipt,
+  PiCurrencyCircleDollar,
+  PiFileText,
+  PiExam,
+  PiCar,
   PiGear,
   PiUser,
 } from 'react-icons/pi';
@@ -54,6 +58,26 @@ const categoryIcons: CategoryConfig[] = [
     key: 'invoicing',
     icon: <PiReceipt className="h-5 w-5" />,
     color: 'text-red-600',
+  },
+  {
+    key: 'finsuite',
+    icon: <PiCurrencyCircleDollar className="h-5 w-5" />,
+    color: 'text-emerald-600',
+  },
+  {
+    key: 'documents',
+    icon: <PiFileText className="h-5 w-5" />,
+    color: 'text-sky-600',
+  },
+  {
+    key: 'exams',
+    icon: <PiExam className="h-5 w-5" />,
+    color: 'text-amber-600',
+  },
+  {
+    key: 'vehicles',
+    icon: <PiCar className="h-5 w-5" />,
+    color: 'text-teal-600',
   },
   {
     key: 'settings',
