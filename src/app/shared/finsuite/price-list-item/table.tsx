@@ -7,10 +7,12 @@ import { useColumn } from '@/hooks/use-column';
 import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
-import { exportToCSV } from '@/utils/export-to-csv';
+import PriceListItemExportModal from './export-modal';
+import { PiArrowLineUpBold } from 'react-icons/pi';
 import toast from 'react-hot-toast';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useCustomModal } from '../../modal-views/use-custom-modal';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import usePriceListStore, {
   TPriceListItem,
@@ -37,6 +39,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
   const tCommon = useTranslations('common');
   const { canUpdate, canDelete } = useEntityPermissions('invoices');
   const { showError } = useFeedbackModal();
+  const { openModal: openStackedModal, closeModal: closeStackedModal } = useStackedModal();
 
   const priceListItems = useQuery({
     queryKey: [QUERY_KEYS.PRICE_LIST_ITEMS],
@@ -295,16 +298,15 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
   const { visibleColumns, checkedColumns, setCheckedColumns } =
     useColumn(columns);
 
-  const selectedData = listItems.filter((item) =>
-    selectedRowKeys.includes(item.id.toString())
-  );
-  function handleExportData() {
-    exportToCSV(
-      selectedData,
-      'Id,Name, Category,Description,IsActive',
-      `Filialen_${selectedData.length}`
+  const handleExport = () => {
+    const selectedItems = listItems.filter((item) =>
+      selectedRowKeys.includes(item.id.toString())
     );
-  }
+    openStackedModal(
+      <PriceListItemExportModal items={selectedItems} onClose={closeStackedModal} />,
+      { size: 'xl' }
+    );
+  };
 
   if (isStoreLoading) {
     return (
@@ -368,17 +370,9 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
               ids.forEach((id) => handleDelete(id));
             }}
           >
-            <Button
-              disabled
-              size="sm"
-              onClick={() => handleExportData()}
-              className="dark:bg-gray-300 dark:text-gray-800"
-            >
-              {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1
-                ? tCommon('table.files' as any)
-                : tCommon('table.file' as any)}{' '}
-              {tCommon('table.download' as any)}
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {tCommon('priceListItemExport.button')}
             </Button>
           </TableFooter>
         }

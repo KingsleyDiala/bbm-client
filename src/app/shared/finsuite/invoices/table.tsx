@@ -15,6 +15,11 @@ import {
 import { TrainingInvoiceWithRelations } from '@/data/api/helper/fahrschule/invoice-data';
 import { useInvoiceViewModal } from '@/components/invoice/invoice-view-modal';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import InvoiceExportModal from './export-modal';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { Button } from '@/components/ui/button';
+import { PiArrowLineUpBold } from 'react-icons/pi';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const FilterElement = dynamic(() => import('./filter-element'), { ssr: false });
 
@@ -61,6 +66,8 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
   const t = useTranslations('invoice');
   const tCommon = useTranslations('common');
   const { showError } = useFeedbackModal();
+  const { openModal, closeModal } = useStackedModal();
+  const { t: tCommonExport } = useCommonTranslation();
 
   // Stacked modal hook for invoice view
   const { openInvoiceView } = useInvoiceViewModal();
@@ -308,6 +315,13 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
     searchTerm,
   } = useTable(invoices, pageSize, applyFilters, filterState);
 
+  const handleExport = () => {
+    openModal(
+      <InvoiceExportModal invoices={tableData} onClose={closeModal} />,
+      { size: 'xl' }
+    );
+  };
+
   // ============================================================================
   // COLUMNS
   // ============================================================================
@@ -361,6 +375,12 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
 
   return (
     <div className={className}>
+      <div className="mb-4 flex justify-end">
+        <Button variant="outline" size="sm" onClick={handleExport}>
+          <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+          {tCommonExport('invoiceExport.button')}
+        </Button>
+      </div>
       <ControlledTable
         showSearch
         isLoading={isLoading || isQueryLoading}

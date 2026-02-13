@@ -1,42 +1,30 @@
 'use client';
 
 import PageHeader, { PageHeaderTypes } from '@/app/shared/page-header';
-// import ImportButton from '@/app/shared/import-button';
-import ExportButton from '@/app/shared/export-button';
 import { PiPlusBold } from 'react-icons/pi';
 import React from 'react';
 import ModalButton from '@/app/shared/modal-button';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import ExamPlannerContainerView from './[[...id]]/create-edit/components/container';
-
-type TableLayoutProps = {
-  data: unknown[];
-  header: string;
-  fileName: string;
-} & PageHeaderTypes;
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 export default function TableLayout({
-  data,
-  header,
-  fileName,
   children,
   ...props
-}: React.PropsWithChildren<TableLayoutProps>) {
+}: React.PropsWithChildren<PageHeaderTypes>) {
   const { closeModal } = useStackedModal();
+  const { t } = useCommonTranslation();
+
+  const createLabel = t('examPlannerTable.createExam');
 
   return (
     <>
       <PageHeader title={props.title} breadcrumb={props.breadcrumb}>
         <div className="mt-4 flex items-center gap-3 @lg:mt-0">
-          <ExportButton
-            disabled
-            data={data}
-            fileName={fileName}
-            header={header}
-          />
           <ModalButton
-            title="Prüfung anlegen"
-            label="Prüfung anlegen"
+            title={createLabel}
+            noPadding={false}
+            label={createLabel}
             customSize="1000px"
             icon={<PiPlusBold className="me-1.5 " />}
             color="primary"

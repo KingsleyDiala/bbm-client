@@ -19,24 +19,6 @@ interface Columns {
 }
 
 /**
- * Get display label for ledger entry type
- */
-function getEntryTypeLabel(type: LedgerEntryType): string {
-  const labels: Record<LedgerEntryType, string> = {
-    INVOICE_ISSUED: 'Rechnung erstellt',
-    PAYMENT_RECEIVED: 'Zahlung erhalten',
-    CREDIT_NOTE_APPLIED: 'Gutschrift angewendet',
-    CREDIT_TOP_UP: 'Guthaben aufgeladen',
-    CREDIT_DEDUCTION: 'Guthaben abgezogen',
-    ADJUSTMENT_CREDIT: 'Anpassung (Gutschrift)',
-    ADJUSTMENT_DEBIT: 'Anpassung (Belastung)',
-    REFUND_ISSUED: 'Rückerstattung',
-    VOID_REVERSAL: 'Stornierung',
-  };
-  return labels[type] || type;
-}
-
-/**
  * Get badge color for ledger entry type
  */
 function getEntryTypeBadgeColor(
@@ -67,10 +49,10 @@ const formatNumber = (num: number): string =>
 export const getLedgerColumns = ({
   sortConfig,
   onHeaderCellClick,
-  t: _t,
+  t,
 }: Columns) => [
   {
-    title: <HeaderCell title="Beschreibung" />,
+    title: <HeaderCell title={t('ledgerColumns.description')} />,
     dataIndex: 'description',
     key: 'description',
     width: 200,
@@ -81,7 +63,7 @@ export const getLedgerColumns = ({
   {
     title: (
       <HeaderCell
-        title="Datum"
+        title={t('ledgerColumns.date')}
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'created_at'
@@ -99,7 +81,7 @@ export const getLedgerColumns = ({
   {
     title: (
       <HeaderCell
-        title="Betrag"
+        title={t('ledgerColumns.amount')}
         sortable
         ascending={
           sortConfig?.direction === 'asc' && sortConfig?.key === 'amount'
@@ -132,7 +114,7 @@ export const getLedgerColumns = ({
     },
   },
   {
-    title: <HeaderCell title="Typ" />,
+    title: <HeaderCell title={t('ledgerColumns.type')} />,
     dataIndex: 'entry_type',
     key: 'entry_type',
     width: 150,
@@ -142,12 +124,12 @@ export const getLedgerColumns = ({
         color={getEntryTypeBadgeColor(value)}
         className="text-xs"
       >
-        {getEntryTypeLabel(value)}
+        {t(`ledgerEntryTypes.${value}` as CommonKeys)}
       </Badge>
     ),
   },
   {
-    title: <HeaderCell title="Saldo danach" />,
+    title: <HeaderCell title={t('ledgerColumns.balanceAfter')} />,
     dataIndex: 'balance_after',
     key: 'balance_after',
     width: 120,

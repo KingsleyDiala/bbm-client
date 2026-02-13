@@ -174,14 +174,14 @@ export const getColumns = ({
           <div className={cn(row.archived_at && 'opacity-40')}>
             <Select
               options={options}
-              name="Ausb. Klassen"
+              name={t('table.columns.lesson')}
               onChange={() => null}
               value={options[0]?.value}
-              aria-label="Ausb. Klassen"
-              className={`w-full dark:opacity-80`}
+              aria-label={t('table.columns.lesson')}
+              className="w-full"
               isDisabled={!!row.archived_at}
               placeholder={
-                !options.length ? 'Noch nicht zugeordnet' : options[0].name
+                !options.length ? t('table.columns.notAssignedYet') : options[0].name
               }
               isReadOnly
             />
@@ -250,11 +250,11 @@ export const getColumns = ({
           >
             <Select
               options={options}
-              name="Teilnehmer"
+              name={t('table.columns.participants')}
               onChange={() => null}
               value={options[0]?.value}
-              aria-label="Teilnehmer"
-              className={`w-[90%]`}
+              aria-label={t('table.columns.participants')}
+              className="w-[90%]"
               placeholder={
                 !options.length
                   ? t('table.columns.notAssignedYet')

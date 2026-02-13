@@ -21,6 +21,9 @@ import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import StudentExportModal from './export-modal';
+import { Button } from '@/components/ui/button';
+import { PiArrowLineUpBold } from 'react-icons/pi';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -152,7 +155,14 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       registration_date: { type: 'date', value: [null, null] },
       status: {
         type: 'array',
-        value: ['ACTIVE', 'INACTIVE'],
+        value: [
+          'ACTIVE',
+          'QUIT',
+          'TRANSFERRED_OUT',
+          'TRANSFERRED_IN',
+          'COMPLETED',
+          'SUSPENDED',
+        ],
       },
       isArchived: { type: 'boolean', value: false },
       branch: { type: 'array', value: [] },
@@ -571,6 +581,16 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
     [openModal, closeModal]
   );
 
+  const handleExport = () => {
+    const selectedStudents = students.filter((s) =>
+      selectedRowKeys.includes(s.id)
+    );
+    openModal(
+      <StudentExportModal students={selectedStudents} onClose={closeModal} />,
+      { size: 'xl' }
+    );
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -659,10 +679,10 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         }
         tableFooter={
           <TableFooter checkedItems={selectedRowKeys}>
-            {/* <Button size="sm" className="dark:bg-gray-300 dark:text-gray-800">
-              {t('buttons.resend')} {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1 ? t('documents.invoices') : t('documents.invoice')}{' '}
-            </Button> */}
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {t('studentExport.button')}
+            </Button>
           </TableFooter>
         }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"

@@ -389,8 +389,8 @@ export const getColumns = ({
               },
             ]
           : []),
-        // Edit - only if user has update permission
-        ...(props.onUpdate
+        // Edit - only if user has update permission and not archived
+        ...(props.onUpdate && row.status !== 'ARCHIVED'
           ? [
               {
                 title: t?.('table.columns.edit') || 'Edit',
@@ -403,8 +403,8 @@ export const getColumns = ({
               },
             ]
           : []),
-        // Availability - only if user has update permission
-        ...(props.onOpenAvailability
+        // Availability - only if user has update permission and not archived
+        ...(props.onOpenAvailability && row.status !== 'ARCHIVED'
           ? [
               {
                 title: t?.('table.columns.availability') || 'Availability',

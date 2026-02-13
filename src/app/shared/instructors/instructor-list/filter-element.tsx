@@ -10,7 +10,7 @@ import { IFilterCriteria } from '@/hooks/use-table';
 import DateRangePicker from '@/components/ui/date-range-picker';
 import { DateValue, RangeValue } from '@heroui/react';
 import Select from '@/components/ui/select-dropdown';
-import { SelectOption } from '@/components/ui/select';
+import MultiSelect, { MultiSelectOption } from '@/components/ui/multi-select';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosResponse } from 'axios';
 import { TClass } from '@/data/api/helper/fahrschule/class';
@@ -116,7 +116,7 @@ export default function FilterElement({
 
   // Runs when the api call fails
   const onErrorApiCall = () => {
-    showError('Fehler beim Laden der Daten', { title: t('error') });
+    showError(t('toast.errors.loadError'), { title: t('error') });
   };
 
   // Use Query to await al api branches and classes
@@ -146,10 +146,11 @@ export default function FilterElement({
   }, [error, showError, t]);
 
   // Get the classes from the class store and map them to the class options
-  const classOptions: SelectOption[] = classStore.classes.map((item) => ({
+  const classOptions: MultiSelectOption[] = classStore.classes.map((item) => ({
     value: item.id,
     name: item.name,
     label: item.name,
+    category: item.category,
   }));
 
   useEffect(() => {
@@ -164,7 +165,7 @@ export default function FilterElement({
         <>
           {/* REGISTRATION DATE */}
           <DateRangePicker
-            aria-label="Anmeldedatum"
+            aria-label={t('forms.labels.registrationDate')}
             onChange={(date) => {
               updateFilter('createdAt', [date?.start, date?.end], 'date');
             }}
@@ -175,8 +176,8 @@ export default function FilterElement({
           <Select
             withCheckBox
             name="status"
-            placeholder="Status auswählen"
-            aria-label="class-select-filter"
+            placeholder={t('forms.placeholders.selectStatus')}
+            aria-label="status-select-filter"
             options={statusOptions}
             selectionMode="multiple"
             value={filters['status']?.value}
@@ -189,18 +190,20 @@ export default function FilterElement({
           />
 
           {/* CLASS FILTER */}
-          <Select
-            withCheckBox
-            name="classes"
-            placeholder="Klasse auswählen"
-            aria-label="class-select-filter"
-            options={classOptions}
-            selectionMode="multiple"
-            value={filters['class']?.value}
-            selectedKeys={filters['class']?.value}
+          <MultiSelect
+            withCheckbox
+            withSection
+            searchable
+            multiple
+            clearable
             withChips
-            onChange={(e) => updateFilter('class', e as any[], 'array')}
-            className=" w-full min-w-[200px]"
+            placeholder={t('forms.placeholders.selectClass')}
+            options={classOptions}
+            value={(filters['class']?.value as string[]) ?? []}
+            onChange={(values) =>
+              updateFilter('class', values as string[], 'array')
+            }
+            className="w-full min-w-[200px]"
           />
 
           {/* RESET BUTTON */}
@@ -212,7 +215,7 @@ export default function FilterElement({
               variant="flat"
             >
               <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
-              Zurücksetzen
+              {t('button.reset')}
             </Button>
           ) : null}
         </>
@@ -223,8 +226,8 @@ export default function FilterElement({
       <>
         {/* REGISTRATION DATE */}
         <DateRangePicker
-          aria-label="Anmeldedatum"
-          label="Anmeldedatum"
+          aria-label={t('forms.labels.registrationDate')}
+          label={t('forms.labels.registrationDate')}
           onChange={(date) => {
             updateFilter('createdAt', [date?.start, date?.end], 'date');
           }}
@@ -235,8 +238,8 @@ export default function FilterElement({
         <Select
           withCheckBox
           name="status"
-          placeholder="Status auswählen"
-          aria-label="class-select-filter"
+          placeholder={t('forms.placeholders.selectStatus')}
+          aria-label="status-select-filter"
           options={statusOptions}
           selectionMode="multiple"
           value={filters['status']?.value}
@@ -246,23 +249,26 @@ export default function FilterElement({
           }}
           className="w-full min-w-[200px]"
           withChips
-          label="Status"
+          label={t('forms.labels.status')}
         />
 
         {/* CLASS FILTER */}
-        <Select
-          withCheckBox
-          name="classes"
-          placeholder="Klasse auswählen"
-          aria-label="class-select-filter"
-          options={classOptions}
-          selectionMode="multiple"
-          value={filters['class']?.value}
-          selectedKeys={filters['class']?.value}
+        <MultiSelect
+          withCheckbox
+          withSection
+          searchable
+          multiple
+          clearable
           withChips
-          onChange={(e) => updateFilter('class', e as any[], 'array')}
-          className=" w-full min-w-[200px]"
-          label="Klasse"
+          label={t('forms.labels.class')}
+          placeholder={t('forms.placeholders.selectClass')}
+          options={classOptions}
+          value={(filters['class']?.value as string[]) ?? []}
+          onChange={(values) =>
+            updateFilter('class', values as string[], 'array')
+          }
+          className="w-full min-w-[200px]"
+          disablePortal
         />
 
         {/* RESET BUTTON */}
@@ -273,7 +279,8 @@ export default function FilterElement({
             className="h-8 bg-gray-200/70"
             variant="flat"
           >
-            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Zurücksetzen
+            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
+            {t('button.reset')}
           </Button>
         ) : null}
       </>

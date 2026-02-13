@@ -462,8 +462,8 @@ export const getColumns = ({
             {
               title: t('table.actions.actions'),
               dropdownItems: [
-                // New Entry - requires update permission
-                ...(props.onNewEntry
+                // New Entry - requires update permission and not archived
+                ...(props.onNewEntry && row.status !== 'ARCHIVED'
                   ? [
                       {
                         title: t('table.actions.newEntry'),
@@ -476,8 +476,8 @@ export const getColumns = ({
                       },
                     ]
                   : []),
-                // Edit - requires update permission
-                ...(props.onUpdateStudent
+                // Edit - requires update permission and not archived
+                ...(props.onUpdateStudent && row.status !== 'ARCHIVED'
                   ? [
                       {
                         title: t('table.actions.edit'),

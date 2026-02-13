@@ -81,7 +81,7 @@
 
   "creditLimit": {
     "title": "Credit Limit",
-    "description": "Set the maximum credit limit for this student",
+    "description": "Set the maximum credit limit for this cost carrier",
     "currentLimit": "Current Limit",
     "newLimit": "New Limit",
     "placeholder": "Enter credit limit",

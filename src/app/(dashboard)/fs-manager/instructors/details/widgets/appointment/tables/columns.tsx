@@ -7,7 +7,7 @@ import DateCell from '@/components/ui/date-cell';
 import { TTrainingAppointment } from 'store/fs-manager/types';
 import { translateAppointmentType } from '@/app/(dashboard)/fs-manager/calendar/utils/translate-appointment-type';
 
-function getStatusBadge(status: string, t: any) {
+function getStatusBadge(status: string, t: (key: string) => string) {
   const getConfig = () => {
     switch (status?.toUpperCase()) {
       case 'PLANNED':
@@ -46,7 +46,7 @@ type Columns = {
   onDeleteItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (event: React.ChangeEvent<HTMLInputElement>, id: string) => void;
-  t: any;
+  t: (key: string, values?: Record<string, string | number>) => string;
 };
 
 export const getColumns = ({ sortConfig, onHeaderCellClick, t }: Columns) => {

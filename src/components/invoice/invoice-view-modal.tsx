@@ -1241,9 +1241,9 @@ const InvoiceViewContent: React.FC<InvoiceViewContentProps> = ({
 
   // Get the appropriate modal title based on document type
   const getModalTitle = () => {
-    if (isReceipt) return 'Quittung anzeigen';
-    if (isCreditNote) return 'Gutschrift anzeigen';
-    return 'Rechnung anzeigen';
+    if (isReceipt) return t('view.receiptTitle');
+    if (isCreditNote) return t('view.creditNoteTitle');
+    return t('view.title');
   };
 
   const handleDownloadPdf = useCallback(() => {

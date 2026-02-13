@@ -10,6 +10,7 @@ import {
   TLesson,
 } from '@/data/api/helper/fahrschule/lesson';
 import attendanceApi from '@/data/api/fs-manager/attendance-api';
+import filesApi from '@/data/api/fs-manager/files-api';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useLocale } from 'next-intl';
 import {
@@ -40,6 +41,7 @@ import CheckboxComponent from '@/components/ui/checkbox-component';
 import ActionPopover from '@/app/shared/delete-popover';
 import { useMutation } from '@tanstack/react-query';
 import { useAlert } from '@/hooks/use-alert';
+import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 
 interface AttendanceSectionProps {
   lessonId: string;
@@ -74,6 +76,7 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
   const locale = useLocale() as 'de' | 'en';
   const { openModal, closeModal } = useStackedModal();
   const showAlert = useAlert();
+  const confirmationModal = useConfirmationModal();
   const { showError } = useFeedbackModal();
   const [attendances, setAttendances] =
     React.useState<TLessonAttendance[]>(initialAttendances);
@@ -116,6 +119,36 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
   const allSelectedAbsent =
     hasSelection &&
     selectedAttendances.every((a) => a.status === AttendanceStatus.ABSENT);
+
+  // Unsigned PRESENT students (progress won't count until signed)
+  const unsignedPresentStudents = React.useMemo(
+    () =>
+      attendances.filter(
+        (a) => a.status === AttendanceStatus.PRESENT && !a.signature_id
+      ),
+    [attendances]
+  );
+
+  // Attendance summary stats
+  const summary = React.useMemo(() => {
+    const total = attendances.length;
+    const present = attendances.filter(
+      (a) => a.status === AttendanceStatus.PRESENT
+    ).length;
+    const absent = attendances.filter(
+      (a) => a.status === AttendanceStatus.ABSENT
+    ).length;
+    const excused = attendances.filter(
+      (a) => a.status === AttendanceStatus.EXCUSED
+    ).length;
+    const pending = attendances.filter(
+      (a) => a.status === AttendanceStatus.PENDING
+    ).length;
+    const signed = attendances.filter((a) => !!a.signature_id).length;
+    const signaturePercent =
+      total > 0 ? Math.round((signed / total) * 100) : 0;
+    return { total, present, absent, excused, pending, signed, signaturePercent };
+  }, [attendances]);
 
   const handleToggleAll = () => {
     if (allSelected) {
@@ -175,11 +208,12 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
         );
       }
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string }; status?: number } };
       const errorMessage =
-        error?.response?.data?.message ||
+        err?.response?.data?.message ||
         t('lessons.attendance.attendanceError');
-      const statusCode = error?.response?.status;
+      const statusCode = err?.response?.status;
 
       if (statusCode === 400) {
         showAlert({
@@ -223,11 +257,12 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
         );
       }
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string }; status?: number } };
       const errorMessage =
-        error?.response?.data?.message ||
+        err?.response?.data?.message ||
         t('lessons.attendance.attendanceError');
-      const statusCode = error?.response?.status;
+      const statusCode = err?.response?.status;
 
       if (statusCode === 400) {
         showAlert({
@@ -267,11 +302,67 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
         closeModal();
       }
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string }; status?: number } };
       const errorMessage =
-        error?.response?.data?.message ||
+        err?.response?.data?.message ||
         t('lessons.attendance.attendanceError');
-      const statusCode = error?.response?.status;
+      const statusCode = err?.response?.status;
+
+      if (statusCode === 400) {
+        showAlert({
+          title: t('dialogs.titles.error'),
+          description: errorMessage,
+        });
+      } else {
+        showError(errorMessage, { title: t('error') });
+      }
+    },
+  });
+
+  // Bulk sign mutation
+  const bulkSignMutation = useMutation({
+    mutationFn: async ({
+      studentIds,
+      file,
+    }: {
+      studentIds: string[];
+      file: File;
+    }) => {
+      const response = await attendanceApi.bulkSign(
+        lessonId,
+        studentIds,
+        file
+      );
+      return {
+        data: response.data?.data,
+        message: response.data?.message,
+      };
+    },
+    onSuccess: ({ data, message }) => {
+      if (data) {
+        // Update local state with the signed attendances
+        const signedMap = new Map(
+          data.signed.map((a: TLessonAttendance) => [a.id, a])
+        );
+        const newAttendances = attendances.map((a) =>
+          signedMap.has(a.id) ? { ...a, ...signedMap.get(a.id) } : a
+        );
+        setAttendances(newAttendances);
+        onAttendanceUpdate?.(newAttendances);
+        setSelectedIds(new Set());
+        toast.success(
+          message || t('lessons.attendance.bulkSignSuccess', { count: data.totalSigned })
+        );
+        closeModal();
+      }
+    },
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string }; status?: number } };
+      const errorMessage =
+        err?.response?.data?.message ||
+        t('lessons.attendance.attendanceError');
+      const statusCode = err?.response?.status;
 
       if (statusCode === 400) {
         showAlert({
@@ -288,7 +379,8 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
   const isUpdating =
     updateStatusMutation.isPending ||
     bulkUpdateMutation.isPending ||
-    signatureMutation.isPending;
+    signatureMutation.isPending ||
+    bulkSignMutation.isPending;
 
   // Handle individual status update
   const handleStatusUpdate = (
@@ -302,6 +394,76 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
   const handleBulkUpdate = (status: AttendanceStatus) => {
     if (selectedIds.size === 0) return;
     bulkUpdateMutation.mutate(status);
+  };
+
+  // Convert a base64 data URL to a File (avoids fetch on data: URLs which can fail silently)
+  const dataURLtoFile = (dataUrl: string, filename: string): File => {
+    const [header, base64Data] = dataUrl.split(',');
+    const mimeMatch = header.match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+    const byteString = atob(base64Data);
+    const byteArray = new Uint8Array(byteString.length);
+    for (let i = 0; i < byteString.length; i++) {
+      byteArray[i] = byteString.charCodeAt(i);
+    }
+    return new File([byteArray], filename, { type: mime });
+  };
+
+  // Handle bulk sign for selected students
+  const handleBulkSign = () => {
+    // Filter eligible students: selected, unsigned, PRESENT or PENDING
+    const eligible = attendances.filter(
+      (a) =>
+        selectedIds.has(a.id) &&
+        !a.signature_id &&
+        (a.status === AttendanceStatus.PRESENT ||
+          a.status === AttendanceStatus.PENDING)
+    );
+
+    if (eligible.length === 0) {
+      showAlert({
+        title: t('lessons.attendance.bulkSignNoEligible'),
+        description: t('lessons.attendance.bulkSignNoEligibleDesc'),
+      });
+      return;
+    }
+
+    const studentIds = eligible.map((a) => a.student_id);
+
+    // Open signature modal
+    const BulkSignatureModalContent = () => {
+      const [isSaving, setIsSaving] = React.useState(false);
+
+      return (
+        <div className="w-full max-w-2xl">
+          <h3 className="mb-2 text-lg font-semibold">
+            {t('lessons.attendance.bulkSignTitle')}
+          </h3>
+          <Text className="mb-4 text-sm text-gray-500">
+            {t('lessons.attendance.bulkSignDescription', {
+              count: eligible.length,
+            })}
+          </Text>
+          <SignatureCanvasComponent
+            isLoading={isSaving}
+            onSave={(signatureDataUrl) => {
+              setIsSaving(true);
+              try {
+                const file = dataURLtoFile(signatureDataUrl, 'signature.png');
+                bulkSignMutation.mutate({ studentIds, file });
+              } catch (err) {
+                console.error('Failed to process signature:', err);
+                toast.error(t('lessons.attendance.attendanceError'));
+                setIsSaving(false);
+              }
+            }}
+            onCancel={() => closeModal()}
+          />
+        </div>
+      );
+    };
+
+    openModal(<BulkSignatureModalContent />, { size: '2xl' });
   };
 
   // Handle signature capture
@@ -323,21 +485,17 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
           <SignatureCanvasComponent
             initialSignature={attendance.signature?.url || undefined}
             isLoading={isSaving}
-            onSave={async (signatureDataUrl) => {
+            onSave={(signatureDataUrl) => {
               setIsSaving(true);
               try {
-                // Convert base64 data URL to Blob/File
-                const response = await fetch(signatureDataUrl);
-                const blob = await response.blob();
-                const file = new File([blob], 'signature.png', {
-                  type: 'image/png',
-                });
-
+                const file = dataURLtoFile(signatureDataUrl, 'signature.png');
                 signatureMutation.mutate({
                   attendanceId: attendance.id,
                   file,
                 });
-              } catch {
+              } catch (err) {
+                console.error('Failed to process signature:', err);
+                toast.error(t('lessons.attendance.attendanceError'));
                 setIsSaving(false);
               }
             }}
@@ -348,6 +506,52 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
     };
 
     openModal(<SignatureModalContent />, { size: '2xl' });
+  };
+
+  // Handle viewing an existing signature
+  const handleViewSignature = async (attendance: TLessonAttendance) => {
+    if (!attendance.signature_id) return;
+
+    const student = attendance.student;
+    const studentName = student
+      ? `${student.first_name} ${student.last_name}`
+      : '';
+
+    try {
+      const signedUrl = await filesApi.getSignedUrl(attendance.signature_id);
+
+      openModal(
+        <div className="w-full max-w-2xl">
+          <h3 className="mb-2 text-lg font-semibold">
+            {t('lessons.attendance.viewSignature')} - {studentName}
+          </h3>
+          {attendance.signed_at && (
+            <Text className="mb-4 text-sm text-gray-500">
+              {t('lessons.attendance.signedAt')}:{' '}
+              {new Date(attendance.signed_at).toLocaleString(locale)}
+            </Text>
+          )}
+          <div className="rounded-lg border border-gray-200 bg-gray-0 p-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={signedUrl}
+              alt={`${studentName} ${t('lessons.attendance.signature')}`}
+              className="mx-auto max-h-[200px] object-contain"
+            />
+          </div>
+          <div className="mt-4 flex justify-end">
+            <Button variant="outline" onClick={() => closeModal()}>
+              {t('close')}
+            </Button>
+          </div>
+        </div>,
+        { size: 'lg' }
+      );
+    } catch {
+      showError(t('lessons.attendance.signatureLoadError'), {
+        title: t('error'),
+      });
+    }
   };
 
   // If no attendance records exist, don't show the section
@@ -437,12 +641,97 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
                 </Button>
               </ActionPopover>
             )}
+
+            {/* Bulk sign - only when lesson has started and there are eligible unsigned selected students */}
+            {canSignAttendance &&
+              !isLessonLocked &&
+              selectedAttendances.some(
+                (a) =>
+                  !a.signature_id &&
+                  (a.status === AttendanceStatus.PRESENT ||
+                    a.status === AttendanceStatus.PENDING)
+              ) && (
+                <Button
+                  size="sm"
+                  variant="solid"
+                  color="primary"
+                  disabled={isUpdating}
+                  className="h-8"
+                  onClick={handleBulkSign}
+                >
+                  <PiSignature className="mr-1 h-4 w-4" />
+                  {t('lessons.attendance.bulkSign')}
+                </Button>
+              )}
           </div>
         )}
       </div>
 
+      {/* Unsigned PRESENT warning banner */}
+      {!readOnly &&
+        !isLessonLocked &&
+        unsignedPresentStudents.length > 0 && (
+          <div className="mb-3 flex items-center gap-2 rounded-lg border border-orange-200 bg-orange-50 px-4 py-2.5">
+            <PiWarningCircle className="h-5 w-5 shrink-0 text-orange-500" />
+            <Text className="text-sm text-orange-700">
+              {t('lessons.attendance.unsignedPresentWarning', {
+                count: unsignedPresentStudents.length,
+              })}
+            </Text>
+          </div>
+        )}
+
+      {/* Attendance Summary Bar */}
+      {attendances.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-2.5">
+          <div className="flex flex-wrap items-center gap-3">
+            <Badge variant="flat" color="DEFAULT" size="sm">
+              {t('lessons.attendance.summary.total')}: {summary.total}
+            </Badge>
+            {summary.present > 0 && (
+              <Badge variant="flat" color="success" size="sm">
+                <PiCheckCircle className="mr-1 h-3 w-3" />
+                {t('lessons.attendance.summary.present')}: {summary.present}
+              </Badge>
+            )}
+            {summary.absent > 0 && (
+              <Badge variant="flat" color="danger" size="sm">
+                <PiXCircle className="mr-1 h-3 w-3" />
+                {t('lessons.attendance.summary.absent')}: {summary.absent}
+              </Badge>
+            )}
+            {summary.excused > 0 && (
+              <Badge variant="flat" color="warning" size="sm">
+                <PiWarningCircle className="mr-1 h-3 w-3" />
+                {t('lessons.attendance.summary.excused')}: {summary.excused}
+              </Badge>
+            )}
+            {summary.pending > 0 && (
+              <Badge variant="flat" color="secondary" size="sm">
+                <PiClock className="mr-1 h-3 w-3" />
+                {t('lessons.attendance.summary.pending')}: {summary.pending}
+              </Badge>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <Text className="text-xs text-gray-500">
+              {t('lessons.attendance.summary.signingProgress')}
+            </Text>
+            <div className="h-2 w-24 overflow-hidden rounded-full bg-gray-200">
+              <div
+                className="h-full rounded-full bg-green-500 transition-all"
+                style={{ width: `${summary.signaturePercent}%` }}
+              />
+            </div>
+            <Text className="text-xs font-medium text-gray-600">
+              {summary.signed}/{summary.total}
+            </Text>
+          </div>
+        </div>
+      )}
+
       {/* Attendance List */}
-      <div className="space-y-2 rounded-lg border border-gray-200 bg-gray-100 p-3  dark:bg-gray-0">
+      <div className="space-y-2 rounded-lg border border-gray-200 bg-gray-100 p-3">
         {attendances.map((attendance) => {
           const student = attendance.student;
           const studentName = student
@@ -462,7 +751,7 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
             <div
               key={attendance.id}
               className={cn(
-                'flex items-center justify-between rounded-md bg-gray-0 p-3 px-6 shadow-sm transition-all dark:bg-gray-50',
+                'flex items-center justify-between rounded-md bg-gray-0 p-3 px-6 shadow-sm transition-all',
                 isUpdating && 'opacity-60',
                 isSelected && 'ring-1 ring-primary '
               )}
@@ -498,12 +787,18 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
 
               {/* Status and Actions */}
               <div className="flex items-center gap-2">
-                {/* Signature indicator - show green icon if signed, show sign button only if canSign and not readOnly */}
+                {/* Signature indicator - clickable to view if signed, sign button if unsigned */}
                 {hasSignature ? (
-                  <Tooltip content={() => t('lessons.attendance.signature')}>
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-green-100">
-                      <PiSignature className="h-4 w-4 text-green-600 " />
-                    </div>
+                  <Tooltip
+                    content={() => t('lessons.attendance.viewSignature')}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleViewSignature(attendance)}
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-green-100 transition-colors hover:bg-green-200"
+                    >
+                      <PiSignature className="h-4 w-4 text-green-600" />
+                    </button>
                   </Tooltip>
                 ) : (
                   !readOnly &&
@@ -520,6 +815,22 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
                     </Tooltip>
                   )
                 )}
+
+                {/* Warning icon for unsigned PRESENT students */}
+                {!readOnly &&
+                  !isLessonLocked &&
+                  attendance.status === AttendanceStatus.PRESENT &&
+                  !hasSignature && (
+                    <Tooltip
+                      content={() =>
+                        t('lessons.attendance.unsignedPresentTooltip')
+                      }
+                    >
+                      <div className="flex h-6 w-6 items-center justify-center">
+                        <PiWarningCircle className="h-4 w-4 text-orange-500" />
+                      </div>
+                    </Tooltip>
+                  )}
 
                 {/* Status dropdown or badge - locked if signed or lesson is completed/cancelled */}
                 {readOnly || hasSignature || isLessonLocked ? (
@@ -580,28 +891,49 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
                     className="z-[9999] px-2 py-1"
                     content={({ setOpen }) => (
                       <div className="w-56 rounded-lg py-1.5">
-                        {statusOptions.map((option) => (
-                          <button
-                            type="button"
-                            key={option.value}
-                            onClick={() => {
-                              handleStatusUpdate(
-                                attendance.id,
+                        {statusOptions.map((option) => {
+                          const isCurrentStatus =
+                            option.value === attendance.status;
+                          return (
+                            <button
+                              type="button"
+                              key={option.value}
+                              disabled={isCurrentStatus}
+                              onClick={() => {
+                                setOpen(false);
+                                confirmationModal({
+                                  title: t(
+                                    'lessons.attendance.confirmStatusChange'
+                                  ),
+                                  description: t(
+                                    'lessons.attendance.confirmStatusChangeDescription',
+                                    {
+                                      name: studentName,
+                                      status: option.label,
+                                    }
+                                  ),
+                                  onConfirm: () =>
+                                    handleStatusUpdate(
+                                      attendance.id,
+                                      option.value as AttendanceStatus
+                                    ),
+                                  confirmLabel: option.label,
+                                });
+                              }}
+                              className={cn(
+                                'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors',
+                                'hover:bg-gray-100',
+                                isCurrentStatus &&
+                                  'cursor-default bg-gray-50 font-medium opacity-60'
+                              )}
+                            >
+                              {getStatusIcon(
                                 option.value as AttendanceStatus
-                              );
-                              setOpen(false);
-                            }}
-                            className={cn(
-                              'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors',
-                              'hover:bg-gray-100 ',
-                              option.value === attendance.status &&
-                                'bg-gray-50 font-medium'
-                            )}
-                          >
-                            {getStatusIcon(option.value as AttendanceStatus)}
-                            {option.label}
-                          </button>
-                        ))}
+                              )}
+                              {option.label}
+                            </button>
+                          );
+                        })}
                       </div>
                     )}
                   >
@@ -612,13 +944,13 @@ export const AttendanceSection: React.FC<AttendanceSectionProps> = ({
                         'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
                         'hover:opacity-80 focus:outline-none',
                         attendance.status === AttendanceStatus.PRESENT &&
-                          'bg-green-100 text-green-700 focus:ring-green-500 dark:bg-green-900/40 dark:text-green-300',
+                          'bg-green-100 text-green-700 focus:ring-green-500',
                         attendance.status === AttendanceStatus.ABSENT &&
-                          'bg-red-100 text-red-700 focus:ring-red-500 dark:bg-red-900/40 dark:text-red-300',
+                          'bg-red-100 text-red-700 focus:ring-red-500',
                         attendance.status === AttendanceStatus.EXCUSED &&
-                          'bg-orange-100 text-orange-700 focus:ring-orange-500 dark:bg-orange-900/40 dark:text-orange-300',
+                          'bg-orange-100 text-orange-700 focus:ring-orange-500',
                         attendance.status === AttendanceStatus.PENDING &&
-                          'bg-gray-100 text-gray-600 focus:ring-gray-500 dark:bg-gray-700/60 dark:text-gray-200'
+                          'bg-gray-100 text-gray-600 focus:ring-gray-500'
                       )}
                     >
                       {getStatusIcon(attendance.status)}

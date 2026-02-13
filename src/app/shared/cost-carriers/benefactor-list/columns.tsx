@@ -21,20 +21,78 @@ import { MdContentCopy, MdSettingsBackupRestore } from 'react-icons/md';
 import DeleteIcon from '@/components/icons/delete';
 import { RiMoneyEuroBoxLine } from 'react-icons/ri';
 import { PiMoney } from 'react-icons/pi';
-function getStatusBadge(status: string) {
-  switch (status?.toLowerCase()) {
+/**
+ * Map raw DB status values to translation key suffix and badge color
+ */
+function getStatusBadge(
+  status: string,
+  t: (key: string, values?: Record<string, string | number>) => string
+) {
+  const lower = status?.toLowerCase();
+
+  // Map DB value to translation key
+  const statusKeyMap: Record<string, string> = {
+    aktiv: 'active',
+    active: 'active',
+    entwurf: 'draft',
+    draft: 'draft',
+    inaktiv: 'inactive',
+    inactive: 'inactive',
+    archiviert: 'archived',
+    archived: 'archived',
+  };
+
+  const key = statusKeyMap[lower];
+  const displayLabel = key
+    ? t(`benefactorTable.status.${key}`)
+    : status;
+
+  switch (lower) {
     case 'aktiv':
+    case 'active':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-green-dark">
+            {displayLabel}
+          </Text>
+        </div>
+      );
+    case 'entwurf':
+    case 'draft':
+      return (
+        <div className="flex items-center">
+          <Badge color="warning" renderAsDot />
+          <Text className="ms-2 font-medium text-orange-dark">
+            {displayLabel}
+          </Text>
+        </div>
+      );
+    case 'inaktiv':
+    case 'inactive':
+      return (
+        <div className="flex items-center">
+          <Badge color="danger" renderAsDot />
+          <Text className="ms-2 font-medium text-red-dark">{displayLabel}</Text>
+        </div>
+      );
+    case 'archiviert':
+    case 'archived':
+      return (
+        <div className="flex items-center">
+          <Badge renderAsDot className="bg-gray-400" />
+          <Text className="ms-2 font-medium text-gray-600">
+            {displayLabel}
+          </Text>
         </div>
       );
     default:
       return (
         <div className="flex items-center">
           <Badge renderAsDot className="bg-gray-400" />
-          <Text className="text-gray 600 ms-2 font-medium">{status}</Text>
+          <Text className="ms-2 font-medium text-gray-600">
+            {displayLabel}
+          </Text>
         </div>
       );
   }
@@ -207,7 +265,7 @@ export const getColumns = ({
     width: 100,
     render: (value: string, row: TBenefactor) => (
       <div className={cn({ 'opacity-40': !!row.archived_at })}>
-        {getStatusBadge(value)}
+        {getStatusBadge(value, t)}
       </div>
     ),
   },
@@ -258,8 +316,8 @@ export const getColumns = ({
       // Build action items based on permissions
       const actionItems: IDropdownItems[] = [];
 
-      // Edit - only if handler provided (permission check)
-      if (onUpdate) {
+      // Edit - only if handler provided and not archived
+      if (onUpdate && row.status !== 'ARCHIVED') {
         actionItems.push({
           title: t('benefactorTable.actions.edit'),
           description: t('benefactorTable.actions.editDesc'),
@@ -269,8 +327,8 @@ export const getColumns = ({
         });
       }
 
-      // Payment Collection - only if handler provided (permission check)
-      if (onPaymentCollection) {
+      // Payment Collection - only if handler provided and not archived
+      if (onPaymentCollection && row.status !== 'ARCHIVED') {
         actionItems.push({
           title: t('benefactorTable.actions.payment'),
           description: t('benefactorTable.actions.paymentDesc'),
@@ -280,8 +338,8 @@ export const getColumns = ({
         });
       }
 
-      // Edit credit limit - only if handler provided (permission check)
-      if (onEditCreditLimit) {
+      // Edit credit limit - only if handler provided and not archived
+      if (onEditCreditLimit && row.status !== 'ARCHIVED') {
         actionItems.push({
           title: t('benefactorTable.actions.creditLimit'),
           description: t('benefactorTable.actions.creditLimitDesc'),
@@ -306,22 +364,22 @@ export const getColumns = ({
       if (onArchiveItem && onRestoreItem) {
         actionItems.push({
           onClick: () =>
-            row.status === 'ARCHIVIERT'
+            row.status === 'ARCHIVED'
               ? onRestoreItem(row.id)
               : onArchiveItem(row.id),
           color: 'warning',
           className: 'text-warning',
           descriptionClassName: 'text-warning',
           title:
-            row.status !== 'ARCHIVIERT'
+            row.status !== 'ARCHIVED'
               ? t('benefactorTable.actions.archive')
               : t('benefactorTable.actions.restore'),
           description:
-            row.status === 'ARCHIVIERT'
+            row.status === 'ARCHIVED'
               ? t('benefactorTable.actions.restoreDesc', { id: row.id })
               : t('benefactorTable.actions.archiveDesc', { id: row.id }),
           startContent:
-            row.status !== 'ARCHIVIERT' ? (
+            row.status !== 'ARCHIVED' ? (
               <IoArchiveOutline className={cn(iconClasses, 'text-warning')} />
             ) : (
               <MdSettingsBackupRestore

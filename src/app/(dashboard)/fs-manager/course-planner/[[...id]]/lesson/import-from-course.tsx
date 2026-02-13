@@ -182,10 +182,11 @@ const ImportModalContent: React.FC<ImportModalContentProps> = ({
         );
       }
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       console.error('Import error:', error);
       setProgress(0);
-      showError(error?.message || (t('lessons.importError') as string), {
+      const message = error instanceof Error ? error.message : undefined;
+      showError(message || (t('lessons.importError') as string), {
         title: t('error'),
       });
     },

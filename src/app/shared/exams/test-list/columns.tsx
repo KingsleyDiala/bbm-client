@@ -17,58 +17,109 @@ import { getSelectOptions } from '@/utils/format-select-options';
 import TrashIcon from '@/components/icons/trash';
 import { MdSettingsBackupRestore } from 'react-icons/md';
 
-export function getStatusBadge(status: string, t?: any) {
-  const statusUpper = status?.toUpperCase();
-  const getTranslation = (key: string) => (t ? t(`testStatus.${key}`) : status);
+/**
+ * Normalize German/English status values to a canonical key for badge rendering
+ */
+function normalizeStatusKey(status: string): string {
+  const lower = status?.toLowerCase();
+  const statusKeyMap: Record<string, string> = {
+    // English values
+    scheduled: 'scheduled',
+    completed: 'completed',
+    cancelled: 'cancelled',
+    postponed: 'postponed',
+    archived: 'archived',
+    // German values from DrivingTestPlanStatus enum
+    geplant: 'scheduled',
+    abgeschlossen: 'completed',
+    abgesagt: 'cancelled',
+    aufgeschoben: 'postponed',
+    archiviert: 'archived',
+  };
+  return statusKeyMap[lower] || 'scheduled';
+}
 
-  switch (statusUpper) {
-    case 'POSTPONED':
+export function getStatusBadge(
+  status: string,
+  t?: (key: string, values?: Record<string, string | number>) => string
+) {
+  const key = normalizeStatusKey(status);
+  const displayLabel = t ? t(`testStatus.${key}`) : status;
+
+  switch (key) {
+    case 'postponed':
       return (
         <div className="flex items-center">
           <Badge renderAsDot className="bg-gray-400" />
           <Text className="ms-2 font-medium text-gray-600">
-            {getTranslation('postponed')}
+            {displayLabel}
           </Text>
         </div>
       );
-    case 'ARCHIVED':
+    case 'archived':
       return (
         <div className="flex items-center">
           <Badge renderAsDot className="bg-gray-400" />
           <Text className="ms-2 font-medium text-gray-600">
-            {getTranslation('archived')}
+            {displayLabel}
           </Text>
         </div>
       );
-    case 'COMPLETED':
+    case 'completed':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
           <Text className="ms-2 font-medium text-green-dark">
-            {getTranslation('completed')}
+            {displayLabel}
           </Text>
         </div>
       );
-    case 'CANCELLED':
+    case 'cancelled':
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
           <Text className="ms-2 font-medium text-red-dark">
-            {getTranslation('cancelled')}
+            {displayLabel}
           </Text>
         </div>
       );
-    case 'SCHEDULED':
+    case 'scheduled':
     default:
       return (
         <div className="flex items-center">
           <Badge color="warning" renderAsDot />
           <Text className="ms-2 font-medium text-orange-dark">
-            {getTranslation('scheduled')}
+            {displayLabel}
           </Text>
         </div>
       );
   }
+}
+
+/**
+ * Check if the exam type is theory (handles both German and English values)
+ */
+function isTheoryExam(type: string): boolean {
+  const lower = type?.toLowerCase();
+  return lower === 'theory' || lower === 'theorie';
+}
+
+/**
+ * Get localized exam type label
+ */
+function getExamTypeLabel(
+  type: string,
+  t?: (key: string, values?: Record<string, string | number>) => string
+): string {
+  if (!t) return type;
+  const lower = type?.toLowerCase();
+  if (lower === 'theory' || lower === 'theorie') {
+    return t('examPlannerTable.examTypes.theory');
+  }
+  if (lower === 'practical' || lower === 'praxis') {
+    return t('examPlannerTable.examTypes.practical');
+  }
+  return type;
 }
 
 type Columns = {
@@ -82,7 +133,7 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onUpdate: (benefactor: TTestPlan) => void;
-  t?: any;
+  t?: (key: string, values?: Record<string, string | number>) => string;
 };
 
 export const getColumns = ({
@@ -101,7 +152,7 @@ export const getColumns = ({
     title: (
       <div className="ps-2">
         <CheckboxComponent
-          label="Alle wählen"
+          label={t?.('examPlannerTable.columns.selectAll') ?? 'Select all'}
           onChange={(_checked: boolean) => handleSelectAll()}
           checked={checkedItems.length === data.length}
           value={checkedItems.length === data.length}
@@ -125,7 +176,11 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Prüfungsort" />,
+    title: (
+      <HeaderCell
+        title={t?.('examPlannerTable.columns.testCenter') ?? 'Test Center'}
+      />
+    ),
     dataIndex: 'test_center',
     key: 'test_center',
     width: 420,
@@ -133,7 +188,7 @@ export const getColumns = ({
       <AvatarCard
         className={`${row.archived_at && 'opacity-50'}`}
         src={
-          row?.type === 'Theorie' ? (
+          isTheoryExam(row?.type) ? (
             <PiExamLight className="h-8 w-8" />
           ) : (
             <TbRoad className="h-8 w-8" />
@@ -145,7 +200,12 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Datum" sortable />,
+    title: (
+      <HeaderCell
+        title={t?.('examPlannerTable.columns.date') ?? 'Date'}
+        sortable
+      />
+    ),
     onHeaderCell: () => onHeaderCellClick('date'),
     dataIndex: 'date',
     key: 'date',
@@ -168,22 +228,30 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Prüfungsart" />,
+    title: (
+      <HeaderCell
+        title={t?.('examPlannerTable.columns.examType') ?? 'Exam Type'}
+      />
+    ),
     dataIndex: 'type',
     key: 'type',
     width: 170,
     render: (value: string, row: TTestPlan) => (
       <Text
-        className={`font-medium text-gray-1000 dark:text-gray-600 ${
+        className={`font-medium text-gray-1000 ${
           row.archived_at && 'opacity-50'
         }`}
       >
-        {`${value} Prüfung`}
+        {getExamTypeLabel(value, t)}
       </Text>
     ),
   },
   {
-    title: <HeaderCell title="Klasse" />,
+    title: (
+      <HeaderCell
+        title={t?.('examPlannerTable.columns.class') ?? 'Class'}
+      />
+    ),
     dataIndex: 'class',
     key: 'class',
     width: 170,
@@ -192,13 +260,15 @@ export const getColumns = ({
       return (
         <Select
           options={options}
-          name="Ausb. Klassen"
+          name={t?.('examPlannerTable.columns.class') ?? 'Class'}
           onChange={() => null}
           value={options[0]?.value}
-          aria-label="Ausb. Klassen"
+          aria-label={t?.('examPlannerTable.columns.class') ?? 'Class'}
           className={`opacity-80 ${row.archived_at && 'opacity-40'} w-[150px]`}
           placeholder={
-            !options.length ? 'Noch nicht zugeordnet' : options[0].label
+            !options.length
+              ? t?.('examPlannerTable.classPlaceholder') ?? 'Not assigned yet'
+              : options[0].label
           }
           isReadOnly
         />
@@ -206,13 +276,17 @@ export const getColumns = ({
     },
   },
   {
-    title: <HeaderCell title="Plätze" />,
+    title: (
+      <HeaderCell
+        title={t?.('examPlannerTable.columns.seats') ?? 'Seats'}
+      />
+    ),
     dataIndex: 'seats_available',
     key: 'seats_available',
     width: 100,
     render: (value: number, row: TTestPlan) => (
       <Text
-        className={`font-medium text-gray-1000 dark:text-gray-600 ${
+        className={`font-medium text-gray-1000 ${
           row.archived_at && 'opacity-50'
         }`}
       >
@@ -221,13 +295,17 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Gebucht" />,
+    title: (
+      <HeaderCell
+        title={t?.('examPlannerTable.columns.booked') ?? 'Booked'}
+      />
+    ),
     dataIndex: 'seats_booked',
     key: 'seats_booked',
     width: 100,
     render: (value: string, row: TTestPlan) => (
       <Text
-        className={`font-medium text-gray-1000 dark:text-gray-600 ${
+        className={`font-medium text-gray-1000 ${
           row.archived_at && 'opacity-50'
         }`}
       >
@@ -236,7 +314,12 @@ export const getColumns = ({
     ),
   },
   {
-    title: <HeaderCell title="Status" sortable />,
+    title: (
+      <HeaderCell
+        title={t?.('examPlannerTable.columns.status') ?? 'Status'}
+        sortable
+      />
+    ),
     dataIndex: 'status',
     onHeaderCell: () => onHeaderCellClick('status'),
     key: 'status',
@@ -261,7 +344,9 @@ export const getColumns = ({
         {!row.archived_at && (
           <Tooltip
             size="sm"
-            content={() => 'Prüfung bearbeiten'}
+            content={() =>
+              t?.('examPlannerTable.actions.edit') ?? 'Edit exam'
+            }
             placement="top"
             color="invert"
           >
@@ -280,8 +365,8 @@ export const getColumns = ({
           size="sm"
           content={() =>
             !row.archived_at
-              ? `Prüfung archivieren`
-              : `Prüfung wiederherstellen`
+              ? t?.('examPlannerTable.actions.archive') ?? 'Archive exam'
+              : t?.('examPlannerTable.actions.restore') ?? 'Restore exam'
           }
           placement="top"
           color="invert"
@@ -307,7 +392,9 @@ export const getColumns = ({
 
         <Tooltip
           size="sm"
-          content={() => `Prüfung löschen`}
+          content={() =>
+            t?.('examPlannerTable.actions.delete') ?? 'Delete exam'
+          }
           placement="top"
           color="invert"
         >

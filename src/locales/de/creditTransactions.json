@@ -81,7 +81,7 @@
 
   "creditLimit": {
     "title": "Kreditlimit",
-    "description": "Maximales Kreditlimit für diesen Fahrschüler festlegen",
+    "description": "Maximales Kreditlimit für diesen Kostenträger festlegen",
     "currentLimit": "Aktuelles Limit",
     "newLimit": "Neues Limit",
     "placeholder": "Kreditlimit eingeben",

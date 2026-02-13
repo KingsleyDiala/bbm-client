@@ -72,12 +72,13 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
     onSuccess: (res) => {
       toast.success(res.data.message || t('mobileAccess.settingsUpdated'));
     },
-    onError: (error: any, _data, context) => {
+    onError: (error: unknown, _data, context) => {
       if (context?.previous) {
         queryClient.setQueryData([QUERY_KEY, instructorId], context.previous);
       }
+      const err = error as { response?: { data?: { message?: string } } };
       toast.error(
-        error?.response?.data?.message || t('mobileAccess.updateFailed')
+        err?.response?.data?.message || t('mobileAccess.updateFailed')
       );
     },
     onSettled: () => {
@@ -92,11 +93,9 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEY, instructorId] });
       toast.success(res.data.message || t('mobileAccess.allSessionsRevoked'));
     },
-    onError: (error: any) => {
-      toast.error(
-        error?.response?.data?.message || t('mobileAccess.revokeAllFailed'),
-        { title: t('error') }
-      );
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } } };
+      toast.error(err?.response?.data?.message || t('mobileAccess.revokeAllFailed'));
     },
   });
 
@@ -108,11 +107,9 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEY, instructorId] });
       toast.success(res.data.message || t('mobileAccess.sessionRevoked'));
     },
-    onError: (error: any) => {
-      toast.error(
-        error?.response?.data?.message || t('mobileAccess.revokeSessionFailed'),
-        { title: t('error') }
-      );
+    onError: (error: unknown) => {
+      const err = error as { response?: { data?: { message?: string } } };
+      toast.error(err?.response?.data?.message || t('mobileAccess.revokeSessionFailed'));
     },
   });
 
@@ -134,8 +131,7 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
       />,
       { size: 'md', isDismissible: true }
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openModal, closeModal, t]);
+  }, [openModal, closeModal, t, revokeAllMutation]);
 
   const [revokingSessionId, setRevokingSessionId] = useState<string | null>(null);
 
@@ -248,6 +244,7 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
                                   })
                                 }
                                 disabled={!masterEnabled}
+                                aria-label={t('mobileAccess.lessonManagement')}
                               >
                                 <option value="FULL">{t('mobileAccess.fullAccess')}</option>
                                 <option value="READ_ONLY">{t('mobileAccess.readOnly')}</option>

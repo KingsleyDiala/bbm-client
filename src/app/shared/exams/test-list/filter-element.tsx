@@ -62,10 +62,21 @@ export default function FilterElement({
     label: getStatusBadge(status, t),
   }));
 
+  const getExamTypeFilterLabel = (value: string): string => {
+    const lower = value?.toLowerCase();
+    if (lower === 'theory' || lower === 'theorie') {
+      return t('examPlannerTable.examTypes.theory');
+    }
+    if (lower === 'practical' || lower === 'praxis') {
+      return t('examPlannerTable.examTypes.practical');
+    }
+    return value;
+  };
+
   const testTypeOptions = Object.values(TrainingTestType).map((item) => ({
-    name: item,
+    name: getExamTypeFilterLabel(item),
     value: item,
-    label: item,
+    label: getExamTypeFilterLabel(item),
   }));
 
   const tuvOptions: { value: string; name: string; label: React.ReactNode }[] =
@@ -131,7 +142,7 @@ export default function FilterElement({
             }}
             value={defaultDate as any}
             visibleMonths={2}
-            className=" w-full min-w-[250px]"
+            className="w-[280px]"
           />
           {/* Test status */}
           <Select
@@ -155,13 +166,13 @@ export default function FilterElement({
             placeholder={
               t('forms.placeholders.selectTestCenter') || 'Select test center'
             }
-            aria-label="status-select-filter"
+            aria-label="test-center-select-filter"
             options={tuvOptions}
             selectionMode="multiple"
             value={filters['testCenter']?.value}
             selectedKeys={filters['testCenter']?.value}
             onChange={(e) => updateFilter('testCenter', e as any[], 'array')}
-            className="w-[400px]"
+            className="w-full min-w-[300px]"
           />
           {isFiltered ? (
             <Button

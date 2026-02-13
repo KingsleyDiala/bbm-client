@@ -7,7 +7,8 @@ import { useColumn } from '@/hooks/use-column';
 import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
-import { exportToCSV } from '@/utils/export-to-csv';
+import PriceListExportModal from './export-modal';
+import { PiArrowLineUpBold } from 'react-icons/pi';
 import toast from 'react-hot-toast';
 import usePriceListStore, {
   TPriceList,
@@ -204,16 +205,15 @@ const PriceListTable = ({
   );
   const { visibleColumns } = useColumn(columns);
 
-  const selectedData = priceLists.filter((item) =>
-    selectedRowKeys.includes(item.id.toString())
-  );
-  function handleExportData() {
-    exportToCSV(
-      selectedData,
-      'Id,Name, Category,Description,IsActive',
-      `Filialen_${selectedData.length}`
+  const handleExport = () => {
+    const selectedLists = priceLists.filter((item) =>
+      selectedRowKeys.includes(item.id.toString())
     );
-  }
+    openModal(
+      <PriceListExportModal priceLists={selectedLists} onClose={closeModal} />,
+      { size: 'xl' }
+    );
+  };
 
   const minWidth = visibleColumns.reduce((acc, col) => acc + col.width || 0, 0);
 
@@ -237,14 +237,9 @@ const PriceListTable = ({
         }}
         tableFooter={
           <TableFooter checkedItems={selectedRowKeys}>
-            <Button
-              size="sm"
-              disabled
-              onClick={() => handleExportData()}
-              className="dark:bg-gray-300 dark:text-gray-800"
-            >
-              {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1 ? ' Dateien' : ' Datei'} herunterladen
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {tCommon('priceListExport.button')}
             </Button>
           </TableFooter>
         }

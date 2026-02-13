@@ -527,8 +527,13 @@ export default function VehicleRegistrationForm({
   return (
     <FormProvider {...methods}>
       <form onSubmit={onSubmit} className="flex h-full min-h-0 flex-col">
-        {/* Header with Close Button */}
-        <div className="flex flex-shrink-0 items-center justify-end px-6 py-4">
+        {/* Header with Title and Close Button */}
+        <div className="flex flex-shrink-0 items-center justify-between pb-4">
+          <h2 className="text-lg font-semibold text-gray-900">
+            {isEditMode
+              ? tCommon('vehicleActions.editVehicle')
+              : tCommon('vehicleActions.createVehicle')}
+          </h2>
           {onCancel && (
             <button
               type="button"
@@ -542,7 +547,7 @@ export default function VehicleRegistrationForm({
         </div>
 
         {/* Progress Indicator */}
-        <div className="flex-shrink-0 px-6 pb-6">
+        <div className="flex-shrink-0 pb-4">
           <div className="relative">
             {/* Progress Line */}
             <div className="absolute left-0 top-5 h-0.5 w-full bg-gray-200">
@@ -623,7 +628,7 @@ export default function VehicleRegistrationForm({
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, ease: 'easeInOut' }}
-              className="px-6 py-4"
+              className=" py-4"
             >
               {currentStep === VehicleRegistrationStep.BasicInfo && (
                 <StepBasicInfo utils={formUtils} isEditMode={isEditMode} />
@@ -649,7 +654,7 @@ export default function VehicleRegistrationForm({
         </div>
 
         {/* Footer - Fixed at bottom */}
-        <div className="flex flex-shrink-0 items-center justify-between border-t border-gray-200 px-6 py-4">
+        <div className="flex flex-shrink-0 items-center justify-between border-t border-gray-200 pt-4">
           <div>
             {onCancel && currentStep === VehicleRegistrationStep.BasicInfo && (
               <Button

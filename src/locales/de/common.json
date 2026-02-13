@@ -212,6 +212,7 @@
   },
   "studentStatus": {
     "active": "Aktiv",
+    "pending": "Ausstehend",
     "inactive": "Inaktiv",
     "quit": "Abgebrochen",
     "transferredOut": "Wechsel (ausgehend)",
@@ -1465,7 +1466,11 @@
       "cannotDeleteInstructor": "Fahrlehrer kann nicht gelöscht werden",
       "actionBlocked": "Aktion nicht erlaubt",
       "operationFailed": "Vorgang fehlgeschlagen",
-      "removeClass": "Klassenzuordnung entfernen"
+      "removeClass": "Klassenzuordnung entfernen",
+      "deleteCostCarrier": "Kostenträger löschen",
+      "archiveExam": "Prüfung archivieren",
+      "deleteExam": "Prüfung löschen",
+      "restoreExam": "Prüfung wiederherstellen"
     },
     "confirmations": {
       "delete": "Sind Sie sicher, dass Sie dieses Element löschen möchten?",
@@ -1494,7 +1499,11 @@
       "deleteLessonWithAttendance": "Dieser Unterricht hat {attendanceCount} Anwesenheitsnachweise. Bist du sicher, dass du ihn löschen möchtest?",
       "removeClass": "Möchtest du die Klasse {className} von {studentName} entfernen? Der Ausbildungsfortschritt und die zugehörigen Dokumente für diese Klasse werden archiviert.",
       "deleteTuv": "Möchtest du diesen TÜV-Eintrag wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
-      "deleteTuvMultiple": "Möchtest du wirklich {count} TÜV-Einträge löschen? Diese Aktion kann nicht rückgängig gemacht werden."
+      "deleteTuvMultiple": "Möchtest du wirklich {count} TÜV-Einträge löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "deleteCostCarrierDescription": "{name} wird gelöscht. Bist du dir absolut sicher, dass du diesen Kostenträger löschen möchtest?",
+      "archiveExamDescription": "Diese Prüfung {id} wird archiviert.",
+      "deleteExamDescription": "Diese Prüfung {id} wird gelöscht. Bitte mit Vorsicht vorgehen.",
+      "restoreExamDescription": "Diese Prüfung {id} wird wiederhergestellt."
     },
     "errors": {
       "deleteError": "Fehler beim Löschen des Elements",
@@ -1700,9 +1709,28 @@
     },
     "status": {
       "active": "Aktiv",
+      "draft": "Entwurf",
       "inactive": "Inaktiv",
       "archived": "Archiviert"
     }
+  },
+  "ledgerEntryTypes": {
+    "INVOICE_ISSUED": "Rechnung erstellt",
+    "PAYMENT_RECEIVED": "Zahlung erhalten",
+    "CREDIT_NOTE_APPLIED": "Gutschrift angewendet",
+    "CREDIT_TOP_UP": "Guthaben aufgeladen",
+    "CREDIT_DEDUCTION": "Guthaben abgezogen",
+    "ADJUSTMENT_CREDIT": "Anpassung (Gutschrift)",
+    "ADJUSTMENT_DEBIT": "Anpassung (Belastung)",
+    "REFUND_ISSUED": "Rückerstattung",
+    "VOID_REVERSAL": "Stornierung"
+  },
+  "ledgerColumns": {
+    "description": "Beschreibung",
+    "date": "Datum",
+    "amount": "Betrag",
+    "type": "Typ",
+    "balanceAfter": "Saldo danach"
   },
   "toast": {
     "success": {
@@ -3262,7 +3290,27 @@
       "attendanceRecorded": "Anwesenheit erfolgreich erfasst",
       "attendanceError": "Fehler beim Erfassen der Anwesenheit",
       "allStudentsMarked": "Alle Schüler als {status} markiert",
-      "studentMarked": "{name} als {status} markiert"
+      "studentMarked": "{name} als {status} markiert",
+      "bulkSign": "Ausgewählte unterschreiben",
+      "bulkSignTitle": "Sammelunterschrift",
+      "bulkSignDescription": "Anwesenheit für {count} Schüler mit einer Unterschrift bestätigen",
+      "bulkSignSuccess": "{count} Anwesenheit(en) erfolgreich unterschrieben",
+      "bulkSignNoEligible": "Keine berechtigten Schüler",
+      "bulkSignNoEligibleDesc": "Alle ausgewählten Schüler sind bereits unterschrieben, abwesend oder entschuldigt",
+      "unsignedPresentWarning": "{count} Schüler als anwesend markiert aber nicht unterschrieben — Fortschritt wird erst nach Unterschrift gezählt",
+      "unsignedPresentTooltip": "Anwesend aber nicht unterschrieben — Fortschritt nicht gezählt",
+      "viewSignature": "Unterschrift anzeigen",
+      "signatureLoadError": "Unterschrift konnte nicht geladen werden",
+      "confirmStatusChange": "Status ändern",
+      "confirmStatusChangeDescription": "{name} als {status} markieren?",
+      "summary": {
+        "total": "Gesamt",
+        "present": "Anwesend",
+        "absent": "Abwesend",
+        "excused": "Entschuldigt",
+        "pending": "Ausstehend",
+        "signingProgress": "Unterschriften"
+      }
     }
   },
   "courses": {
@@ -3391,7 +3439,8 @@
     "coursePlanner": "Kursplanner",
     "testPlanner": "Prüfungen",
     "calendar": "Terminkalender",
-    "vehicles": "Fahrzeuge"
+    "vehicles": "Fahrzeuge",
+    "costCarriers": "Kostenträger"
   },
   "testStatus": {
     "scheduled": "Geplant",
@@ -3399,6 +3448,31 @@
     "cancelled": "Abgesagt",
     "postponed": "Aufgeschoben",
     "archived": "Archiviert"
+  },
+  "examPlannerTable": {
+    "columns": {
+      "selectAll": "Alle wählen",
+      "testCenter": "Prüfungsort",
+      "date": "Datum",
+      "examType": "Prüfungsart",
+      "class": "Klasse",
+      "seats": "Plätze",
+      "booked": "Gebucht",
+      "status": "Status",
+      "actions": "Aktionen"
+    },
+    "examTypes": {
+      "theory": "Theorieprüfung",
+      "practical": "Praxisprüfung"
+    },
+    "actions": {
+      "edit": "Prüfung bearbeiten",
+      "archive": "Prüfung archivieren",
+      "restore": "Prüfung wiederherstellen",
+      "delete": "Prüfung löschen"
+    },
+    "classPlaceholder": "Noch nicht zugeordnet",
+    "createExam": "Prüfung anlegen"
   },
   "instructorStatus": {
     "active": "Aktiv",
@@ -3662,5 +3736,423 @@
     "loadError": "Mobile Einstellungen konnten nicht geladen werden",
     "unknownBrowser": "Mobil",
     "unknownOS": "Unbekannt"
+  },
+  "benefactorExport": {
+    "button": "Exportieren",
+    "title": "Kostenträger exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "name": "Name",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "address": "Adresse",
+      "postcode": "PLZ",
+      "city": "Stadt",
+      "branch": "Filiale",
+      "status": "Status",
+      "toPay": "Zu zahlen",
+      "paid": "Bezahlt",
+      "balance": "Saldo",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "examExport": {
+    "button": "Exportieren",
+    "title": "Prüfungen exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "testCenter": "Prüfungsort",
+      "address": "Adresse",
+      "date": "Datum",
+      "type": "Prüfungsart",
+      "classes": "Klassen",
+      "seatsAvailable": "Plätze",
+      "seatsBooked": "Gebucht",
+      "status": "Status",
+      "notes": "Notizen",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "courseExport": {
+    "button": "Exportieren",
+    "title": "Kurse exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "name": "Bezeichnung",
+      "startDate": "Startdatum",
+      "endDate": "Enddatum",
+      "branch": "Filiale",
+      "instructor": "Fahrlehrer",
+      "maxParticipants": "Max. Teilnehmer",
+      "participantCount": "Teilnehmeranzahl",
+      "lessonCount": "Fahrstunden",
+      "classes": "Klassen",
+      "status": "Status",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "studentExport": {
+    "button": "Exportieren",
+    "title": "Fahrschüler exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "firstName": "Vorname",
+      "lastName": "Nachname",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "address": "Adresse",
+      "postcode": "PLZ",
+      "city": "Stadt",
+      "birthday": "Geburtsdatum",
+      "gender": "Geschlecht",
+      "branch": "Filiale",
+      "classes": "Klassen",
+      "instructors": "Fahrlehrer",
+      "balance": "Saldo",
+      "status": "Status",
+      "registrationDate": "Anmeldedatum",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "instructorExport": {
+    "button": "Exportieren",
+    "title": "Fahrlehrer exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "firstName": "Vorname",
+      "lastName": "Nachname",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "address": "Adresse",
+      "postcode": "PLZ",
+      "city": "Stadt",
+      "birthday": "Geburtsdatum",
+      "gender": "Geschlecht",
+      "classes": "Klassen",
+      "vehicles": "Fahrzeuge",
+      "status": "Status",
+      "activeSince": "Aktiv seit",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "vehicleExport": {
+    "button": "Exportieren",
+    "title": "Fahrzeuge exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "name": "Name",
+      "brand": "Marke",
+      "model": "Modell",
+      "licensePlate": "Kennzeichen",
+      "transmission": "Getriebe",
+      "classes": "Klassen",
+      "instructors": "Fahrlehrer",
+      "year": "Baujahr",
+      "color": "Farbe",
+      "status": "Status",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "invoiceExport": {
+    "button": "Exportieren",
+    "title": "Rechnungen exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "invoiceNumber": "Rechnungsnummer",
+      "type": "Typ",
+      "student": "Fahrschüler",
+      "benefactor": "Kostenträger",
+      "subtotal": "Zwischensumme",
+      "taxAmount": "Steuerbetrag",
+      "totalAmount": "Gesamtbetrag",
+      "amountPaid": "Bezahlt",
+      "balanceDue": "Offener Betrag",
+      "status": "Status",
+      "issueDate": "Rechnungsdatum",
+      "dueDate": "Fälligkeitsdatum",
+      "paidAt": "Bezahlt am"
+    }
+  },
+  "costEstimateExport": {
+    "button": "Exportieren",
+    "title": "Kostenvoranschläge exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "estimateNumber": "KV-Nummer",
+      "type": "Typ",
+      "recipientName": "Empfänger",
+      "recipientEmail": "E-Mail",
+      "class": "Klasse",
+      "priceList": "Preisliste",
+      "subtotal": "Zwischensumme",
+      "totalAmount": "Gesamtbetrag",
+      "status": "Status",
+      "validUntil": "Gültig bis",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "trainingHoursExport": {
+    "button": "Exportieren",
+    "title": "Ausbildungsstunden exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "class": "Klasse",
+      "type": "Typ",
+      "product": "Produkt",
+      "mandatoryHours": "Pflichtstunden",
+      "minsPerHour": "Minuten pro Stunde",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "priceListItemExport": {
+    "button": "Exportieren",
+    "title": "Preislisten-Positionen exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "entryType": "Positionstyp",
+      "description": "Beschreibung",
+      "class": "Klasse",
+      "mainClassPrice": "Hauptklasse-Preis",
+      "additionalClassPrice": "Zusatzklasse-Preis",
+      "upgradePrice": "Aufstiegs-Preis",
+      "taxRate": "Steuersatz",
+      "priceList": "Preisliste",
+      "status": "Status",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "priceListExport": {
+    "button": "Exportieren",
+    "title": "Preislisten exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "name": "Name",
+      "isStandard": "Standard",
+      "yes": "Ja",
+      "no": "Nein",
+      "itemCount": "Anzahl Positionen",
+      "studentCount": "Anzahl Schüler",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "standaloneInvoiceExport": {
+    "button": "Exportieren",
+    "title": "Rechnungen exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "invoiceNumber": "Rechnungsnummer",
+      "customer": "Kunde",
+      "type": "Typ",
+      "totalAmount": "Gesamtbetrag",
+      "amountPaid": "Bezahlt",
+      "balanceDue": "Offener Betrag",
+      "status": "Status",
+      "issueDate": "Rechnungsdatum",
+      "dueDate": "Fälligkeitsdatum",
+      "paidAt": "Bezahlt am",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "lessonExport": {
+    "button": "Exportieren",
+    "title": "Unterrichtsstunden exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "description": "Beschreibung",
+      "start": "Beginn",
+      "end": "Ende",
+      "instructor": "Fahrlehrer",
+      "course": "Kurs",
+      "studentCount": "Teilnehmeranzahl",
+      "chapters": "Kapitel",
+      "status": "Status",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "discrepancyExport": {
+    "button": "Exportieren",
+    "title": "Diskrepanzen exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "entityType": "Entitätstyp",
+      "entityId": "Entitäts-ID",
+      "discrepancyType": "Diskrepanztyp",
+      "description": "Beschreibung",
+      "storedValue": "Gespeicherter Wert",
+      "calculatedValue": "Berechneter Wert",
+      "difference": "Differenz",
+      "status": "Status",
+      "resolutionNotes": "Lösungshinweise",
+      "detectedAt": "Erkannt am",
+      "resolvedAt": "Gelöst am"
+    }
   }
 }

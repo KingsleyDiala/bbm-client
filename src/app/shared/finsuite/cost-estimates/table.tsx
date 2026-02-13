@@ -21,6 +21,10 @@ import {
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import SendEmailModal from './send-email-modal';
+import CostEstimateExportModal from './export-modal';
+import { Button } from '@/components/ui/button';
+import { PiArrowLineUpBold } from 'react-icons/pi';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const FilterElement = dynamic(() => import('./filter-element'), { ssr: false });
@@ -62,6 +66,7 @@ const CostEstimatesTable = ({ className }: CostEstimateTableProps) => {
   const tCommon = useTranslations('common');
   const { openModal, closeModal } = useStackedModal();
   const { showError } = useFeedbackModal();
+  const { t: tCommonExport } = useCommonTranslation();
 
   // Fetch cost estimates
   const { data: estimatesResponse, isLoading: isQueryLoading } =
@@ -286,6 +291,13 @@ const CostEstimatesTable = ({ className }: CostEstimateTableProps) => {
   // COLUMNS
   // ============================================================================
 
+  const handleExport = () => {
+    openModal(
+      <CostEstimateExportModal estimates={tableData} onClose={closeModal} />,
+      { size: 'xl' }
+    );
+  };
+
   const columns = useMemo(
     () =>
       getColumns({
@@ -339,6 +351,12 @@ const CostEstimatesTable = ({ className }: CostEstimateTableProps) => {
 
   return (
     <div className={className}>
+      <div className="mb-4 flex justify-end">
+        <Button variant="outline" size="sm" onClick={handleExport}>
+          <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+          {tCommonExport('costEstimateExport.button')}
+        </Button>
+      </div>
       <ControlledTable
         showSearch
         isLoading={isLoading || isQueryLoading}

@@ -30,34 +30,66 @@ export const CourseDetailsModal: React.FC<CourseDetailsModalProps> = ({
   const { t } = useCommonTranslation();
   const locale = useLocale() as SupportedLocale;
 
+  const getStatusLabel = (status: string): string => {
+    switch (status?.toUpperCase()) {
+      case 'UPCOMING':
+        return t('courseStatus.upcoming');
+      case 'IN_PROGRESS':
+        return t('courseStatus.ongoing');
+      case 'COMPLETED':
+        return t('courseStatus.completed');
+      case 'CANCELLED':
+        return t('courseStatus.cancelled');
+      case 'ARCHIVED':
+        return t('courseStatus.archived');
+      default:
+        return status;
+    }
+  };
+
   const getStatusBadge = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'demnächst':
+    const label = getStatusLabel(status);
+    switch (status?.toUpperCase()) {
+      case 'UPCOMING':
         return (
           <div className="flex items-center">
             <Badge color="warning" renderAsDot />
-            <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
+            <Text className="ms-2 font-medium text-orange-dark">{label}</Text>
           </div>
         );
-      case 'abgeschlossen':
+      case 'IN_PROGRESS':
+        return (
+          <div className="flex items-center">
+            <Badge color="info" renderAsDot />
+            <Text className="ms-2 font-medium text-blue-dark">{label}</Text>
+          </div>
+        );
+      case 'COMPLETED':
         return (
           <div className="flex items-center">
             <Badge color="success" renderAsDot />
-            <Text className="ms-2 font-medium text-green-dark">{status}</Text>
+            <Text className="ms-2 font-medium text-green-dark">{label}</Text>
           </div>
         );
-      case 'abgesagt':
+      case 'CANCELLED':
         return (
           <div className="flex items-center">
             <Badge color="danger" renderAsDot />
-            <Text className="ms-2 font-medium text-red-dark">{status}</Text>
+            <Text className="ms-2 font-medium text-red-dark">{label}</Text>
+          </div>
+        );
+      case 'ARCHIVED':
+        return (
+          <div className="flex items-center">
+            <Badge renderAsDot className="bg-gray-500" />
+            <Text className="ms-2 font-medium text-gray-600">{label}</Text>
           </div>
         );
       default:
         return (
           <div className="flex items-center">
             <Badge renderAsDot className="bg-gray-400" />
-            <Text className="ms-2 font-medium text-gray-600">{status}</Text>
+            <Text className="ms-2 font-medium text-gray-600">{label}</Text>
           </div>
         );
     }

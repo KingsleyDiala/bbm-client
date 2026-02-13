@@ -9,35 +9,86 @@ import GetStatusBadge from '@/components/get-status-badge';
 import DateCell from '@/components/ui/date-cell';
 import { ActionIcon, Tooltip } from 'rizzui';
 import { IoEyeOutline } from 'react-icons/io5';
+import type { CommonKeys } from '@/types/i18n';
+import { translateGender } from '@/utils/translate-gender';
 
-function getStatusBadge(status: string) {
-  switch (status.toLowerCase()) {
+/**
+ * Map raw DB student status values to translation key suffix
+ */
+function getStatusTranslationKey(status: string): string | null {
+  const lower = status.toLowerCase().trim();
+  switch (lower) {
+    case 'aktiv':
+    case 'active':
+      return 'active';
     case 'ausstehend':
+    case 'pending':
+      return 'pending';
+    case 'inaktiv':
+    case 'inactive':
+      return 'inactive';
+    case 'abgebrochen':
+    case 'quit':
+      return 'quit';
+    case 'abgeschlossen':
+    case 'completed':
+      return 'completed';
+    case 'gesperrt':
+    case 'suspended':
+      return 'suspended';
+    case 'archiviert':
+    case 'archived':
+      return 'archived';
+    case 'cancelled':
+      return 'inactive';
+    default:
+      return null;
+  }
+}
+
+function getStatusBadge(
+  status: string,
+  t: (key: string, values?: Record<string, string | number>) => string
+) {
+  const key = getStatusTranslationKey(status);
+  const displayLabel = key ? t(`studentStatus.${key}`) : status;
+  const lower = status.toLowerCase().trim();
+
+  switch (lower) {
+    case 'ausstehend':
+    case 'pending':
       return (
         <div className="flex items-center">
           <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-orange-dark">
+            {displayLabel}
+          </Text>
         </div>
       );
     case 'aktiv':
+    case 'active':
       return (
         <div className="flex items-center">
           <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-green-dark">
+            {displayLabel}
+          </Text>
         </div>
       );
     case 'cancelled':
+    case 'inaktiv':
+    case 'inactive':
       return (
         <div className="flex items-center">
           <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">{status}</Text>
+          <Text className="ms-2 font-medium text-red-dark">{displayLabel}</Text>
         </div>
       );
     default:
       return (
         <div className="flex items-center">
           <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
+          <Text className="ms-2 font-medium text-gray-600">{displayLabel}</Text>
         </div>
       );
   }
@@ -49,11 +100,12 @@ type Columns = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (event: React.ChangeEvent<HTMLInputElement>, id: string) => void;
   onViewStudent: (student: TStudent) => void;
+  t: (key: CommonKeys, values?: Record<string, string | number>) => string;
 };
 
 export const getColumns = (props: Columns) => [
   {
-    title: <HeaderCell title="Schüler ID" />,
+    title: <HeaderCell title={props.t('table.columns.id')} />,
     dataIndex: 'id',
     key: 'id',
     width: 120,
@@ -68,7 +120,7 @@ export const getColumns = (props: Columns) => [
           props.sortConfig?.direction === 'asc' &&
           props.sortConfig?.key === 'first_name'
         }
-        title="Schüler"
+        title={props.t('entities.student')}
       />
     ),
     dataIndex: 'student',
@@ -80,31 +132,29 @@ export const getColumns = (props: Columns) => [
         src={row.image?.url ?? ''}
         name={row.first_name + ' ' + row.last_name}
         description={`${row.email}`}
-        // Render badge if created within the last 5 days
         badge={
           new Date(row.created_at) >
-            new Date(Date.now() - 120 * 60 * 60 * 1000) && GetStatusBadge('Neu')
+            new Date(Date.now() - 120 * 60 * 60 * 1000) &&
+          GetStatusBadge(props.t('table.columns.new'))
         }
       />
     ),
   },
   {
-    title: <HeaderCell title="Geschlecht" />,
+    title: <HeaderCell title={props.t('forms.labels.gender')} />,
     dataIndex: 'gender',
     key: 'gender',
     width: 100,
-    render: (value: any) => {
+    render: (value: string | null | undefined) => {
       return (
-        <Text className="font-medium text-gray-700 dark:text-gray-600">
-          {value}
-        </Text>
+        <Text className="font-medium text-gray-700">{translateGender(value, props.t)}</Text>
       );
     },
   },
   {
     title: (
       <HeaderCell
-        title="Geburtsdatum"
+        title={props.t('forms.labels.birthDate')}
         sortable
         ascending={
           props.sortConfig?.direction === 'asc' &&
@@ -119,41 +169,40 @@ export const getColumns = (props: Columns) => [
     render: (value: Date) => <DateCell hideTime date={value} />,
   },
   {
-    title: <HeaderCell title="Sprache" />,
+    title: <HeaderCell title={props.t('forms.labels.language')} />,
     dataIndex: 'language',
     key: 'language',
     width: 100,
     render: (value: any) => {
       return (
-        <Text className="font-medium text-gray-700 dark:text-gray-600">
-          {value}
-        </Text>
+        <Text className="font-medium text-gray-700">{value}</Text>
       );
     },
   },
   {
-    title: <HeaderCell title="Telefon" />,
+    title: <HeaderCell title={props.t('forms.labels.telephone')} />,
     dataIndex: 'telephone',
     key: 'telephone',
     width: 150,
     render: (value: any) => {
       return (
-        <Text className="font-medium text-gray-800 dark:text-gray-800">
-          +{value}
-        </Text>
+        <Text className="font-medium text-gray-800">+{value}</Text>
       );
     },
   },
   {
-    title: <HeaderCell title="Status" />,
+    title: <HeaderCell title={props.t('forms.labels.status')} />,
     dataIndex: 'status',
     key: 'id',
     width: 80,
-    render: (value: string) => getStatusBadge(value),
+    render: (value: string) =>
+      getStatusBadge(value, props.t as (key: string, values?: Record<string, string | number>) => string),
   },
   {
     // Need to avoid this issue -> <td> elements in a large <table> do not have table headers.
-    title: <HeaderCell title="Actions" className="opacity-0" />,
+    title: (
+      <HeaderCell title={props.t('table.columns.actions')} className="opacity-0" />
+    ),
     dataIndex: 'action',
     key: 'action',
     width: 50,
@@ -161,7 +210,7 @@ export const getColumns = (props: Columns) => [
       <div className="flex items-center justify-end gap-3 pe-4">
         <Tooltip
           size="sm"
-          content={() => 'Ansehen'}
+          content={() => props.t('operations.view')}
           placement="top"
           color="invert"
           className="z-50"

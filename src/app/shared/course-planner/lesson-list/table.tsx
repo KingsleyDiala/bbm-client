@@ -25,14 +25,17 @@ import { useAlert } from '@/hooks/use-alert';
 import { LessonHistoryModal } from '@/components/audit/lesson-history-modal';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
+import LessonExportModal from './export-modal';
+import { Button } from '@/components/ui/button';
+import { PiArrowLineUpBold } from 'react-icons/pi';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/course-planner/lesson-list/filter-element'),
   { ssr: false }
 );
-// const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
-//   ssr: false,
-// });
+const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
+  ssr: false,
+});
 
 const filterState: IFilterState = {
   date: { type: 'date', value: [null, null] },
@@ -139,7 +142,7 @@ export default function LessonTable(props: LessonTableProps) {
     sortConfig,
     handleSort,
     selectedRowKeys,
-    // setSelectedRowKeys,
+    setSelectedRowKeys,
     handleRowSelect,
     handleSelectAll,
     handleDelete,
@@ -398,6 +401,16 @@ export default function LessonTable(props: LessonTableProps) {
     [openModal, closeModal]
   );
 
+  const handleExport = () => {
+    const selectedLessons = props.lessons.filter((l) =>
+      selectedRowKeys.includes(l.id)
+    );
+    openModal(
+      <LessonExportModal lessons={selectedLessons} onClose={closeModal} />,
+      { size: 'xl' }
+    );
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -484,15 +497,20 @@ export default function LessonTable(props: LessonTableProps) {
               />
             ),
           })}
-        // tableFooter={
-        //   <TableFooter
-        //     checkedItems={selectedRowKeys}
-        //     handleDelete={(ids: string[]) => {
-        //       setSelectedRowKeys([]);
-        //       handleDelete(ids);
-        //     }}
-        //   ></TableFooter>
-        // }
+        tableFooter={
+          <TableFooter
+            checkedItems={selectedRowKeys}
+            handleDelete={(ids: string[]) => {
+              setSelectedRowKeys([]);
+              handleDelete(ids);
+            }}
+          >
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {t('lessonExport.button')}
+            </Button>
+          </TableFooter>
+        }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"
       />
     </>

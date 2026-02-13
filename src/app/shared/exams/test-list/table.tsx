@@ -12,7 +12,6 @@ import toast from 'react-hot-toast';
 import { TTestPlan as TTestsPlan } from 'store/fs-manager/test-store';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
 import axios from 'axios';
-import { isArray } from 'lodash';
 import { getLocalTimeZone } from '@internationalized/date';
 import { DrivingTestPlanStatus } from '@/app/(dashboard)/fs-manager/exam-planner/[[...id]]/form-default-values';
 import toISODateFormat from '@/utils/to-iso-date-format';
@@ -23,6 +22,9 @@ import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import ExamExportModal from './export-modal';
+import { Button } from '@/components/ui/button';
+import { PiArrowLineUpBold } from 'react-icons/pi';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/exams/test-list/filter-element'),
@@ -210,15 +212,13 @@ export default function TestsPlansTable() {
       closeModal();
     } catch (error) {
       if (axios.isAxiosError(error)) {
-        if (isArray(error.response?.data)) {
-          error?.response?.data?.map((err) => {
-            showError(
-              err.msg || err.message || t('toast.errors.archiveFailed'),
-              { title: t('error') }
-            );
-          });
-        }
-      } else showError(t('toast.errors.archiveFailed'), { title: t('error') });
+        showError(
+          error.response?.data?.message || t('toast.errors.archiveFailed'),
+          { title: t('error') }
+        );
+      } else {
+        showError(t('toast.errors.archiveFailed'), { title: t('error') });
+      }
     }
   }, []);
 
@@ -233,22 +233,20 @@ export default function TestsPlansTable() {
       closeModal();
     } catch (error) {
       if (axios.isAxiosError(error)) {
-        if (isArray(error.response?.data)) {
-          error?.response?.data?.map((err) => {
-            showError(
-              err.msg || err.message || t('toast.errors.restoreFailed'),
-              { title: t('error') }
-            );
-          });
-        }
-      } else showError(t('toast.errors.restoreFailed'), { title: t('error') });
+        showError(
+          error.response?.data?.message || t('toast.errors.restoreFailed'),
+          { title: t('error') }
+        );
+      } else {
+        showError(t('toast.errors.restoreFailed'), { title: t('error') });
+      }
     }
   }, []);
 
   const handleConfirmArchive = useCallback(async (id: string) => {
     confirmationModal({
-      title: `Prüfung archivieren`,
-      description: `Dieser Prüfung ${id} wird archiviert.`,
+      title: t('dialogs.titles.archiveExam'),
+      description: t('dialogs.confirmations.archiveExamDescription', { id }),
       onConfirm: async () => await onArchiveItem(id),
       confirmColor: 'warning',
     });
@@ -256,8 +254,8 @@ export default function TestsPlansTable() {
 
   const handleConfirmDelete = useCallback(async (id: string) => {
     confirmationModal({
-      title: `Prüfung löschen`,
-      description: `Dieser Prüfung ${id} wird gelöscht. Bitte Bitte mit Vorsicht vorgehen.`,
+      title: t('dialogs.titles.deleteExam'),
+      description: t('dialogs.confirmations.deleteExamDescription', { id }),
       onConfirm: async () => await onDeleteItem(id),
       confirmColor: 'danger',
     });
@@ -265,8 +263,8 @@ export default function TestsPlansTable() {
 
   const handleConfirmRestore = useCallback(async (id: string) => {
     confirmationModal({
-      title: `Prüfung wiederhergestellt`,
-      description: `Dieser Prüfung ${id} wird wiederhergestellt.`,
+      title: t('dialogs.titles.restoreExam'),
+      description: t('dialogs.confirmations.restoreExamDescription', { id }),
       onConfirm: async () => await onRestoreItem(id),
       confirmColor: 'warning',
     });
@@ -287,6 +285,18 @@ export default function TestsPlansTable() {
     [store.tests]
   );
 
+  const handleExport = () => {
+    const selectedExams = store.tests.filter((e) =>
+      selectedRowKeys.includes(e.id)
+    );
+    openModal(
+      <ExamExportModal exams={selectedExams} onClose={closeModal} />,
+      {
+        size: 'xl',
+      }
+    );
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -300,7 +310,7 @@ export default function TestsPlansTable() {
         handleSelectAll,
         onArchiveItem: handleConfirmArchive,
         onRestoreItem: handleConfirmRestore,
-        t,
+        t: t as (key: string, values?: Record<string, string | number>) => string,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -364,7 +374,14 @@ export default function TestsPlansTable() {
             handleReset={handleReset}
           />
         }
-        tableFooter={<TableFooter checkedItems={selectedRowKeys}></TableFooter>}
+        tableFooter={
+          <TableFooter checkedItems={selectedRowKeys}>
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {t('examExport.button')}
+            </Button>
+          </TableFooter>
+        }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"
       />
     </>

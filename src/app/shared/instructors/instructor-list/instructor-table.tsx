@@ -4,7 +4,7 @@ import React, { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
-// import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/instructors/instructor-list/columns';
 import useInstructorStore from 'store/fs-manager/instructors';
@@ -30,6 +30,8 @@ import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import InstructorExportModal from './export-modal';
+import { PiArrowLineUpBold } from 'react-icons/pi';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -112,7 +114,7 @@ export interface IFilterState {
 
 const filterState: IFilterState = {
   createdAt: { type: 'date', value: [null, null] },
-  status: { type: 'array', value: ['ACTIVE', 'DRAFT', 'INACTIVE'] },
+  status: { type: 'array', value: ['ACTIVE', 'DRAFT'] },
   class: { type: 'array', value: [] },
 };
 
@@ -409,6 +411,16 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     [store.instructors]
   );
 
+  const handleExport = () => {
+    const selectedInstructors = instructors.filter((i) =>
+      selectedRowKeys.includes(i.id)
+    );
+    openModal(
+      <InstructorExportModal instructors={selectedInstructors} onClose={closeModal} />,
+      { size: 'xl' }
+    );
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -512,7 +524,12 @@ const InstructorsList: React.FC<IInstructorsList> = ({
               setSelectedRowKeys([]);
               handleDelete(ids);
             }}
-          ></TableFooter>
+          >
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {t('instructorExport.button')}
+            </Button>
+          </TableFooter>
         }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"
       />

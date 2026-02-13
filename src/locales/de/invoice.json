@@ -146,6 +146,8 @@
 
   "view": {
     "title": "Rechnung anzeigen",
+    "receiptTitle": "Quittung anzeigen",
+    "creditNoteTitle": "Gutschrift anzeigen",
     "close": "Schließen",
     "print": "Drucken",
     "invoiceDetails": "Rechnungsdetails",

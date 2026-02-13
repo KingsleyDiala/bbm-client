@@ -71,7 +71,7 @@ export const vehicleApiHelper = {
  */
 export type VehicleFormDependencies = {
   instructors: Array<{ id: string; name: string }>;
-  classes: Array<{ id: string; name: string }>;
+  classes: Array<{ id: string; name: string; category?: string }>;
 };
 
 export type TVehicle = {

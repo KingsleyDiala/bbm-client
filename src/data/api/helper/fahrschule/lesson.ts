@@ -99,6 +99,13 @@ export enum AttendanceStatus {
   PENDING = 'PENDING', // Pending - not yet recorded
 }
 
+export interface BulkSignResult {
+  signed: TLessonAttendance[];
+  skipped: { studentId: string; reason: string }[];
+  totalSigned: number;
+  totalSkipped: number;
+}
+
 // Attendance API helpers
 export const attendance = {
   /**
@@ -200,6 +207,26 @@ export const attendance = {
     const response = await accountApi.patch(
       `/fahrschule/lessons/${lessonId}/attendances/bulk`,
       { updates }
+    );
+    return response;
+  },
+
+  /**
+   * Bulk sign attendances for a lesson
+   * POST /lessons/:lessonId/attendances/bulk-sign
+   * Uses multipart/form-data for signature file
+   */
+  bulkSign: async (
+    lessonId: string,
+    studentIds: string[],
+    signatureFile: File
+  ): Promise<AxiosResponse<ApiResponse<BulkSignResult>>> => {
+    const formData = new FormData();
+    formData.append('studentIds', JSON.stringify(studentIds));
+    formData.append('signature', signatureFile);
+    const response = await accountApi.post(
+      `/fahrschule/lessons/${lessonId}/attendances/bulk-sign`,
+      formData
     );
     return response;
   },

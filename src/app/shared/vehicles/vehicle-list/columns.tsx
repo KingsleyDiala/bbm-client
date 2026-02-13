@@ -363,16 +363,25 @@ export const getColumns = ({
       onHeaderCell: () => onHeaderCellClick('transmission'),
       key: 'transmission',
       width: 130,
-      render: (value: string, row: TVehicle) => (
-        <Text
-          className={cn(
-            'font-medium text-gray-700 dark:text-gray-600',
-            row.archived_at && 'opacity-50'
-          )}
-        >
-          {value}
-        </Text>
-      ),
+      render: (value: string, row: TVehicle) => {
+        const lower = value?.toLowerCase();
+        const translated =
+          lower === 'schaltung' || lower === 'manual'
+            ? t('vehicleTransmissions.manual')
+            : lower === 'automatik' || lower === 'automatic'
+              ? t('vehicleTransmissions.automatic')
+              : value;
+        return (
+          <Text
+            className={cn(
+              'font-medium text-gray-700',
+              row.archived_at && 'opacity-50'
+            )}
+          >
+            {translated}
+          </Text>
+        );
+      },
     },
     {
       title: <HeaderCell title={t('forms.labels.currentMileage')} sortable />,
@@ -406,8 +415,8 @@ export const getColumns = ({
       width: 160,
       fixed: 'right',
       render: (_: string, row: TVehicle) => {
-        // Build status action items - only if user has update permission
-        const statusItems = props.onStatusChange
+        // Build status action items - only if user has update permission and vehicle is not archived
+        const statusItems = props.onStatusChange && row.status !== 'ARCHIVED'
           ? [
               {
                 title: t('vehicleStatus.aktiv'),
@@ -479,20 +488,20 @@ export const getColumns = ({
             ? [
                 {
                   onClick: () =>
-                    row.status !== 'ARCHIVIERT'
+                    row.status !== 'ARCHIVED'
                       ? onArchiveItem?.(row)
                       : onRestoreItem?.(row),
                   color: 'warning' as const,
                   title:
-                    row.status !== 'ARCHIVIERT'
+                    row.status !== 'ARCHIVED'
                       ? t('table.columns.archive')
                       : t('table.columns.restore'),
                   description:
-                    row.status !== 'ARCHIVIERT'
+                    row.status !== 'ARCHIVED'
                       ? t('table.columns.archiveVehicle')
                       : t('table.columns.restoreVehicle'),
                   startContent:
-                    row.status !== 'ARCHIVIERT' ? (
+                    row.status !== 'ARCHIVED' ? (
                       <PiArchiveBoxLight className="pointer-events-none h-5 w-5 flex-shrink-0 text-warning" />
                     ) : (
                       <MdSettingsBackupRestore className="pointer-events-none h-5 w-5 flex-shrink-0 text-warning" />
@@ -558,7 +567,7 @@ export const getColumns = ({
               </Tooltip>
             )}
             {/* Edit button - only show if user has update permission */}
-            {row.status !== 'ARCHIVIERT' && props.onUpdate && (
+            {row.status !== 'ARCHIVED' && props.onUpdate && (
               <Tooltip
                 size="sm"
                 content={() => t('tooltips.editVehicle')}

@@ -14,7 +14,7 @@ export const handleLessonSubmit = async (
     defaultValues: any;
     queryClient: QueryClient;
     onSuccess: () => void;
-    onError: (error: any) => void;
+    onError: (error: unknown) => void;
   }
 ) => {
   const isUpdate = !!options.lesson;

@@ -7,7 +7,8 @@ import { useColumn } from '@/hooks/use-column';
 import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
-import { exportToCSV } from '@/utils/export-to-csv';
+import TrainingHoursExportModal from './export-modal';
+import { PiArrowLineUpBold } from 'react-icons/pi';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
 import useTrainingHoursStore from 'store/fs-manager/finsuite/training-hours-store';
@@ -272,16 +273,15 @@ const TrainingHoursTable = ({
     'training-hours-table-data'
   );
 
-  const selectedData = priceLists.filter((item) =>
-    selectedRowKeys.includes(item.id.toString())
-  );
-  function handleExportData() {
-    exportToCSV(
-      selectedData,
-      'Id,Name, Category,Description,IsActive',
-      `Filialen_${selectedData.length}`
+  const handleExport = () => {
+    const selectedHours = data.filter((item) =>
+      selectedRowKeys.includes(item.id.toString())
     );
-  }
+    openModal(
+      <TrainingHoursExportModal trainingHours={selectedHours} onClose={closeModal} />,
+      { size: 'xl' }
+    );
+  };
 
   const minWidth = visibleColumns.reduce((acc, col) => acc + col.width || 0, 0);
 
@@ -335,15 +335,9 @@ const TrainingHoursTable = ({
               ids.forEach((id) => onArchive(id));
             }}
           >
-            <Button
-              size="sm"
-              onClick={() => handleExportData()}
-              className="dark:bg-gray-300 dark:text-gray-800"
-            >
-              {t('table.download' as any)} {selectedRowKeys.length}
-              {selectedRowKeys.length > 1
-                ? t('table.files' as any)
-                : t('table.file' as any)}
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {t('trainingHoursExport.button')}
             </Button>
           </TableFooter>
         }

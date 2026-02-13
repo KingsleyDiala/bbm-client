@@ -22,6 +22,9 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import VehicleExportModal from './export-modal';
+import { PiArrowLineUpBold } from 'react-icons/pi';
+import Button from '@/components/ui/button';
 
 // Keep only FilterElement and TableFooter as dynamic imports
 const FilterElement = dynamic(
@@ -37,7 +40,6 @@ const filterState: IFilterState = {
     type: 'array',
     value: [
       'ACTIVE',
-      'INACTIVE',
       'IN_MAINTENANCE',
       'RESERVED',
       'AWAITING_APPROVAL',
@@ -139,12 +141,19 @@ export default function VehiclesTable() {
           }
         }
       }
-      // Filter by transmission
+      // Filter by transmission (normalize German DB values to English filter values)
       if (
         filters?.transmission?.value?.length &&
         filters.transmission.value.some((value: string) => value !== '')
       ) {
-        if (!filters.transmission.value?.includes(item.transmission))
+        const transmissionLower = item.transmission?.toLowerCase();
+        const normalizedTransmission =
+          transmissionLower === 'schaltung'
+            ? 'manual'
+            : transmissionLower === 'automatik'
+              ? 'automatic'
+              : transmissionLower;
+        if (!filters.transmission.value?.includes(normalizedTransmission))
           return false;
       }
 
@@ -378,6 +387,16 @@ export default function VehiclesTable() {
     [openModal, closeModal, onRestoreItem, t]
   );
 
+  const handleExport = () => {
+    const selectedVehicles = store.vehicles.filter((v) =>
+      selectedRowKeys.includes(v.id)
+    );
+    openModal(
+      <VehicleExportModal vehicles={selectedVehicles} onClose={closeModal} />,
+      { size: 'xl' }
+    );
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -469,7 +488,12 @@ export default function VehiclesTable() {
               setSelectedRowKeys([]);
               handleDelete(ids);
             }}
-          ></TableFooter>
+          >
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {t('vehicleExport.button')}
+            </Button>
+          </TableFooter>
         }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"
       />

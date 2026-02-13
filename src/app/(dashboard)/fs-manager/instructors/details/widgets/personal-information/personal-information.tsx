@@ -26,11 +26,11 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
   // Note: HTML sanitization is handled by createSafeMarkup from @/utils/sanitize-html
 
   return (
-    <div className="w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-50 dark:text-gray-800">
+    <div className="w-full overflow-hidden rounded-lg bg-gray-100">
       <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
-            <Disclosure.Button onClick={toggleDisclosure} className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-100 dark:text-gray-800">
+            <Disclosure.Button onClick={toggleDisclosure} className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring">
               <h2>{t('personalInformation')}</h2>
               <PiCaretUpBold
                 className={`${

@@ -212,6 +212,7 @@
   },
   "studentStatus": {
     "active": "Active",
+    "pending": "Pending",
     "inactive": "Inactive",
     "quit": "Quit",
     "transferredOut": "Transferred Out",
@@ -1454,7 +1455,11 @@
       "cannotDeleteInstructor": "Cannot Delete Instructor",
       "actionBlocked": "Action Not Allowed",
       "operationFailed": "Operation Failed",
-      "removeClass": "Remove Class Assignment"
+      "removeClass": "Remove Class Assignment",
+      "deleteCostCarrier": "Delete Cost Carrier",
+      "archiveExam": "Archive Exam",
+      "deleteExam": "Delete Exam",
+      "restoreExam": "Restore Exam"
     },
     "confirmations": {
       "delete": "Are you sure you want to delete this item?",
@@ -1483,7 +1488,11 @@
       "deleteLessonWithAttendance": "This lesson has {attendanceCount} attendance records. Are you sure you want to delete it?",
       "removeClass": "Are you sure you want to remove class {className} from {studentName}? This will archive their training progress and related documents for this class.",
       "deleteTuv": "Are you sure you want to delete this TÜV entry? This action cannot be undone.",
-      "deleteTuvMultiple": "Are you sure you want to delete {count} TÜV entries? This action cannot be undone."
+      "deleteTuvMultiple": "Are you sure you want to delete {count} TÜV entries? This action cannot be undone.",
+      "deleteCostCarrierDescription": "{name} will be deleted. Are you absolutely sure you want to delete this cost carrier?",
+      "archiveExamDescription": "This exam {id} will be archived.",
+      "deleteExamDescription": "This exam {id} will be deleted. Please proceed with caution.",
+      "restoreExamDescription": "This exam {id} will be restored."
     },
     "errors": {
       "deleteError": "Error deleting item",
@@ -1689,9 +1698,28 @@
     },
     "status": {
       "active": "Active",
+      "draft": "Draft",
       "inactive": "Inactive",
       "archived": "Archived"
     }
+  },
+  "ledgerEntryTypes": {
+    "INVOICE_ISSUED": "Invoice Issued",
+    "PAYMENT_RECEIVED": "Payment Received",
+    "CREDIT_NOTE_APPLIED": "Credit Note Applied",
+    "CREDIT_TOP_UP": "Credit Top-Up",
+    "CREDIT_DEDUCTION": "Credit Deduction",
+    "ADJUSTMENT_CREDIT": "Adjustment (Credit)",
+    "ADJUSTMENT_DEBIT": "Adjustment (Debit)",
+    "REFUND_ISSUED": "Refund Issued",
+    "VOID_REVERSAL": "Void Reversal"
+  },
+  "ledgerColumns": {
+    "description": "Description",
+    "date": "Date",
+    "amount": "Amount",
+    "type": "Type",
+    "balanceAfter": "Balance After"
   },
   "toast": {
     "success": {
@@ -3247,7 +3275,27 @@
       "attendanceRecorded": "Attendance recorded successfully",
       "attendanceError": "Error recording attendance",
       "allStudentsMarked": "All students marked as {status}",
-      "studentMarked": "{name} marked as {status}"
+      "studentMarked": "{name} marked as {status}",
+      "bulkSign": "Sign Selected",
+      "bulkSignTitle": "Bulk Sign Attendance",
+      "bulkSignDescription": "Sign attendance for {count} student(s) with a single signature",
+      "bulkSignSuccess": "{count} attendance(s) signed successfully",
+      "bulkSignNoEligible": "No Eligible Students",
+      "bulkSignNoEligibleDesc": "All selected students are already signed, absent, or excused",
+      "unsignedPresentWarning": "{count} student(s) marked present but unsigned — progress will not count until signed",
+      "unsignedPresentTooltip": "Present but unsigned — progress not counted",
+      "viewSignature": "View Signature",
+      "signatureLoadError": "Failed to load signature",
+      "confirmStatusChange": "Change Status",
+      "confirmStatusChangeDescription": "Mark {name} as {status}?",
+      "summary": {
+        "total": "Total",
+        "present": "Present",
+        "absent": "Absent",
+        "excused": "Excused",
+        "pending": "Pending",
+        "signingProgress": "Signing"
+      }
     }
   },
   "courses": {
@@ -3376,7 +3424,8 @@
     "coursePlanner": "Course Planner",
     "testPlanner": "Exams",
     "calendar": "Calendar",
-    "vehicles": "Vehicles"
+    "vehicles": "Vehicles",
+    "costCarriers": "Cost Carriers"
   },
   "testStatus": {
     "scheduled": "Scheduled",
@@ -3384,6 +3433,31 @@
     "cancelled": "Cancelled",
     "postponed": "Postponed",
     "archived": "Archived"
+  },
+  "examPlannerTable": {
+    "columns": {
+      "selectAll": "Select all",
+      "testCenter": "Test Center",
+      "date": "Date",
+      "examType": "Exam Type",
+      "class": "Class",
+      "seats": "Seats",
+      "booked": "Booked",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "examTypes": {
+      "theory": "Theory Exam",
+      "practical": "Practical Exam"
+    },
+    "actions": {
+      "edit": "Edit exam",
+      "archive": "Archive exam",
+      "restore": "Restore exam",
+      "delete": "Delete exam"
+    },
+    "classPlaceholder": "Not assigned yet",
+    "createExam": "Create Exam"
   },
   "instructorStatus": {
     "active": "Active",
@@ -3647,5 +3721,423 @@
     "loadError": "Failed to load mobile settings",
     "unknownBrowser": "Mobile",
     "unknownOS": "Unknown"
+  },
+  "benefactorExport": {
+    "button": "Export",
+    "title": "Export Cost Carriers",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "postcode": "Postcode",
+      "city": "City",
+      "branch": "Branch",
+      "status": "Status",
+      "toPay": "To Pay",
+      "paid": "Paid",
+      "balance": "Balance",
+      "createdAt": "Created at"
+    }
+  },
+  "examExport": {
+    "button": "Export",
+    "title": "Export Exams",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "testCenter": "Test Center",
+      "address": "Address",
+      "date": "Date",
+      "type": "Exam Type",
+      "classes": "Classes",
+      "seatsAvailable": "Seats Available",
+      "seatsBooked": "Seats Booked",
+      "status": "Status",
+      "notes": "Notes",
+      "createdAt": "Created at"
+    }
+  },
+  "courseExport": {
+    "button": "Export",
+    "title": "Export Courses",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "name": "Name",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "branch": "Branch",
+      "instructor": "Instructor",
+      "maxParticipants": "Max Participants",
+      "participantCount": "Participant Count",
+      "lessonCount": "Lessons",
+      "classes": "Classes",
+      "status": "Status",
+      "createdAt": "Created at"
+    }
+  },
+  "studentExport": {
+    "button": "Export",
+    "title": "Export Students",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "postcode": "Postcode",
+      "city": "City",
+      "dateOfBirth": "Date of Birth",
+      "gender": "Gender",
+      "branch": "Branch",
+      "classes": "Classes",
+      "instructor": "Instructor",
+      "balance": "Balance",
+      "status": "Status",
+      "registrationDate": "Registration Date",
+      "createdAt": "Created at"
+    }
+  },
+  "instructorExport": {
+    "button": "Export",
+    "title": "Export Instructors",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "postcode": "Postcode",
+      "city": "City",
+      "dateOfBirth": "Date of Birth",
+      "gender": "Gender",
+      "classes": "Classes",
+      "vehicles": "Vehicles",
+      "status": "Status",
+      "activeSince": "Active Since",
+      "createdAt": "Created at"
+    }
+  },
+  "vehicleExport": {
+    "button": "Export",
+    "title": "Export Vehicles",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "name": "Name",
+      "make": "Make",
+      "model": "Model",
+      "licensePlate": "License Plate",
+      "transmission": "Transmission",
+      "classes": "Classes",
+      "instructor": "Instructor",
+      "year": "Year",
+      "color": "Color",
+      "status": "Status",
+      "createdAt": "Created at"
+    }
+  },
+  "invoiceExport": {
+    "button": "Export",
+    "title": "Export Invoices",
+    "subtitle": "{count} entries will be exported",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "invoiceNumber": "Invoice Number",
+      "type": "Type",
+      "student": "Student",
+      "benefactor": "Benefactor",
+      "subtotal": "Subtotal",
+      "taxAmount": "Tax Amount",
+      "totalAmount": "Total Amount",
+      "amountPaid": "Paid",
+      "balanceDue": "Balance Due",
+      "status": "Status",
+      "issueDate": "Issue Date",
+      "dueDate": "Due Date",
+      "paidAt": "Paid At"
+    }
+  },
+  "costEstimateExport": {
+    "button": "Export",
+    "title": "Export Cost Estimates",
+    "subtitle": "{count} entries will be exported",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "estimateNumber": "Estimate Number",
+      "type": "Type",
+      "recipient": "Recipient",
+      "email": "Email",
+      "class": "Class",
+      "priceList": "Price List",
+      "subtotal": "Subtotal",
+      "totalAmount": "Total Amount",
+      "status": "Status",
+      "validUntil": "Valid Until",
+      "createdAt": "Created at"
+    }
+  },
+  "trainingHoursExport": {
+    "button": "Export",
+    "title": "Export Training Hours",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "class": "Class",
+      "type": "Type",
+      "product": "Product",
+      "requiredHours": "Required Hours",
+      "minutesPerHour": "Minutes per Hour",
+      "createdAt": "Created at"
+    }
+  },
+  "priceListItemExport": {
+    "button": "Export",
+    "title": "Export Price List Items",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "entryType": "Entry Type",
+      "description": "Description",
+      "class": "Class",
+      "mainClassPrice": "Main Class Price",
+      "additionalClassPrice": "Additional Class Price",
+      "upgradePrice": "Upgrade Price",
+      "taxRate": "Tax Rate",
+      "priceList": "Price List",
+      "status": "Status",
+      "createdAt": "Created at"
+    }
+  },
+  "priceListExport": {
+    "button": "Export",
+    "title": "Export Price Lists",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "name": "Name",
+      "isStandard": "Standard",
+      "yes": "Yes",
+      "no": "No",
+      "itemCount": "Item Count",
+      "studentCount": "Student Count",
+      "createdAt": "Created at"
+    }
+  },
+  "standaloneInvoiceExport": {
+    "button": "Export",
+    "title": "Export Invoices",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "invoiceNumber": "Invoice Number",
+      "customer": "Customer",
+      "type": "Type",
+      "totalAmount": "Total Amount",
+      "amountPaid": "Amount Paid",
+      "balanceDue": "Balance Due",
+      "status": "Status",
+      "issueDate": "Issue Date",
+      "dueDate": "Due Date",
+      "paidAt": "Paid At",
+      "createdAt": "Created at"
+    }
+  },
+  "lessonExport": {
+    "button": "Export",
+    "title": "Export Lessons",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "description": "Description",
+      "start": "Start",
+      "end": "End",
+      "instructor": "Instructor",
+      "course": "Course",
+      "studentCount": "Participants",
+      "chapters": "Chapters",
+      "status": "Status",
+      "createdAt": "Created at"
+    }
+  },
+  "discrepancyExport": {
+    "button": "Export",
+    "title": "Export Discrepancies",
+    "subtitle": "{count} entries will be exported",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "entityType": "Entity Type",
+      "entityId": "Entity ID",
+      "type": "Discrepancy Type",
+      "description": "Description",
+      "storedValue": "Stored Value",
+      "calculatedValue": "Calculated Value",
+      "difference": "Difference",
+      "status": "Status",
+      "resolutionNotes": "Resolution Notes",
+      "detectedAt": "Detected At",
+      "resolvedAt": "Resolved At"
+    }
   }
 }

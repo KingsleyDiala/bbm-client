@@ -347,11 +347,11 @@ export const getColumns = ({
         return (
           <Select
             options={options}
-            name="Ausb. Klassen"
+            name={t('table.columns.classes')}
             onChange={() => null}
             value={options[0]?.value}
-            aria-label="Ausb. Klassen"
-            className={`dark:opacity-80 ${
+            aria-label={t('table.columns.classes')}
+            className={`${
               row.archived_at && 'opacity-40'
             } w-[150px]`}
             placeholder={
@@ -381,11 +381,11 @@ export const getColumns = ({
         return (
           <Select
             options={options}
-            name="Fahrschüler"
+            name={t('table.columns.students')}
             onChange={() => null}
             value={options[0]?.value}
-            aria-label="Fahrschüler"
-            className={`dark:opacity-80 ${
+            aria-label={t('table.columns.students')}
+            className={`${
               row.archived_at && 'opacity-40'
             } w-[250px]`}
             placeholder={

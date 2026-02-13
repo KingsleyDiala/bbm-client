@@ -165,7 +165,7 @@ const Body: React.FC<BodyProps> = ({
     } else {
       clearErrors('end_date');
     }
-  }, [endDate, t]);
+  }, [endDate, startDate, t]);
 
   const studentOptions = React.useMemo(() => {
     if (selectedClasses && selectedClasses.length) {
@@ -414,9 +414,11 @@ const Body: React.FC<BodyProps> = ({
             render={({ field: { value, onChange } }) => (
               <CheckboxComponent
                 value={value}
+                className="ml-2"
                 checked={value}
                 onChange={onChange}
                 label={t('courses.form.allowOverbooking')}
+                visibleLabel={t('courses.form.allowOverbooking')}
               />
             )}
           />
@@ -430,6 +432,7 @@ const Body: React.FC<BodyProps> = ({
                 checked={value}
                 onChange={onChange}
                 label={t('courses.form.bookableOnlineRegistration')}
+                visibleLabel={t('courses.form.bookableOnlineRegistration')}
               />
             )}
           />

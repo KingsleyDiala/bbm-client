@@ -30,14 +30,17 @@ import { getCourseProtectionStatus } from '@/utils/lesson-protection';
 import { useAlert } from '@/hooks/use-alert';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
+import CourseExportModal from './export-modal';
+import { Button } from '@/components/ui/button';
+import { PiArrowLineUpBold } from 'react-icons/pi';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/course-planner/course-list/filter-element'),
   { ssr: false }
 );
-// const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
-//   ssr: false,
-// });
+const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
+  ssr: false,
+});
 
 const filterState: IFilterState = {
   date: { type: 'date', value: [null, null] },
@@ -88,7 +91,7 @@ export default function CourseTable() {
       const error = apiRequest.error as any;
       const message =
         error?.response?.data?.message ||
-        'Fehler beim Laden von Daten! Versuch es noch einmal.';
+        t('toast.errors.loadError');
       showError(message, {
         title: t('error'),
       });
@@ -171,7 +174,6 @@ export default function CourseTable() {
     sortConfig,
     handleSort,
     selectedRowKeys,
-    // setSelectedRowKeys,
     handleRowSelect,
     handleSelectAll,
     handleDelete,
@@ -190,16 +192,18 @@ export default function CourseTable() {
         await courseApi.deleteCourse(id);
         store.removeCourse(id);
         handleDelete(id);
-        toast.success('Kurs gelöscht');
-      } catch (error) {
-        showError(t('dialogs.errors.deleteError'), {
-          title: t('error'),
-        });
-        console.error(error);
+        closeModal();
+        toast.success(t('toast.success.deleted'));
+      } catch (error: any) {
+        closeModal();
+        showError(
+          error?.response?.data?.message || t('dialogs.errors.deleteError'),
+          { title: t('error') }
+        );
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     },
-    [showError, t]
+    [showError, t, closeModal]
   );
 
   const onArchiveItem = useCallback(
@@ -210,14 +214,17 @@ export default function CourseTable() {
           status: 'ARCHIVED',
         });
         store.updateCourse(response.data.data);
-        toast.success('Kurs erfolgreich archiviert');
-      } catch (error) {
-        showError(t('dialogs.errors.archiveError'), {
-          title: t('error'),
-        });
+        closeModal();
+        toast.success(t('toast.success.archived'));
+      } catch (error: any) {
+        closeModal();
+        showError(
+          error?.response?.data?.message || t('dialogs.errors.archiveError'),
+          { title: t('error') }
+        );
       }
     },
-    [showError, t]
+    [showError, t, closeModal]
   );
 
   const onRestoreItem = useCallback(
@@ -228,14 +235,17 @@ export default function CourseTable() {
           status: 'UPCOMING',
         });
         store.updateCourse(response.data.data);
-        toast.success('Kurs erfolgreich wiederhergestellt');
-      } catch (error) {
-        showError(t('dialogs.errors.restoreError'), {
-          title: t('error'),
-        });
+        closeModal();
+        toast.success(t('toast.success.restored'));
+      } catch (error: any) {
+        closeModal();
+        showError(
+          error?.response?.data?.message || t('dialogs.errors.restoreError'),
+          { title: t('error') }
+        );
       }
     },
-    [showError, t]
+    [showError, t, closeModal]
   );
 
   const onCourseInfo = (lessons: TLesson[], course: TTrainingCourse) => {
@@ -399,6 +409,18 @@ export default function CourseTable() {
     [openModal, closeModal]
   );
 
+  const handleExport = () => {
+    const selectedCourses = store.courses.filter((c) =>
+      selectedRowKeys.includes(c.id)
+    );
+    openModal(
+      <CourseExportModal courses={selectedCourses} onClose={closeModal} />,
+      {
+        size: 'xl',
+      }
+    );
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -480,15 +502,14 @@ export default function CourseTable() {
             handleReset={handleReset}
           />
         }
-        // tableFooter={
-        //   <TableFooter
-        //     checkedItems={selectedRowKeys}
-        //     handleDelete={(ids: string[]) => {
-        //       setSelectedRowKeys([]);
-        //       handleDelete(ids);
-        //     }}
-        //   ></TableFooter>
-        // }
+        tableFooter={
+          <TableFooter checkedItems={selectedRowKeys}>
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {t('courseExport.button')}
+            </Button>
+          </TableFooter>
+        }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0 "
       />
     </>

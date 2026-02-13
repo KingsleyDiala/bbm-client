@@ -13,6 +13,8 @@ import { StandaloneInvoiceWithRelations } from '@/data/api/helper/standalone/inv
 
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import DeleteInvoiceModal from './delete-invoice-modal';
+import StandaloneInvoiceExportModal from './export-modal';
+import { PiArrowLineUpBold } from 'react-icons/pi';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/invoice/invoice-list/filter-element'),
@@ -43,7 +45,7 @@ export default function InvoiceTable({
   isError: _isError = false,
 }: InvoiceTableProps) {
   const t = useTranslations('standalone-invoice');
-  const { openModal } = useStackedModal();
+  const { openModal, closeModal } = useStackedModal();
   const [pageSize, setPageSize] = useState(10);
 
   // Filter function for invoices
@@ -173,6 +175,16 @@ export default function InvoiceTable({
   // Combine external loading state with table loading state
   const isLoading = externalLoading || tableLoading;
 
+  const handleExport = () => {
+    const selectedInvoices = data.filter((inv) =>
+      selectedRowKeys.includes(inv.id)
+    );
+    openModal(
+      <StandaloneInvoiceExportModal invoices={selectedInvoices} onClose={closeModal} />,
+      { size: 'xl' }
+    );
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -249,11 +261,9 @@ export default function InvoiceTable({
               handleDelete(ids);
             }}
           >
-            <Button size="sm" className="bg-gray-200 text-gray-800">
-              {t('table.resend')} {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1
-                ? t('table.invoices')
-                : t('table.invoice')}{' '}
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {t('table.export')}
             </Button>
           </TableFooter>
         }

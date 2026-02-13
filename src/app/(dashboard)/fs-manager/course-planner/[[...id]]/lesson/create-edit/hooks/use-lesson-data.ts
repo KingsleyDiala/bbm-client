@@ -39,7 +39,7 @@ export const useLessonData = (currentCourse: TTrainingCourse) => {
   // Handle instructors error (v5 pattern)
   useEffect(() => {
     if (instructorsQuery.error) {
-      const error = instructorsQuery.error as any;
+      const error = instructorsQuery.error as { response?: { data?: { message?: string } } };
       const message =
         error?.response?.data?.message || t('toast.errors.loadInstructors');
       showError(message, { title: t('error') });
@@ -66,7 +66,7 @@ export const useLessonData = (currentCourse: TTrainingCourse) => {
   // Handle students error (v5 pattern)
   useEffect(() => {
     if (studentsQuery.error) {
-      const error = studentsQuery.error as any;
+      const error = studentsQuery.error as { response?: { data?: { message?: string } } };
       const message =
         error?.response?.data?.message ||
         t('toast.errors.fetchingError', { item: 'Schülerdaten' });

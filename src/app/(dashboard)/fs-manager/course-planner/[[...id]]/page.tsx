@@ -2,10 +2,8 @@
 
 import { routes } from '@/config/routes';
 import CourseTable from '@/app/shared/course-planner/course-list/table';
-import { invoiceData } from '@/data/invoice-data';
 import { useTranslations } from 'next-intl';
 
-// Modal components
 import CreateCourseModal from './create-edit';
 import TableLayout from '../table-layout';
 
@@ -33,9 +31,6 @@ export default function CoursePlannerPage() {
     <TableLayout
       title={pageHeader.title}
       breadcrumb={pageHeader.breadcrumb}
-      data={invoiceData}
-      fileName="fahrschulkurse"
-      header="ID,Bezeichnung,Startdatum,Enddatum,Max Teilnehmer,Anzahl Teilnehmer,Status,Erstellungsdatum"
     >
       <CourseTable />
 
