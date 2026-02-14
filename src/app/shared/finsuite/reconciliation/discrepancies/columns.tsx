@@ -204,7 +204,9 @@ export function getColumns({
       key: 'status',
       width: 120,
       onHeaderCell: () => onHeaderCellClick('status'),
-      render: (value: DiscrepancyStatus) => <StatusBadge status={value} t={t} />,
+      render: (value: DiscrepancyStatus) => (
+        <StatusBadge status={value} t={t} />
+      ),
     },
     {
       title: (

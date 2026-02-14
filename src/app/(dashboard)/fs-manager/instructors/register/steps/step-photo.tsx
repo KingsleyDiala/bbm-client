@@ -9,10 +9,10 @@ import FeaturedAvatars from '@/app/shared/fs-manager/featured-avatars';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
 import { featuredImageApi } from '@/data/api/featured-image-api';
 import { isArray } from 'lodash';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface StepPhotoProps {
   className?: string;
@@ -24,6 +24,8 @@ export default function StepPhoto({
   existingImage,
 }: StepPhotoProps) {
   const t = useTranslations('common.instructorRegistration.steps.photo');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
   const { getValues, setValue, control } =
     useFormContext<FullInstructorSchemaType>();
 
@@ -41,9 +43,9 @@ export default function StepPhoto({
   // Handle error (v5 pattern)
   React.useEffect(() => {
     if (avatarsQuery.error) {
-      toast.error(t('loadingError'));
+      showError(t('loadingError'), { title: tCommon('error') });
     }
-  }, [avatarsQuery.error, t]);
+  }, [avatarsQuery.error, t, tCommon, showError]);
 
   const imageId: string = getValues('photo.image_id');
 

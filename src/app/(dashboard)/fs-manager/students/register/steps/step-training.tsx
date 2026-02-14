@@ -605,7 +605,9 @@ export default function StepTraining({
               <CheckboxComponent
                 checked={showExistingLicenses}
                 value={showExistingLicenses}
-                onChange={(checked: boolean) => setShowExistingLicenses(checked)}
+                onChange={(checked: boolean) =>
+                  setShowExistingLicenses(checked)
+                }
               />
             )}
             <div>
@@ -663,8 +665,8 @@ export default function StepTraining({
                                       license.status === 'VERIFIED'
                                         ? 'success'
                                         : license.status === 'REJECTED'
-                                          ? 'danger'
-                                          : 'warning'
+                                        ? 'danger'
+                                        : 'warning'
                                     }
                                   >
                                     {license.status}
@@ -672,7 +674,10 @@ export default function StepTraining({
                                 </div>
                                 <div className="mt-1 text-sm text-gray-500">
                                   {license.issue_date
-                                    ? formatDate(license.issue_date, 'dd.MM.yyyy')
+                                    ? formatDate(
+                                        license.issue_date,
+                                        'dd.MM.yyyy'
+                                      )
                                     : '-'}
                                   {license.license_number && (
                                     <span className="ml-2">
@@ -719,7 +724,8 @@ export default function StepTraining({
                         >
                           <div className="mb-3 flex items-center justify-between">
                             <span className="text-sm font-medium text-gray-700">
-                              {t('studentRegistration.labels.license')} {index + 1}
+                              {t('studentRegistration.labels.license')}{' '}
+                              {index + 1}
                             </span>
                             <Button
                               type="button"
@@ -784,7 +790,9 @@ export default function StepTraining({
                             />
                             <Input
                               color="primary"
-                              label={t('studentRegistration.labels.licenseNumber')}
+                              label={t(
+                                'studentRegistration.labels.licenseNumber'
+                              )}
                               placeholder={t(
                                 'studentRegistration.placeholders.enterLicenseNumber'
                               )}

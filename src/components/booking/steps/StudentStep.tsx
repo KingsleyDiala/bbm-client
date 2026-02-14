@@ -16,7 +16,13 @@
  * - Have unsigned required documents (checked via API on selection)
  */
 
-import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import React, {
+  useState,
+  useMemo,
+  useCallback,
+  useRef,
+  useEffect,
+} from 'react';
 import { motion } from 'framer-motion';
 import { useAtom, useSetAtom } from 'jotai';
 import { useTranslations } from 'next-intl';
@@ -127,10 +133,10 @@ function StudentCard({
         !eligibility.canSelect
           ? 'cursor-not-allowed border border-gray-200 bg-gray-50 opacity-60'
           : isChecking
-            ? 'cursor-wait border border-primary bg-primary/5'
-            : isSelected
-              ? 'border-2 border-primary bg-primary/5 shadow-sm'
-              : 'border border-gray-200 bg-gray-0 hover:border-primary'
+          ? 'cursor-wait border border-primary bg-primary/5'
+          : isSelected
+          ? 'border-2 border-primary bg-primary/5 shadow-sm'
+          : 'border border-gray-200 bg-gray-0 hover:border-primary'
       )}
     >
       {/* Avatar */}

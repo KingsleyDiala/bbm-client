@@ -8,17 +8,23 @@ import useVehicleStore from 'store/fs-manager/vehicle-store';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import toast from 'react-hot-toast';
 import type { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
 import { getLocalTimeZone } from '@internationalized/date';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { getColumns } from '@/app/shared/vehicles/vehicle-list/columns';
 import ControlledTable from '@/components/controlled-table';
 import VehicleContainerView from '@/app/(dashboard)/fs-manager/vehicles/create-edit/components/container';
-import AlertComponent from '@/components/alert';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
+import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
+import RestoreConfirmationModal from '@/components/ui/restore-confirmation-modal';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import VehicleExportModal from './export-modal';
+import { PiArrowLineUpBold } from 'react-icons/pi';
+import Button from '@/components/ui/button';
 
 // Keep only FilterElement and TableFooter as dynamic imports
 const FilterElement = dynamic(
@@ -34,7 +40,6 @@ const filterState: IFilterState = {
     type: 'array',
     value: [
       'ACTIVE',
-      'INACTIVE',
       'IN_MAINTENANCE',
       'RESERVED',
       'AWAITING_APPROVAL',
@@ -53,6 +58,7 @@ export default function VehiclesTable() {
   const store = useVehicleStore();
   const { closeModal, openModal } = useStackedModal();
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const { canRead, canUpdate, canDelete } = useEntityPermissions('vehicles');
 
   // Fetch vehicles data
@@ -135,12 +141,19 @@ export default function VehiclesTable() {
           }
         }
       }
-      // Filter by transmission
+      // Filter by transmission (normalize German DB values to English filter values)
       if (
         filters?.transmission?.value?.length &&
         filters.transmission.value.some((value: string) => value !== '')
       ) {
-        if (!filters.transmission.value?.includes(item.transmission))
+        const transmissionLower = item.transmission?.toLowerCase();
+        const normalizedTransmission =
+          transmissionLower === 'schaltung'
+            ? 'manual'
+            : transmissionLower === 'automatik'
+              ? 'automatic'
+              : transmissionLower;
+        if (!filters.transmission.value?.includes(normalizedTransmission))
           return false;
       }
 
@@ -193,8 +206,15 @@ export default function VehiclesTable() {
         handleDelete(id);
         toast.success(t('toast.success.vehicleDeleted'));
         closeModal();
-      } catch (error) {
-        toast.error(t('toast.errors.deletingVehicle'));
+      } catch (error: unknown) {
+        closeModal();
+        const err = error as { response?: { data?: { message?: string } }; message?: string };
+        showError(
+          err?.response?.data?.message ||
+            err?.message ||
+            t('toast.errors.deletingVehicle'),
+          { title: t('error') }
+        );
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     },
@@ -207,16 +227,23 @@ export default function VehiclesTable() {
         const vehicle = await vehicleApi.update({
           id,
           archived_at: new Date().toISOString() as unknown as Date,
-          status: 'ARCHIVIERT',
+          status: 'ARCHIVED',
         });
         store.updateVehicle(vehicle.data);
         toast.success(t('toast.success.vehicleArchived'));
         closeModal();
-      } catch (error) {
-        toast.error(t('toast.errors.archivingVehicle'));
+      } catch (error: unknown) {
+        closeModal();
+        const err = error as { response?: { data?: { message?: string } }; message?: string };
+        showError(
+          err?.response?.data?.message ||
+            err?.message ||
+            t('toast.errors.archivingVehicle'),
+          { title: t('error') }
+        );
       }
     },
-    [t]
+    [t, showError, closeModal]
   );
   const onRestoreItem = useCallback(
     async (id: string) => {
@@ -229,11 +256,18 @@ export default function VehiclesTable() {
         store.updateVehicle(response.data);
         toast.success(t('toast.success.vehicleRestored'));
         closeModal();
-      } catch (error) {
-        toast.error(t('toast.errors.restoringVehicle'));
+      } catch (error: unknown) {
+        closeModal();
+        const err = error as { response?: { data?: { message?: string } }; message?: string };
+        showError(
+          err?.response?.data?.message ||
+            err?.message ||
+            t('toast.errors.restoringVehicle'),
+          { title: t('error') }
+        );
       }
     },
-    [t]
+    [t, showError, closeModal]
   );
 
   const onStatusChange = useCallback(
@@ -246,10 +280,12 @@ export default function VehiclesTable() {
         store.updateVehicle(response.data);
         toast.success(t('toast.success.vehicleStatusUpdated'));
       } catch (error) {
-        toast.error(t('toast.errors.updatingVehicleStatus'));
+        showError(t('toast.errors.updatingVehicleStatus'), {
+          title: t('error'),
+        });
       }
     },
-    [t]
+    [t, showError]
   );
 
   const onUpdate = React.useCallback(
@@ -285,21 +321,20 @@ export default function VehiclesTable() {
     (vehicle: TVehicle) => {
       if (vehicle) {
         openModal(
-          <AlertComponent
+          <DeleteConfirmationModal
             title={t('dialogs.titles.deleteVehicle')}
             description={t('dialogs.confirmations.deleteVehicleDescription', {
               name: vehicle.name,
             })}
-            actionButton={{
-              onClick: async () => await onDeleteItem(vehicle.id),
-              label: t('dialogs.buttons.delete'),
-              color: 'danger',
-            }}
-            cancelButton={{
-              onClick: closeModal,
-              label: t('dialogs.buttons.cancel'),
-            }}
-          />
+            itemName={vehicle.name}
+            onConfirm={async () => await onDeleteItem(vehicle.id)}
+            onClose={closeModal}
+          />,
+          {
+            size: 'md',
+            isDismissible: true,
+            isOpen: true,
+          }
         );
       }
     },
@@ -310,21 +345,19 @@ export default function VehiclesTable() {
     (vehicle: TVehicle) => {
       if (vehicle) {
         openModal(
-          <AlertComponent
+          <ArchiveConfirmationModal
             title={t('dialogs.titles.archiveVehicle')}
             description={t('dialogs.confirmations.archiveVehicleDescription', {
               name: vehicle.name,
             })}
-            actionButton={{
-              onClick: async () => await onArchiveItem(vehicle.id),
-              label: t('dialogs.buttons.archive'),
-              color: 'warning',
-            }}
-            cancelButton={{
-              onClick: closeModal,
-              label: t('dialogs.buttons.cancel'),
-            }}
-          />
+            itemName={vehicle.name}
+            onConfirm={async () => await onArchiveItem(vehicle.id)}
+            onClose={closeModal}
+          />,
+          {
+            size: 'md',
+            isDismissible: true,
+          }
         );
       }
     },
@@ -335,26 +368,34 @@ export default function VehiclesTable() {
     (vehicle: TVehicle) => {
       if (vehicle) {
         openModal(
-          <AlertComponent
+          <RestoreConfirmationModal
             title={t('dialogs.titles.restoreVehicle')}
             description={t('dialogs.confirmations.restoreVehicleDescription', {
               name: vehicle.name,
             })}
-            actionButton={{
-              onClick: async () => await onRestoreItem(vehicle.id),
-              label: t('dialogs.buttons.restore'),
-              color: 'warning',
-            }}
-            cancelButton={{
-              onClick: closeModal,
-              label: t('dialogs.buttons.cancel'),
-            }}
-          />
+            itemName={vehicle.name}
+            onConfirm={async () => await onRestoreItem(vehicle.id)}
+            onClose={closeModal}
+          />,
+          {
+            size: 'md',
+            isDismissible: true,
+          }
         );
       }
     },
     [openModal, closeModal, onRestoreItem, t]
   );
+
+  const handleExport = () => {
+    const selectedVehicles = store.vehicles.filter((v) =>
+      selectedRowKeys.includes(v.id)
+    );
+    openModal(
+      <VehicleExportModal vehicles={selectedVehicles} onClose={closeModal} />,
+      { size: 'xl' }
+    );
+  };
 
   const columns = React.useMemo(
     () =>
@@ -447,7 +488,12 @@ export default function VehiclesTable() {
               setSelectedRowKeys([]);
               handleDelete(ids);
             }}
-          ></TableFooter>
+          >
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {t('vehicleExport.button')}
+            </Button>
+          </TableFooter>
         }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"
       />

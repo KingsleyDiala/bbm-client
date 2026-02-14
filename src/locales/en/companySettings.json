@@ -36,7 +36,10 @@
     "bankName": "Bank",
     "accountHolder": "Account Holder",
     "iban": "IBAN",
-    "bic": "BIC"
+    "bic": "BIC",
+    "privacyPolicyUrl": "Privacy Policy URL",
+    "termsOfServiceUrl": "Terms of Service URL",
+    "imprintUrl": "Imprint URL"
   },
 
   "placeholders": {
@@ -57,7 +60,10 @@
     "bankName": "Sparkasse Erfurt",
     "accountHolder": "BA-Bildungsakademie GmbH",
     "iban": "DE89 3704 0044 0532 0130 00",
-    "bic": "COBADEFFXXX"
+    "bic": "COBADEFFXXX",
+    "privacyPolicyUrl": "https://www.example.com/privacy",
+    "termsOfServiceUrl": "https://www.example.com/terms",
+    "imprintUrl": "https://www.example.com/imprint"
   },
 
   "validation": {
@@ -100,6 +106,11 @@
 
   "banking": {
     "description": "This information will be displayed on invoices."
+  },
+
+  "legalUrls": {
+    "title": "Legal Document URLs",
+    "description": "These URLs are used in the mobile app for App Store/Google Play compliance. If not configured, default URLs will be used."
   },
 
   "openingHours": {

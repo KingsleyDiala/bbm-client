@@ -7,6 +7,8 @@ import {
   NotificationStatsResponse,
 } from '@/types/notifications';
 import toast from 'react-hot-toast';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { useTranslations } from 'next-intl';
 
 // Query keys for React Query
 export const NOTIFICATION_KEYS = {
@@ -89,17 +91,26 @@ export function useNotificationStats() {
  */
 export function useMarkNotificationAsRead() {
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
+  const t = useTranslations('common.notifications');
 
   return useMutation({
     mutationFn: (id: string) => notificationsApi.markAsRead(id),
     onSuccess: async () => {
       // Invalidate and refetch notifications
-      await queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.lists() });
-      await queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.unreadCount() });
+      await queryClient.invalidateQueries({
+        queryKey: NOTIFICATION_KEYS.lists(),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: NOTIFICATION_KEYS.unreadCount(),
+      });
     },
     onError: (error: any) => {
-      toast.error(
-        error?.response?.data?.message || 'Failed to mark notification as read'
+      showError(
+        error?.response?.data?.message ||
+          error.message ||
+          t('errors.markAsRead'),
+        { title: t('error') }
       );
     },
   });
@@ -110,6 +121,8 @@ export function useMarkNotificationAsRead() {
  */
 export function useMarkAllNotificationsAsRead() {
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
+  const t = useTranslations('common.notifications');
 
   return useMutation({
     mutationFn: () => notificationsApi.markAllAsRead(),
@@ -118,9 +131,11 @@ export function useMarkAllNotificationsAsRead() {
       await queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.all });
     },
     onError: (error: any) => {
-      toast.error(
+      showError(
         error?.response?.data?.message ||
-          'Failed to mark all notifications as read'
+          error.message ||
+          t('errors.markAllAsRead'),
+        { title: t('error') }
       );
     },
   });
@@ -131,6 +146,8 @@ export function useMarkAllNotificationsAsRead() {
  */
 export function useArchiveNotification() {
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
+  const t = useTranslations('common.notifications');
 
   return useMutation({
     mutationFn: (id: string) => notificationsApi.archive(id),
@@ -140,8 +157,9 @@ export function useArchiveNotification() {
       queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.stats() });
     },
     onError: (error: any) => {
-      toast.error(
-        error?.response?.data?.message || 'Failed to archive notification'
+      showError(
+        error?.response?.data?.message || error.message || t('errors.archive'),
+        { title: t('error') }
       );
     },
   });
@@ -152,6 +170,8 @@ export function useArchiveNotification() {
  */
 export function useDeleteNotification() {
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
+  const t = useTranslations('common.notifications');
 
   return useMutation({
     mutationFn: (id: string) => notificationsApi.delete(id),
@@ -160,8 +180,9 @@ export function useDeleteNotification() {
       queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.all });
     },
     onError: (error: any) => {
-      toast.error(
-        error?.response?.data?.message || 'Failed to delete notification'
+      showError(
+        error?.response?.data?.message || error.message || t('errors.delete'),
+        { title: t('error') }
       );
     },
   });
@@ -172,17 +193,22 @@ export function useDeleteNotification() {
  */
 export function useDeleteAllNotifications() {
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
+  const t = useTranslations('common.notifications');
 
   return useMutation({
     mutationFn: () => notificationsApi.deleteAll(),
     onSuccess: (response) => {
-      toast.success(response.data.message || 'All notifications deleted');
+      toast.success(response.data.message || t('success.deleteAll'));
       // Invalidate and refetch notifications
       queryClient.invalidateQueries({ queryKey: NOTIFICATION_KEYS.all });
     },
     onError: (error: any) => {
-      toast.error(
-        error?.response?.data?.message || 'Failed to delete all notifications'
+      showError(
+        error?.response?.data?.message ||
+          error.message ||
+          t('errors.deleteAll'),
+        { title: t('error') }
       );
     },
   });

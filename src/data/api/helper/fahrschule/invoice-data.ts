@@ -333,7 +333,9 @@ export const invoiceApiHelper = {
    * Regenerate all invoice PDFs (admin only)
    */
   regenerateInvoices: async (): Promise<
-    AxiosResponse<ApiResponse<{ total: number; success: number; failed: number }>>
+    AxiosResponse<
+      ApiResponse<{ total: number; success: number; failed: number }>
+    >
   > => {
     return apiClient.post(`${BASE_URL}/admin/regenerate-invoices`);
   },
@@ -342,7 +344,9 @@ export const invoiceApiHelper = {
    * Regenerate all receipt PDFs (admin only)
    */
   regenerateReceipts: async (): Promise<
-    AxiosResponse<ApiResponse<{ total: number; success: number; failed: number }>>
+    AxiosResponse<
+      ApiResponse<{ total: number; success: number; failed: number }>
+    >
   > => {
     return apiClient.post(`${BASE_URL}/admin/regenerate-receipts`);
   },
@@ -351,7 +355,9 @@ export const invoiceApiHelper = {
    * Regenerate all credit note PDFs (admin only)
    */
   regenerateCreditNotes: async (): Promise<
-    AxiosResponse<ApiResponse<{ total: number; success: number; failed: number }>>
+    AxiosResponse<
+      ApiResponse<{ total: number; success: number; failed: number }>
+    >
   > => {
     return apiClient.post(`${BASE_URL}/admin/regenerate-credit-notes`);
   },

@@ -11,7 +11,10 @@ import { MdOutlineCalendarMonth } from 'react-icons/md';
 import { I18nProvider } from '@react-aria/i18n';
 
 export interface HeroUIDatePickerProps
-  extends Omit<BaseHeroUIDatePickerProps, 'value' | 'onChange' | 'maxValue' | 'minValue'> {
+  extends Omit<
+    BaseHeroUIDatePickerProps,
+    'value' | 'onChange' | 'maxValue' | 'minValue'
+  > {
   'aria-label'?: string;
   /** The selected date */
   value?: Date | null;
@@ -94,8 +97,7 @@ export default function HeroUIDatepicker({
         granularity={granularity}
         label={label}
         aria-label={
-          ariaLabel ||
-          (typeof label === 'string' ? label : 'Date Calendar')
+          ariaLabel || (typeof label === 'string' ? label : 'Date Calendar')
         }
         className={`m-0 border-none bg-opacity-0 p-0 outline-none ${className}`}
         classNames={{
@@ -107,7 +109,9 @@ export default function HeroUIDatepicker({
             errorMessage
               ? '!border-red-600 hover:!border-red-600 focus:!border-red-600 focus:!ring-red-600'
               : ''
-          } ml-0 pl-0 border-none outline-none focus:ring-0 focus:border-none focus:outline-none h-full text-gray-1000 ${classNames?.input || ''}`,
+          } ml-0 pl-0 border-none outline-none focus:ring-0 focus:border-none focus:outline-none h-full text-gray-1000 ${
+            classNames?.input || ''
+          }`,
           inputWrapper: `h-10 rounded-md ease-in-out ${
             errorMessage
               ? 'border-red-600 border-1 hover:border-red-600'

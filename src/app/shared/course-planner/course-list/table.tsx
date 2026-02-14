@@ -11,6 +11,7 @@ import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { getLocalTimeZone } from '@internationalized/date';
 import toISODateFormat from '@/utils/to-iso-date-format';
 import { useQuery } from '@tanstack/react-query';
@@ -28,14 +29,18 @@ import { CourseHistoryModal } from '@/components/audit/course-history-modal';
 import { getCourseProtectionStatus } from '@/utils/lesson-protection';
 import { useAlert } from '@/hooks/use-alert';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
+import CourseExportModal from './export-modal';
+import { Button } from '@/components/ui/button';
+import { PiArrowLineUpBold } from 'react-icons/pi';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/course-planner/course-list/filter-element'),
   { ssr: false }
 );
-// const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
-//   ssr: false,
-// });
+const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
+  ssr: false,
+});
 
 const filterState: IFilterState = {
   date: { type: 'date', value: [null, null] },
@@ -56,6 +61,7 @@ export default function CourseTable() {
   const { t } = useCommonTranslation();
   const openLessonModal = useOpenLessonModal();
   const { canCreate, canUpdate, canDelete } = useEntityPermissions('lessons');
+  const { showError } = useFeedbackModal();
 
   // Fetch courses
   const apiRequest = useQuery({
@@ -85,11 +91,13 @@ export default function CourseTable() {
       const error = apiRequest.error as any;
       const message =
         error?.response?.data?.message ||
-        'Fehler beim Laden von Daten! Versuch es noch einmal.';
-      toast.error(message);
+        t('toast.errors.loadError');
+      showError(message, {
+        title: t('error'),
+      });
       store.setCourses([]);
     }
-  }, [apiRequest.error]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [apiRequest.error, showError, t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Filter function
   const applyFilters = (
@@ -166,7 +174,6 @@ export default function CourseTable() {
     sortConfig,
     handleSort,
     selectedRowKeys,
-    // setSelectedRowKeys,
     handleRowSelect,
     handleSelectAll,
     handleDelete,
@@ -179,44 +186,67 @@ export default function CourseTable() {
     },
   });
 
-  const onDeleteItem = useCallback(async (id: string) => {
-    try {
-      await courseApi.deleteCourse(id);
-      store.removeCourse(id);
-      handleDelete(id);
-      toast.success('Kurs gelöscht');
-    } catch (error) {
-      toast.error(t('dialogs.errors.deleteError'));
-      console.error(error);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const onDeleteItem = useCallback(
+    async (id: string) => {
+      try {
+        await courseApi.deleteCourse(id);
+        store.removeCourse(id);
+        handleDelete(id);
+        closeModal();
+        toast.success(t('toast.success.deleted'));
+      } catch (error: any) {
+        closeModal();
+        showError(
+          error?.response?.data?.message || t('dialogs.errors.deleteError'),
+          { title: t('error') }
+        );
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    [showError, t, closeModal]
+  );
 
-  const onArchiveItem = useCallback(async (id: string) => {
-    try {
-      const response = await courseApi.update(id, {
-        archived_at: toISODateFormat(new Date().toISOString()),
-        status: 'ARCHIVED',
-      });
-      store.updateCourse(response.data.data);
-      toast.success('Kurs erfolgreich archiviert');
-    } catch (error) {
-      toast.error(t('dialogs.errors.archiveError'));
-    }
-  }, []);
+  const onArchiveItem = useCallback(
+    async (id: string) => {
+      try {
+        const response = await courseApi.update(id, {
+          archived_at: toISODateFormat(new Date().toISOString()),
+          status: 'ARCHIVED',
+        });
+        store.updateCourse(response.data.data);
+        closeModal();
+        toast.success(t('toast.success.archived'));
+      } catch (error: any) {
+        closeModal();
+        showError(
+          error?.response?.data?.message || t('dialogs.errors.archiveError'),
+          { title: t('error') }
+        );
+      }
+    },
+    [showError, t, closeModal]
+  );
 
-  const onRestoreItem = useCallback(async (id: string) => {
-    try {
-      const response = await courseApi.update(id, {
-        archived_at: null,
-        status: 'UPCOMING',
-      });
-      store.updateCourse(response.data.data);
-      toast.success('Kurs erfolgreich wiederhergestellt');
-    } catch (error) {
-      toast.error(t('dialogs.errors.restoreError'));
-    }
-  }, []);
+  const onRestoreItem = useCallback(
+    async (id: string) => {
+      try {
+        const response = await courseApi.update(id, {
+          archived_at: null,
+          status: 'UPCOMING',
+        });
+        store.updateCourse(response.data.data);
+        closeModal();
+        toast.success(t('toast.success.restored'));
+      } catch (error: any) {
+        closeModal();
+        showError(
+          error?.response?.data?.message || t('dialogs.errors.restoreError'),
+          { title: t('error') }
+        );
+      }
+    },
+    [showError, t, closeModal]
+  );
 
   const onCourseInfo = (lessons: TLesson[], course: TTrainingCourse) => {
     openModal(
@@ -284,15 +314,21 @@ export default function CourseTable() {
           `This will archive the course along with ${lessonCount} lessons (${signedAttendanceCount} have signed attendance records). ${studentCount} students are enrolled. Archived courses can be viewed but not modified.`;
       }
 
-      confirmationModal({
-        title: t('dialogs.titles.archive'),
-        description,
-        onConfirm: async () => await onArchiveItem(id),
-        confirmColor: 'warning',
-        confirmLabel: t('dialogs.buttons.archive'),
-      });
+      openModal(
+        <ArchiveConfirmationModal
+          title={t('dialogs.titles.archive')}
+          description={description}
+          itemName={`ID: ${id}`}
+          onConfirm={async () => await onArchiveItem(id)}
+          onClose={closeModal}
+        />,
+        {
+          size: 'md',
+          isDismissible: true,
+        }
+      );
     },
-    [confirmationModal, onArchiveItem, t, store.courses]
+    [openModal, closeModal, onArchiveItem, t, store.courses]
   );
 
   const handleConfirmDelete = useCallback(
@@ -372,6 +408,18 @@ export default function CourseTable() {
     },
     [openModal, closeModal]
   );
+
+  const handleExport = () => {
+    const selectedCourses = store.courses.filter((c) =>
+      selectedRowKeys.includes(c.id)
+    );
+    openModal(
+      <CourseExportModal courses={selectedCourses} onClose={closeModal} />,
+      {
+        size: 'xl',
+      }
+    );
+  };
 
   const columns = React.useMemo(
     () =>
@@ -454,15 +502,14 @@ export default function CourseTable() {
             handleReset={handleReset}
           />
         }
-        // tableFooter={
-        //   <TableFooter
-        //     checkedItems={selectedRowKeys}
-        //     handleDelete={(ids: string[]) => {
-        //       setSelectedRowKeys([]);
-        //       handleDelete(ids);
-        //     }}
-        //   ></TableFooter>
-        // }
+        tableFooter={
+          <TableFooter checkedItems={selectedRowKeys}>
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {t('courseExport.button')}
+            </Button>
+          </TableFooter>
+        }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0 "
       />
     </>

@@ -49,7 +49,11 @@ function StatusBadge({ status }: { status: ReconciliationRunStatus }) {
 
   const config: Record<
     ReconciliationRunStatus,
-    { color: 'success' | 'warning' | 'danger' | 'info'; icon: JSX.Element; labelKey: string }
+    {
+      color: 'success' | 'warning' | 'danger' | 'info';
+      icon: JSX.Element;
+      labelKey: string;
+    }
   > = {
     [ReconciliationRunStatus.COMPLETED]: {
       color: 'success',
@@ -152,7 +156,9 @@ export default function RunDetailDrawer({
           <div className="space-y-6">
             {/* Status */}
             <div className="flex items-center justify-between">
-              <Text className="font-medium text-gray-700">{tCommon('status')}</Text>
+              <Text className="font-medium text-gray-700">
+                {tCommon('status')}
+              </Text>
               <StatusBadge status={run.status} />
             </div>
 
@@ -160,11 +166,15 @@ export default function RunDetailDrawer({
             <div className="space-y-3">
               <div className="flex justify-between">
                 <Text className="text-gray-500">{t('filters.type')}</Text>
-                <Text className="font-medium">{t(`runTypes.${run.run_type}`)}</Text>
+                <Text className="font-medium">
+                  {t(`runTypes.${run.run_type}`)}
+                </Text>
               </div>
               <div className="flex justify-between">
                 <Text className="text-gray-500">{tCommon('trigger')}</Text>
-                <Text className="font-medium">{t(`triggers.${run.triggered_by}`)}</Text>
+                <Text className="font-medium">
+                  {t(`triggers.${run.triggered_by}`)}
+                </Text>
               </div>
               <div className="flex justify-between">
                 <Text className="text-gray-500">{t('detail.detectedAt')}</Text>
@@ -176,7 +186,9 @@ export default function RunDetailDrawer({
               </div>
               {run.completed_at && (
                 <div className="flex justify-between">
-                  <Text className="text-gray-500">{t('detail.resolvedAt')}</Text>
+                  <Text className="text-gray-500">
+                    {t('detail.resolvedAt')}
+                  </Text>
                   <Text className="font-medium">
                     {format(new Date(run.completed_at), 'dd.MM.yyyy HH:mm:ss', {
                       locale: de,
@@ -186,29 +198,39 @@ export default function RunDetailDrawer({
               )}
               <div className="flex justify-between">
                 <Text className="text-gray-500">{tCommon('duration')}</Text>
-                <Text className="font-medium">{formatDurationMs(run.duration_ms)}</Text>
+                <Text className="font-medium">
+                  {formatDurationMs(run.duration_ms)}
+                </Text>
               </div>
             </div>
 
             {/* Statistics */}
             <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
-              <Text className="mb-3 font-medium text-gray-700">{t('summary.title')}</Text>
+              <Text className="mb-3 font-medium text-gray-700">
+                {t('summary.title')}
+              </Text>
               <div className="grid grid-cols-2 gap-4">
                 <div className="text-center">
                   <Text className="text-2xl font-semibold text-gray-900">
                     {run.entities_checked.toLocaleString('de-DE')}
                   </Text>
-                  <Text className="text-sm text-gray-500">{t('runs.entitiesChecked')}</Text>
+                  <Text className="text-sm text-gray-500">
+                    {t('runs.entitiesChecked')}
+                  </Text>
                 </div>
                 <div className="text-center">
                   <Text
                     className={`text-2xl font-semibold ${
-                      run.discrepancies_found > 0 ? 'text-red-600' : 'text-green-600'
+                      run.discrepancies_found > 0
+                        ? 'text-red-600'
+                        : 'text-green-600'
                     }`}
                   >
                     {run.discrepancies_found}
                   </Text>
-                  <Text className="text-sm text-gray-500">{t('runs.discrepanciesFound')}</Text>
+                  <Text className="text-sm text-gray-500">
+                    {t('runs.discrepanciesFound')}
+                  </Text>
                 </div>
               </div>
             </div>
@@ -216,21 +238,27 @@ export default function RunDetailDrawer({
             {/* Summary Breakdown */}
             {summary && (
               <div className="space-y-3">
-                <Text className="font-medium text-gray-700">{t('summary.title')}</Text>
+                <Text className="font-medium text-gray-700">
+                  {t('summary.title')}
+                </Text>
 
                 {summary.students && (
                   <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-3">
                     <div className="flex items-center gap-2">
                       <PiUsersDuotone className="h-5 w-5 text-blue-500" />
-                      <Text className="font-medium">{t('summary.students')}</Text>
+                      <Text className="font-medium">
+                        {t('summary.students')}
+                      </Text>
                     </div>
                     <div className="text-right">
                       <Text className="text-sm text-gray-600">
-                        {summary.students.checked}/{summary.students.total} {t('summary.checked')}
+                        {summary.students.checked}/{summary.students.total}{' '}
+                        {t('summary.checked')}
                       </Text>
                       {summary.students.discrepancies > 0 && (
                         <Text className="text-sm font-medium text-red-600">
-                          {summary.students.discrepancies} {t('summary.discrepancies')}
+                          {summary.students.discrepancies}{' '}
+                          {t('summary.discrepancies')}
                         </Text>
                       )}
                     </div>
@@ -241,15 +269,19 @@ export default function RunDetailDrawer({
                   <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-3">
                     <div className="flex items-center gap-2">
                       <PiBuildingsDuotone className="h-5 w-5 text-purple-500" />
-                      <Text className="font-medium">{t('summary.benefactors')}</Text>
+                      <Text className="font-medium">
+                        {t('summary.benefactors')}
+                      </Text>
                     </div>
                     <div className="text-right">
                       <Text className="text-sm text-gray-600">
-                        {summary.benefactors.checked}/{summary.benefactors.total} {t('summary.checked')}
+                        {summary.benefactors.checked}/
+                        {summary.benefactors.total} {t('summary.checked')}
                       </Text>
                       {summary.benefactors.discrepancies > 0 && (
                         <Text className="text-sm font-medium text-red-600">
-                          {summary.benefactors.discrepancies} {t('summary.discrepancies')}
+                          {summary.benefactors.discrepancies}{' '}
+                          {t('summary.discrepancies')}
                         </Text>
                       )}
                     </div>
@@ -260,15 +292,19 @@ export default function RunDetailDrawer({
                   <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-3">
                     <div className="flex items-center gap-2">
                       <PiReceiptDuotone className="h-5 w-5 text-green-500" />
-                      <Text className="font-medium">{t('summary.invoices')}</Text>
+                      <Text className="font-medium">
+                        {t('summary.invoices')}
+                      </Text>
                     </div>
                     <div className="text-right">
                       <Text className="text-sm text-gray-600">
-                        {summary.invoices.checked}/{summary.invoices.total} {t('summary.checked')}
+                        {summary.invoices.checked}/{summary.invoices.total}{' '}
+                        {t('summary.checked')}
                       </Text>
                       {summary.invoices.discrepancies > 0 && (
                         <Text className="text-sm font-medium text-red-600">
-                          {summary.invoices.discrepancies} {t('summary.discrepancies')}
+                          {summary.invoices.discrepancies}{' '}
+                          {t('summary.discrepancies')}
                         </Text>
                       )}
                     </div>
@@ -279,15 +315,19 @@ export default function RunDetailDrawer({
                   <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-3">
                     <div className="flex items-center gap-2">
                       <PiCalendarDuotone className="h-5 w-5 text-orange-500" />
-                      <Text className="font-medium">{t('summary.appointments')}</Text>
+                      <Text className="font-medium">
+                        {t('summary.appointments')}
+                      </Text>
                     </div>
                     <div className="text-right">
                       <Text className="text-sm text-gray-600">
-                        {summary.appointments.checked}/{summary.appointments.total} {t('summary.checked')}
+                        {summary.appointments.checked}/
+                        {summary.appointments.total} {t('summary.checked')}
                       </Text>
                       {summary.appointments.discrepancies > 0 && (
                         <Text className="text-sm font-medium text-red-600">
-                          {summary.appointments.discrepancies} {t('summary.discrepancies')}
+                          {summary.appointments.discrepancies}{' '}
+                          {t('summary.discrepancies')}
                         </Text>
                       )}
                     </div>
@@ -302,11 +342,13 @@ export default function RunDetailDrawer({
                     </div>
                     <div className="text-right">
                       <Text className="text-sm text-gray-600">
-                        {summary.ledger.entriesChecked} {t('summary.entriesChecked')}
+                        {summary.ledger.entriesChecked}{' '}
+                        {t('summary.entriesChecked')}
                       </Text>
                       {summary.ledger.brokenChains > 0 && (
                         <Text className="text-sm font-medium text-red-600">
-                          {summary.ledger.brokenChains} {t('summary.brokenChains')}
+                          {summary.ledger.brokenChains}{' '}
+                          {t('summary.brokenChains')}
                         </Text>
                       )}
                     </div>
@@ -318,8 +360,12 @@ export default function RunDetailDrawer({
             {/* Error Message */}
             {run.error_message && (
               <div className="rounded-lg border border-red-200 bg-red-50 p-4">
-                <Text className="mb-2 font-medium text-red-700">{tCommon('errorMessage')}</Text>
-                <Text className="text-sm text-red-600">{run.error_message}</Text>
+                <Text className="mb-2 font-medium text-red-700">
+                  {tCommon('errorMessage')}
+                </Text>
+                <Text className="text-sm text-red-600">
+                  {run.error_message}
+                </Text>
               </div>
             )}
           </div>

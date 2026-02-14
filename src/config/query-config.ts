@@ -115,6 +115,7 @@ export const QUERY_KEYS = {
   RETENTION_CONFIGS: 'retention_configs',
   RETENTION_LOGS: 'retention_logs',
   RETENTION_CLEANUP: 'retention_cleanup',
+  RETENTION_HOLDS: 'retention_holds',
   // Calendar
   CALENDAR_FORM_DEPENDENCIES: 'calendar_form_dependencies',
   // Analytics
@@ -171,6 +172,28 @@ export const QUERY_KEYS = {
   STANDALONE_BANK_ACCOUNT_PRESETS: 'standalone_bank_account_presets',
   STANDALONE_BANK_ACCOUNT_PRESET: 'standalone_bank_account_preset',
   STANDALONE_BANK_ACCOUNT_OPTIONS: 'standalone_bank_account_options',
+  // Email System
+  EMAILS: 'emails',
+  EMAIL: 'email',
+  EMAIL_STATS: 'email_stats',
+  EMAIL_SEARCH: 'email_search',
+  EMAIL_LABELS: 'email_labels',
+  EMAIL_LABEL: 'email_label',
+  EMAIL_TEMPLATES: 'email_templates',
+  EMAIL_TEMPLATE: 'email_template',
+  EMAIL_ACCOUNTS: 'email_accounts',
+  EMAIL_ACCOUNT: 'email_account',
+  // Email Drafts
+  EMAIL_DRAFTS: 'email_drafts',
+  EMAIL_DRAFT: 'email_draft',
+  // Scheduled Emails
+  SCHEDULED_EMAILS: 'scheduled_emails',
+  SCHEDULED_EMAIL: 'scheduled_email',
+  // Email Attachments
+  EMAIL_ATTACHMENTS: 'email_attachments',
+  EMAIL_ATTACHMENT: 'email_attachment',
+  // Activity Log
+  MY_ACTIVITY_LOGS: 'my_activity_logs',
 };
 
 /**

@@ -20,6 +20,7 @@ import {
   amountToCollectAtom,
   overpaymentAtom,
   effectiveCreditToApplyAtom,
+  couponDiscountAtom,
   toggleApplyCreditAtom,
   addPaymentMethodAtom,
   removePaymentMethodAtom,
@@ -28,6 +29,7 @@ import {
 } from '../store';
 import { TPaymentMethod } from '@/data/api/helper/fahrschule/payment-collection-data';
 import SwitchComponent from '@/components/ui/switch-component';
+import CouponInput from '../coupon-input';
 
 const PAYMENT_METHODS: Array<{ value: TPaymentMethod; icon: React.ReactNode }> =
   [
@@ -45,6 +47,7 @@ export default function PaymentDetailsStep() {
   const amountToCollect = useAtomValue(amountToCollectAtom);
   const overpayment = useAtomValue(overpaymentAtom);
   const effectiveCredit = useAtomValue(effectiveCreditToApplyAtom);
+  const couponDiscount = useAtomValue(couponDiscountAtom);
 
   // Use useSetAtom for write-only atoms to avoid reference changes causing re-renders
   const toggleApplyCredit = useSetAtom(toggleApplyCreditAtom);
@@ -113,6 +116,9 @@ export default function PaymentDetailsStep() {
         </div>
       )}
 
+      {/* Coupon Input */}
+      <CouponInput />
+
       {/* Amount Summary */}
       <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
         <div className="space-y-2 text-sm">
@@ -130,6 +136,12 @@ export default function PaymentDetailsStep() {
             <div className="flex items-center justify-between text-green-600">
               <span>- {t('payment.creditToApply')}</span>
               <span>-{Number(effectiveCredit).toFixed(2)} €</span>
+            </div>
+          )}
+          {couponDiscount > 0 && (
+            <div className="flex items-center justify-between text-orange-600">
+              <span>- {t('payment.couponDiscount')}</span>
+              <span>-{Number(couponDiscount).toFixed(2)} €</span>
             </div>
           )}
           <div className="border-t border-gray-200 pt-2">

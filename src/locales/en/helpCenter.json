@@ -6,7 +6,7 @@
   "home": {
     "label": "HELP CENTER",
     "title": "How can we help you today?",
-    "subtitle": "Search for a topic or question, check out our FAQs and guides, contact us for detailed support",
+    "subtitle": "Search for a topic or question, check out our FAQs and guides, or contact us for detailed support",
     "faqCard": {
       "title": "FAQs",
       "description": "Frequently asked questions and answers",
@@ -15,16 +15,16 @@
     "guidesCard": {
       "title": "Guides",
       "description": "Articles and resources to guide you",
-      "linkText": "Check guides"
+      "linkText": "View Guides"
     },
     "supportCard": {
       "title": "Support",
-      "description": "Contact us for more detailed support",
-      "linkText": "Contact us"
+      "description": "Contact us for detailed support",
+      "linkText": "Contact Us"
     },
     "popularFaqs": {
-      "title": "Most frequently asked questions",
-      "subtitle": "Here are the most frequently asked questions you may check before getting started"
+      "title": "Most Frequently Asked Questions",
+      "subtitle": "Here are the most common questions you can check before getting started"
     }
   },
 
@@ -38,7 +38,11 @@
       "instructors": "Instructors",
       "scheduling": "Scheduling & Bookings",
       "invoicing": "Invoicing & Payments",
-      "settings": "Settings",
+      "finsuite": "FinSuite & Finances",
+      "documents": "Documents",
+      "exams": "Exams",
+      "vehicles": "Vehicles",
+      "settings": "Settings & Master Data",
       "account": "Account & Security"
     }
   },
@@ -147,119 +151,395 @@
     "gettingStarted": [
       {
         "q": "What is BABM?",
-        "a": "BABM is a comprehensive driving school management system that helps you efficiently manage your driving school. It offers features for student management, scheduling, invoicing, and much more."
+        "a": "BABM is a comprehensive driving school management system that helps you efficiently manage your driving school. It offers features for student management, scheduling, invoicing, exam planning, vehicle management, and much more."
       },
       {
         "q": "How can I change my password?",
-        "a": "Go to Account → Account Settings → Password. There you can enter your current password and set a new one."
+        "a": "Go to Account → Account Settings → Password. There you can enter your current password and set a new one. The password must be at least 8 characters long and contain uppercase/lowercase letters and a number."
       },
       {
         "q": "How can I change the language?",
-        "a": "You can find the language setting under Settings → General. There you can choose between German and English."
+        "a": "You can find the language setting under Settings → General. There you can choose between German and English. The change takes effect immediately."
+      },
+      {
+        "q": "What KPIs does the dashboard show?",
+        "a": "The dashboard displays key metrics such as: total number of students, active students, new registrations, scheduled and completed driving lessons, cancellation rate, exam pass rate, revenue, and outstanding balances. You can filter by branch and time period."
+      },
+      {
+        "q": "Can I use the system from my phone?",
+        "a": "Yes! In addition to the responsive web app, there is a native mobile app (BABM Mobile) for iOS and Android. Students and instructors can book lessons, track progress, and much more."
       }
     ],
     "students": [
       {
         "q": "How do I create a new student?",
-        "a": "Navigate to FS Manager → Students and click 'New Student'. Fill in all required fields and save the entry."
+        "a": "Navigate to FS Manager → Students and click 'New Student'. Fill in all required fields (name, email, phone, date of birth, license class). For minors, guardians must also be specified."
       },
       {
         "q": "What does 'Booking Restricted' status mean?",
-        "a": "This status indicates that lessons cannot currently be booked for the student. This can have various reasons, e.g., missing documents, outstanding invoices, or credit limit reached."
+        "a": "This status indicates that lessons cannot currently be booked for this student. Possible reasons: 1) Missing or unsigned documents, 2) Outstanding overdue invoices, 3) Credit limit reached, 4) Manually restricted by admin, 5) No class assigned."
       },
       {
         "q": "How do I assign a class to a student?",
-        "a": "Open the student profile, go to the 'Classes' tab and click 'Add Class'. Select the desired license class from the list."
+        "a": "Open the student profile, go to the 'Classes' tab and click 'Add Class'. Select the desired license class from the list. Each student can have multiple classes simultaneously."
+      },
+      {
+        "q": "What is the Training Log?",
+        "a": "The Training Log (Ausbildungsnachweis) is an official German document that records all practical driving lessons for a student. It contains the date, duration, and topics of each lesson and must be presented for the exam. The system generates this document automatically."
+      },
+      {
+        "q": "How does the credit balance system work for students?",
+        "a": "Students have a balance account with a credit limit (default: €500). Bookings are charged to the balance. As long as the balance is within the limit, further bookings can be made. If the limit is exceeded, bookings are blocked until a payment is received."
+      },
+      {
+        "q": "What happens with minor students?",
+        "a": "For students under 18, guardians (name, phone, relationship) must be specified. Documents such as the privacy policy and consent form must be signed by all parties (student + both guardians)."
       },
       {
         "q": "How can I upload student documents?",
-        "a": "In the student profile, you'll find the 'Documents' tab. There you can upload and manage all required documents such as first aid certificate, eye test, etc."
+        "a": "In the student profile, you'll find the 'Documents' tab. There you can upload and manage all required documents such as first aid certificate, eye test, biometric passport photo, etc. The status is automatically tracked (Pending, Verified, Expired)."
+      },
+      {
+        "q": "Can I archive a student instead of deleting them?",
+        "a": "Yes. The system uses soft deletes to preserve data. Archived students no longer appear in the active list, but all data (invoices, lessons, documents) is retained for compliance purposes. You can restore archived students if needed."
+      },
+      {
+        "q": "What is a Cost Estimate?",
+        "a": "A Cost Estimate (Kostenvoranschlag) shows the student the expected total costs of training before registration. It is automatically generated based on the price list and includes all mandatory lessons, exam fees, and other costs."
+      },
+      {
+        "q": "How do I manage Benefactors (third-party payers)?",
+        "a": "Benefactors are third parties who pay for a student (e.g., employers, parents). In the student profile, you can assign benefactors and configure their coverage percentage. Invoices are then split accordingly."
+      },
+      {
+        "q": "Why can't I delete a student?",
+        "a": "A student cannot be deleted if any of the following conditions exist: 1) Unpaid invoices (status Sent or Overdue), 2) Future scheduled appointments, 3) Signed attendance records from completed lessons, 4) Pending booking requests. You must resolve these items before deletion is possible."
+      },
+      {
+        "q": "Why can't I archive a student?",
+        "a": "A student cannot be archived if they have: 1) Unpaid invoices (status Sent or Overdue), 2) Future scheduled appointments. Settle all outstanding invoices and cancel or complete future appointments before archiving."
       }
     ],
     "instructors": [
       {
         "q": "How do I manage an instructor's availability?",
-        "a": "Go to FS Manager → Instructors, select the instructor and open the 'Availability' tab. There you can set working hours and blocked days."
+        "a": "Go to FS Manager → Instructors, select the instructor and open the 'Availability' tab. There you can set working hours (from-to) for each day of the week. Students can only book during these times."
       },
       {
-        "q": "What are 'blocked days'?",
-        "a": "Blocked days are periods when an instructor is unavailable (e.g., vacation, sick leave, training). No lessons can be booked on these days."
+        "q": "What are 'blocked days' (Overrides)?",
+        "a": "Blocked days are exceptions to regular availability. Reasons can include: VACATION, SICK LEAVE, TRAINING, HOLIDAY, or OTHER. No lessons can be booked on these days. You can also add extra availability outside of regular hours."
       },
       {
         "q": "How do I assign a vehicle to an instructor?",
-        "a": "Open the instructor profile and go to the 'Vehicles' tab. There you can assign one or more vehicles."
+        "a": "Open the instructor profile and go to the 'Vehicles' tab. There you can assign one or more vehicles. The instructor can then only give lessons with assigned vehicles."
+      },
+      {
+        "q": "Can an instructor be assigned to multiple branches?",
+        "a": "Yes. Instructors can be assigned to multiple branches and have different availability schedules per branch. This is useful for driving schools with multiple locations."
+      },
+      {
+        "q": "Which license classes can an instructor teach?",
+        "a": "In the instructor profile under 'Qualifications', you can specify the license classes the instructor is certified for (e.g., B, A, C, D). Only matching classes are shown when booking."
+      },
+      {
+        "q": "How do I see an instructor's utilization?",
+        "a": "In the calendar, you can filter by individual instructors to see their appointments. In the instructor list, you can see metrics like number of active students, weekly hours, and scheduled appointments."
+      },
+      {
+        "q": "Why can't I delete an instructor?",
+        "a": "An instructor cannot be deleted if any of the following conditions exist: 1) Active students still assigned, 2) Future scheduled appointments, 3) Pending booking requests, 4) Pending student transfer requests, 5) Future lessons, 6) Signed attendance records. Resolve all of these before deletion."
+      },
+      {
+        "q": "Why can't I archive an instructor?",
+        "a": "An instructor cannot be archived if they have: 1) Future scheduled lessons, 2) Future appointments, 3) Pending booking requests. Cancel or complete pending items before archiving."
       }
     ],
     "scheduling": [
       {
         "q": "How do I book a lesson?",
-        "a": "Go to the Calendar or the student profile and click 'Book Lesson'. The booking wizard will guide you through all required steps."
+        "a": "There are several ways: 1) Click on a free slot in the calendar, 2) Select 'Book Lesson' in the student profile, 3) Use the booking wizard in FS Manager. Select student, instructor, vehicle, lesson type, and confirm."
       },
       {
         "q": "Why can't I book a lesson for a student?",
-        "a": "Make sure that: 1) The student is assigned to a class, 2) A price list exists, 3) An instructor is assigned, 4) The status is not 'Booking Restricted'."
+        "a": "Common reasons: 1) No class assigned, 2) No price list assigned, 3) Required documents missing or unsigned, 4) Status is 'Booking Restricted', 5) Credit limit exceeded, 6) No available instructor/vehicle."
+      },
+      {
+        "q": "What are the different lesson types?",
+        "a": "The system supports: NORMAL (practice drive), HIGHWAY (highway drive), CROSS_COUNTRY (rural road drive), NIGHT (night drive), SPECIAL (special drive), EXAM (exam preparation), THEORY (theory class). Each type has its own price."
+      },
+      {
+        "q": "How do booking requests vs. direct bookings work?",
+        "a": "For booking requests (from students), the instructor must approve first. For admin bookings, you can choose whether approval is required. Instructors can also send offers directly to students, who can accept or decline."
       },
       {
         "q": "How do I cancel a booked lesson?",
-        "a": "Open the lesson in the Calendar or student profile and click 'Cancel'. Depending on settings, a cancellation fee may apply."
+        "a": "Open the lesson in the calendar and click 'Cancel'. Depending on the cancellation policy, a fee may apply. Past lessons cannot be cancelled. The student is automatically notified."
+      },
+      {
+        "q": "What are cancellation policies?",
+        "a": "Under Master Data, you can define cancellation tiers (e.g., free up to 24h before, 50% up to 12h before, 100% after). The system automatically calculates the applicable fee based on the cancellation time."
+      },
+      {
+        "q": "Can I schedule multiple lessons at once?",
+        "a": "Yes. Use the instructor booking wizard to fill available slots for an instructor, or the vehicle booking wizard for vehicle utilization. Drag-and-drop in the calendar allows quick rescheduling."
+      },
+      {
+        "q": "What do the different appointment statuses mean?",
+        "a": "SCHEDULED: Confirmed appointment, COMPLETED: Lesson was conducted, CANCELLED: Appointment cancelled, NO_SHOW: Student didn't show up, PENDING: Waiting for approval."
       }
     ],
     "invoicing": [
       {
         "q": "How do I create an invoice?",
-        "a": "Go to Invoices → Create. Select the customer, add the line items, and click 'Create Invoice'."
+        "a": "Go to Invoices → Create. Select the customer (student or benefactor), add items from the price list or manually, set the due date and notes, then click 'Create Invoice'."
       },
       {
-        "q": "What's the difference between an invoice and a credit note?",
-        "a": "An invoice requests payment from the customer. A credit note is issued to refund or correct an already paid amount."
+        "q": "What's the difference between an Invoice, Credit Note, and Receipt?",
+        "a": "INVOICE (INV-): Requests payment for services rendered. CREDIT NOTE (CN-): Refunds already paid amounts (for cancellations/corrections). RECEIPT (REC-): Confirms a received payment (for balance top-ups)."
       },
       {
-        "q": "Can I edit an invoice after sending it?",
-        "a": "No, sent invoices cannot be modified. You can void the invoice and create a new one."
+        "q": "Can I edit a sent invoice?",
+        "a": "Partially. For sent invoices, you can change the due date, notes, and payment terms. Customer and line items are locked. The PDF is automatically regenerated. For major changes: void the invoice and create a new one."
+      },
+      {
+        "q": "Why can't I change the customer or line items?",
+        "a": "Once an invoice has been sent, it's considered an official business document. To ensure GoBD-compliant accounting (German accounting compliance standards), core fields remain locked. For errors: void the invoice and create a correct one."
       },
       {
         "q": "How do I send an invoice by email?",
-        "a": "Open the invoice and click 'Send by Email'. The invoice will be sent as a PDF to the customer's registered email address."
+        "a": "Open the invoice and click 'Send by Email'. The invoice will be sent as a PDF to the registered email address. The sending status is logged."
+      },
+      {
+        "q": "What is the EPC QR code on invoices?",
+        "a": "The EPC QR code enables SEPA bank transfers directly via banking apps. Customers scan the code and the transfer details (IBAN, amount, reference) are automatically filled in. This reduces errors and speeds up payments."
       },
       {
         "q": "How do I record a payment?",
-        "a": "Go to FinSuite → Payments and click 'Record Payment'. Select the student, amount, and payment method."
+        "a": "Go to FinSuite → Payments → 'Record Payment'. Select student/benefactor, amount, payment method, and optionally the invoice to be paid. A receipt (REC-) is automatically created."
       },
       {
         "q": "What happens with advance payments?",
-        "a": "Advance payments are credited to the student's balance and can be automatically applied to future invoices."
+        "a": "Advance payments are credited to the student's balance. Bookings are automatically deducted from the balance. The current balance is always visible in the student profile."
       },
       {
         "q": "How does the credit limit work?",
-        "a": "The credit limit determines how much a student can be in debt. Once the limit is reached, no further bookings can be made until the balance is settled."
+        "a": "The credit limit (default: €500 for students, €2000 for benefactors) determines how far the balance can go negative. When exceeded, bookings are blocked. The limit can be adjusted individually per student."
+      },
+      {
+        "q": "How do I create a credit note for a refund?",
+        "a": "Go to the original invoice or to FinSuite → Create Credit Note. Choose partial or full refund, enter the amount, and save. The amount is credited to the student's balance."
+      },
+      {
+        "q": "Why can't I delete a cost carrier?",
+        "a": "A cost carrier (benefactor) cannot be deleted if: 1) Unpaid invoices exist (status Sent or Overdue), 2) Active students are still linked, 3) An outstanding balance remains. Settle finances and unlink students before deletion."
+      },
+      {
+        "q": "Why can't I archive a cost carrier?",
+        "a": "A cost carrier cannot be archived if they have: 1) Unpaid invoices (status Sent or Overdue), 2) An outstanding balance. Ensure all finances are settled before archiving."
+      }
+    ],
+    "finsuite": [
+      {
+        "q": "What is FinSuite?",
+        "a": "FinSuite is the system's financial module with: price lists, invoice management, payment recording, cost estimates, reconciliation, lesson billing, and financial settings."
+      },
+      {
+        "q": "How do I create a price list?",
+        "a": "Go to FinSuite → Price Lists → 'New Price List'. Set prices for each lesson type and license class. You can have multiple price lists (e.g., per branch or for special promotions)."
+      },
+      {
+        "q": "What is Reconciliation?",
+        "a": "Reconciliation automatically checks the consistency of all financial data: balances, invoice amounts, payments, and ledger entries. Discrepancies are flagged and can be investigated and resolved."
+      },
+      {
+        "q": "What are typical discrepancy types?",
+        "a": "BALANCE_MISMATCH: Stored balance doesn't match calculated balance. INVOICE_MISMATCH: Invoice total doesn't match payments. LEDGER_CHAIN_BROKEN: Gap in transaction history. ORPHANED_ENTRIES: Unassigned bookings."
+      },
+      {
+        "q": "How do I run a reconciliation?",
+        "a": "Go to FinSuite → Reconciliation → 'Start Reconciliation'. Choose 'Full' for complete check or 'Quick' for surface check. The result shows all found discrepancies for review."
+      },
+      {
+        "q": "What is the Financial Ledger?",
+        "a": "The ledger is an immutable transaction log of all financial movements: invoices, payments, refunds, adjustments. It provides traceability and meets GoBD requirements (German accounting compliance standards)."
+      },
+      {
+        "q": "How do I configure payment reminders?",
+        "a": "Under Financial Settings, you can set up automatic payment reminders: first reminder after X days, second after Y days, third after Z days. Optionally, bookings can be automatically blocked for non-payment."
+      },
+      {
+        "q": "Which payment methods are supported?",
+        "a": "The system supports: bank transfer (SEPA), cash payment, credit card (with Stripe integration), direct debit, and other. Each method can be individually enabled/disabled."
+      },
+      {
+        "q": "How do I integrate Stripe for online payments?",
+        "a": "Go to Master Data → Stripe Settings. Enter your Stripe API keys (test and live mode). After activation, students can pay directly in the app."
+      },
+      {
+        "q": "How do I export financial data?",
+        "a": "In each FinSuite section, there's an 'Export' button. Select date range and format (CSV, Excel, PDF). Ideal for tax advisors or accounting software."
+      },
+      {
+        "q": "How do I create a coupon?",
+        "a": "Go to FinSuite → Coupons → 'New Coupon'. Assign a unique code, a name, and select the discount type (percentage or fixed amount). You can optionally set start/end dates, maximum uses, and a minimum purchase amount."
+      },
+      {
+        "q": "What coupon types are available?",
+        "a": "There are two discount types: PERCENTAGE (e.g., 10% off the invoice amount) and FIXED AMOUNT (e.g., €20 off). Both types can be combined with validity periods, maximum usage limits, and minimum purchase amounts."
+      },
+      {
+        "q": "How do coupons work during payment collection?",
+        "a": "In the payment collection wizard, you can enter a coupon code for student payments. The discount is credited to the student's balance and reduces the amount to collect. The coupon is automatically marked as redeemed."
+      },
+      {
+        "q": "Can students redeem coupons in the app?",
+        "a": "Yes. Students can enter a coupon code when paying their invoices in the mobile app. The discount is instantly displayed and deducted from the invoice amount. Redemptions are tracked in the coupon management dashboard."
+      }
+    ],
+    "documents": [
+      {
+        "q": "Which documents are automatically generated?",
+        "a": "Upon student registration, the following are automatically generated: privacy policy, consent form, cost estimate (if enabled), and registration invoice if applicable. Templates can be customized."
+      },
+      {
+        "q": "How does digital signing work?",
+        "a": "Documents can be digitally signed. The student (and guardians if applicable) signs via touch or mouse. The signature is stored with timestamp and IP address."
+      },
+      {
+        "q": "Which compliance documents are required?",
+        "a": "Before exam registration: FIRST AID COURSE (valid 3 years), EYE TEST (valid 2 years), BIOMETRIC PASSPORT PHOTO (current). Status is tracked and warnings are shown when expired."
+      },
+      {
+        "q": "Can I customize document templates?",
+        "a": "Yes. Under Master Data → Document Templates, you can customize layout, company logo, texts, and fields. Changes create new versions; old documents retain their original version."
+      },
+      {
+        "q": "What is an Excuse Letter?",
+        "a": "An official absence letter that can be generated for the student (e.g., for employers or schools). It confirms participation in driving lessons at specific times."
+      },
+      {
+        "q": "How do I manage document versions?",
+        "a": "Each document template has a version number. Changes automatically create a new version. Already generated documents reference their original version for traceability."
+      }
+    ],
+    "exams": [
+      {
+        "q": "How do I schedule an exam?",
+        "a": "Go to FS Manager → Exam Planner → 'Create Exam'. Select exam type (theory/practical), date, examiner, students, and location. Students are automatically notified."
+      },
+      {
+        "q": "What requirements must be met for the exam?",
+        "a": "For exam eligibility: 1) Minimum age for the class reached, 2) Required mandatory lessons (theory + practice) completed, 3) Compliance documents verified (first aid, eye test, photo), 4) All required signatures obtained."
+      },
+      {
+        "q": "How do I integrate TÜV/DEKRA?",
+        "a": "Under Master Data → TÜV Settings, you can configure external testing organizations. Depending on the integration, exam dates can be synchronized and results automatically imported."
+      },
+      {
+        "q": "How do I record exam results?",
+        "a": "After the exam: Open the exam entry, mark as completed, and enter the result for each student (Passed/Failed, optionally points/notes). The student status is automatically updated."
+      },
+      {
+        "q": "Can a student retake the exam?",
+        "a": "Yes. If failed, a new exam can be scheduled. The system logs all attempts. Any configured waiting periods between attempts are enforced."
+      },
+      {
+        "q": "What are credit rules for license classes?",
+        "a": "For upgrades (e.g., B to C), mandatory lessons can be reduced (credit rules). These are configured under Master Data → Credit Rules and automatically applied during exam eligibility checks."
+      }
+    ],
+    "vehicles": [
+      {
+        "q": "How do I register a new vehicle?",
+        "a": "Go to FS Manager → Vehicles → 'New Vehicle'. Enter license plate, make/model, year, vehicle category, and optionally VIN. Assign it to a branch."
+      },
+      {
+        "q": "How do I set vehicle availability?",
+        "a": "Similar to instructors, you can set availability times per day of the week and add exceptions (maintenance, inspection, repair). Blocked times don't appear when booking."
+      },
+      {
+        "q": "How do I manage maintenance appointments?",
+        "a": "Under vehicle details, you can enter maintenance periods. The vehicle is then blocked for bookings. Optional notes document the work performed."
+      },
+      {
+        "q": "Can I see vehicle utilization?",
+        "a": "Yes. In the vehicle overview, you can see utilization metrics: number of bookings, booked hours, idle times. Ideal for fleet optimization."
+      },
+      {
+        "q": "How do I deactivate a vehicle?",
+        "a": "Archive or delete the vehicle via the vehicle details. Archived vehicles no longer appear in bookings, but historical data is retained."
+      },
+      {
+        "q": "Why can't I delete a vehicle?",
+        "a": "A vehicle cannot be deleted if: 1) Future appointments are scheduled with this vehicle, 2) Pending booking requests reference this vehicle. Cancel or reassign these before deletion."
+      },
+      {
+        "q": "Why can't I archive a vehicle?",
+        "a": "A vehicle cannot be archived if it has future scheduled appointments. Cancel or reassign the appointments to another vehicle before archiving."
       }
     ],
     "settings": [
       {
         "q": "How do I change my company details?",
-        "a": "Go to FS Manager → Master Data → Company. There you can edit all company details such as name, address, tax ID, etc."
+        "a": "Go to FS Manager → Master Data → Company. There you can edit all company details: name, address, tax number, VAT ID, logo, bank details, contact information."
       },
       {
-        "q": "How do I set up payment methods?",
-        "a": "Under FS Manager → Master Data → Payment Methods, you can manage the accepted payment methods."
+        "q": "How do I manage branches?",
+        "a": "Under Master Data → Branches, you can create/edit locations. Each branch has its own address, contact details, and opening hours. Instructors and vehicles are assigned to branches."
+      },
+      {
+        "q": "How do I create a new license class?",
+        "a": "Under Master Data → Classes → 'New Class'. Define class code (e.g., B, A, C), minimum age, required theory and practice hours, and any prerequisite classes."
+      },
+      {
+        "q": "What are lesson templates?",
+        "a": "Templates for standardized lesson types with predefined settings (name, duration, category). Makes booking and billing consistent. Found under Master Data → Lesson Templates."
       },
       {
         "q": "What is data retention?",
-        "a": "Data retention settings determine how long deleted data is kept before being permanently removed. This is important for GDPR compliance."
+        "a": "Data retention settings (under Settings → Data Retention) determine how long deleted data is kept before being permanently removed. Important for GDPR compliance."
+      },
+      {
+        "q": "Can I have different price lists per branch?",
+        "a": "Yes. Create separate price lists for each branch. Students get the price list of their assigned branch. This allows different prices per location."
       }
     ],
     "account": [
       {
         "q": "How do I add a new user?",
-        "a": "Go to Account → Account Settings → Users and click 'Add User'. Assign the appropriate permissions."
+        "a": "Go to Account → Account Settings → Users → 'Add User'. Enter email and name, assign a role. The user receives an invitation email for password setup."
       },
       {
         "q": "How do I manage roles and permissions?",
-        "a": "Under Account → Roles & Permissions, you can create and edit roles and define which actions each role can perform."
+        "a": "Under Roles & Permissions, you can create roles (e.g., Manager, Accountant, Reception) and assign individual permissions (create students, create invoices, change settings, etc.)."
       },
       {
-        "q": "Can I change my email address?",
-        "a": "Yes, go to Account → Account Settings → Personal Information. There you can update your email address."
+        "q": "What are the default roles?",
+        "a": "Admin (full access), Manager (operational management), Instructor (view own students, appointments), Reception (create students, book), Accountant (finances), Viewer (read-only). Custom roles can be created."
+      },
+      {
+        "q": "Can a user have multiple roles?",
+        "a": "Yes. A user can have multiple roles, and their permissions are combined. For example, someone can be both Manager and Accountant."
+      },
+      {
+        "q": "How can I change my email address?",
+        "a": "Go to Account → Account Settings → Personal Information. There you can update your email address. A confirmation will be sent to the new address."
+      },
+      {
+        "q": "How do I enable two-factor authentication?",
+        "a": "Under Account → Security → Two-Factor Authentication. Choose the method (authenticator app recommended), scan the QR code, and save the backup codes securely."
+      },
+      {
+        "q": "How do I see all logged-in devices?",
+        "a": "Under Account → Logged-in Devices, you can see all active sessions with device type, location, and last activity. You can log out individual sessions or all other sessions."
+      },
+      {
+        "q": "How do I deactivate a user?",
+        "a": "In the user list, select the user and set status to 'Inactive'. Inactive users cannot log in but can be reactivated later."
+      },
+      {
+        "q": "How do I reset a user's password?",
+        "a": "As Admin: Select user → 'Reset Password'. An email with a reset link is sent to the user."
       }
     ]
   },
@@ -268,12 +548,12 @@
     "title": "Quick Help",
     "subtitle": "What do you need help with?",
     "reportIssue": "Report an Issue",
-    "reportIssueDescription": "Report a bug or problem you encountered",
+    "reportIssueDescription": "Report a bug or problem",
     "faqs": "FAQs",
     "faqsDescription": "Browse frequently asked questions",
     "guides": "Guides",
-    "guidesDescription": "Step-by-step tutorials and guides",
+    "guidesDescription": "Step-by-step guides",
     "support": "Contact Support",
-    "supportDescription": "Get help from our support team"
+    "supportDescription": "Get help from the support team"
   }
 }

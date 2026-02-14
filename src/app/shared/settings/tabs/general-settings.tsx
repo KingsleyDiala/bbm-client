@@ -2,7 +2,13 @@
 
 import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
-import { PiAlignLeft, PiAlignRight, PiSunBold, PiMoonBold, PiDesktopBold } from 'react-icons/pi';
+import {
+  PiAlignLeft,
+  PiAlignRight,
+  PiSunBold,
+  PiMoonBold,
+  PiDesktopBold,
+} from 'react-icons/pi';
 import { RadioGroup } from '@/components/ui/radio-group';
 import { Title, Text } from '@/components/ui/text';
 import cn from '@/utils/class-names';
@@ -53,9 +59,7 @@ export default function GeneralSettings() {
               <span
                 className={cn(
                   'flex h-14 w-14 items-center justify-center rounded-full',
-                  theme === item.value
-                    ? 'bg-primary'
-                    : 'bg-gray-100'
+                  theme === item.value ? 'bg-primary' : 'bg-gray-100'
                 )}
               >
                 <item.icon
@@ -106,9 +110,7 @@ export default function GeneralSettings() {
               <span
                 className={cn(
                   'flex h-10 w-10 items-center justify-center rounded-lg',
-                  direction === item
-                    ? 'bg-primary'
-                    : 'bg-gray-100'
+                  direction === item ? 'bg-primary' : 'bg-gray-100'
                 )}
               >
                 {item === 'ltr' ? (

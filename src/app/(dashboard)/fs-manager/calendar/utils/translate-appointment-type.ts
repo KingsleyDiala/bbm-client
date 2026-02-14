@@ -45,7 +45,7 @@ export const appointmentTypeToKey: Record<string, string> = {
   SIMULATOR: 'LessonSimulator',
 
   // === Direct product name mappings ===
-  'Normal': 'NORMAL',
+  Normal: 'NORMAL',
   'Normale Fahrstunde': 'NORMAL',
 
   // === Compound product names from price lists ===
@@ -65,7 +65,10 @@ export function getAppointmentTypeKey(type: string): string | undefined {
  * Generic translation function type that accepts any key
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-type TranslationFn = (key: any, values?: Record<string, string | number>) => string;
+type TranslationFn = (
+  key: any,
+  values?: Record<string, string | number>
+) => string;
 
 /**
  * Translate an appointment type or product name using the provided translation function

@@ -1,9 +1,16 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+// @ts-ignore - react-dom types missing
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
-import { PiMagnifyingGlass, PiX, PiEnvelope, PiPhone, PiCheck } from 'react-icons/pi';
+import {
+  PiMagnifyingGlass,
+  PiX,
+  PiEnvelope,
+  PiPhone,
+  PiCheck,
+} from 'react-icons/pi';
 import { Input } from '@/components/ui/input';
 import { Avatar } from '@/components/ui/avatar';
 import { Loader } from '@/components/ui/loader';
@@ -44,8 +51,13 @@ export default function ContactSelector({
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [selectedContact, setSelectedContact] = useState<TContactListItem | null>(null);
-  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
+  const [selectedContact, setSelectedContact] =
+    useState<TContactListItem | null>(null);
+  const [dropdownPosition, setDropdownPosition] = useState({
+    top: 0,
+    left: 0,
+    width: 0,
+  });
   const inputContainerRef = useRef<HTMLDivElement>(null);
 
   // Debounce search query
@@ -126,7 +138,10 @@ export default function ContactSelector({
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      if (!target.closest('.contact-selector-container') && !target.closest('.contact-selector-dropdown')) {
+      if (
+        !target.closest('.contact-selector-container') &&
+        !target.closest('.contact-selector-dropdown')
+      ) {
         setIsDropdownOpen(false);
       }
     };
@@ -173,7 +188,9 @@ export default function ContactSelector({
           <Avatar
             src={selectedContact.avatar_url || undefined}
             name={`${selectedContact.first_name} ${selectedContact.last_name}`}
-            initials={`${selectedContact.first_name.charAt(0)}${selectedContact.last_name.charAt(0)}`.toUpperCase()}
+            initials={`${selectedContact.first_name.charAt(
+              0
+            )}${selectedContact.last_name.charAt(0)}`.toUpperCase()}
             size="DEFAULT"
             color="primary"
           />
@@ -285,7 +302,9 @@ export default function ContactSelector({
                       <Avatar
                         src={contact.avatar_url || undefined}
                         name={`${contact.first_name} ${contact.last_name}`}
-                        initials={`${contact.first_name.charAt(0)}${contact.last_name.charAt(0)}`.toUpperCase()}
+                        initials={`${contact.first_name.charAt(
+                          0
+                        )}${contact.last_name.charAt(0)}`.toUpperCase()}
                         size="sm"
                         color="primary"
                       />
@@ -341,9 +360,17 @@ export interface ContactPrefillData {
 /**
  * Extract prefill data from a contact for the customer form.
  */
-export function getContactPrefillData(contact: TContactListItem): ContactPrefillData {
-  const primaryEmail = contact.emails?.find((e) => e.is_primary)?.email || contact.emails?.[0]?.email || '';
-  const primaryPhone = contact.phones?.find((p) => p.is_primary)?.phone || contact.phones?.[0]?.phone || '';
+export function getContactPrefillData(
+  contact: TContactListItem
+): ContactPrefillData {
+  const primaryEmail =
+    contact.emails?.find((e) => e.is_primary)?.email ||
+    contact.emails?.[0]?.email ||
+    '';
+  const primaryPhone =
+    contact.phones?.find((p) => p.is_primary)?.phone ||
+    contact.phones?.[0]?.phone ||
+    '';
 
   return {
     display_name: `${contact.first_name} ${contact.last_name}`.trim(),

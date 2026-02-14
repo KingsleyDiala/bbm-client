@@ -54,18 +54,21 @@ export default function NewRecord(props: RoleCardProps) {
   const openPayment = () => {
     if (!props.student) return;
     // Dynamic import to avoid circular dependencies
-    import('@/app/shared/finsuite/payment-collection/payment-collection-modal').then(
-      (module) => {
-        const PaymentCollectionModal = module.default;
-        openModal(
-          <PaymentCollectionModal student={props.student} closeModal={closeModal} />,
-          {
-            className: 'max-w-[1000px]',
-            noPadding: true,
-          }
-        );
-      }
-    );
+    import(
+      '@/app/shared/finsuite/payment-collection/payment-collection-modal'
+    ).then((module) => {
+      const PaymentCollectionModal = module.default;
+      openModal(
+        <PaymentCollectionModal
+          student={props.student}
+          closeModal={closeModal}
+        />,
+        {
+          className: 'max-w-[1000px]',
+          noPadding: true,
+        }
+      );
+    });
   };
 
   const openTheoryClasses = () => {

@@ -141,9 +141,7 @@ export const createAssignmentSchema = (
   t: (key: string, params?: any) => string
 ) =>
   z.object({
-    classes: z
-      .array(z.string())
-      .min(1, { message: t('validation.required') }),
+    classes: z.array(z.string()).min(1, { message: t('validation.required') }),
     driving_instructors: z.array(z.string()).optional(),
     maintenance_notes: z
       .string()

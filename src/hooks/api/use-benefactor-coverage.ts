@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import {
   benefactorConfigApiHelper,
   TStudentBenefactorConfig,
@@ -104,6 +105,7 @@ export const useCalculateCoverage = (
 export const useAddBenefactorConfig = () => {
   const t = useTranslations('creditTransactions');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     TStudentBenefactorConfig,
@@ -125,7 +127,9 @@ export const useAddBenefactorConfig = () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.STUDENT_BENEFACTOR_CONFIGS, studentId],
       });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COVERAGE_CALCULATION] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.COVERAGE_CALCULATION],
+      });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.BENEFACTORS] });
     },
     onError: (error) => {
@@ -133,7 +137,7 @@ export const useAddBenefactorConfig = () => {
         error,
         t('benefactorCoverage.errors.addFailed')
       );
-      toast.error(message);
+      showError(message, { title: t('error') });
       console.error('Error adding benefactor config:', message);
     },
   });
@@ -145,6 +149,7 @@ export const useAddBenefactorConfig = () => {
 export const useUpdateBenefactorConfig = () => {
   const t = useTranslations('creditTransactions');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     TStudentBenefactorConfig,
@@ -172,7 +177,9 @@ export const useUpdateBenefactorConfig = () => {
           queryKey: [QUERY_KEYS.STUDENT_BENEFACTOR_CONFIGS, studentId],
         });
       }
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COVERAGE_CALCULATION] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.COVERAGE_CALCULATION],
+      });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.BENEFACTORS] });
     },
     onError: (error) => {
@@ -180,7 +187,7 @@ export const useUpdateBenefactorConfig = () => {
         error,
         t('benefactorCoverage.errors.updateFailed')
       );
-      toast.error(message);
+      showError(message, { title: t('error') });
       console.error('Error updating benefactor config:', message);
     },
   });
@@ -192,6 +199,7 @@ export const useUpdateBenefactorConfig = () => {
 export const useDeleteBenefactorConfig = () => {
   const t = useTranslations('creditTransactions');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<void, Error, { configId: string; studentId?: string }>({
     mutationFn: async ({ configId }) => {
@@ -206,7 +214,9 @@ export const useDeleteBenefactorConfig = () => {
           queryKey: [QUERY_KEYS.STUDENT_BENEFACTOR_CONFIGS, studentId],
         });
       }
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COVERAGE_CALCULATION] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.COVERAGE_CALCULATION],
+      });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.BENEFACTORS] });
     },
     onError: (error) => {
@@ -214,7 +224,7 @@ export const useDeleteBenefactorConfig = () => {
         error,
         t('benefactorCoverage.errors.deleteFailed')
       );
-      toast.error(message);
+      showError(message, { title: t('error') });
       console.error('Error deleting benefactor config:', message);
     },
   });

@@ -43,7 +43,10 @@ export interface InvoiceDefaultsData {
   default_payment_terms: string | null;
 }
 
-export interface UpdateBusinessRequest extends Partial<Omit<Business, 'id' | 'created_at' | 'updated_at' | 'invoice_sequence'>> {}
+export interface UpdateBusinessRequest
+  extends Partial<
+    Omit<Business, 'id' | 'created_at' | 'updated_at' | 'invoice_sequence'>
+  > {}
 
 export interface GetBusinessResponse extends ApiResponse<Business> {}
 export interface UpdateBusinessResponse extends ApiResponse<Business> {}
@@ -82,7 +85,9 @@ export const businessApiHelper = {
   /**
    * Get invoice defaults (convenience method)
    */
-  getInvoiceDefaults: async (businessId: string): Promise<InvoiceDefaultsData> => {
+  getInvoiceDefaults: async (
+    businessId: string
+  ): Promise<InvoiceDefaultsData> => {
     const response = await businessApiHelper.getById(businessId);
     return {
       default_customer_notes: response.data.default_customer_notes,

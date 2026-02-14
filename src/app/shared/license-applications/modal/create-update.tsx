@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import toast from 'react-hot-toast';
 import {
   Controller,
   SubmitHandler,
@@ -9,6 +8,7 @@ import {
   Control,
   FieldErrors,
 } from 'react-hook-form';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { Title } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
@@ -430,6 +430,8 @@ export default function CreateUpdateLicenseApplication({
   const [reset] = useState({});
   const t = useTranslations('licenseApplications');
   const tForms = useTranslations('forms');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
   const locale = useLocale();
 
   const isEdit = !!application;
@@ -579,7 +581,7 @@ export default function CreateUpdateLicenseApplication({
         (isEdit
           ? tForms('errors.updateFailed')
           : tForms('errors.createFailed'));
-      toast.error(errorMessage);
+      showError(errorMessage, { title: tCommon('error') });
     }
   };
 

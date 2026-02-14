@@ -216,7 +216,9 @@ export const getColumns = ({
                         ),
                         startContent: <PiCopySimpleLight size={25} />,
                         onClick: () =>
-                          props.onCopy(row.invoice!.invoice_number_formatted ?? ''),
+                          props.onCopy(
+                            row.invoice!.invoice_number_formatted ?? ''
+                          ),
                         color: 'primary' as const,
                       },
                     ]

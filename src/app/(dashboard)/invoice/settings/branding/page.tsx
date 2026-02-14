@@ -10,7 +10,12 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Text, Title } from '@/components/ui/text';
 import { useAuth } from '@/lib/auth-context';
-import { useBranding, useUpdateBranding, useUploadLogo, useRemoveLogo } from '@/hooks/api/use-branding';
+import {
+  useBranding,
+  useUpdateBranding,
+  useUploadLogo,
+  useRemoveLogo,
+} from '@/hooks/api/use-branding';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { DEFAULT_BRANDING } from '@/data/api/helper/standalone/branding-data';
 import { PiUploadBold, PiTrashBold } from 'react-icons/pi';
@@ -41,25 +46,33 @@ export default function BrandingSettingsPage() {
   const uploadLogo = useUploadLogo();
   const removeLogo = useRemoveLogo();
 
-  const { control, handleSubmit, formState: { isDirty } } = useForm<BrandingFormData>({
+  const {
+    control,
+    handleSubmit,
+    formState: { isDirty },
+  } = useForm<BrandingFormData>({
     defaultValues: {
       primary_color: branding?.primary_color || DEFAULT_BRANDING.primary_color,
-      secondary_color: branding?.secondary_color || DEFAULT_BRANDING.secondary_color,
+      secondary_color:
+        branding?.secondary_color || DEFAULT_BRANDING.secondary_color,
       accent_color: branding?.accent_color || DEFAULT_BRANDING.accent_color,
       invoice_header_text: branding?.invoice_header_text || '',
       invoice_footer_text: branding?.invoice_footer_text || '',
       invoice_terms_text: branding?.invoice_terms_text || '',
-      invoice_payment_instructions: branding?.invoice_payment_instructions || '',
+      invoice_payment_instructions:
+        branding?.invoice_payment_instructions || '',
       email_signature: branding?.email_signature || '',
     },
     values: {
       primary_color: branding?.primary_color || DEFAULT_BRANDING.primary_color,
-      secondary_color: branding?.secondary_color || DEFAULT_BRANDING.secondary_color,
+      secondary_color:
+        branding?.secondary_color || DEFAULT_BRANDING.secondary_color,
       accent_color: branding?.accent_color || DEFAULT_BRANDING.accent_color,
       invoice_header_text: branding?.invoice_header_text || '',
       invoice_footer_text: branding?.invoice_footer_text || '',
       invoice_terms_text: branding?.invoice_terms_text || '',
-      invoice_payment_instructions: branding?.invoice_payment_instructions || '',
+      invoice_payment_instructions:
+        branding?.invoice_payment_instructions || '',
       email_signature: branding?.email_signature || '',
     },
   });
@@ -97,7 +110,9 @@ export default function BrandingSettingsPage() {
     }
   };
 
-  const handleLogoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleLogoUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = event.target.files?.[0];
     if (!file || !businessId) return;
 
@@ -116,7 +131,8 @@ export default function BrandingSettingsPage() {
       setPreviewUrl(null); // Clear preview on error
       const errorMessage =
         error instanceof AxiosError
-          ? error.response?.data?.message || t('branding.errors.logoUploadFailed')
+          ? error.response?.data?.message ||
+            t('branding.errors.logoUploadFailed')
           : t('branding.errors.logoUploadFailed');
       showError(errorMessage, {
         title: t('error'),
@@ -137,7 +153,8 @@ export default function BrandingSettingsPage() {
     } catch (error) {
       const errorMessage =
         error instanceof AxiosError
-          ? error.response?.data?.message || t('branding.errors.logoRemoveFailed')
+          ? error.response?.data?.message ||
+            t('branding.errors.logoRemoveFailed')
           : t('branding.errors.logoRemoveFailed');
       showError(errorMessage, {
         title: t('error'),
@@ -167,7 +184,7 @@ export default function BrandingSettingsPage() {
                 'overflow-hidden bg-gray-50'
               )}
             >
-              {(previewUrl || branding?.logo_file) ? (
+              {previewUrl || branding?.logo_file ? (
                 <img
                   src={previewUrl || `/api/files/${branding?.logo_file?.id}`}
                   alt="Logo"
@@ -230,7 +247,9 @@ export default function BrandingSettingsPage() {
                     className="h-10 w-16 cursor-pointer rounded border border-gray-300"
                   />
                   <div>
-                    <Text className="text-sm font-medium">{t('branding.primaryColor')}</Text>
+                    <Text className="text-sm font-medium">
+                      {t('branding.primaryColor')}
+                    </Text>
                     <Text className="text-xs text-gray-500">{field.value}</Text>
                   </div>
                 </div>
@@ -248,7 +267,9 @@ export default function BrandingSettingsPage() {
                     className="h-10 w-16 cursor-pointer rounded border border-gray-300"
                   />
                   <div>
-                    <Text className="text-sm font-medium">{t('branding.secondaryColor')}</Text>
+                    <Text className="text-sm font-medium">
+                      {t('branding.secondaryColor')}
+                    </Text>
                     <Text className="text-xs text-gray-500">{field.value}</Text>
                   </div>
                 </div>
@@ -266,7 +287,9 @@ export default function BrandingSettingsPage() {
                     className="h-10 w-16 cursor-pointer rounded border border-gray-300"
                   />
                   <div>
-                    <Text className="text-sm font-medium">{t('branding.accentColor')}</Text>
+                    <Text className="text-sm font-medium">
+                      {t('branding.accentColor')}
+                    </Text>
                     <Text className="text-xs text-gray-500">{field.value}</Text>
                   </div>
                 </div>

@@ -207,7 +207,8 @@ export async function getCostEstimates(
     const { filters } = params;
     if (filters.status) queryParams.append('status', filters.status);
     if (filters.type) queryParams.append('type', filters.type);
-    if (filters.student_id) queryParams.append('student_id', filters.student_id);
+    if (filters.student_id)
+      queryParams.append('student_id', filters.student_id);
     if (filters.search) queryParams.append('search', filters.search);
     if (filters.from_date) queryParams.append('from_date', filters.from_date);
     if (filters.to_date) queryParams.append('to_date', filters.to_date);

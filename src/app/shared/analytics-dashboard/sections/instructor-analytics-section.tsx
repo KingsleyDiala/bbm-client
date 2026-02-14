@@ -27,8 +27,9 @@ interface InstructorAnalyticsSectionProps {
   params: AnalyticsQueryParams;
 }
 
-
-export default function InstructorAnalyticsSection({ params }: InstructorAnalyticsSectionProps) {
+export default function InstructorAnalyticsSection({
+  params,
+}: InstructorAnalyticsSectionProps) {
   const t = useTranslations('analytics');
   const { data, isLoading, error } = useInstructorAnalytics(params);
 
@@ -37,7 +38,10 @@ export default function InstructorAnalyticsSection({ params }: InstructorAnalyti
       <div className="space-y-6">
         <div className="grid grid-cols-1 gap-5 @xl:grid-cols-2 @4xl:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="rounded-lg border border-gray-200 bg-gray-0 p-5">
+            <div
+              key={i}
+              className="rounded-lg border border-gray-200 bg-gray-0 p-5"
+            >
               <Skeleton className="mb-3 h-4 w-24" />
               <Skeleton className="mb-4 h-8 w-32" />
               <Skeleton className="h-4 w-20" />
@@ -66,10 +70,16 @@ export default function InstructorAnalyticsSection({ params }: InstructorAnalyti
   const totalInstructors = instructors.length;
   const totalLessons = instructors.reduce((sum, i) => sum + i.total_lessons, 0);
   const totalRevenue = instructors.reduce((sum, i) => sum + i.revenue, 0);
-  const instructorsWithRatings = instructors.filter((i) => i.avg_rating !== null && i.total_ratings > 0);
-  const avgRating = instructorsWithRatings.length > 0
-    ? instructorsWithRatings.reduce((sum, i) => sum + (i.avg_rating || 0), 0) / instructorsWithRatings.length
-    : 0;
+  const instructorsWithRatings = instructors.filter(
+    (i) => i.avg_rating !== null && i.total_ratings > 0
+  );
+  const avgRating =
+    instructorsWithRatings.length > 0
+      ? instructorsWithRatings.reduce(
+          (sum, i) => sum + (i.avg_rating || 0),
+          0
+        ) / instructorsWithRatings.length
+      : 0;
 
   // Generate sparkline data
   const generateSparkline = (value: number) => {
@@ -126,8 +136,12 @@ export default function InstructorAnalyticsSection({ params }: InstructorAnalyti
   ];
 
   // Sort instructors by total lessons for charts
-  const sortedByLessons = [...instructors].sort((a, b) => b.total_lessons - a.total_lessons).slice(0, 8);
-  const sortedByRevenue = [...instructors].sort((a, b) => b.revenue - a.revenue).slice(0, 8);
+  const sortedByLessons = [...instructors]
+    .sort((a, b) => b.total_lessons - a.total_lessons)
+    .slice(0, 8);
+  const sortedByRevenue = [...instructors]
+    .sort((a, b) => b.revenue - a.revenue)
+    .slice(0, 8);
 
   return (
     <div className="@container">
@@ -148,7 +162,7 @@ export default function InstructorAnalyticsSection({ params }: InstructorAnalyti
               }
               metricClassName="text-xl font-bold"
               rounded="lg"
-              className="@container bg-gray-50"
+              className="bg-gray-50 @container"
               chartClassName="w-24"
               chart={
                 <div className="h-10 w-full">
@@ -174,7 +188,8 @@ export default function InstructorAnalyticsSection({ params }: InstructorAnalyti
             title={t('instructors.charts.lessonsPerInstructor')}
             description={
               <>
-                <Badge renderAsDot className="me-0.5 bg-[#3872FA]" /> {t('instructors.byInstructor.columns.lessons')}
+                <Badge renderAsDot className="me-0.5 bg-[#3872FA]" />{' '}
+                {t('instructors.byInstructor.columns.lessons')}
               </>
             }
             descriptionClassName="text-gray-500 mt-1.5"
@@ -190,16 +205,18 @@ export default function InstructorAnalyticsSection({ params }: InstructorAnalyti
                   className="[&_.recharts-cartesian-axis-tick-value]:fill-gray-500"
                 >
                   <defs>
-                    <linearGradient id="lessonsGradient" x1="0" y1="0" x2="1" y2="0">
+                    <linearGradient
+                      id="lessonsGradient"
+                      x1="0"
+                      y1="0"
+                      x2="1"
+                      y2="0"
+                    >
                       <stop offset="0%" stopColor="#60A5FA" />
                       <stop offset="100%" stopColor="#3872FA" />
                     </linearGradient>
                   </defs>
-                  <XAxis
-                    type="number"
-                    axisLine={false}
-                    tickLine={false}
-                  />
+                  <XAxis type="number" axisLine={false} tickLine={false} />
                   <YAxis
                     dataKey="name"
                     type="category"
@@ -215,7 +232,10 @@ export default function InstructorAnalyticsSection({ params }: InstructorAnalyti
                       return (
                         <div className="rounded-lg border border-gray-200 bg-gray-0 p-3 shadow-lg">
                           <p className="font-medium">{label}</p>
-                          <p className="text-sm text-gray-500">{item.value} {t('instructors.byInstructor.columns.lessons')}</p>
+                          <p className="text-sm text-gray-500">
+                            {item.value}{' '}
+                            {t('instructors.byInstructor.columns.lessons')}
+                          </p>
                         </div>
                       );
                     }}
@@ -236,7 +256,8 @@ export default function InstructorAnalyticsSection({ params }: InstructorAnalyti
             title={t('instructors.charts.revenuePerInstructor')}
             description={
               <>
-                <Badge renderAsDot className="me-0.5 bg-[#10B981]" /> {t('instructors.byInstructor.columns.revenue')}
+                <Badge renderAsDot className="me-0.5 bg-[#10B981]" />{' '}
+                {t('instructors.byInstructor.columns.revenue')}
               </>
             }
             descriptionClassName="text-gray-500 mt-1.5"
@@ -252,7 +273,13 @@ export default function InstructorAnalyticsSection({ params }: InstructorAnalyti
                   className="[&_.recharts-cartesian-axis-tick-value]:fill-gray-500"
                 >
                   <defs>
-                    <linearGradient id="revenueGradient" x1="0" y1="0" x2="1" y2="0">
+                    <linearGradient
+                      id="revenueGradient"
+                      x1="0"
+                      y1="0"
+                      x2="1"
+                      y2="0"
+                    >
                       <stop offset="0%" stopColor="#34D399" />
                       <stop offset="100%" stopColor="#10B981" />
                     </linearGradient>
@@ -278,7 +305,9 @@ export default function InstructorAnalyticsSection({ params }: InstructorAnalyti
                       return (
                         <div className="rounded-lg border border-gray-200 bg-gray-0 p-3 shadow-lg">
                           <p className="font-medium">{label}</p>
-                          <p className="text-sm text-gray-500">{formatCurrency(item.value as number)}</p>
+                          <p className="text-sm text-gray-500">
+                            {formatCurrency(item.value as number)}
+                          </p>
                         </div>
                       );
                     }}
@@ -335,9 +364,12 @@ export default function InstructorAnalyticsSection({ params }: InstructorAnalyti
                 </thead>
                 <tbody>
                   {instructors.map((instructor, index) => {
-                    const completionRate = instructor.total_lessons > 0
-                      ? (instructor.completed_lessons / instructor.total_lessons) * 100
-                      : 0;
+                    const completionRate =
+                      instructor.total_lessons > 0
+                        ? (instructor.completed_lessons /
+                            instructor.total_lessons) *
+                          100
+                        : 0;
                     return (
                       <tr
                         key={instructor.instructor_id}
@@ -361,11 +393,14 @@ export default function InstructorAnalyticsSection({ params }: InstructorAnalyti
                           {formatCurrency(instructor.revenue)}
                         </td>
                         <td className="px-4 py-3 text-center">
-                          {instructor.avg_rating !== null && instructor.total_ratings > 0 ? (
+                          {instructor.avg_rating !== null &&
+                          instructor.total_ratings > 0 ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">
                               <PiStarFill className="h-4 w-4 text-amber-400" />
                               {instructor.avg_rating.toFixed(1)}
-                              <span className="text-xs text-amber-500">({instructor.total_ratings})</span>
+                              <span className="text-xs text-amber-500">
+                                ({instructor.total_ratings})
+                              </span>
                             </span>
                           ) : (
                             <span className="text-gray-400">-</span>
@@ -380,10 +415,12 @@ export default function InstructorAnalyticsSection({ params }: InstructorAnalyti
                                   completionRate >= 80
                                     ? 'bg-green-500'
                                     : completionRate >= 50
-                                      ? 'bg-amber-500'
-                                      : 'bg-red-500'
+                                    ? 'bg-amber-500'
+                                    : 'bg-red-500'
                                 )}
-                                style={{ width: `${Math.min(completionRate, 100)}%` }}
+                                style={{
+                                  width: `${Math.min(completionRate, 100)}%`,
+                                }}
                               />
                             </div>
                             <span className="text-xs text-gray-500">
@@ -396,7 +433,10 @@ export default function InstructorAnalyticsSection({ params }: InstructorAnalyti
                   })}
                   {instructors.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
+                      <td
+                        colSpan={6}
+                        className="px-4 py-8 text-center text-gray-500"
+                      >
                         {t('empty.description')}
                       </td>
                     </tr>
@@ -413,7 +453,12 @@ export default function InstructorAnalyticsSection({ params }: InstructorAnalyti
 
 function LoadingSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn('rounded-lg border border-gray-200 bg-gray-0 p-4', className)}>
+    <div
+      className={cn(
+        'rounded-lg border border-gray-200 bg-gray-0 p-4',
+        className
+      )}
+    >
       <Skeleton className="mb-4 h-5 w-32" />
       <Skeleton className="h-[200px] w-full" />
     </div>

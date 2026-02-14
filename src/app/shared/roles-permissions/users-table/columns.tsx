@@ -18,17 +18,7 @@ import SelectBox, { SelectOption } from '@/components/ui/select';
 import { useUpdateUserStatus } from '@/hooks/api/use-users';
 import cn from '@/utils/class-names';
 import { useTranslations } from 'next-intl';
-
-/**
- * Convert role name from UPPER_CASE to Title Case
- * e.g., "ADMIN" -> "Admin", "FS_MANAGER" -> "Fs Manager"
- */
-function formatRoleName(name: string): string {
-  return name
-    .split('_')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(' ');
-}
+import { formatRoleName } from '@/utils/format-helpers';
 
 /**
  * Status color mapping
@@ -131,16 +121,42 @@ function StatusSelect({
   );
 }
 
+/**
+ * Read-only status badge for users without UPDATE_USERS permission
+ */
+function StatusBadge({ status }: { status: UserStatus }) {
+  const t = useTranslations('roles');
+  const colorMap: Record<UserStatus, 'success' | 'warning' | 'danger'> = {
+    [UserStatus.ACTIVE]: 'success',
+    [UserStatus.PENDING]: 'warning',
+    [UserStatus.DEACTIVATED]: 'danger',
+  };
+
+  return (
+    <Badge variant="flat" color={colorMap[status]} size="sm">
+      <span className="flex items-center gap-1.5">
+        <span
+          className={cn('h-2 w-2 rounded-full', statusColors[status])}
+        />
+        {t(`statusNames.${status}`)}
+      </span>
+    </Badge>
+  );
+}
+
 type Columns = {
   data: any[];
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
-  onDeleteItem: (id: string) => void;
+  onDeleteItem: (user: TUser) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onEdit: (user: TUser) => void;
   t: any;
+  canUpdate: boolean;
+  canDelete: boolean;
+  currentUserId?: string;
 };
 
 export const getColumns = ({
@@ -153,42 +169,52 @@ export const getColumns = ({
   onChecked,
   onEdit,
   t,
+  canUpdate,
+  canDelete,
+  currentUserId,
 }: Columns) => {
+  const hasActions = canUpdate || canDelete;
+
   return [
-    {
-      title: (
-        <div className="inline-flex ps-4">
-          <CheckboxComponent
-            onChange={handleSelectAll}
-            checked={checkedItems.length === data.length}
-            value={checkedItems.length === data.length}
-            className="cursor-pointer"
-          />
-        </div>
-      ),
-      dataIndex: 'checked',
-      key: 'checked',
-      width: 50,
-      render: (_: any, row: TUser) => (
-        <div className="inline-flex ps-4">
-          <CheckboxComponent
-            className="cursor-pointer"
-            checked={checkedItems.includes(row.id)}
-            value={checkedItems.includes(row.id)}
-            {...(onChecked && { onChange: () => onChecked(row.id) })}
-          />
-        </div>
-      ),
-    },
+    // Checkbox column — only show if user can delete (bulk operations)
+    ...(canDelete
+      ? [
+          {
+            title: (
+              <div className="inline-flex ps-4">
+                <CheckboxComponent
+                  onChange={handleSelectAll}
+                  checked={checkedItems.length === data.length}
+                  value={checkedItems.length === data.length}
+                  className="cursor-pointer"
+                />
+              </div>
+            ),
+            dataIndex: 'checked',
+            key: 'checked',
+            width: 50,
+            render: (_: any, row: TUser) => (
+              <div className="inline-flex ps-4">
+                <CheckboxComponent
+                  className="cursor-pointer"
+                  checked={checkedItems.includes(row.id)}
+                  value={checkedItems.includes(row.id)}
+                  {...(onChecked && { onChange: () => onChecked(row.id) })}
+                />
+              </div>
+            ),
+          },
+        ]
+      : []),
     {
       title: <HeaderCell title={t('columns.name')} />,
       dataIndex: 'first_name',
       key: 'first_name',
-      width: 250,
+      width: 350,
       render: (_: string, user: TUser) => (
         <AvatarCard
           src={user.image?.url ?? ''}
-          name={`${user.first_name} ${user.middle_name} ${user.last_name}`}
+          name={[user.first_name, user.middle_name, user.last_name].filter(Boolean).join(' ')}
           description={user.email ?? ''}
         />
       ),
@@ -275,53 +301,64 @@ export const getColumns = ({
       dataIndex: 'status',
       key: 'status',
       width: 160,
-      render: (status: UserStatus, user: TUser) => (
-        <StatusSelect userId={user.id} currentStatus={status} />
-      ),
+      render: (status: UserStatus, user: TUser) =>
+        canUpdate && user.id !== currentUserId ? (
+          <StatusSelect userId={user.id} currentStatus={status} />
+        ) : (
+          <StatusBadge status={status} />
+        ),
     },
-    {
-      title: <></>,
-      dataIndex: 'action',
-      key: 'action',
-      width: 140,
-      render: (_: string, user: TUser) => (
-        <div className="flex items-center justify-end gap-3 pe-3">
-          <Tooltip
-            size="sm"
-            content={() => t('columns.editTooltip')}
-            placement="top"
-            color="invert"
-          >
-            {/* <Link href={routes.invoice.edit(user.id)}> */}
-            <ActionIcon
-              tag="span"
-              size="sm"
-              variant="outline"
-              className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
-              onClick={() => onEdit(user)}
-            >
-              <PencilIcon className="h-4 w-4" />
-            </ActionIcon>
-            {/* </Link> */}
-          </Tooltip>
-          <Tooltip
-            size="sm"
-            content={() => t('columns.deleteTooltip')}
-            placement="top"
-            color="invert"
-          >
-            <ActionIcon
-              tag="span"
-              size="sm"
-              variant="outline"
-              className="hover:!border-gray-900 hover:text-gray-700"
-              onClick={() => onDeleteItem(user.id)}
-            >
-              <TrashIcon className="h-4 w-4" />
-            </ActionIcon>
-          </Tooltip>
-        </div>
-      ),
-    },
+
+    // Action column — only show if user has edit or delete permissions
+    ...(hasActions
+      ? [
+          {
+            title: <></>,
+            dataIndex: 'action',
+            key: 'action',
+            width: 140,
+            render: (_: string, user: TUser) => (
+              <div className="flex items-center justify-end gap-3 pe-3">
+                {canUpdate && (
+                  <Tooltip
+                    size="sm"
+                    content={() => t('columns.editTooltip')}
+                    placement="top"
+                    color="invert"
+                  >
+                    <ActionIcon
+                      tag="span"
+                      size="sm"
+                      variant="outline"
+                      className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+                      onClick={() => onEdit(user)}
+                    >
+                      <PencilIcon className="h-4 w-4" />
+                    </ActionIcon>
+                  </Tooltip>
+                )}
+                {canDelete && (
+                  <Tooltip
+                    size="sm"
+                    content={() => t('columns.deleteTooltip')}
+                    placement="top"
+                    color="invert"
+                  >
+                    <ActionIcon
+                      tag="span"
+                      size="sm"
+                      variant="outline"
+                      className="hover:!border-gray-900 hover:text-gray-700"
+                      onClick={() => onDeleteItem(user)}
+                    >
+                      <TrashIcon className="h-4 w-4" />
+                    </ActionIcon>
+                  </Tooltip>
+                )}
+              </div>
+            ),
+          },
+        ]
+      : []),
   ];
 };

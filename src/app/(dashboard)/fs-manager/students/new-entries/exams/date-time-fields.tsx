@@ -8,8 +8,8 @@ import useTestPlanStore, { TTestPlan } from 'store/fs-manager/test-store';
 import testsPlanApi from '@/data/api/fs-manager/test-planner-api';
 import { useParams } from 'next/navigation';
 import { isAxiosError } from 'axios';
-import toast from 'react-hot-toast';
 import { useQuery } from '@tanstack/react-query';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
@@ -34,6 +34,7 @@ interface DateTimeFieldsProps {
 const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
   const { t } = useCommonTranslation();
   const { t: formsT } = useFormsTranslation();
+  const { showError } = useFeedbackModal();
   const params = useParams();
   const [testPlans, setTestPlans] = React.useState<TTestPlan[]>([]);
   const store = useTestPlanStore();
@@ -96,19 +97,22 @@ const DateTimeFields: React.FC<DateTimeFieldsProps> = (props) => {
       hasShownErrorRef.current = true;
       const error = queryExams.error;
       if (isAxiosError(error)) {
-        toast.error(
+        showError(
           error.response?.data.message ??
             error.response?.data.msg ??
-            formsT('validation.fetchAvailableAppointments')
+            formsT('validation.fetchAvailableAppointments'),
+          { title: t('error') }
         );
       } else {
-        toast.error(formsT('validation.fetchAvailableAppointments'));
+        showError(formsT('validation.fetchAvailableAppointments'), {
+          title: t('error'),
+        });
       }
     }
     if (!queryExams.error) {
       hasShownErrorRef.current = false;
     }
-  }, [queryExams.error, formsT]);
+  }, [queryExams.error, formsT, showError, t]);
 
   // Get eligibility for selected time slot
   const getSelectedTimeEligibility = React.useCallback(():

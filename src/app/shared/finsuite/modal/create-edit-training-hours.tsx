@@ -26,6 +26,7 @@ import { useQuery } from '@tanstack/react-query';
 import priceListEntryTypeApi from '@/data/api/fs-manager/static-data/entry-types-api';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useAlert } from '@/hooks/use-alert';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { useTranslations } from 'next-intl';
 
 export default function TrainingHoursFormModalView(props: {
@@ -36,6 +37,7 @@ export default function TrainingHoursFormModalView(props: {
   const router = useRouter();
   const pathname = usePathname();
   const showAlert = useAlert();
+  const { showError } = useFeedbackModal();
   const t = useTranslations('forms.trainingHours');
   const tCommon = useTranslations('common');
 
@@ -114,7 +116,9 @@ export default function TrainingHoursFormModalView(props: {
           });
         }
       } else {
-        toast.error(t('unknownErrorMessage'));
+        showError(t('unknownErrorMessage'), {
+          title: tCommon('error'),
+        });
       }
     }
   };
@@ -202,19 +206,30 @@ export function TrainingHoursForm({
     queryFn: priceListEntryTypeApi.getAll,
   });
 
+  // Import useFeedbackModal hook
+  const { showError } = useFeedbackModal();
+  const tCommon = useTranslations('common');
+
   // Handle error effect for TanStack Query v5
   React.useEffect(() => {
     if (entryTypesQuery.error) {
       const error = entryTypesQuery.error;
       if (axios.isAxiosError(error)) {
-        toast.error(
+        showError(
           error.response?.data?.message ||
             error.response?.data?.msg ||
-            error.message
+            error.message,
+          {
+            title: tCommon('error'),
+          }
         );
-      } else toast.error(t('fetchEntriesError'));
+      } else {
+        showError(t('fetchEntriesError'), {
+          title: tCommon('error'),
+        });
+      }
     }
-  }, [entryTypesQuery.error, t]);
+  }, [entryTypesQuery.error, t, showError, tCommon]);
 
   const options = store.classes
     .filter((x) => x.training_details.length && x.is_active)

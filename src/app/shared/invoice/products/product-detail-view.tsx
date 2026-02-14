@@ -21,6 +21,7 @@ import { useProduct, useDeleteProduct } from '@/hooks/api/use-products';
 import { ActionIcon } from '@/components/ui/action-icon';
 import {
   ProductType,
+  ProductStatus,
   formatPrice,
   formatTaxRate,
 } from '@/data/api/helper/standalone/product-data';
@@ -190,9 +191,13 @@ export default function ProductDetailView({
                 </Badge>
                 <Badge
                   variant="flat"
-                  color={product.is_active ? 'success' : 'secondary'}
+                  color={
+                    product.status === ProductStatus.ACTIVE
+                      ? 'success'
+                      : 'secondary'
+                  }
                 >
-                  {product.is_active
+                  {product.status === ProductStatus.ACTIVE
                     ? t('product.active')
                     : t('product.inactive')}
                 </Badge>

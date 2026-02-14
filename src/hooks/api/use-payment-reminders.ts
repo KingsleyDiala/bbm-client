@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import toast from 'react-hot-toast';
 import {
   paymentRemindersApiHelper,
   TPaymentReminder,
@@ -95,7 +96,9 @@ export const useOverdueInvoices = (options?: {
  */
 export const useSendReminder = () => {
   const t = useTranslations('creditTransactions');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     TPaymentReminder,
@@ -119,17 +122,18 @@ export const useSendReminder = () => {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.PAYMENT_REMINDERS, invoiceId],
       });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.OVERDUE_INVOICES] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.OVERDUE_INVOICES],
+      });
       if (studentId) {
-        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CAN_BOOK, studentId] });
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.CAN_BOOK, studentId],
+        });
       }
     },
     onError: (error) => {
-      const message = getErrorMessage(
-        error,
-        t('reminders.errors.sendFailed')
-      );
-      toast.error(message);
+      const message = getErrorMessage(error, t('reminders.errors.sendFailed'));
+      showError(message, { title: tCommon('error') });
       console.error('Error sending payment reminder:', message);
     },
   });
@@ -141,7 +145,9 @@ export const useSendReminder = () => {
  */
 export const useClearRestriction = () => {
   const t = useTranslations('creditTransactions');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<void, Error, { studentId: string; reason: string }>({
     mutationFn: async ({ studentId }) => {
@@ -151,17 +157,23 @@ export const useClearRestriction = () => {
       toast.success(t('reminders.success.restrictionCleared'));
 
       // Invalidate related queries
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CAN_BOOK, studentId] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.OVERDUE_INVOICES] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.CAN_BOOK, studentId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.OVERDUE_INVOICES],
+      });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT, studentId],
+      });
     },
     onError: (error) => {
       const message = getErrorMessage(
         error,
         t('reminders.errors.clearRestrictionFailed')
       );
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
       console.error('Error clearing booking restriction:', message);
     },
   });

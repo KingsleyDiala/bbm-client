@@ -24,6 +24,7 @@ import {
   CreateBookingInput,
   bookingQueryKeys,
 } from '@/store/booking';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // ============================================================================
 // Types
@@ -69,7 +70,9 @@ function getErrorMessage(error: unknown, fallback: string): string {
 /**
  * Transform booking input to API payload for regular booking
  */
-function transformToApiPayload(input: CreateBookingInput): CreateDriveAppointment {
+function transformToApiPayload(
+  input: CreateBookingInput
+): CreateDriveAppointment {
   return {
     student: input.studentId,
     instructor: input.instructorId,
@@ -156,11 +159,13 @@ export function useBookingRequest(
       if (isAdminRequest) {
         // Create as admin request - requires approval
         const payload = transformToAdminRequestPayload(input);
-        response = await trainingAppointmentsApi.createAdminAppointmentRequest(payload);
+        response =
+          await trainingAppointmentsApi.createAdminAppointmentRequest(payload);
       } else {
         // Regular booking - direct appointment creation
         const payload = transformToApiPayload(input);
-        response = await trainingAppointmentsApi.createNewDriveAppointment(payload);
+        response =
+          await trainingAppointmentsApi.createNewDriveAppointment(payload);
       }
 
       // Handle response - API may return { data: appointment } or appointment directly
@@ -175,7 +180,9 @@ export function useBookingRequest(
       const result: BookingResult = {
         id: appointment.id,
         status: isAdminRequest ? 'pending' : 'pending', // Admin requests are always pending approval
-        message: isAdminRequest ? t('adminRequest.requestCreated') : t('success.bookingCreated'),
+        message: isAdminRequest
+          ? t('adminRequest.requestCreated')
+          : t('success.bookingCreated'),
         canBookAgain: true,
       };
 
@@ -196,10 +203,18 @@ export function useBookingRequest(
 
       // Invalidate related queries
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, input.studentId] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.INSTRUCTOR_APPOINTMENTS] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.VEHICLE_APPOINTMENTS] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CAN_BOOK, input.studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT, input.studentId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.INSTRUCTOR_APPOINTMENTS],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.VEHICLE_APPOINTMENTS],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.CAN_BOOK, input.studentId],
+      });
       queryClient.invalidateQueries({ queryKey: bookingQueryKeys.all });
 
       // Call custom success handler
@@ -218,7 +233,9 @@ export function useBookingRequest(
     },
   });
 
-  const submitBooking = async (input: CreateBookingInput): Promise<BookingResult> => {
+  const submitBooking = async (
+    input: CreateBookingInput
+  ): Promise<BookingResult> => {
     return mutation.mutateAsync(input);
   };
 
@@ -242,9 +259,12 @@ export function useBookingRequest(
  */
 export function useBookingSubmit(studentId: string) {
   const t = useTranslations('booking');
+  const tCommon = useTranslations('common');
   const [bookingState] = useAtom(bookingStateAtom);
+  const { showError } = useFeedbackModal();
 
-  const { submitBooking, isSubmitting, error, errorMessage, reset } = useBookingRequest();
+  const { submitBooking, isSubmitting, error, errorMessage, reset } =
+    useBookingRequest();
 
   /**
    * Submit booking using current atom state
@@ -252,23 +272,23 @@ export function useBookingSubmit(studentId: string) {
   const submit = async (): Promise<BookingResult | null> => {
     // Validate required fields
     if (!bookingState.selectedProduct) {
-      toast.error(t('validation.selectProduct'));
+      showError(t('validation.selectProduct'), { title: tCommon('error') });
       return null;
     }
     if (!bookingState.selectedInstructor) {
-      toast.error(t('validation.selectInstructor'));
+      showError(t('validation.selectInstructor'), { title: tCommon('error') });
       return null;
     }
     if (!bookingState.selectedDate || !bookingState.selectedSlot) {
-      toast.error(t('validation.selectTimeSlot'));
+      showError(t('validation.selectTimeSlot'), { title: tCommon('error') });
       return null;
     }
     if (!bookingState.selectedVehicle) {
-      toast.error(t('validation.selectVehicle'));
+      showError(t('validation.selectVehicle'), { title: tCommon('error') });
       return null;
     }
     if (!bookingState.selectedClass?.id) {
-      toast.error(t('validation.selectClass'));
+      showError(t('validation.selectClass'), { title: tCommon('error') });
       return null;
     }
 
@@ -276,12 +296,17 @@ export function useBookingSubmit(studentId: string) {
     const { selectedSlot, selectedDate } = bookingState;
 
     // Combine date and times to create ISO strings
-    const startDateTime = new Date(`${selectedDate}T${selectedSlot.startTime}:00`);
+    const startDateTime = new Date(
+      `${selectedDate}T${selectedSlot.startTime}:00`
+    );
     const endDateTime = new Date(`${selectedDate}T${selectedSlot.endTime}:00`);
 
     // Calculate training units from duration (typically 45 minutes per unit)
-    const unitDurationMins = bookingState.selectedProduct.unitDurationMins || 45;
-    const trainingUnits = Math.ceil(selectedSlot.durationMins / unitDurationMins);
+    const unitDurationMins =
+      bookingState.selectedProduct.unitDurationMins || 45;
+    const trainingUnits = Math.ceil(
+      selectedSlot.durationMins / unitDurationMins
+    );
 
     // Calculate price from product price per unit * training units
     const pricePerUnit = bookingState.selectedProduct.pricePerUnit || 0;

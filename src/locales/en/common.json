@@ -5,11 +5,18 @@
   "success": "Success",
   "save": "Save",
   "cancel": "Cancel",
+  "back": "Back",
   "ok": "OK",
   "understood": "Understood",
   "delete": "Delete",
   "deleteConfirmWord": "delete",
   "deleteConfirmInstruction": "Type \"{word}\" to confirm deletion",
+  "archiveConfirmWord": "archive",
+  "archiveConfirmInstruction": "Type \"{word}\" to confirm archiving",
+  "restoreConfirmWord": "restore",
+  "restoreConfirmInstruction": "Type \"{word}\" to confirm restoration",
+  "disableConfirmWord": "disable",
+  "disableConfirmInstruction": "Type \"{word}\" to confirm deactivation",
   "deleteConfirmation": {
     "typeToConfirm": "Type \"{word}\" to confirm"
   },
@@ -193,18 +200,19 @@
     "cannotBook": "Cannot book",
     "bookingRestricted": "Booking restricted",
     "expiredApplicationWarning": "Expired Application",
-    "expiredApplicationTooltip": "The license application for class {{className}} expired on {{expiryDate}}. Exam bookings are not possible until a new application is submitted.",
-    "expiredApplicationsMultiple": "{{count}} expired applications",
+    "expiredApplicationTooltip": "The license application for class {className} expired on {expiryDate}. Exam bookings are not possible until a new application is submitted.",
+    "expiredApplicationsMultiple": "{count} expired applications",
     "reapplyForClass": "Reapply",
     "reapplyDescription": "Submit a new license application for this class as the previous one has expired.",
     "applicationExpired": "Application expired",
     "cannotBookExamExpired": "Exam booking not possible - license application expired",
-    "examBookingBlockedExpired": "The license application for class {{className}} has expired. Please submit a new application to book exams.",
+    "examBookingBlockedExpired": "The license application for class {className} has expired. Please submit a new application to book exams.",
     "noExpiredApplications": "No expired applications found",
     "noStudentFound": "No student found"
   },
   "studentStatus": {
     "active": "Active",
+    "pending": "Pending",
     "inactive": "Inactive",
     "quit": "Quit",
     "transferredOut": "Transferred Out",
@@ -215,6 +223,7 @@
   },
   "studentDocuments": {
     "title": "Student Documents",
+    "signDocuments": "Sign Documents",
     "noDocumentsFound": "No documents found",
     "failedToLoadDocuments": "Failed to load documents",
     "viewDocument": "View document",
@@ -242,7 +251,17 @@
     },
     "info": {
       "noMissingDocuments": "All document types are already generated"
-    }
+    },
+    "scanQRInstruction": "Scan this QR code with the tablet to start signing",
+    "expiresIn": "Expires in {time}",
+    "instructions": "Instructions",
+    "instruction1": "Open the BABM mobile app on the tablet",
+    "instruction2": "Login as an admin user",
+    "instruction3": "Navigate to the QR Scanner",
+    "instruction4": "Scan this QR code",
+    "instruction5": "Follow the on-screen instructions to sign documents",
+    "regenerateQR": "Regenerate QR Code",
+    "qrExpired": "QR code has expired"
   },
   "studentClassManagement": {
     "existingLicenses": "Existing Licenses",
@@ -281,6 +300,7 @@
   "next": "Next",
   "previous": "Previous",
   "close": "Close",
+  "student": "Student",
   "rbac": {
     "accessDenied": "Access Denied",
     "noPermissionToAssignStudents": "You do not have permission to assign students to an instructor.",
@@ -304,10 +324,14 @@
   "loadMore": "Load More",
   "settings": {
     "title": "Settings",
+    "breadcrumb": {
+      "dashboard": "Dashboard"
+    },
     "tabs": {
       "general": "General",
       "layout": "Layout",
-      "colors": "Colors"
+      "colors": "Colors",
+      "security": "Security"
     },
     "theme": {
       "title": "Appearance",
@@ -478,6 +502,11 @@
       "birthDate": "Date of Birth",
       "birthPlace": "Place of Birth",
       "gender": "Gender",
+      "genderValues": {
+        "male": "Male",
+        "female": "Female",
+        "diverse": "Diverse"
+      },
       "nationality": "Nationality",
       "status": "Status",
       "active": "Active",
@@ -1163,7 +1192,174 @@
   "lightMode": "Light Mode",
   "myProfile": "My Profile",
   "accountSettings": "Account Settings",
-  "activityLog": "Activity Log",
+  "activityLog": {
+    "title": "Activity Log",
+    "description": "View your recent account activity",
+    "search": {
+      "placeholder": "Search activities..."
+    },
+    "filters": {
+      "dateRange": "Date Range",
+      "actionType": "Action Type",
+      "entityType": "Category",
+      "clear": "Clear Filters",
+      "allActions": "All Actions",
+      "allEntities": "All Categories"
+    },
+    "view": {
+      "simple": "Simple",
+      "detailed": "Detailed"
+    },
+    "actions": {
+      "CREATE": "Created",
+      "UPDATE": "Updated",
+      "DELETE": "Deleted",
+      "DOWNLOAD": "Downloaded",
+      "EXPORT": "Exported",
+      "ACTIVATE": "Activated",
+      "DISABLE": "Disabled",
+      "REACTIVATE": "Reactivated",
+      "LOGIN_SUCCESS": "Logged in",
+      "LOGIN_FAILED": "Failed login attempt",
+      "LOGIN_FAILED_2FA": "Failed 2FA verification",
+      "LOGIN_FAILED_BACKUP": "Failed backup code attempt",
+      "LOGIN_TRUSTED_DEVICE": "Logged in (trusted device)",
+      "LOGIN_2FA_REQUIRED": "2FA verification required",
+      "LOGIN_2FA_SETUP_REQUIRED": "2FA setup required",
+      "LOGOUT_SUCCESS": "Logged out",
+      "LOGOUT_OTHER_DEVICES": "Logged out other devices",
+      "ACCOUNT_LOCKED": "Account locked",
+      "ACCOUNT_UNLOCKED": "Account unlocked",
+      "RATE_LIMIT_EXCEEDED": "Rate limit exceeded",
+      "NEW_DEVICE_LOGIN": "Login from new device",
+      "NEW_LOCATION_LOGIN": "Login from new location",
+      "TOKEN_REFRESH_SUCCESS": "Session refreshed",
+      "TOKEN_REFRESH_FAILED": "Session refresh failed",
+      "TWO_FACTOR_VERIFIED": "2FA verified",
+      "TWO_FACTOR_BACKUP_CODE_USED": "Backup code used",
+      "TWO_FACTOR_EMAIL_VERIFIED": "2FA email verified",
+      "2FA_SETUP_INITIATED": "2FA setup started",
+      "2FA_ENABLED": "2FA enabled",
+      "2FA_DISABLED": "2FA disabled",
+      "2FA_EMAIL_SENT": "2FA email sent",
+      "2FA_BACKUP_REGENERATED": "Backup codes regenerated",
+      "ACCOUNT_CREATED": "Account created",
+      "ACCOUNT_UPDATED": "Account updated",
+      "ACCOUNT_DELETION_REQUESTED": "Account deletion requested",
+      "ACCOUNTS_DELETED": "Accounts deleted",
+      "ENTITY_ACCOUNT_CREATED": "Entity account created",
+      "EMAIL_VERIFIED": "Email verified",
+      "INITIAL_PASSWORD_SET": "Initial password set",
+      "PASSWORD_RESET_REQUESTED": "Password reset requested",
+      "PASSWORD_CHANGED": "Password changed",
+      "PASSWORD_CHANGE_FAILED": "Password change failed",
+      "SESSION_REVOKED": "Session revoked",
+      "TRUSTED_DEVICE_REVOKED": "Trusted device revoked",
+      "ALL_TRUSTED_DEVICES_REVOKED": "All trusted devices revoked",
+      "ROLE_ASSIGNED": "Role assigned",
+      "ROLE_REMOVED": "Role removed",
+      "ROLE_CREATED": "Role created",
+      "ROLE_UPDATED": "Role updated",
+      "ROLE_DELETED": "Role deleted",
+      "CREATED": "Created",
+      "UPDATED": "Updated",
+      "DELETED": "Deleted",
+      "SOFT_DELETED": "Archived",
+      "HARD_DELETED": "Permanently deleted",
+      "RESTORED": "Restored",
+      "ANONYMIZED": "Data anonymized",
+      "BLOCKED": "Blocked",
+      "FINALIZED": "Finalized",
+      "VOIDED": "Voided",
+      "PAYMENT_RECORDED": "Payment recorded",
+      "STATUS_CHANGED": "Status changed",
+      "BULK_UPDATE": "Bulk update",
+      "BULK_DELETE": "Bulk delete",
+      "SESSION_CLEANUP_SUCCESS": "Session cleanup completed",
+      "SESSION_CLEANUP_FAILED": "Session cleanup failed",
+      "BOOKING_REQUEST_EXPIRATION_SUCCESS": "Booking requests expired",
+      "BOOKING_REQUEST_EXPIRATION_FAILED": "Booking request expiration failed",
+      "COST_ESTIMATE_CLEANUP_SUCCESS": "Cost estimate cleanup completed",
+      "COST_ESTIMATE_CLEANUP_FAILED": "Cost estimate cleanup failed",
+      "INVOICE_STATUS_JOB_SUCCESS": "Invoice status update completed",
+      "INVOICE_STATUS_JOB_FAILED": "Invoice status update failed",
+      "NOTIFICATION_CLEANUP_SUCCESS": "Notification cleanup completed",
+      "NOTIFICATION_CLEANUP_FAILED": "Notification cleanup failed",
+      "PAYMENT_REMINDER_JOB_SUCCESS": "Payment reminder sent",
+      "PAYMENT_REMINDER_JOB_FAILED": "Payment reminder failed",
+      "EMAIL_SYNC_COMPLETED": "Email sync completed",
+      "EMAIL_SYNC_FAILED": "Email sync failed",
+      "SCHEDULED_EMAIL_SEND_COMPLETED": "Scheduled email sent",
+      "SCHEDULED_EMAIL_SEND_FAILED": "Scheduled email send failed",
+      "STUDENT_REQUEST_ESCALATION_SUCCESS": "Student request escalated",
+      "STUDENT_REQUEST_ESCALATION_FAILED": "Student request escalation failed",
+      "ERROR": "Error",
+      "TEMPLATE": "Template",
+      "PAY_NOW": "Pay now"
+    },
+    "entities": {
+      "Student": "Student",
+      "Lesson": "Lesson",
+      "BookingRequest": "Booking Request",
+      "DrivingInstructor": "Instructor",
+      "CompanySettings": "Company Settings",
+      "Vehicle": "Vehicle",
+      "DocumentTemplate": "Document Template",
+      "Class": "Class",
+      "Branch": "Branch",
+      "User": "User",
+      "PaymentRecord": "Payment",
+      "LicenseApplication": "License Application",
+      "Account": "Account",
+      "AccountRole": "Account Role",
+      "TwoFactorAuth": "Two-Factor Authentication",
+      "RefreshToken": "Session",
+      "LoginLog": "Login History",
+      "Session": "Session",
+      "TrustedDevice": "Trusted Device",
+      "RateLimiter": "Rate Limiter",
+      "Notification": "Notification",
+      "CostEstimate": "Cost Estimate",
+      "TrainingCourse": "Training Course",
+      "TrainingInvoice": "Training Invoice",
+      "LessonAttendance": "Lesson Attendance",
+      "LessonRating": "Lesson Rating",
+      "EmailAccount": "Email Account",
+      "ScheduledEmail": "Scheduled Email",
+      "PaymentReminder": "Payment Reminder",
+      "FinancialReconciliation": "Financial Reconciliation",
+      "DataRetentionConfig": "Data Retention Config",
+      "StudentInstructorRequest": "Student-Instructor Request",
+      "Role": "Role",
+      "StandaloneInvoice": "Invoice",
+      "RecurringInvoiceSchedule": "Recurring Invoice",
+      "Email": "Email",
+      "EmailDraft": "Email Draft",
+      "EmailLabel": "Email Label",
+      "EmailTemplate": "Email Template",
+      "EmailAttachment": "Email Attachment",
+      "Contact": "Contact",
+      "ContactTag": "Contact Tag"
+    },
+    "timeline": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "ipAddress": "IP Address",
+      "userAgent": "Device",
+      "changedFields": "Changed Fields",
+      "oldValue": "Old Value",
+      "newValue": "New Value"
+    },
+    "empty": {
+      "noActivity": "No activity found",
+      "noResults": "No activities match your filters",
+      "noActivityDescription": "Your account activity will appear here",
+      "noResultsDescription": "Try adjusting your search or filters"
+    },
+    "pagination": {
+      "showing": "Showing {from}–{to} of {total}"
+    }
+  },
   "personalInformation": "Personal Information",
   "security": {
     "label": "Security",
@@ -1186,6 +1382,7 @@
   "signingOut": "You are being signed out.",
   "pleaseWait": "Please wait a moment.",
   "signOutError": "Oops, something went wrong during sign out. You will still be signed out.",
+  "signOutTimeout": "Sign out is taking too long. Redirecting...",
   "userLoadError": "Error loading user data",
   "all": "All",
   "unread": "Unread",
@@ -1258,7 +1455,11 @@
       "cannotDeleteInstructor": "Cannot Delete Instructor",
       "actionBlocked": "Action Not Allowed",
       "operationFailed": "Operation Failed",
-      "removeClass": "Remove Class Assignment"
+      "removeClass": "Remove Class Assignment",
+      "deleteCostCarrier": "Delete Cost Carrier",
+      "archiveExam": "Archive Exam",
+      "deleteExam": "Delete Exam",
+      "restoreExam": "Restore Exam"
     },
     "confirmations": {
       "delete": "Are you sure you want to delete this item?",
@@ -1287,7 +1488,11 @@
       "deleteLessonWithAttendance": "This lesson has {attendanceCount} attendance records. Are you sure you want to delete it?",
       "removeClass": "Are you sure you want to remove class {className} from {studentName}? This will archive their training progress and related documents for this class.",
       "deleteTuv": "Are you sure you want to delete this TÜV entry? This action cannot be undone.",
-      "deleteTuvMultiple": "Are you sure you want to delete {count} TÜV entries? This action cannot be undone."
+      "deleteTuvMultiple": "Are you sure you want to delete {count} TÜV entries? This action cannot be undone.",
+      "deleteCostCarrierDescription": "{name} will be deleted. Are you absolutely sure you want to delete this cost carrier?",
+      "archiveExamDescription": "This exam {id} will be archived.",
+      "deleteExamDescription": "This exam {id} will be deleted. Please proceed with caution.",
+      "restoreExamDescription": "This exam {id} will be restored."
     },
     "errors": {
       "deleteError": "Error deleting item",
@@ -1326,7 +1531,8 @@
     "setAsInactive": "Set vehicle as inactive",
     "setAsInMaintenance": "Set vehicle as in maintenance",
     "setAsDamaged": "Mark vehicle as damaged",
-    "setAsReserved": "Mark vehicle as reserved"
+    "setAsReserved": "Mark vehicle as reserved",
+    "archived": "Archived"
   },
   "vehicleStatuses": {
     "active": "Active",
@@ -1492,9 +1698,28 @@
     },
     "status": {
       "active": "Active",
+      "draft": "Draft",
       "inactive": "Inactive",
       "archived": "Archived"
     }
+  },
+  "ledgerEntryTypes": {
+    "INVOICE_ISSUED": "Invoice Issued",
+    "PAYMENT_RECEIVED": "Payment Received",
+    "CREDIT_NOTE_APPLIED": "Credit Note Applied",
+    "CREDIT_TOP_UP": "Credit Top-Up",
+    "CREDIT_DEDUCTION": "Credit Deduction",
+    "ADJUSTMENT_CREDIT": "Adjustment (Credit)",
+    "ADJUSTMENT_DEBIT": "Adjustment (Debit)",
+    "REFUND_ISSUED": "Refund Issued",
+    "VOID_REVERSAL": "Void Reversal"
+  },
+  "ledgerColumns": {
+    "description": "Description",
+    "date": "Date",
+    "amount": "Amount",
+    "type": "Type",
+    "balanceAfter": "Balance After"
   },
   "toast": {
     "success": {
@@ -1811,7 +2036,13 @@
       "selectTrainingType": "Select training type",
       "selectStatus": "Select status",
       "selectPriceList": "Select price list",
+      "selectVehicle": "Select vehicle",
+      "selectGender": "Select gender",
+      "selectBranch": "Select branch",
       "priceList": "Price List",
+      "vehicle": "Vehicle",
+      "branch": "Branch",
+      "registrationDate": "Registration Date",
       "reset": "Reset"
     },
     "columns": {
@@ -2343,7 +2574,8 @@
       "costEstimates": "Cost Estimates",
       "paymentCollection": "Payment Collection",
       "settings": "Settings",
-      "reconciliation": "Reconciliation"
+      "reconciliation": "Reconciliation",
+      "coupons": "Coupons"
     }
   },
   "editor": {
@@ -2506,10 +2738,12 @@
         "password": "Password",
         "notifications": "Notifications",
         "users": "Users",
+        "security": "Security",
         "backTo": "Back to"
       },
       "profileSettings": {
         "title": "Profile Settings",
+        "guest": "Guest",
         "loading": "Loading data...",
         "updateSuccess": "Profile successfully updated!",
         "emailVerified": "Email verified",
@@ -2565,12 +2799,16 @@
         "sections": {
           "salutation": {
             "title": "Salutation",
-            "placeholder": "Select salutation"
+            "placeholder": "Select salutation",
+            "mr": "Mr",
+            "ms": "Ms",
+            "other": "Other"
           },
           "name": {
             "title": "Name",
             "firstName": "First Name",
-            "lastName": "Last Name"
+            "lastName": "Last Name",
+            "middleName": "Middle Name (Optional)"
           },
           "email": {
             "title": "Email Address",
@@ -2584,6 +2822,10 @@
             "title": "Address",
             "description": "Here you can update your address",
             "searchPlaceholder": "Search...",
+            "street": "Street and House Number (Optional)",
+            "postcode": "Postcode (Optional)",
+            "city": "City (Optional)",
+            "country": "Country (Optional)",
             "postcodePlaceholder": "Enter postcode",
             "cityPlaceholder": "Enter city",
             "countryPlaceholder": "Enter country"
@@ -2942,6 +3184,8 @@
     "selectStudent": "Select student",
     "branch": "Branch",
     "selectBranch": "Select branch",
+    "class": "Class",
+    "selectClass": "Select class",
     "reset": "Reset"
   },
   "lessons": {
@@ -3031,7 +3275,27 @@
       "attendanceRecorded": "Attendance recorded successfully",
       "attendanceError": "Error recording attendance",
       "allStudentsMarked": "All students marked as {status}",
-      "studentMarked": "{name} marked as {status}"
+      "studentMarked": "{name} marked as {status}",
+      "bulkSign": "Sign Selected",
+      "bulkSignTitle": "Bulk Sign Attendance",
+      "bulkSignDescription": "Sign attendance for {count} student(s) with a single signature",
+      "bulkSignSuccess": "{count} attendance(s) signed successfully",
+      "bulkSignNoEligible": "No Eligible Students",
+      "bulkSignNoEligibleDesc": "All selected students are already signed, absent, or excused",
+      "unsignedPresentWarning": "{count} student(s) marked present but unsigned — progress will not count until signed",
+      "unsignedPresentTooltip": "Present but unsigned — progress not counted",
+      "viewSignature": "View Signature",
+      "signatureLoadError": "Failed to load signature",
+      "confirmStatusChange": "Change Status",
+      "confirmStatusChangeDescription": "Mark {name} as {status}?",
+      "summary": {
+        "total": "Total",
+        "present": "Present",
+        "absent": "Absent",
+        "excused": "Excused",
+        "pending": "Pending",
+        "signingProgress": "Signing"
+      }
     }
   },
   "courses": {
@@ -3136,6 +3400,22 @@
     }
   },
   "days": "days",
+  "dayNames": {
+    "MONDAY": "Monday",
+    "TUESDAY": "Tuesday",
+    "WEDNESDAY": "Wednesday",
+    "THURSDAY": "Thursday",
+    "FRIDAY": "Friday",
+    "SATURDAY": "Saturday",
+    "SUNDAY": "Sunday",
+    "Montag": "Monday",
+    "Dienstag": "Tuesday",
+    "Mittwoch": "Wednesday",
+    "Donnerstag": "Thursday",
+    "Freitag": "Friday",
+    "Samstag": "Saturday",
+    "Sonntag": "Sunday"
+  },
   "enabled": "Enabled",
   "disabled": "Disabled",
   "pageHeaders": {
@@ -3144,7 +3424,8 @@
     "coursePlanner": "Course Planner",
     "testPlanner": "Exams",
     "calendar": "Calendar",
-    "vehicles": "Vehicles"
+    "vehicles": "Vehicles",
+    "costCarriers": "Cost Carriers"
   },
   "testStatus": {
     "scheduled": "Scheduled",
@@ -3152,6 +3433,31 @@
     "cancelled": "Cancelled",
     "postponed": "Postponed",
     "archived": "Archived"
+  },
+  "examPlannerTable": {
+    "columns": {
+      "selectAll": "Select all",
+      "testCenter": "Test Center",
+      "date": "Date",
+      "examType": "Exam Type",
+      "class": "Class",
+      "seats": "Seats",
+      "booked": "Booked",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "examTypes": {
+      "theory": "Theory Exam",
+      "practical": "Practical Exam"
+    },
+    "actions": {
+      "edit": "Edit exam",
+      "archive": "Archive exam",
+      "restore": "Restore exam",
+      "delete": "Delete exam"
+    },
+    "classPlaceholder": "Not assigned yet",
+    "createExam": "Create Exam"
   },
   "instructorStatus": {
     "active": "Active",
@@ -3176,9 +3482,22 @@
     },
     "settings": {
       "title": "Calendar Settings",
+      "description": "Manage your calendar display preferences.",
       "settingsButton": "Settings",
       "weekendsOnlyHint": "Only available in week view",
-      "showCancelled": "Show cancelled appointments"
+      "weekendsDescription": "Show Saturday and Sunday in the calendar",
+      "showCancelled": "Cancelled Appointments",
+      "showCancelledDescription": "Display cancelled appointments on the calendar",
+      "showPending": "Pending Requests",
+      "showPendingDescription": "Show pending booking requests on the calendar",
+      "showPendingOnlyHint": "Only available in instructor mode",
+      "defaultView": "Default View",
+      "defaultViewDescription": "Choose which view opens when you load the calendar",
+      "startHour": "Start Hour",
+      "startHourDescription": "Set the time the calendar day starts at",
+      "timeSlot": "Time Slot Interval",
+      "timeSlotDescription": "Set the granularity of time slots in the calendar",
+      "minutes": "{count} min"
     },
     "navigate": {
       "previous": "Back",
@@ -3269,5 +3588,556 @@
     "EXCUSE_LETTER": "Excuse Letter",
     "excuse_letter": "Excuse Letter",
     "entschuldigungsschreiben": "Excuse Letter"
+  },
+  "security": {
+    "title": "Security Settings",
+    "twoFactor": {
+      "title": "Two-Factor Authentication",
+      "description": "Add an extra layer of security to your account by requiring a verification code in addition to your password.",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "method": "Method",
+      "methodTotp": "TOTP (Authenticator App)",
+      "verifiedAt": "Enabled since",
+      "backupCodesRemaining": "Backup codes remaining",
+      "enable": "Enable 2FA",
+      "disable": "Disable 2FA",
+      "regenerateBackupCodes": "Regenerate Backup Codes"
+    },
+    "backupCodes": {
+      "copy": "Copy",
+      "copied": "Copied!",
+      "download": "Download",
+      "done": "Done",
+      "downloadTitle": "BABM - Backup Codes",
+      "singleUseNote": "Each code can only be used once.",
+      "storeNote": "Store these codes in a safe place."
+    },
+    "trustedDevices": {
+      "title": "Trusted Devices",
+      "description": "Devices that can skip two-factor authentication for 30 days.",
+      "unknownDevice": "Unknown Device",
+      "noDevices": "No trusted devices",
+      "revokeAll": "Revoke All",
+      "revoke": "Revoke",
+      "trustedSince": "Trusted since",
+      "lastUsed": "Last used",
+      "expires": "Expires"
+    },
+    "disable": {
+      "title": "Disable Two-Factor Authentication",
+      "description": "Enter your password and a current verification code to disable 2FA.",
+      "password": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "code": "Verification Code",
+      "codePlaceholder": "Enter 6-digit code",
+      "confirm": "Disable 2FA",
+      "cancel": "Cancel"
+    },
+    "regenerate": {
+      "title": "Regenerate Backup Codes",
+      "description": "Enter a current verification code to regenerate your backup codes. This will invalidate all existing codes.",
+      "code": "Verification Code",
+      "codePlaceholder": "Enter 6-digit code",
+      "confirm": "Regenerate",
+      "cancel": "Cancel"
+    },
+    "twoFactorEnabled": "Two-factor authentication has been enabled",
+    "twoFactorDisabled": "Two-factor authentication has been disabled",
+    "backupCodesRegenerated": "Backup codes have been regenerated",
+    "deviceRevoked": "Device has been revoked",
+    "allDevicesRevoked": "All trusted devices have been revoked",
+    "errors": {
+      "initFailed": "Failed to initialize 2FA setup",
+      "verifyFailed": "Invalid verification code",
+      "disableFailed": "Failed to disable 2FA",
+      "regenerateFailed": "Failed to regenerate backup codes",
+      "revokeFailed": "Failed to revoke device"
+    }
+  },
+  "adminSecurity": {
+    "title": "Security Settings",
+    "description": "Configure security policies for all accounts in your organization.",
+    "enforcement": {
+      "title": "Two-Factor Authentication Policy",
+      "description": "Control whether two-factor authentication is required for all users in your organization.",
+      "optional": "Optional",
+      "optionalDescription": "Users can choose to enable 2FA voluntarily from their account settings.",
+      "requiredAll": "Required for All",
+      "requiredAllDescription": "All users will be required to set up 2FA on their next login. Users without 2FA will not be able to access the system until they complete setup.",
+      "currentPolicy": "Current Policy",
+      "warning": "Changing this setting to 'Required for All' will force all users without 2FA to set it up on their next login.",
+      "save": "Save Policy",
+      "saving": "Saving...",
+      "saved": "Security policy updated successfully",
+      "saveFailed": "Failed to update security policy"
+    }
+  },
+  "mobileAccess": {
+    "title": "Mobile App Access",
+    "disabled": "Disabled",
+    "accessControl": "Access Control",
+    "featureRestrictions": "Feature Restrictions",
+    "activeSessions": "Active Sessions",
+    "lastLogin": "Last Login",
+    "mobileAccess": "Mobile Access",
+    "mobileLoginAccess": "Mobile Login Access",
+    "mobileLoginAccessDescription": "Allow the instructor to log in to the mobile app",
+    "pushNotifications": "Push Notifications",
+    "pushNotificationsDescription": "Send push notifications to the mobile device",
+    "availabilitySelfEdit": "Self-Edit Availability",
+    "availabilitySelfEditDescription": "Instructor can edit their own availability in the app",
+    "studentContactVisible": "Student Contact Details",
+    "studentContactVisibleDescription": "Show student phone number and email",
+    "studentContacts": "Student Contact Details",
+    "studentContactsDescription": "Show student phone number and email",
+    "lessonReadOnly": "Read-Only Lesson Mode",
+    "lessonReadOnlyDescription": "Lessons can only be viewed, not created or edited",
+    "lessonManagement": "Lesson Management",
+    "lessonManagementDescription": "Control lesson management access level",
+    "fullAccess": "Full Access",
+    "readOnly": "Read Only",
+    "revokeSession": "Terminate",
+    "documentAccess": "Document Access",
+    "documentAccessDescription": "Access to documents in the mobile app",
+    "offlineCaching": "Offline Data Caching",
+    "offlineCachingDescription": "Cache data for offline use",
+    "settingsUpdated": "Mobile settings updated",
+    "updateFailed": "Failed to update mobile settings",
+    "allSessionsRevoked": "All mobile sessions terminated",
+    "revokeAllFailed": "Failed to terminate sessions",
+    "sessionRevoked": "Session terminated",
+    "revokeSessionFailed": "Failed to terminate session",
+    "disableAccessTitle": "Disable Mobile Access",
+    "disableAccessDescription": "This will immediately log the instructor out of all mobile devices and prevent them from logging in to the app.",
+    "revokeAllTitle": "Terminate All Sessions",
+    "revokeAllDescription": "The instructor will be logged out of all mobile devices. They can log in again afterwards.",
+    "allSessions": "All Sessions",
+    "noActiveSessions": "No active mobile sessions",
+    "unknownDevice": "Unknown device",
+    "lastActive": "Last active:",
+    "revoke": "Terminate",
+    "revokeAll": "Terminate All",
+    "loadError": "Failed to load mobile settings",
+    "unknownBrowser": "Mobile",
+    "unknownOS": "Unknown"
+  },
+  "benefactorExport": {
+    "button": "Export",
+    "title": "Export Cost Carriers",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "postcode": "Postcode",
+      "city": "City",
+      "branch": "Branch",
+      "status": "Status",
+      "toPay": "To Pay",
+      "paid": "Paid",
+      "balance": "Balance",
+      "createdAt": "Created at"
+    }
+  },
+  "examExport": {
+    "button": "Export",
+    "title": "Export Exams",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "testCenter": "Test Center",
+      "address": "Address",
+      "date": "Date",
+      "type": "Exam Type",
+      "classes": "Classes",
+      "seatsAvailable": "Seats Available",
+      "seatsBooked": "Seats Booked",
+      "status": "Status",
+      "notes": "Notes",
+      "createdAt": "Created at"
+    }
+  },
+  "courseExport": {
+    "button": "Export",
+    "title": "Export Courses",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "name": "Name",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "branch": "Branch",
+      "instructor": "Instructor",
+      "maxParticipants": "Max Participants",
+      "participantCount": "Participant Count",
+      "lessonCount": "Lessons",
+      "classes": "Classes",
+      "status": "Status",
+      "createdAt": "Created at"
+    }
+  },
+  "studentExport": {
+    "button": "Export",
+    "title": "Export Students",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "postcode": "Postcode",
+      "city": "City",
+      "dateOfBirth": "Date of Birth",
+      "gender": "Gender",
+      "branch": "Branch",
+      "classes": "Classes",
+      "instructor": "Instructor",
+      "balance": "Balance",
+      "status": "Status",
+      "registrationDate": "Registration Date",
+      "createdAt": "Created at"
+    }
+  },
+  "instructorExport": {
+    "button": "Export",
+    "title": "Export Instructors",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "postcode": "Postcode",
+      "city": "City",
+      "dateOfBirth": "Date of Birth",
+      "gender": "Gender",
+      "classes": "Classes",
+      "vehicles": "Vehicles",
+      "status": "Status",
+      "activeSince": "Active Since",
+      "createdAt": "Created at"
+    }
+  },
+  "vehicleExport": {
+    "button": "Export",
+    "title": "Export Vehicles",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "name": "Name",
+      "make": "Make",
+      "model": "Model",
+      "licensePlate": "License Plate",
+      "transmission": "Transmission",
+      "classes": "Classes",
+      "instructor": "Instructor",
+      "year": "Year",
+      "color": "Color",
+      "status": "Status",
+      "createdAt": "Created at"
+    }
+  },
+  "invoiceExport": {
+    "button": "Export",
+    "title": "Export Invoices",
+    "subtitle": "{count} entries will be exported",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "invoiceNumber": "Invoice Number",
+      "type": "Type",
+      "student": "Student",
+      "benefactor": "Benefactor",
+      "subtotal": "Subtotal",
+      "taxAmount": "Tax Amount",
+      "totalAmount": "Total Amount",
+      "amountPaid": "Paid",
+      "balanceDue": "Balance Due",
+      "status": "Status",
+      "issueDate": "Issue Date",
+      "dueDate": "Due Date",
+      "paidAt": "Paid At"
+    }
+  },
+  "costEstimateExport": {
+    "button": "Export",
+    "title": "Export Cost Estimates",
+    "subtitle": "{count} entries will be exported",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "estimateNumber": "Estimate Number",
+      "type": "Type",
+      "recipient": "Recipient",
+      "email": "Email",
+      "class": "Class",
+      "priceList": "Price List",
+      "subtotal": "Subtotal",
+      "totalAmount": "Total Amount",
+      "status": "Status",
+      "validUntil": "Valid Until",
+      "createdAt": "Created at"
+    }
+  },
+  "trainingHoursExport": {
+    "button": "Export",
+    "title": "Export Training Hours",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "class": "Class",
+      "type": "Type",
+      "product": "Product",
+      "requiredHours": "Required Hours",
+      "minutesPerHour": "Minutes per Hour",
+      "createdAt": "Created at"
+    }
+  },
+  "priceListItemExport": {
+    "button": "Export",
+    "title": "Export Price List Items",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "entryType": "Entry Type",
+      "description": "Description",
+      "class": "Class",
+      "mainClassPrice": "Main Class Price",
+      "additionalClassPrice": "Additional Class Price",
+      "upgradePrice": "Upgrade Price",
+      "taxRate": "Tax Rate",
+      "priceList": "Price List",
+      "status": "Status",
+      "createdAt": "Created at"
+    }
+  },
+  "priceListExport": {
+    "button": "Export",
+    "title": "Export Price Lists",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "name": "Name",
+      "isStandard": "Standard",
+      "yes": "Yes",
+      "no": "No",
+      "itemCount": "Item Count",
+      "studentCount": "Student Count",
+      "createdAt": "Created at"
+    }
+  },
+  "standaloneInvoiceExport": {
+    "button": "Export",
+    "title": "Export Invoices",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "invoiceNumber": "Invoice Number",
+      "customer": "Customer",
+      "type": "Type",
+      "totalAmount": "Total Amount",
+      "amountPaid": "Amount Paid",
+      "balanceDue": "Balance Due",
+      "status": "Status",
+      "issueDate": "Issue Date",
+      "dueDate": "Due Date",
+      "paidAt": "Paid At",
+      "createdAt": "Created at"
+    }
+  },
+  "lessonExport": {
+    "button": "Export",
+    "title": "Export Lessons",
+    "subtitle": "{count} entries selected",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "description": "Description",
+      "start": "Start",
+      "end": "End",
+      "instructor": "Instructor",
+      "course": "Course",
+      "studentCount": "Participants",
+      "chapters": "Chapters",
+      "status": "Status",
+      "createdAt": "Created at"
+    }
+  },
+  "discrepancyExport": {
+    "button": "Export",
+    "title": "Export Discrepancies",
+    "subtitle": "{count} entries will be exported",
+    "selectFormat": "Select format",
+    "export": "Export",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Comma-separated values",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Structured data",
+      "pdf": "PDF",
+      "pdfDesc": "Print-friendly"
+    },
+    "columns": {
+      "entityType": "Entity Type",
+      "entityId": "Entity ID",
+      "type": "Discrepancy Type",
+      "description": "Description",
+      "storedValue": "Stored Value",
+      "calculatedValue": "Calculated Value",
+      "difference": "Difference",
+      "status": "Status",
+      "resolutionNotes": "Resolution Notes",
+      "detectedAt": "Detected At",
+      "resolvedAt": "Resolved At"
+    }
   }
 }

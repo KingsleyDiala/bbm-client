@@ -10,6 +10,8 @@ import { isAxiosError } from 'axios';
 import ApiError from '@/components/ui/api-error';
 import DocumentLayoutConfigForm from './form';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { useTranslations } from 'next-intl';
 
 interface DocumentLayoutConfigFormViewProps {
   className?: string;
@@ -19,6 +21,8 @@ const DocumentLayoutConfigFormView = ({
   className,
 }: DocumentLayoutConfigFormViewProps) => {
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
+  const t = useTranslations('common');
 
   // Fetch existing global configuration
   const {
@@ -54,18 +58,20 @@ const DocumentLayoutConfigFormView = ({
             response
           );
           // Also invalidate to trigger re-renders in components watching this query
-          queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DOCUMENT_LAYOUT_CONFIGS] });
+          queryClient.invalidateQueries({
+            queryKey: [QUERY_KEYS.DOCUMENT_LAYOUT_CONFIGS],
+          });
         }
       } else {
         throw new Error(response.message || 'Unknown error');
       }
     },
     onError: (error) => {
-      if (isAxiosError(error) && error.response?.data?.message) {
-        toast.error(error.response.data.message);
-      } else {
-        toast.error('Error saving configuration');
-      }
+      const errorMessage =
+        isAxiosError(error) && error.response?.data?.message
+          ? error.response.data.message
+          : 'Error saving configuration';
+      showError(errorMessage, { title: t('error') });
     },
   });
 

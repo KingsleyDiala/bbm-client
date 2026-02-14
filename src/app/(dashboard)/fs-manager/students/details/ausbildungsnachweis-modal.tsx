@@ -6,13 +6,13 @@ import { Button, Loader } from 'rizzui';
 import { TStudent } from 'store/fs-manager/types';
 import { PiCertificate, PiGraduationCap } from 'react-icons/pi';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { toast } from 'sonner';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import ausbildungsnachweisApi from '@/data/api/fs-manager/ausbildungsnachweis-api';
 import cn from '@/utils/class-names';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import AusbildungsnachweisPreviewModal from './ausbildungsnachweis-preview-modal';
 import type { TAusbildungsnachweisClass } from '@/types/ausbildungsnachweis';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface AusbildungsnachweisModalProps {
   student: TStudent;
@@ -29,6 +29,7 @@ const AusbildungsnachweisModal = ({
 }: AusbildungsnachweisModalProps): JSX.Element => {
   const handleClose = onClose || closeModal || (() => {});
   const { t: tCommon } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const branchId = student.branch_id;
   const { openModal: openStackedModal, closeModal: closeStackedModal } =
     useStackedModal();
@@ -60,7 +61,9 @@ const AusbildungsnachweisModal = ({
     if (!classesData || classesData.length === 0) return;
 
     if (preSelectedClassId) {
-      const matchingClass = classesData.find((c) => c.id === preSelectedClassId);
+      const matchingClass = classesData.find(
+        (c) => c.id === preSelectedClassId
+      );
       if (matchingClass) {
         setSelectedClassId(matchingClass.id);
       }
@@ -105,17 +108,20 @@ const AusbildungsnachweisModal = ({
       );
     },
     onError: (err: any) => {
-      toast.error(
+      showError(
         err?.response?.data?.message ||
           err?.message ||
-          tCommon('ausbildungsnachweis.error')
+          tCommon('ausbildungsnachweis.error'),
+        { title: tCommon('error') }
       );
     },
   });
 
   const handleGenerate = () => {
     if (!selectedClassId) {
-      toast.error(tCommon('ausbildungsnachweis.selectClassFirst'));
+      showError(tCommon('ausbildungsnachweis.selectClassFirst'), {
+        title: tCommon('error'),
+      });
       return;
     }
     generateMutation.mutate();

@@ -31,10 +31,26 @@ interface StudentRetentionSectionProps {
   params: AnalyticsQueryParams;
 }
 
-const COLORS = ['#10B981', '#3872FA', '#EF4444', '#F59E0B', '#8B5CF6', '#EC4899'];
-const COLOR_CLASSES = ['bg-[#10B981]', 'bg-[#3872FA]', 'bg-[#EF4444]', 'bg-[#F59E0B]', 'bg-[#8B5CF6]', 'bg-[#EC4899]'];
+const COLORS = [
+  '#10B981',
+  '#3872FA',
+  '#EF4444',
+  '#F59E0B',
+  '#8B5CF6',
+  '#EC4899',
+];
+const COLOR_CLASSES = [
+  'bg-[#10B981]',
+  'bg-[#3872FA]',
+  'bg-[#EF4444]',
+  'bg-[#F59E0B]',
+  'bg-[#8B5CF6]',
+  'bg-[#EC4899]',
+];
 
-export default function StudentRetentionSection({ params }: StudentRetentionSectionProps) {
+export default function StudentRetentionSection({
+  params,
+}: StudentRetentionSectionProps) {
   const t = useTranslations('analytics');
   const { data, isLoading, error } = useStudentRetentionAnalytics(params);
 
@@ -57,10 +73,11 @@ export default function StudentRetentionSection({ params }: StudentRetentionSect
   }
 
   // Prepare mini chart data from trend
-  const miniChartData = data.enrollment_trend?.slice(-7).map((item) => ({
-    name: item.month,
-    value: item.enrolled,
-  })) || [];
+  const miniChartData =
+    data.enrollment_trend?.slice(-7).map((item) => ({
+      name: item.month,
+      value: item.enrolled,
+    })) || [];
 
   return (
     <div className="@container">
@@ -91,7 +108,7 @@ export default function StudentRetentionSection({ params }: StudentRetentionSect
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -118,7 +135,7 @@ export default function StudentRetentionSection({ params }: StudentRetentionSect
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -145,14 +162,18 @@ export default function StudentRetentionSection({ params }: StudentRetentionSect
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
             title={t('retention.totals.avgDaysToCompletion')}
-            metric={data.totals.avg_days_to_completion !== null
-              ? `${Math.round(data.totals.avg_days_to_completion)} ${t('units.days')}`
-              : '-'}
+            metric={
+              data.totals.avg_days_to_completion !== null
+                ? `${Math.round(data.totals.avg_days_to_completion)} ${t(
+                    'units.days'
+                  )}`
+                : '-'
+            }
             rounded="lg"
             metricClassName="text-2xl mt-1"
             info={
@@ -174,32 +195,40 @@ export default function StudentRetentionSection({ params }: StudentRetentionSect
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
         </div>
 
         {/* Status Overview Cards */}
         <div className="grid grid-cols-2 gap-5 @xl:grid-cols-4 3xl:gap-8">
           <div className="rounded-lg bg-green-50 p-4 text-center">
-            <Text className="text-sm text-green-600">{t('retention.status.active')}</Text>
+            <Text className="text-sm text-green-600">
+              {t('retention.status.active')}
+            </Text>
             <Text className="text-2xl font-semibold text-green-700">
               {data.totals.active_students.toLocaleString('de-DE')}
             </Text>
           </div>
           <div className="rounded-lg bg-blue-50 p-4 text-center">
-            <Text className="text-sm text-blue-600">{t('retention.status.completed')}</Text>
+            <Text className="text-sm text-blue-600">
+              {t('retention.status.completed')}
+            </Text>
             <Text className="text-2xl font-semibold text-blue-700">
               {data.totals.completed_students.toLocaleString('de-DE')}
             </Text>
           </div>
           <div className="rounded-lg bg-red-50 p-4 text-center">
-            <Text className="text-sm text-red-600">{t('retention.status.dropped')}</Text>
+            <Text className="text-sm text-red-600">
+              {t('retention.status.dropped')}
+            </Text>
             <Text className="text-2xl font-semibold text-red-700">
               {data.totals.dropped_students.toLocaleString('de-DE')}
             </Text>
           </div>
           <div className="rounded-lg bg-gray-100 p-4 text-center">
-            <Text className="text-sm text-gray-600">{t('retention.status.inactive')}</Text>
+            <Text className="text-sm text-gray-600">
+              {t('retention.status.inactive')}
+            </Text>
             <Text className="text-2xl font-semibold text-gray-700">
               {data.totals.inactive_students.toLocaleString('de-DE')}
             </Text>
@@ -214,13 +243,21 @@ export default function StudentRetentionSection({ params }: StudentRetentionSect
             description={
               <>
                 {data.by_status?.map((status, index) => (
-                  <span key={status.status} className="inline-flex items-center">
+                  <span
+                    key={status.status}
+                    className="inline-flex items-center"
+                  >
                     <Badge
                       renderAsDot
-                      className={cn('me-0.5', COLOR_CLASSES[index % COLOR_CLASSES.length])}
-                    />
-                    {' '}{status.status} ({status.percentage.toFixed(1)}%)
-                    {index < (data.by_status?.length || 0) - 1 && <span className="mx-2">|</span>}
+                      className={cn(
+                        'me-0.5',
+                        COLOR_CLASSES[index % COLOR_CLASSES.length]
+                      )}
+                    />{' '}
+                    {status.status} ({status.percentage.toFixed(1)}%)
+                    {index < (data.by_status?.length || 0) - 1 && (
+                      <span className="mx-2">|</span>
+                    )}
                   </span>
                 ))}
               </>
@@ -271,7 +308,7 @@ export default function StudentRetentionSection({ params }: StudentRetentionSect
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart
                   layout="vertical"
-                  data={data.status_metrics?.filter(m => m.avg_days !== null)}
+                  data={data.status_metrics?.filter((m) => m.avg_days !== null)}
                   margin={{ left: 10 }}
                   className="[&_.recharts-cartesian-axis-tick-value]:fill-gray-500"
                 >
@@ -285,7 +322,13 @@ export default function StudentRetentionSection({ params }: StudentRetentionSect
                     tick={{ fontSize: 12 }}
                   />
                   <Tooltip content={<CustomTooltip />} />
-                  <Bar dataKey="avg_days" name={t('retention.statusMetrics.avgDays')} barSize={16} radius={4} fill="#3872FA" />
+                  <Bar
+                    dataKey="avg_days"
+                    name={t('retention.statusMetrics.avgDays')}
+                    barSize={16}
+                    radius={4}
+                    fill="#3872FA"
+                  />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -297,9 +340,12 @@ export default function StudentRetentionSection({ params }: StudentRetentionSect
           title={t('retention.enrollmentTrend.title')}
           description={
             <>
-              <Badge renderAsDot className="me-0.5 bg-[#10B981]" /> {t('retention.enrollmentTrend.enrolled')}
-              <Badge renderAsDot className="me-0.5 ms-4 bg-[#EF4444]" /> {t('retention.enrollmentTrend.dropped')}
-              <Badge renderAsDot className="me-0.5 ms-4 bg-[#3872FA]" /> {t('retention.enrollmentTrend.netChange')}
+              <Badge renderAsDot className="me-0.5 bg-[#10B981]" />{' '}
+              {t('retention.enrollmentTrend.enrolled')}
+              <Badge renderAsDot className="me-0.5 ms-4 bg-[#EF4444]" />{' '}
+              {t('retention.enrollmentTrend.dropped')}
+              <Badge renderAsDot className="me-0.5 ms-4 bg-[#3872FA]" />{' '}
+              {t('retention.enrollmentTrend.netChange')}
             </>
           }
           descriptionClassName="text-gray-500 mt-1.5 mb-3"
@@ -313,8 +359,18 @@ export default function StudentRetentionSection({ params }: StudentRetentionSect
                 className="[&_.recharts-cartesian-axis-tick-value]:fill-gray-500"
               >
                 <defs>
-                  <linearGradient id="enrolledGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10B981" className="[stop-opacity:0.15]" />
+                  <linearGradient
+                    id="enrolledGradient"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="5%"
+                      stopColor="#10B981"
+                      className="[stop-opacity:0.15]"
+                    />
                     <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
                   </linearGradient>
                 </defs>
@@ -354,7 +410,12 @@ export default function StudentRetentionSection({ params }: StudentRetentionSect
 
 function LoadingSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn('rounded-lg border border-gray-200 bg-gray-0 p-4', className)}>
+    <div
+      className={cn(
+        'rounded-lg border border-gray-200 bg-gray-0 p-4',
+        className
+      )}
+    >
       <Skeleton className="mb-4 h-5 w-32" />
       <Skeleton className="h-[200px] w-full" />
     </div>

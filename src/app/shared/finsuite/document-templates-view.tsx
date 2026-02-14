@@ -44,7 +44,9 @@ const DocumentTemplatesView = ({ className }: DocumentTemplateViewProps) => {
       await documentTemplatesApi.create(data as CreateDocumentTemplateData);
 
       // Refresh template
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATES] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATES],
+      });
 
       // Show appropriate success message based on status
       const isDraft = status === TDocumentTemplateStatus.DRAFT;
@@ -75,7 +77,9 @@ const DocumentTemplatesView = ({ className }: DocumentTemplateViewProps) => {
       );
 
       // Refresh template
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATES] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATES],
+      });
 
       // Show success message
       toast.success(t('table.documentTemplates.updatedSuccessfully'));

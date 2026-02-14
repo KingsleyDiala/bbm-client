@@ -59,7 +59,10 @@ export const useSenderPreset = (
     queryKey: [QUERY_KEYS.STANDALONE_SENDER_PRESET, presetId, businessId],
     queryFn: async () => {
       if (!presetId) throw new Error('Preset ID is required');
-      const response = await senderPresetApiHelper.getById(presetId, businessId);
+      const response = await senderPresetApiHelper.getById(
+        presetId,
+        businessId
+      );
       return response.data.data;
     },
     enabled: !!presetId && !!businessId,

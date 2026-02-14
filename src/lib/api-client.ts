@@ -13,6 +13,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { tokenManager } from './token-manager';
 import { getSessionId, generateRequestId } from './request-context';
+import { LOCALE_COOKIE_NAME } from '@/utils/cookies';
 import { getDeviceFingerprint } from './device-fingerprint';
 
 // =============================================================================
@@ -37,10 +38,10 @@ const RETRY_CONFIG = {
  * These require forced logout rather than token refresh
  */
 const REVOCATION_ERROR_CODES = [
-  'TOKEN_JTI_REVOKED',      // Individual token revoked by JTI
-  'TOKEN_REVOKED',          // Generic revocation
-  'INVALID_REFRESH_TOKEN',  // Refresh token invalid (possibly stolen)
-  'TOKEN_FAMILY_BREACH',    // Possible session hijacking detected
+  'TOKEN_JTI_REVOKED', // Individual token revoked by JTI
+  'TOKEN_REVOKED', // Generic revocation
+  'INVALID_REFRESH_TOKEN', // Refresh token invalid (possibly stolen)
+  'TOKEN_FAMILY_BREACH', // Possible session hijacking detected
 ] as const;
 
 /**
@@ -49,7 +50,9 @@ const REVOCATION_ERROR_CODES = [
 const isRevocationError = (error: AxiosError): boolean => {
   if (error.response?.status !== 401) return false;
   const data = error.response?.data as { error?: string } | undefined;
-  return REVOCATION_ERROR_CODES.includes(data?.error as typeof REVOCATION_ERROR_CODES[number]);
+  return REVOCATION_ERROR_CODES.includes(
+    data?.error as (typeof REVOCATION_ERROR_CODES)[number]
+  );
 };
 
 /**
@@ -107,7 +110,7 @@ const getLocaleFromCookie = (): string => {
     const cookies = document.cookie.split(';');
     for (const cookie of cookies) {
       const [name, value] = cookie.trim().split('=');
-      if (name === 'NEXT_LOCALE') {
+      if (name === LOCALE_COOKIE_NAME) {
         return value || 'de';
       }
     }
@@ -155,7 +158,9 @@ api.interceptors.response.use(
         const delay = RETRY_CONFIG.INITIAL_DELAY_MS * Math.pow(2, retryCount);
 
         console.log(
-          `[API Client] Race condition detected, retrying in ${delay}ms (attempt ${retryCount + 1}/${RETRY_CONFIG.MAX_RETRIES})`
+          `[API Client] Race condition detected, retrying in ${delay}ms (attempt ${
+            retryCount + 1
+          }/${RETRY_CONFIG.MAX_RETRIES})`
         );
 
         // Wait before retrying
@@ -179,23 +184,18 @@ api.interceptors.response.use(
 
       // Check for token revocation errors (security events) - don't try to refresh
       if (isRevocationError(error)) {
-        console.warn('[API Client] Token revocation detected:', (error.response?.data as { error?: string })?.error);
+        console.warn(
+          '[API Client] Token revocation detected:',
+          (error.response?.data as { error?: string })?.error
+        );
 
         // Check for token family breach (critical security event)
         if (isTokenFamilyBreachError(error)) {
-          console.error('[API Client] TOKEN_FAMILY_BREACH - Possible session hijacking');
-
-          // Show security alert if toast is available
-          if (typeof window !== 'undefined') {
-            import('react-hot-toast').then(({ toast }) => {
-              toast.error(
-                'Sicherheitswarnung: Sie wurden aus Sicherheitsgründen abgemeldet. Bitte überprüfen Sie Ihre Kontoaktivität.',
-                { duration: 10000 }
-              );
-            }).catch(() => {
-              // Toast not available, continue without notification
-            });
-          }
+          console.error(
+            '[API Client] TOKEN_FAMILY_BREACH - Possible session hijacking'
+          );
+          // Note: User will be redirected to sign-in page where they can see security notifications
+          // Toast notification removed to avoid module-level UI dependency
         }
 
         // Force logout - don't try to refresh revoked tokens

@@ -31,6 +31,7 @@ import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import useClassStore from 'store/fs-manager/class-store';
 import { useTranslations, useLocale } from 'next-intl';
 import { Language } from '@/lib/i18n-constants';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface IContainer {
   testPlan?: Omit<TTestPlan, 'class'> & { class: string };
@@ -56,6 +57,8 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
   const [isLoading, setIsLoading] = useState(false);
   const tForm = useTranslations('forms');
   const locale = useLocale() as Language;
+  const { showError } = useFeedbackModal();
+  const t = useTranslations('common');
 
   // Helper to get localized type options
   const getTypeOptions = () =>
@@ -129,13 +132,17 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
       }
     } catch (error) {
       if (axios.isAxiosError(error)) {
-        toast.error(
+        showError(
           error.response?.data?.message ||
-            'Es ist ein Fehler beim Speichern der Daten aufgetreten.'
+            error.message ||
+            'Es ist ein Fehler beim Speichern der Daten aufgetreten.',
+          { title: t('error') }
         );
       } else {
         console.error(error);
-        toast.error('Es ist ein Fehler beim Speichern der Daten aufgetreten.');
+        showError('Es ist ein Fehler beim Speichern der Daten aufgetreten.', {
+          title: t('error'),
+        });
       }
     } finally {
       setIsLoading(false);

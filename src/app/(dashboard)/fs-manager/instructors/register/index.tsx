@@ -21,6 +21,7 @@ import {
 import { useMutation, useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import axios from 'axios';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import {
   InstructorRegistrationStep,
   INSTRUCTOR_STEPS,
@@ -51,7 +52,10 @@ import compareObjects from '@/utils/compare-objects';
 import { useQueryClient } from '@tanstack/react-query';
 import { externalAPI } from '@/utils/api';
 import { QUERY_KEYS } from '@/config/query-config';
-import { featuredImageApi, TFeaturedImage } from '@/data/api/featured-image-api';
+import {
+  featuredImageApi,
+  TFeaturedImage,
+} from '@/data/api/featured-image-api';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 
 // Step icons mapping
@@ -74,6 +78,7 @@ export default function InstructorRegistrationForm({
   const tForm = useTranslations('forms');
   const t = useTranslations('common.instructorRegistration');
   const { openModal, closeModal } = useStackedModal();
+  const { showError } = useFeedbackModal();
   const queryClient = useQueryClient();
   const [currentStep, setCurrentStep] = useState<InstructorRegistrationStep>(
     InstructorRegistrationStep.Photo
@@ -338,7 +343,9 @@ export default function InstructorRegistrationForm({
     onSuccess: (data) => {
       if (instructor) {
         instructorStore.updateInstructor(data);
-        queryClient.invalidateQueries({ queryKey: ['instructor', instructor.id] });
+        queryClient.invalidateQueries({
+          queryKey: ['instructor', instructor.id],
+        });
         toast.success(t('form.success.updated'));
       } else {
         instructorStore.addInstructor(data);
@@ -349,7 +356,7 @@ export default function InstructorRegistrationForm({
     onError: (error: unknown) => {
       if (axios.isAxiosError(error) && error.status === 409) {
         if (error.response?.data.message.toLowerCase() === 'email') {
-          toast.error(t('form.errors.emailExists'));
+          showError(t('form.errors.emailExists'), { title: t('form.error') });
           methods.setError(
             'personal.email',
             {
@@ -361,10 +368,10 @@ export default function InstructorRegistrationForm({
           // Go back to personal step
           setCurrentStep(InstructorRegistrationStep.Personal);
         } else {
-          toast.error(t('form.errors.conflict'));
+          showError(t('form.errors.conflict'), { title: t('form.error') });
         }
       } else {
-        toast.error(t('form.errors.generic'));
+        showError(t('form.errors.generic'), { title: t('form.error') });
       }
     },
   });

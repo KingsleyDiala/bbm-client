@@ -38,10 +38,7 @@ export default function InvoicesTable({
   const { openInvoiceView } = useInvoiceViewModal();
 
   // Fetch invoices for this student
-  const {
-    data: invoicesResponse,
-    isLoading: isQueryLoading,
-  } = useQuery({
+  const { data: invoicesResponse, isLoading: isQueryLoading } = useQuery({
     queryKey: ['STUDENT_INVOICES', studentId],
     queryFn: async () => {
       const response = await invoiceApiHelper.getStudentInvoices(studentId);
@@ -53,9 +50,10 @@ export default function InvoicesTable({
 
   // Filter to only show invoices where the student is the payer (no benefactor)
   const invoices = useMemo(
-    () => (invoicesResponse?.invoices || []).filter(
-      (invoice) => !invoice.benefactor_id
-    ),
+    () =>
+      (invoicesResponse?.invoices || []).filter(
+        (invoice) => !invoice.benefactor_id
+      ),
     [invoicesResponse?.invoices]
   );
 
@@ -92,12 +90,11 @@ export default function InvoicesTable({
     });
   };
 
-  const {
-    isLoading,
-    sortConfig,
-    tableData,
-    handleSort,
-  } = useTable(invoices, pageSize, applyFilters);
+  const { isLoading, sortConfig, tableData, handleSort } = useTable(
+    invoices,
+    pageSize,
+    applyFilters
+  );
 
   const columns = useMemo(
     () =>

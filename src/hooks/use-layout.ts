@@ -3,19 +3,37 @@
 import { atom, useAtom } from 'jotai';
 import { LAYOUT_OPTIONS } from '@/config/enums';
 
+// Helper to validate layout value
+function isValidLayout(value: any): value is LAYOUT_OPTIONS {
+  return Object.values(LAYOUT_OPTIONS).includes(value);
+}
+
+// Helper to get initial layout from localStorage
+function getInitialLayout(): LAYOUT_OPTIONS {
+  if (typeof window === 'undefined') {
+    return LAYOUT_OPTIONS.HYDROGEN;
+  }
+
+  const stored = localStorage.getItem('isomorphic-layout');
+  if (stored && isValidLayout(stored)) {
+    return stored as LAYOUT_OPTIONS;
+  }
+
+  return LAYOUT_OPTIONS.HYDROGEN;
+}
+
 // 1. set initial atom for isomorphic layout
-const isomorphicLayoutAtom = atom(
-  typeof window !== 'undefined'
-    ? localStorage.getItem('isomorphic-layout')
-    : LAYOUT_OPTIONS.HYDROGEN
-);
+const isomorphicLayoutAtom = atom<LAYOUT_OPTIONS>(getInitialLayout());
 
 const isomorphicLayoutAtomWithPersistence = atom(
   (get) => get(isomorphicLayoutAtom),
-  // @ts-ignore
-  (get, set, newStorage: any) => {
-    set(isomorphicLayoutAtom, newStorage);
-    localStorage.setItem('isomorphic-layout', newStorage);
+  (_get, set, newStorage: LAYOUT_OPTIONS) => {
+    if (isValidLayout(newStorage)) {
+      set(isomorphicLayoutAtom, newStorage);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('isomorphic-layout', newStorage);
+      }
+    }
   }
 );
 
@@ -23,7 +41,7 @@ const isomorphicLayoutAtomWithPersistence = atom(
 export function useLayout() {
   const [layout, setLayout] = useAtom(isomorphicLayoutAtomWithPersistence);
   return {
-    layout: layout === null ? LAYOUT_OPTIONS.HYDROGEN : layout,
+    layout: layout || LAYOUT_OPTIONS.HYDROGEN,
     setLayout,
   };
 }

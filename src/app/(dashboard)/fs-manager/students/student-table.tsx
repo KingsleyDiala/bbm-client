@@ -10,19 +10,20 @@ import useStudentStore from 'store/fs-manager/students';
 import type { TStudent } from 'store/fs-manager/types';
 import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import studentApi from '@/data/api/fs-manager/students-api';
-import toast from 'react-hot-toast';
 import { getLocalTimeZone } from '@internationalized/date';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
-import { IoArchiveOutline } from 'react-icons/io5';
-import { BsTrash3 } from 'react-icons/bs';
-import { LuArchiveRestore } from 'react-icons/lu';
 import { useQuery } from '@tanstack/react-query';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useTranslations } from 'next-intl';
+import toast from 'react-hot-toast';
 
 import { QUERY_KEYS } from '@/config/query-config';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import StudentExportModal from './export-modal';
+import { Button } from '@/components/ui/button';
+import { PiArrowLineUpBold } from 'react-icons/pi';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -33,12 +34,16 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
 const StudentEditForm = dynamic(() => import('./edit'), { ssr: false });
-const ActionConfirmationBody = dynamic(
-  () => import('@/app/shared/action-confirmation-body'),
+const DeleteConfirmationModal = dynamic(
+  () => import('@/components/ui/delete-confirmation-modal'),
   { ssr: false }
 );
-const ActionConfirmationFooter = dynamic(
-  () => import('@/app/shared/action-confirmation-footer'),
+const ArchiveConfirmationModal = dynamic(
+  () => import('@/components/ui/archive-confirmation-modal'),
+  { ssr: false }
+);
+const RestoreConfirmationModal = dynamic(
+  () => import('@/components/ui/restore-confirmation-modal'),
   { ssr: false }
 );
 const StudentDetailsView = dynamic(
@@ -56,6 +61,7 @@ export default function StudentsTable() {
   const store = useStudentStore();
   const students = store.students;
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
 
   const apiRequest = useQuery({
     queryKey: [QUERY_KEYS.STUDENTS],
@@ -74,12 +80,15 @@ export default function StudentsTable() {
   React.useEffect(() => {
     if (apiRequest.error) {
       const errorMessage =
-        (apiRequest.error as Error).message || t('studentEntries.studentLoadError');
+        (apiRequest.error as Error).message ||
+        t('studentEntries.studentLoadError');
       store.setStudentError((apiRequest.error as Error).message);
-      toast.error(`${t('studentEntries.studentLoadFailure')}: ${errorMessage}`);
+      showError(`${t('studentEntries.studentLoadFailure')}: ${errorMessage}`, {
+        title: t('error'),
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [apiRequest.error]);
+  }, [apiRequest.error, showError]);
 
   // Handle settled (v5 pattern)
   React.useEffect(() => {
@@ -104,10 +113,7 @@ export default function StudentsTable() {
   return (
     <>
       {students && (
-        <StudentsList
-          isLoading={apiRequest.isLoading}
-          students={students}
-        />
+        <StudentsList isLoading={apiRequest.isLoading} students={students} />
       )}
     </>
   );
@@ -137,6 +143,7 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const store = useStudentStore();
   const { t } = useCommonTranslation();
   const tDashboard = useTranslations('dashboard');
+  const { showError } = useFeedbackModal();
 
   // Permission checks for student CRUD operations
   const { canRead, canUpdate, canDelete } = useEntityPermissions('students');
@@ -148,7 +155,14 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
       registration_date: { type: 'date', value: [null, null] },
       status: {
         type: 'array',
-        value: ['ACTIVE', 'INACTIVE'],
+        value: [
+          'ACTIVE',
+          'QUIT',
+          'TRANSFERRED_OUT',
+          'TRANSFERRED_IN',
+          'COMPLETED',
+          'SUSPENDED',
+        ],
       },
       isArchived: { type: 'boolean', value: false },
       branch: { type: 'array', value: [] },
@@ -367,11 +381,18 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         tableData.filter((student) => student.id !== id);
         toast.success(t('toast.success.archived'));
         closeModal();
-      } catch (error) {
-        toast.error(t('toast.errors.archiveError'));
+      } catch (error: unknown) {
+        closeModal();
+        const err = error as { response?: { data?: { message?: string } }; message?: string };
+        showError(
+          err?.response?.data?.message ||
+            err?.message ||
+            t('toast.errors.archiveError'),
+          { title: t('error') }
+        );
       }
     },
-    [tableData, store, closeModal, t]
+    [tableData, store, closeModal, t, showError]
   );
 
   const onRestoreItem = useCallback(
@@ -386,26 +407,42 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         tableData.filter((student) => student.id !== id);
         toast.success(t('toast.success.restored'));
         closeModal();
-      } catch (error) {
-        toast.error(t('toast.errors.restoreError'));
+      } catch (error: unknown) {
+        closeModal();
+        const err = error as { response?: { data?: { message?: string } }; message?: string };
+        showError(
+          err?.response?.data?.message ||
+            err?.message ||
+            t('toast.errors.restoreError'),
+          { title: t('error') }
+        );
       }
     },
-    [tableData, store, closeModal, t]
+    [tableData, store, closeModal, t, showError]
   );
 
-  const onDeleteItem = useCallback(async (id: string) => {
-    try {
-      await studentApi.deleteStudent(id);
-      store.removeStudent(id);
-      handleDelete(id);
-      closeModal();
-      toast.success(t('toast.success.deleted'));
-    } catch (error) {
-      toast.error(t('toast.errors.deleteError'));
-      console.error(error);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const onDeleteItem = useCallback(
+    async (id: string) => {
+      try {
+        await studentApi.deleteStudent(id);
+        store.removeStudent(id);
+        handleDelete(id);
+        closeModal();
+        toast.success(t('toast.success.deleted'));
+      } catch (error: unknown) {
+        closeModal();
+        const err = error as { response?: { data?: { message?: string } }; message?: string };
+        showError(
+          err?.response?.data?.message ||
+            err?.message ||
+            t('toast.errors.deleteError'),
+          { title: t('error') }
+        );
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    [showError]
+  );
 
   const handleCopyToClipboard = (value: string) => {
     copyToClipboard(value);
@@ -415,38 +452,22 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
   const handleConfirmArchive = useCallback(
     (id: string) => {
       if (id) {
-        const safeId = id || 'unknown';
-        const description =
-          safeId && safeId !== 'unknown'
-            ? t('dialogs.confirmations.archiveWithId', { id: safeId })
-            : t('dialogs.confirmations.archive');
-
         openModal(
-          <ActionConfirmationBody
-            heading={t('dialogs.titles.archive')}
-            description={description}
-            icon={<IoArchiveOutline size={'70px'} className="text-info mt-3" />}
+          <ArchiveConfirmationModal
+            title={t('dialogs.titles.archive')}
+            description={t('dialogs.confirmations.archiveWithId', { id })}
+            itemName={`ID: ${id}`}
+            onConfirm={async () => await onArchiveItem(id)}
+            onClose={closeModal}
           />,
           {
-            size: 'lg',
+            size: 'md',
             isDismissible: true,
-            noPadding: true,
-            isOpen: true,
-            header: <></>,
-            footer: (
-              <ActionConfirmationFooter
-                acceptTitle={t('dialogs.buttons.archive')}
-                rejectTitle={t('dialogs.buttons.cancel')}
-                onAccept={() => onArchiveItem(id)}
-                onReject={() => closeModal()}
-                color="warning"
-              />
-            ),
           }
         );
       }
     },
-    [t]
+    [t, openModal, closeModal, onArchiveItem]
   );
   const handleConfirmRestore = useCallback(
     (id: string) => {
@@ -458,27 +479,16 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
             : t('dialogs.confirmations.restore');
 
         openModal(
-          <ActionConfirmationBody
-            heading={t('dialogs.titles.restore')}
+          <RestoreConfirmationModal
+            title={t('dialogs.titles.restore')}
             description={description}
-            icon={<LuArchiveRestore size={'70px'} className="text-warning" />}
-            className="bg-warning-50 bg-opacity-50 p-5"
+            itemName={safeId !== 'unknown' ? `ID: ${safeId}` : undefined}
+            onConfirm={async () => await onRestoreItem(id)}
+            onClose={closeModal}
           />,
           {
-            size: 'lg',
-            noPadding: true,
+            size: 'md',
             isDismissible: true,
-            isOpen: true,
-            header: <></>,
-            footer: (
-              <ActionConfirmationFooter
-                acceptTitle={t('dialogs.buttons.restore')}
-                rejectTitle={t('dialogs.buttons.cancel')}
-                onAccept={() => onRestoreItem(id)}
-                onReject={() => closeModal()}
-                color="warning"
-              />
-            ),
           }
         );
       }
@@ -496,27 +506,17 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
             : t('dialogs.confirmations.deletePermanent');
 
         openModal(
-          <ActionConfirmationBody
-            heading={t('dialogs.titles.delete')}
+          <DeleteConfirmationModal
+            title={t('dialogs.titles.delete')}
             description={description}
-            className={'bg-red-50 px-5 py-5 dark:bg-red-950 dark:bg-opacity-30'}
-            icon={<BsTrash3 size={'70px'} className="mt-3 text-red" />}
+            itemName={safeId !== 'unknown' ? `ID: ${safeId}` : undefined}
+            onConfirm={() => onDeleteItem(id)}
+            onClose={closeModal}
           />,
           {
-            size: 'lg',
+            size: 'md',
             isDismissible: true,
-            noPadding: true,
             isOpen: true,
-            header: <></>,
-            footer: (
-              <ActionConfirmationFooter
-                acceptTitle={t('dialogs.buttons.delete')}
-                rejectTitle={t('dialogs.buttons.cancel')}
-                onAccept={() => onDeleteItem(id)}
-                onReject={() => closeModal()}
-                color="danger"
-              />
-            ),
           }
         );
       }
@@ -580,6 +580,16 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
     },
     [openModal, closeModal]
   );
+
+  const handleExport = () => {
+    const selectedStudents = students.filter((s) =>
+      selectedRowKeys.includes(s.id)
+    );
+    openModal(
+      <StudentExportModal students={selectedStudents} onClose={closeModal} />,
+      { size: 'xl' }
+    );
+  };
 
   const columns = React.useMemo(
     () =>
@@ -669,10 +679,10 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
         }
         tableFooter={
           <TableFooter checkedItems={selectedRowKeys}>
-            {/* <Button size="sm" className="dark:bg-gray-300 dark:text-gray-800">
-              {t('buttons.resend')} {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1 ? t('documents.invoices') : t('documents.invoice')}{' '}
-            </Button> */}
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {t('studentExport.button')}
+            </Button>
           </TableFooter>
         }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"

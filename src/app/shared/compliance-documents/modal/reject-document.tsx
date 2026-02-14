@@ -20,6 +20,7 @@ import complianceDocumentsApi from '@/data/api/fs-manager/compliance-documents-a
 import { useTranslations, useLocale } from 'next-intl';
 import { QUERY_KEYS } from '@/config/query-config';
 import { PiWarningCircle } from 'react-icons/pi';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface RejectDocumentModalProps {
   studentId: string;
@@ -39,6 +40,7 @@ export default function RejectDocumentModal({
   const tForms = useTranslations('forms');
   const locale = useLocale();
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   // Get localized document type name
   const documentTypeName =
@@ -72,7 +74,7 @@ export default function RejectDocumentModal({
     } catch (error: any) {
       const errorMessage =
         error?.response?.data?.message || t('modal.rejectError');
-      toast.error(errorMessage);
+      showError(errorMessage, { title: tForms('error') });
     }
   };
 

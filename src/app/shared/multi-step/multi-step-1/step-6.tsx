@@ -27,11 +27,12 @@ import SmokeAlarmIcon from '@/components/icons/smoke-alarm';
 import FireExtinguisherIcon from '@/components/icons/fire-extinguisher';
 import CCCameraIcon from '@/components/icons/CCCamera';
 import { useEffect } from 'react';
-import toast from 'react-hot-toast';
 import {
   FormStep6Schema,
   formStep6Schema,
 } from '@/utils/validators/multistep-form.schema';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 type Amenity = {
   value: string;
@@ -133,6 +134,8 @@ export const placeInfoValues = {
 export default function StepTwo() {
   const [formData, setFormData] = useAtom(formDataAtom);
   const { step, gotoNextStep } = useStepperOne();
+  const { showError } = useFeedbackModal();
+  const { t } = useCommonTranslation();
 
   const {
     control,
@@ -148,9 +151,11 @@ export default function StepTwo() {
 
   useEffect(() => {
     if (errors.indoorAmenities) {
-      toast.error(errors.indoorAmenities.message as string);
+      showError(errors.indoorAmenities.message as string, {
+        title: t('error'),
+      });
     }
-  }, [errors]);
+  }, [errors, showError, t]);
 
   const onSubmit: SubmitHandler<FormStep6Schema> = (data) => {
     console.log('data', data);

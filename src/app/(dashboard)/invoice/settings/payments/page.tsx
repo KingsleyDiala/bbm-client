@@ -46,7 +46,12 @@ export default function PaymentSettingsPage() {
   const testStripe = useTestStripeConnection();
   const testPayPal = useTestPayPalConnection();
 
-  const { control, handleSubmit, watch, formState: { isDirty } } = useForm<PaymentFormData>({
+  const {
+    control,
+    handleSubmit,
+    watch,
+    formState: { isDirty },
+  } = useForm<PaymentFormData>({
     defaultValues: {
       stripe_enabled: settings?.stripe_enabled || false,
       stripe_publishable_key: settings?.stripe_publishable_key || '',
@@ -167,7 +172,11 @@ export default function PaymentSettingsPage() {
                 render={({ field }) => (
                   <Password
                     label={t('payments.stripe.secretKey')}
-                    placeholder={settings?.has_stripe_secret ? '••••••••••••••••' : 'sk_live_...'}
+                    placeholder={
+                      settings?.has_stripe_secret
+                        ? '••••••••••••••••'
+                        : 'sk_live_...'
+                    }
                     {...field}
                   />
                 )}
@@ -231,7 +240,11 @@ export default function PaymentSettingsPage() {
                 render={({ field }) => (
                   <Password
                     label={t('payments.paypal.secret')}
-                    placeholder={settings?.has_paypal_secret ? '••••••••••••••••' : 'Secret...'}
+                    placeholder={
+                      settings?.has_paypal_secret
+                        ? '••••••••••••••••'
+                        : 'Secret...'
+                    }
                     {...field}
                   />
                 )}

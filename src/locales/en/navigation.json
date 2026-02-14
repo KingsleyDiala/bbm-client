@@ -70,10 +70,22 @@
     "rolesPermissions": "Roles & Permissions",
     "appSettings": "App Settings",
     "invoices": "Invoices",
+    "email": "Email",
     "helpCenter": "Help Center"
   },
 
+  "email": {
+    "description": "Email Management",
+    "inbox": "Inbox",
+    "compose": "Compose",
+    "sent": "Sent",
+    "drafts": "Drafts",
+    "templates": "Templates",
+    "settings": "Settings"
+  },
+
   "invoices": {
+    "description": "Create and manage invoices",
     "overview": "Overview",
     "create": "Create",
     "customers": "Customers",
@@ -83,6 +95,7 @@
   },
 
   "fsManager": {
+    "description": "Manage your driving school",
     "students": "Students",
     "instructors": "Instructors",
     "vehicles": "Vehicles",
@@ -92,7 +105,12 @@
     "coursePlanner": "Course Planner",
     "finSuite": "FinSuite",
     "masterData": "Master Data",
-    "drivingSchool": "Driving School"
+    "drivingSchool": "Driving School",
+    "deletionRequests": "Deletion Requests"
+  },
+
+  "account": {
+    "personalInformation": "Personal Information"
   },
 
   "settings": {

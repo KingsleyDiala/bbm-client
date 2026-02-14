@@ -61,7 +61,10 @@ const filterState: RunFilterState = {
 
 function StatusBadge({ status }: { status: ReconciliationRunStatus }) {
   const t = useTranslations('reconciliation');
-  const colorMap: Record<ReconciliationRunStatus, 'success' | 'warning' | 'danger' | 'info'> = {
+  const colorMap: Record<
+    ReconciliationRunStatus,
+    'success' | 'warning' | 'danger' | 'info'
+  > = {
     [ReconciliationRunStatus.COMPLETED]: 'success',
     [ReconciliationRunStatus.COMPLETED_WITH_ERRORS]: 'warning',
     [ReconciliationRunStatus.RUNNING]: 'info',
@@ -69,10 +72,18 @@ function StatusBadge({ status }: { status: ReconciliationRunStatus }) {
   };
 
   const iconMap: Record<ReconciliationRunStatus, JSX.Element> = {
-    [ReconciliationRunStatus.COMPLETED]: <PiCheckCircleDuotone className="h-3.5 w-3.5" />,
-    [ReconciliationRunStatus.COMPLETED_WITH_ERRORS]: <PiWarningCircleDuotone className="h-3.5 w-3.5" />,
-    [ReconciliationRunStatus.RUNNING]: <PiClockDuotone className="h-3.5 w-3.5" />,
-    [ReconciliationRunStatus.FAILED]: <PiXCircleDuotone className="h-3.5 w-3.5" />,
+    [ReconciliationRunStatus.COMPLETED]: (
+      <PiCheckCircleDuotone className="h-3.5 w-3.5" />
+    ),
+    [ReconciliationRunStatus.COMPLETED_WITH_ERRORS]: (
+      <PiWarningCircleDuotone className="h-3.5 w-3.5" />
+    ),
+    [ReconciliationRunStatus.RUNNING]: (
+      <PiClockDuotone className="h-3.5 w-3.5" />
+    ),
+    [ReconciliationRunStatus.FAILED]: (
+      <PiXCircleDuotone className="h-3.5 w-3.5" />
+    ),
   };
 
   return (
@@ -144,21 +155,27 @@ function getColumns({
         <HeaderCell
           title={tCommon('status')}
           sortable
-          ascending={sortConfig?.direction === 'asc' && sortConfig?.key === 'status'}
+          ascending={
+            sortConfig?.direction === 'asc' && sortConfig?.key === 'status'
+          }
         />
       ),
       dataIndex: 'status',
       key: 'status',
       width: 150,
       onHeaderCell: () => onHeaderCellClick('status'),
-      render: (value: ReconciliationRunStatus) => <StatusBadge status={value} />,
+      render: (value: ReconciliationRunStatus) => (
+        <StatusBadge status={value} />
+      ),
     },
     {
       title: (
         <HeaderCell
           title={tCommon('type')}
           sortable
-          ascending={sortConfig?.direction === 'asc' && sortConfig?.key === 'run_type'}
+          ascending={
+            sortConfig?.direction === 'asc' && sortConfig?.key === 'run_type'
+          }
         />
       ),
       dataIndex: 'run_type',
@@ -172,7 +189,9 @@ function getColumns({
       dataIndex: 'triggered_by',
       key: 'triggered_by',
       width: 120,
-      render: (value: ReconciliationTrigger) => <TriggerBadge trigger={value} />,
+      render: (value: ReconciliationTrigger) => (
+        <TriggerBadge trigger={value} />
+      ),
     },
     {
       title: (
@@ -180,7 +199,8 @@ function getColumns({
           title={tCommon('entitiesCount')}
           sortable
           ascending={
-            sortConfig?.direction === 'asc' && sortConfig?.key === 'entities_checked'
+            sortConfig?.direction === 'asc' &&
+            sortConfig?.key === 'entities_checked'
           }
         />
       ),
@@ -198,7 +218,8 @@ function getColumns({
           title={t('discrepancies.title')}
           sortable
           ascending={
-            sortConfig?.direction === 'asc' && sortConfig?.key === 'discrepancies_found'
+            sortConfig?.direction === 'asc' &&
+            sortConfig?.key === 'discrepancies_found'
           }
         />
       ),
@@ -207,7 +228,9 @@ function getColumns({
       width: 130,
       onHeaderCell: () => onHeaderCellClick('discrepancies_found'),
       render: (value: number) => (
-        <Text className={value > 0 ? 'font-medium text-red-600' : 'text-gray-500'}>
+        <Text
+          className={value > 0 ? 'font-medium text-red-600' : 'text-gray-500'}
+        >
           {value}
         </Text>
       ),
@@ -217,7 +240,9 @@ function getColumns({
         <HeaderCell
           title={tCommon('duration')}
           sortable
-          ascending={sortConfig?.direction === 'asc' && sortConfig?.key === 'duration_ms'}
+          ascending={
+            sortConfig?.direction === 'asc' && sortConfig?.key === 'duration_ms'
+          }
         />
       ),
       dataIndex: 'duration_ms',
@@ -233,7 +258,9 @@ function getColumns({
         <HeaderCell
           title={tCommon('startedAt')}
           sortable
-          ascending={sortConfig?.direction === 'asc' && sortConfig?.key === 'started_at'}
+          ascending={
+            sortConfig?.direction === 'asc' && sortConfig?.key === 'started_at'
+          }
         />
       ),
       dataIndex: 'started_at',
@@ -283,11 +310,14 @@ export default function ReconciliationRunsTable({ className }: RunsTableProps) {
   const tCommon = useTranslations('common');
 
   // State for drawer
-  const [selectedRun, setSelectedRun] = useState<ReconciliationRun | null>(null);
+  const [selectedRun, setSelectedRun] = useState<ReconciliationRun | null>(
+    null
+  );
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   // Fetch runs
-  const { data: runsResponse, isLoading: isQueryLoading } = useReconciliationRuns();
+  const { data: runsResponse, isLoading: isQueryLoading } =
+    useReconciliationRuns();
   const runs = useMemo(() => runsResponse?.runs || [], [runsResponse?.runs]);
 
   // Trigger reconciliation mutation
@@ -321,7 +351,11 @@ export default function ReconciliationRunsTable({ className }: RunsTableProps) {
       return data.filter((run) => {
         // Filter by status
         const statusFilter = filters.status?.value;
-        if (statusFilter && Array.isArray(statusFilter) && statusFilter.length > 0) {
+        if (
+          statusFilter &&
+          Array.isArray(statusFilter) &&
+          statusFilter.length > 0
+        ) {
           if (!statusFilter.includes(run.status)) {
             return false;
           }
@@ -329,7 +363,11 @@ export default function ReconciliationRunsTable({ className }: RunsTableProps) {
 
         // Filter by run type
         const runTypeFilter = filters.run_type?.value;
-        if (runTypeFilter && Array.isArray(runTypeFilter) && runTypeFilter.length > 0) {
+        if (
+          runTypeFilter &&
+          Array.isArray(runTypeFilter) &&
+          runTypeFilter.length > 0
+        ) {
           if (!runTypeFilter.includes(run.run_type)) {
             return false;
           }
@@ -379,7 +417,8 @@ export default function ReconciliationRunsTable({ className }: RunsTableProps) {
     [sortConfig?.key, sortConfig?.direction, onViewDetails, t, tCommon]
   );
 
-  const { visibleColumns, checkedColumns, setCheckedColumns } = useColumn(columns);
+  const { visibleColumns, checkedColumns, setCheckedColumns } =
+    useColumn(columns);
 
   // ============================================================================
   // LOADING STATE
@@ -411,9 +450,7 @@ export default function ReconciliationRunsTable({ className }: RunsTableProps) {
             <Title as="h5" className="text-lg font-semibold">
               {t('runs.title')}
             </Title>
-            <Text className="text-gray-500">
-              {t('runs.description')}
-            </Text>
+            <Text className="text-gray-500">{t('runs.description')}</Text>
           </div>
           <Button
             onClick={() => triggerReconciliation()}
@@ -437,7 +474,8 @@ export default function ReconciliationRunsTable({ className }: RunsTableProps) {
               <div className="flex-1">
                 <Text className="font-medium">{t('runs.running')}</Text>
                 <Text className="text-sm text-gray-600">
-                  {progress.entitiesChecked} {t('runs.entitiesChecked')} • {progress.percentComplete}%
+                  {progress.entitiesChecked} {t('runs.entitiesChecked')} •{' '}
+                  {progress.percentComplete}%
                 </Text>
               </div>
             </div>

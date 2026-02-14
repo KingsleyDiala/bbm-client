@@ -12,10 +12,10 @@ import SignOut from '@/components/sign-out';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth-context';
 import userApi from '@/data/api/general/user-api';
-import toast from 'react-hot-toast';
 import { TUser } from '@/data/api/helper/user';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 function useTranslatedMenuItems() {
   const { t } = useCommonTranslation();
@@ -23,15 +23,11 @@ function useTranslatedMenuItems() {
   return [
     {
       name: t('myProfile'),
-      href: routes.account.personalInformation,
-    },
-    {
-      name: t('accountSettings'),
       href: routes.account.profileSettings,
     },
     {
-      name: t('activityLog'),
-      href: '#',
+      name: t('activityLog.title'),
+      href: routes.account.activityLog,
     },
   ];
 }
@@ -96,6 +92,7 @@ export default function ProfileMenu({
   const pathname = usePathname();
   const { user: authUser, isAuthenticated } = useAuth();
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
 
   const userId = authUser?.id;
 
@@ -108,9 +105,9 @@ export default function ProfileMenu({
   // Handle error
   useEffect(() => {
     if (user.isError) {
-      toast.error(t('userLoadError'));
+      showError(t('userLoadError'), { title: t('error') });
     }
-  }, [user.isError, t]);
+  }, [user.isError, t, showError]);
 
   useEffect(() => {
     setIsOpen(false);

@@ -177,7 +177,9 @@ export const brandingApiHelper = {
    */
   testStripeConnection: async (
     businessId: string
-  ): Promise<AxiosResponse<ApiResponse<{ connected: boolean; accountId?: string }>>> => {
+  ): Promise<
+    AxiosResponse<ApiResponse<{ connected: boolean; accountId?: string }>>
+  > => {
     return apiClient.post(`${BASE_URL}/payment-settings/test-stripe`, {
       business_id: businessId,
     });

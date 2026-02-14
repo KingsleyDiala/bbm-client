@@ -14,8 +14,6 @@ import { IoArchiveOutline } from 'react-icons/io5';
 import {
   MdOutlineCancel,
   MdSettingsBackupRestore,
-  MdCheckCircleOutline,
-  MdOutlineUndo,
   MdHistory,
   MdLock,
 } from 'react-icons/md';
@@ -29,9 +27,6 @@ import {
   translateLessonStatus,
   getLessonStatusColor,
   getLessonStatusTextColor,
-  canMarkAsCompleted,
-  canMarkAsIncomplete,
-  getToggleCompletionStatus,
 } from '@/utils/translate-lesson-status';
 import { getLessonProtectionStatus } from '@/utils/lesson-protection';
 
@@ -115,11 +110,6 @@ type Columns = {
   onArchiveItem?: (props: { course_id: string; lesson_id: string }) => void;
   onRestoreItem?: (props: { course_id: string; lesson_id: string }) => void;
   onCancelItem?: (props: { course_id: string; lesson_id: string }) => void;
-  onToggleCompletion?: (props: {
-    course_id: string;
-    lesson_id: string;
-    newStatus: LessonStatus;
-  }) => void;
 };
 
 export const getColumns = ({
@@ -136,7 +126,6 @@ export const getColumns = ({
   onArchiveItem,
   onRestoreItem,
   onCancelItem,
-  onToggleCompletion,
 }: Columns) => {
   return [
     {
@@ -185,14 +174,14 @@ export const getColumns = ({
           <div className={cn(row.archived_at && 'opacity-40')}>
             <Select
               options={options}
-              name="Ausb. Klassen"
+              name={t('table.columns.lesson')}
               onChange={() => null}
               value={options[0]?.value}
-              aria-label="Ausb. Klassen"
-              className={`w-full dark:opacity-80`}
+              aria-label={t('table.columns.lesson')}
+              className="w-full"
               isDisabled={!!row.archived_at}
               placeholder={
-                !options.length ? 'Noch nicht zugeordnet' : options[0].name
+                !options.length ? t('table.columns.notAssignedYet') : options[0].name
               }
               isReadOnly
             />
@@ -261,11 +250,11 @@ export const getColumns = ({
           >
             <Select
               options={options}
-              name="Teilnehmer"
+              name={t('table.columns.participants')}
               onChange={() => null}
               value={options[0]?.value}
-              aria-label="Teilnehmer"
-              className={`w-[90%]`}
+              aria-label={t('table.columns.participants')}
+              className="w-[90%]"
               placeholder={
                 !options.length
                   ? t('table.columns.notAssignedYet')
@@ -309,7 +298,6 @@ export const getColumns = ({
       width: 120,
       render: (_: string, row: TLesson) => {
         const protection = getLessonProtectionStatus(row);
-        const newStatus = getToggleCompletionStatus(row.status);
 
         // Build list of disabled action keys
         const disabledKeys: string[] = [];
@@ -319,16 +307,6 @@ export const getColumns = ({
           disabledKeys.push(t('table.columns.cancelLesson'));
         }
 
-        // Mark as completed: disabled if not allowed by protection or no permission
-        if (!protection.canMarkAsComplete || !onToggleCompletion) {
-          disabledKeys.push(t('table.columns.markAsCompleted'));
-        }
-
-        // Mark as incomplete: disabled if not allowed by protection or no permission
-        if (!protection.canMarkAsIncomplete || !onToggleCompletion) {
-          disabledKeys.push(t('table.columns.markAsIncomplete'));
-        }
-
         // Delete: disabled if has signatures, completed, cancelled, archived, or no permission
         if (!protection.canDelete || !onDeleteItem) {
           disabledKeys.push(t('delete'));
@@ -336,51 +314,6 @@ export const getColumns = ({
 
         // Build action items based on permissions
         const actionItems: any[] = [];
-
-        // Mark as Completed/Incomplete - only if handler provided (permission check)
-        if (onToggleCompletion) {
-          if (canMarkAsCompleted(row.status)) {
-            actionItems.push({
-              onClick: () =>
-                newStatus &&
-                protection.canMarkAsComplete &&
-                onToggleCompletion({
-                  course_id: row.training_course_id,
-                  lesson_id: row.id,
-                  newStatus,
-                }),
-              title: t('table.columns.markAsCompleted'),
-              description:
-                !protection.canMarkAsComplete && protection.lockReasonKey
-                  ? t(protection.lockReasonKey as any)
-                  : t('table.columns.markAsCompletedDescription'),
-              startContent: (
-                <MdCheckCircleOutline
-                  className={cn(iconClasses, 'text-green-500')}
-                />
-              ),
-              color: 'success' as const,
-            });
-          } else if (canMarkAsIncomplete(row.status)) {
-            actionItems.push({
-              onClick: () =>
-                newStatus &&
-                protection.canMarkAsIncomplete &&
-                onToggleCompletion({
-                  course_id: row.training_course_id,
-                  lesson_id: row.id,
-                  newStatus,
-                }),
-              title: t('table.columns.markAsIncomplete'),
-              description:
-                !protection.canMarkAsIncomplete && protection.lockReasonKey
-                  ? t(protection.lockReasonKey as any)
-                  : t('table.columns.markAsIncompleteDescription'),
-              startContent: <MdOutlineUndo className={cn(iconClasses)} />,
-              color: 'warning' as const,
-            });
-          }
-        }
 
         // Cancel item - only if handler provided (permission check)
         if (onCancelItem) {

@@ -5,59 +5,40 @@ import { Badge } from '@/components/ui/badge';
 import { Text } from '@/components/ui/text';
 import DateCell from '@/components/ui/date-cell';
 import { TTrainingAppointment } from 'store/fs-manager/types';
+import { translateAppointmentType } from '@/app/(dashboard)/fs-manager/calendar/utils/translate-appointment-type';
 
-function getStatusBadge(status: string, t: any) {
-  const getTranslatedStatus = () => {
-    switch (status.toLowerCase()) {
-      case 'ausstehend':
-        return t('statusMessages.pending');
-      case 'abgeschlossen':
-        return t('statusMessages.completed');
-      case 'abgesagt':
-        return t('statusMessages.cancelled');
+function getStatusBadge(status: string, t: (key: string) => string) {
+  const getConfig = () => {
+    switch (status?.toUpperCase()) {
+      case 'PLANNED':
+        return { color: 'info' as const, textClass: 'text-blue-dark', label: t('appointmentStatus.planned') };
+      case 'PENDING':
+        return { color: 'warning' as const, textClass: 'text-orange-dark', label: t('appointmentStatus.pending') };
+      case 'IN_PROGRESS':
+        return { color: 'info' as const, textClass: 'text-blue-dark', label: t('statusMessages.inProgress') };
+      case 'COMPLETED':
+        return { color: 'success' as const, textClass: 'text-green-dark', label: t('appointmentStatus.completed') };
+      case 'CANCELLED':
+        return { color: 'danger' as const, textClass: 'text-red-dark', label: t('appointmentStatus.cancelled') };
+      case 'PASSED':
+        return { color: 'success' as const, textClass: 'text-green-dark', label: t('appointmentStatus.passed') };
+      case 'FAILED':
+        return { color: 'danger' as const, textClass: 'text-red-dark', label: t('appointmentStatus.failed') };
+      case 'NO_SHOW':
+        return { color: 'danger' as const, textClass: 'text-red-dark', label: t('appointmentStatus.missed') };
       default:
-        return status;
+        return { color: undefined, className: 'bg-gray-400', textClass: 'text-gray-600', label: status };
     }
   };
 
-  switch (status.toLowerCase()) {
-    case 'ausstehend':
-      return (
-        <div className="flex items-center">
-          <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">
-            {getTranslatedStatus()}
-          </Text>
-        </div>
-      );
-    case 'abgeschlossen':
-      return (
-        <div className="flex items-center">
-          <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">
-            {getTranslatedStatus()}
-          </Text>
-        </div>
-      );
-    case 'abgesagt':
-      return (
-        <div className="flex items-center">
-          <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">
-            {getTranslatedStatus()}
-          </Text>
-        </div>
-      );
-    default:
-      return (
-        <div className="flex items-center">
-          <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">
-            {getTranslatedStatus()}
-          </Text>
-        </div>
-      );
-  }
+  const config = getConfig();
+
+  return (
+    <div className="flex items-center">
+      <Badge renderAsDot color={config.color} className={config.className} />
+      <Text className={`ms-2 font-medium ${config.textClass}`}>{config.label}</Text>
+    </div>
+  );
 }
 
 type Columns = {
@@ -65,7 +46,7 @@ type Columns = {
   onDeleteItem: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (event: React.ChangeEvent<HTMLInputElement>, id: string) => void;
-  t: any;
+  t: (key: string, values?: Record<string, string | number>) => string;
 };
 
 export const getColumns = ({ sortConfig, onHeaderCellClick, t }: Columns) => {
@@ -121,7 +102,9 @@ export const getColumns = ({ sortConfig, onHeaderCellClick, t }: Columns) => {
       width: 150,
       onHeaderCell: () => onHeaderCellClick('type'),
       render: (value: string) => (
-        <Text className="font-medium text-gray-700">{value}</Text>
+        <Text className="font-medium text-gray-700">
+          {translateAppointmentType(value, t)}
+        </Text>
       ),
     },
 

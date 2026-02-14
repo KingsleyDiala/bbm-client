@@ -288,8 +288,8 @@ export default function FilterElement({
           Array.isArray(filters['class']?.value)
             ? filters['class']?.value
             : filters['class']?.value
-              ? [filters['class']?.value]
-              : []
+            ? [filters['class']?.value]
+            : []
         }
         onChange={(value) => {
           updateFilter('class', value as string[], 'array');
@@ -300,7 +300,9 @@ export default function FilterElement({
             ? t('table.documentTemplates.form.metadata.classesLabel')
             : undefined
         }
-        labelClassName={isMediumScreen ? 'font-medium text-gray-700' : undefined}
+        labelClassName={
+          isMediumScreen ? 'font-medium text-gray-700' : undefined
+        }
         placeholder={t(
           'table.documentTemplates.form.metadata.filters.classPlaceholder'
         )}

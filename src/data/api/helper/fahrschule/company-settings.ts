@@ -31,6 +31,10 @@ export type TCompanySettings = {
   registration_number?: string | null;
   registration_court?: string | null;
   managing_directors?: string | null;
+  // Legal Document URLs
+  privacy_policy_url?: string | null;
+  terms_of_service_url?: string | null;
+  imprint_url?: string | null;
   // Social Media
   facebook_url?: string | null;
   instagram_url?: string | null;
@@ -101,6 +105,8 @@ export type TCompanySettings = {
   sunday_is_open?: boolean;
   sunday_open_time?: string | null;
   sunday_close_time?: string | null;
+  // Security Settings
+  two_factor_enforcement?: 'OPTIONAL' | 'REQUIRED_ALL' | null;
   // Timestamps
   created_at: string;
   updated_at?: string | null;

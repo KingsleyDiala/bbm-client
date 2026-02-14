@@ -18,7 +18,7 @@ import {
   invoiceApiHelper,
 } from '@/data/api/helper/fahrschule/invoice-data';
 import { useQuery } from '@tanstack/react-query';
-import toast from 'react-hot-toast';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // ============================================================================
 // TYPES
@@ -52,6 +52,7 @@ export default function FilterElement({
   const isMediumScreen = useMedia('(max-width: 1860px)', false);
   const t = useTranslations('invoice');
   const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   // Fetch filter dependencies (students and benefactors) from dedicated endpoint
   const filterDependenciesQuery = useQuery({
@@ -67,9 +68,11 @@ export default function FilterElement({
   // Handle error effect for TanStack Query v5
   React.useEffect(() => {
     if (filterDependenciesQuery.error) {
-      toast.error(tCommon('errors.loadingFilterData'));
+      showError(tCommon('errors.loadingFilterData'), {
+        title: tCommon('error'),
+      });
     }
-  }, [filterDependenciesQuery.error, tCommon]);
+  }, [filterDependenciesQuery.error, tCommon, showError]);
 
   // Status options with badges - only commonly used statuses
   const statusOptions: StatusOption[] = [

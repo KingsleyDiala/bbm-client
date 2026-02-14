@@ -106,7 +106,9 @@ export default function StepReview({
   const formatDate = (date: Date | undefined): string => {
     if (!date) return '';
     try {
-      return format(date, 'dd.MM.yyyy', { locale: locale === 'de' ? de : enUS });
+      return format(date, 'dd.MM.yyyy', {
+        locale: locale === 'de' ? de : enUS,
+      });
     } catch {
       return '';
     }
@@ -235,7 +237,10 @@ export default function StepReview({
           />
           <ReviewField
             label={t('fields.vehicles')}
-            value={getMultipleDisplayNames(formData.training?.vehicles, vehicles)}
+            value={getMultipleDisplayNames(
+              formData.training?.vehicles,
+              vehicles
+            )}
           />
           {formData.training?.additional_info && (
             <div className="col-span-full mt-2">

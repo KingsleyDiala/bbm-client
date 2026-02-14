@@ -9,6 +9,7 @@ import { PiUserPlus, PiUser, PiBuildings, PiBankBold } from 'react-icons/pi';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Alert } from '@/components/ui/alert';
 import { PhoneNumber } from '@/components/ui/phone-input';
 import { DatePicker } from '@/components/ui/datepicker';
 import SelectDropdown from '@/components/ui/select-dropdown';
@@ -38,6 +39,7 @@ import {
   Customer,
   CustomerType,
 } from '@/data/api/helper/standalone/customer-data';
+import { StandaloneInvoiceCustomer } from '@/data/api/helper/standalone/invoice-data';
 import { SenderOption } from '@/data/api/helper/standalone/sender-preset-data';
 import { BankAccountOption } from '@/data/api/helper/standalone/bank-account-preset-data';
 import { routes } from '@/config/routes';
@@ -91,10 +93,17 @@ function DefaultSenderSync({
 
   useEffect(() => {
     // Only sync once, only in create mode, and only if we have a default sender
-    if (!hasSyncedRef.current && !isEditMode && defaultSender && !record?.fromName) {
+    if (
+      !hasSyncedRef.current &&
+      !isEditMode &&
+      defaultSender &&
+      !record?.fromName
+    ) {
       setValue('fromName', defaultSender.sender_name, { shouldValidate: true });
       setValue('fromAddress', defaultSender.address, { shouldValidate: true });
-      setValue('fromPhone', defaultSender.phone || '', { shouldValidate: true });
+      setValue('fromPhone', defaultSender.phone || '', {
+        shouldValidate: true,
+      });
       hasSyncedRef.current = true;
     }
   }, [defaultSender, isEditMode, record, setValue]);
@@ -105,6 +114,8 @@ function DefaultSenderSync({
 interface CreateInvoiceProps {
   id?: string;
   record?: InvoiceFormInput;
+  /** Customer data from the invoice (used when editing to handle deleted customers) */
+  invoiceCustomer?: StandaloneInvoiceCustomer;
   businessId: string;
   showPreview?: boolean;
   onTogglePreview?: () => void;
@@ -123,6 +134,7 @@ export const INVOICE_FORM_ID = 'create-invoice-form';
 export default function CreateInvoice({
   id,
   record,
+  invoiceCustomer,
   businessId,
   showPreview = false,
   onTogglePreview,
@@ -146,11 +158,19 @@ export default function CreateInvoice({
   const [selectedPreset, setSelectedPreset] = useState<SenderOption | null>(
     null
   );
-  const [selectedBankAccountId, setSelectedBankAccountId] = useState<string>('');
-  const [selectedBankAccount, setSelectedBankAccount] = useState<BankAccountOption | null>(null);
+  const [selectedBankAccountId, setSelectedBankAccountId] =
+    useState<string>('');
+  const [selectedBankAccount, setSelectedBankAccount] =
+    useState<BankAccountOption | null>(null);
   const [dueDateDuration, setDueDateDuration] = useState<string>('14');
+  const [isCustomerDeleted, setIsCustomerDeleted] = useState(false);
 
   const isEditMode = !!id;
+
+  // Determine if this is a limited edit mode (SENT or OVERDUE invoices)
+  // In limited edit mode, only dates, notes, and payment terms can be edited
+  const isLimitedEdit =
+    isEditMode && (record?.status === 'SENT' || record?.status === 'OVERDUE');
 
   // For creation, only DRAFT is available. Other statuses are reached through actions.
   const statusOptions = getStatusOptions(t, isEditMode ? 'edit' : 'create');
@@ -207,16 +227,23 @@ export default function CreateInvoice({
   const customers = customersData?.customers || [];
 
   // Fetch sender options (company settings + custom presets)
-  const { data: senderOptions = [], isLoading: isLoadingSenderOptions } = useSenderOptions(businessId);
+  const { data: senderOptions = [], isLoading: isLoadingSenderOptions } =
+    useSenderOptions(businessId);
 
   // Fetch bank account options (company settings + custom presets)
-  const { data: bankAccountOptions = [], isLoading: isLoadingBankOptions } = useBankAccountOptions(businessId);
+  const { data: bankAccountOptions = [], isLoading: isLoadingBankOptions } =
+    useBankAccountOptions(businessId);
 
   // Fetch invoice defaults (default customer notes and payment terms)
-  const { data: invoiceDefaults, isLoading: isLoadingDefaults } = useInvoiceDefaults(businessId);
+  const { data: invoiceDefaults, isLoading: isLoadingDefaults } =
+    useInvoiceDefaults(businessId);
 
   // Combined loading state for all required data
-  const isDataLoading = isLoadingCustomers || isLoadingSenderOptions || isLoadingBankOptions || isLoadingDefaults;
+  const isDataLoading =
+    isLoadingCustomers ||
+    isLoadingSenderOptions ||
+    isLoadingBankOptions ||
+    isLoadingDefaults;
 
   // Create/Update mutations
   const createInvoiceMutation = useCreateStandaloneInvoice();
@@ -275,9 +302,13 @@ export default function CreateInvoice({
     return bankAccountOptions.map((option) => ({
       value: option.id,
       name:
-        option.type === 'company' ? t('bankAccounts.useCompanyBank') : option.name,
+        option.type === 'company'
+          ? t('bankAccounts.useCompanyBank')
+          : option.name,
       label:
-        option.type === 'company' ? t('bankAccounts.useCompanyBank') : option.name,
+        option.type === 'company'
+          ? t('bankAccounts.useCompanyBank')
+          : option.name,
       option,
     }));
   }, [bankAccountOptions, t]);
@@ -289,7 +320,11 @@ export default function CreateInvoice({
     // First try to find the favorited/default sender
     const defaultOption = senderOptions.find((o) => o.is_default);
     // Fall back to company preset if no default is set
-    return defaultOption || senderOptions.find((o) => o.type === 'company') || senderOptions[0];
+    return (
+      defaultOption ||
+      senderOptions.find((o) => o.type === 'company') ||
+      senderOptions[0]
+    );
   }, [senderOptions]);
 
   // Compute default bank account synchronously for form defaultValues
@@ -298,12 +333,18 @@ export default function CreateInvoice({
     // First try to find the default bank account
     const defaultOption = bankAccountOptions.find((o) => o.is_default);
     // Fall back to company preset if no default is set
-    return defaultOption || bankAccountOptions.find((o) => o.type === 'company') || bankAccountOptions[0];
+    return (
+      defaultOption ||
+      bankAccountOptions.find((o) => o.type === 'company') ||
+      bankAccountOptions[0]
+    );
   }, [bankAccountOptions]);
 
   // Update selected bank account when ID changes
   useEffect(() => {
-    const account = bankAccountOptions.find((o) => o.id === selectedBankAccountId);
+    const account = bankAccountOptions.find(
+      (o) => o.id === selectedBankAccountId
+    );
     setSelectedBankAccount(account || null);
   }, [selectedBankAccountId, bankAccountOptions]);
 
@@ -334,6 +375,59 @@ export default function CreateInvoice({
       setSelectedPreset(defaultSender);
     }
   }, [defaultSender, selectedPresetId]);
+
+  // Initialize selected customer when editing (sync form customerId with selectedCustomer state)
+  // Also handles deleted customers by using the invoice's embedded customer data
+  useEffect(() => {
+    if (
+      isEditMode &&
+      record?.customerId &&
+      customers.length > 0 &&
+      !selectedCustomer
+    ) {
+      const customer = customers.find((c) => c.id === record.customerId);
+      if (customer) {
+        setSelectedCustomer(customer);
+        setIsCustomerDeleted(false);
+      } else if (invoiceCustomer) {
+        // Customer was deleted - use the invoice's embedded customer data
+        // Create a minimal Customer object for display purposes
+        const deletedCustomer: Customer = {
+          id: invoiceCustomer.id,
+          business_id: businessId,
+          name: invoiceCustomer.name,
+          email: invoiceCustomer.email || '',
+          customer_type: CustomerType.INDIVIDUAL,
+          address: null,
+          city: null,
+          postcode: null,
+          country: null,
+          phone: null,
+          contact_person: null,
+          vat_number: null,
+          notes: null,
+          balance: 0,
+          credit_limit: null,
+          status: 'INACTIVE',
+          imported_from: null,
+          source_entity_id: null,
+          contact_id: null,
+          deleted_at: new Date().toISOString(), // Mark as deleted
+          created_at: '',
+          updated_at: '',
+        };
+        setSelectedCustomer(deletedCustomer);
+        setIsCustomerDeleted(true);
+      }
+    }
+  }, [
+    isEditMode,
+    record?.customerId,
+    customers,
+    selectedCustomer,
+    invoiceCustomer,
+    businessId,
+  ]);
 
   // Actual submission logic (called directly or from review modal)
   const submitInvoice = async (
@@ -594,9 +688,13 @@ export default function CreateInvoice({
         fromAddress: record?.fromAddress || defaultSender?.address || '',
         fromPhone: record?.fromPhone || defaultSender?.phone || '',
         // Use invoice defaults for notes/paymentTerms when not editing and no record value exists
-        notes: record?.notes || (!isEditMode ? invoiceDefaults?.default_customer_notes || '' : ''),
+        notes:
+          record?.notes ||
+          (!isEditMode ? invoiceDefaults?.default_customer_notes || '' : ''),
         internalNotes: record?.internalNotes || '',
-        paymentTerms: record?.paymentTerms || (!isEditMode ? invoiceDefaults?.default_payment_terms || '' : ''),
+        paymentTerms:
+          record?.paymentTerms ||
+          (!isEditMode ? invoiceDefaults?.default_payment_terms || '' : ''),
         createDate: record?.createDate || new Date(),
         dueDate: record?.dueDate || defaultDueDate,
         status: record?.status || 'DRAFT',
@@ -608,7 +706,13 @@ export default function CreateInvoice({
       useFormProps={{ mode: 'all' }}
       className="@container [&_label]:font-medium"
     >
-      {({ register, control, watch, setValue, formState: { errors, isValid } }) => {
+      {({
+        register,
+        control,
+        watch,
+        setValue,
+        formState: { errors, isValid },
+      }) => {
         // Watch all form values for live preview
         const watchedValues = {
           fromName: watch('fromName'),
@@ -639,6 +743,29 @@ export default function CreateInvoice({
               record={record}
               setValue={setValue}
             />
+
+            {/* Limited Edit Mode Alert */}
+            {isLimitedEdit && (
+              <Alert color="info" variant="flat" className="mb-6">
+                <span className="font-medium">
+                  {t('form.limitedEditTitle')}
+                </span>
+                <br />
+                {t('form.limitedEditDescription')}
+              </Alert>
+            )}
+
+            {/* Deleted Customer Warning */}
+            {isCustomerDeleted && (
+              <Alert color="warning" variant="flat" className="mb-6">
+                <span className="font-medium">
+                  {t('form.customerDeletedTitle')}
+                </span>
+                <br />
+                {t('form.customerDeletedDescription')}
+              </Alert>
+            )}
+
             <div
               className={cn(
                 'flex h-[calc(100vh-190px)] gap-4 transition-all duration-300',
@@ -647,400 +774,413 @@ export default function CreateInvoice({
               )}
             >
               {/* Form Section - always scrollable */}
-            <div
-              className={cn(
-                'flex min-h-0 flex-1 flex-col transition-all duration-300 @container',
-                showPreview
-                  ? 'w-full min-[1600px]:w-[55%] min-[1600px]:min-w-[700px] min-[1600px]:flex-initial'
-                  : 'w-full'
-              )}
-            >
-              {/* Scrollable form content */}
-              <div className="flex-1 overflow-y-auto pr-2">
-                <div className="grid grid-cols-1 gap-8 divide-y divide-dashed divide-gray-200 pb-10 @2xl:gap-10 @3xl:gap-12">
-                  {/* Sender Section */}
-                  <FormBlockWrapper
-                    title={t('form.from')}
-                    description={t('form.fromDescription')}
-                  >
-                    {/* Sender Preset Dropdown */}
-                    <div className="col-span-2">
-                      <MultiSelect
-                        label={t('form.senderPreset')}
-                        options={senderPresetOptions}
-                        value={selectedPresetId ? [selectedPresetId] : []}
-                        onChange={(values) =>
-                          handleSenderPresetChange(values, setValue)
-                        }
-                        color="primary"
-                        searchable
-                      />
-                    </div>
-
-                    {/* Sender Preview Card (when preset mode) */}
-                    {senderMode === 'preset' && selectedPreset && (
-                      <div className="col-span-2 rounded-lg border border-gray-200 bg-gray-50 p-4">
-                        <Text className="mb-2 text-xs font-medium uppercase text-gray-500">
-                          {t('form.senderPreview')}
-                        </Text>
-                        <div className="flex items-start gap-3">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                            <PiBuildings className="h-5 w-5 text-primary" />
-                          </div>
-                          <div className="flex-1">
-                            <Text className="font-medium text-gray-900">
-                              {selectedPreset.sender_name}
-                            </Text>
-                            {selectedPreset.phone && (
-                              <Text className="text-sm text-gray-500">
-                                {selectedPreset.phone}
-                              </Text>
-                            )}
-                            <Text className="mt-1 whitespace-pre-line text-sm text-gray-500">
-                              {selectedPreset.address}
-                            </Text>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Manual Input Fields (when custom mode) */}
-                    {senderMode === 'custom' && (
-                      <>
-                        <Input
+              <div
+                className={cn(
+                  'flex min-h-0 flex-1 flex-col transition-all duration-300 @container',
+                  showPreview
+                    ? 'w-full min-[1600px]:w-[55%] min-[1600px]:min-w-[700px] min-[1600px]:flex-initial'
+                    : 'w-full'
+                )}
+              >
+                {/* Scrollable form content */}
+                <div className="flex-1 overflow-y-auto pr-2">
+                  <div className="grid grid-cols-1 gap-8 divide-y divide-dashed divide-gray-200 pb-10 @2xl:gap-10 @3xl:gap-12">
+                    {/* Sender Section */}
+                    <FormBlockWrapper
+                      title={t('form.from')}
+                      description={t('form.fromDescription')}
+                    >
+                      {/* Sender Preset Dropdown */}
+                      <div className="col-span-2">
+                        <MultiSelect
+                          label={t('form.senderPreset')}
+                          options={senderPresetOptions}
+                          value={selectedPresetId ? [selectedPresetId] : []}
+                          onChange={(values) =>
+                            handleSenderPresetChange(values, setValue)
+                          }
                           color="primary"
-                          label={t('form.name')}
-                          placeholder={t('form.enterName')}
-                          {...register('fromName')}
-                          error={errors.fromName?.message}
+                          searchable
                         />
-                        <Controller
-                          name="fromPhone"
-                          control={control}
-                          render={({ field: { value, onChange } }) => (
-                            <PhoneNumber
-                              color="primary"
-                              label={t('form.phoneNumber')}
-                              country="de"
-                              value={value}
-                              onChange={onChange}
-                            />
-                          )}
-                        />
-                        <Textarea
-                          color="primary"
-                          label={t('form.address')}
-                          placeholder={t('form.enterAddress')}
-                          {...register('fromAddress')}
-                          error={errors.fromAddress?.message}
-                          textareaClassName="h-20"
-                          className="col-span-2"
-                        />
-                      </>
-                    )}
-                  </FormBlockWrapper>
-
-                  {/* Customer Selection Section */}
-                  <FormBlockWrapper
-                    title={t('form.to')}
-                    description={t('form.customerDescription')}
-                    className="pt-7 @2xl:pt-9 @3xl:pt-11"
-                  >
-                    <div className="col-span-2">
-                      <div className="mb-4 flex items-end gap-3">
-                        <div className="flex-1">
-                          <Controller
-                            name="customerId"
-                            control={control}
-                            render={({ field: { value } }) => (
-                              <MultiSelect
-                                label={`${t('form.selectCustomer')} *`}
-                                options={customerOptions}
-                                value={value ? [value] : []}
-                                onChange={(values) =>
-                                  handleCustomerSelect(values, setValue)
-                                }
-                                color="primary"
-                                searchable
-                                placeholder={t('form.searchCustomer')}
-                                error={errors.customerId?.message}
-                              />
-                            )}
-                          />
-                        </div>
-                        <Button
-                          variant="outline"
-                          onClick={handleCreateCustomer}
-                          className="mb-[2px]"
-                        >
-                          <PiUserPlus className="me-1.5 h-4 w-4" />
-                          {t('form.newCustomer')}
-                        </Button>
                       </div>
 
-                      {/* Selected Customer Preview */}
-                      {selectedCustomer && (
-                        <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+                      {/* Sender Preview Card (when preset mode) */}
+                      {senderMode === 'preset' && selectedPreset && (
+                        <div className="col-span-2 rounded-lg border border-gray-200 bg-gray-50 p-4">
+                          <Text className="mb-2 text-xs font-medium uppercase text-gray-500">
+                            {t('form.senderPreview')}
+                          </Text>
                           <div className="flex items-start gap-3">
-                            <div
-                              className={cn(
-                                'flex h-10 w-10 items-center justify-center rounded-full',
-                                selectedCustomer.customer_type ===
-                                  CustomerType.COMPANY
-                                  ? 'bg-blue-100 text-blue-600'
-                                  : 'bg-green-100 text-green-600'
-                              )}
-                            >
-                              {selectedCustomer.customer_type ===
-                              CustomerType.COMPANY ? (
-                                <PiBuildings className="h-5 w-5" />
-                              ) : (
-                                <PiUser className="h-5 w-5" />
-                              )}
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                              <PiBuildings className="h-5 w-5 text-primary" />
                             </div>
                             <div className="flex-1">
                               <Text className="font-medium text-gray-900">
-                                {selectedCustomer.name}
+                                {selectedPreset.sender_name}
                               </Text>
-                              {selectedCustomer.email && (
+                              {selectedPreset.phone && (
                                 <Text className="text-sm text-gray-500">
-                                  {selectedCustomer.email}
+                                  {selectedPreset.phone}
                                 </Text>
                               )}
-                              {selectedCustomer.address && (
-                                <Text className="mt-1 text-sm text-gray-500">
-                                  {selectedCustomer.address}
-                                  {selectedCustomer.city &&
-                                    `, ${selectedCustomer.city}`}
-                                  {selectedCustomer.postcode &&
-                                    ` ${selectedCustomer.postcode}`}
-                                </Text>
-                              )}
+                              <Text className="mt-1 whitespace-pre-line text-sm text-gray-500">
+                                {selectedPreset.address}
+                              </Text>
                             </div>
                           </div>
                         </div>
                       )}
-                    </div>
-                  </FormBlockWrapper>
 
-                  {/* Schedule Section */}
-                  <FormBlockWrapper
-                    title={t('form.schedule')}
-                    description={t('form.scheduleDescription')}
-                    className="pt-7 @2xl:pt-9 @3xl:pt-11"
-                  >
-                    <div className="col-span-2 grid grid-cols-1 items-end gap-5 @lg:grid-cols-2 @5xl:grid-cols-3">
-                      <div className="[&>.react-datepicker-wrapper]:w-full">
-                        <Controller
-                          name="createDate"
-                          control={control}
-                          render={({ field: { value, onChange } }) => (
-                            <DatePicker
-                              inputProps={{ label: t('form.dateCreate') }}
-                              placeholderText={t('form.selectDate')}
-                              selected={value}
-                              onChange={(date: Date | null) => {
-                                onChange(date);
-                                // Recalculate due date if a duration is selected
-                                if (date && dueDateDuration !== 'custom') {
-                                  const newDueDate = calculateDueDate(
-                                    date,
-                                    parseInt(dueDateDuration, 10)
-                                  );
-                                  setValue('dueDate', newDueDate, { shouldValidate: true });
-                                }
-                              }}
-                            />
-                          )}
-                        />
-                      </div>
-                      <div>
-                        <SelectDropdown
-                          name="dueDateDuration"
-                          label={t('form.dueDateLabel')}
-                          options={dueDateOptions}
-                          value={dueDateDuration}
-                          onChange={(value) => {
-                            const selectedValue = value as string;
-                            setDueDateDuration(selectedValue);
-                            if (selectedValue !== 'custom') {
-                              const createDate =
-                                watch('createDate') || new Date();
-                              const newDueDate = calculateDueDate(
-                                createDate,
-                                parseInt(selectedValue, 10)
-                              );
-                              setValue('dueDate', newDueDate, { shouldValidate: true });
-                            }
-                          }}
-                          returnType="string"
-                          variant="bordered"
-                        />
-                      </div>
-                      {dueDateDuration === 'custom' && (
-                        <div className="[&>.react-datepicker-wrapper]:w-full">
+                      {/* Manual Input Fields (when custom mode) */}
+                      {senderMode === 'custom' && (
+                        <>
+                          <Input
+                            color="primary"
+                            label={t('form.name')}
+                            placeholder={t('form.enterName')}
+                            {...register('fromName')}
+                            error={errors.fromName?.message}
+                          />
                           <Controller
-                            name="dueDate"
+                            name="fromPhone"
                             control={control}
                             render={({ field: { value, onChange } }) => (
-                              <DatePicker
-                                inputProps={{
-                                  label: t('form.customDueDate'),
-                                  error: errors?.dueDate?.message,
-                                }}
-                                placeholderText={t('form.selectDate')}
-                                selected={value}
+                              <PhoneNumber
+                                color="primary"
+                                label={t('form.phoneNumber')}
+                                country="de"
+                                value={value}
                                 onChange={onChange}
                               />
                             )}
                           />
-                        </div>
-                      )}
-                      <Controller
-                        name="status"
-                        control={control}
-                        render={({ field: { onChange, value } }) => (
-                          <SelectDropdown
-                            name="status"
-                            label={t('form.statusLabel')}
-                            options={statusOptions}
-                            value={value || 'DRAFT'}
-                            onChange={(val) => onChange(val as string)}
-                            returnType="string"
-                            variant="bordered"
-                            errorMessage={errors?.status?.message}
+                          <Textarea
+                            color="primary"
+                            label={t('form.address')}
+                            placeholder={t('form.enterAddress')}
+                            {...register('fromAddress')}
+                            error={errors.fromAddress?.message}
+                            textareaClassName="h-20"
+                            className="col-span-2"
                           />
-                        )}
-                      />
-                    </div>
-                  </FormBlockWrapper>
+                        </>
+                      )}
+                    </FormBlockWrapper>
 
-                  {/* Notes Section */}
-                  <FormBlockWrapper
-                    title={t('form.notes')}
-                    description={t('form.notesDescription')}
-                    className="pt-7 @2xl:pt-9 @3xl:pt-11"
-                  >
-                    <div className="relative">
-                      <Textarea
-                        color="primary"
-                        label={t('form.customerNotes')}
-                        placeholder={t('form.enterNotes')}
-                        {...register('notes')}
-                        textareaClassName="h-20"
-                        maxLength={500}
-                      />
-                      <span className="absolute bottom-2 right-2 text-xs text-gray-400">
-                        {watchedValues.notes?.length || 0}/500
-                      </span>
-                    </div>
-                    <div className="relative">
-                      <Textarea
-                        color="primary"
-                        label={t('form.internalNotes')}
-                        placeholder={t('form.enterInternalNotes')}
-                        {...register('internalNotes')}
-                        textareaClassName="h-20"
-                        maxLength={500}
-                      />
-                      <span className="absolute bottom-2 right-2 text-xs text-gray-400">
-                        {watchedValues.internalNotes?.length || 0}/500
-                      </span>
-                    </div>
-                    <div className="relative col-span-2">
-                      <Input
-                        color="primary"
-                        label={t('form.paymentTerms')}
-                        placeholder={t('form.enterPaymentTerms')}
-                        {...register('paymentTerms')}
-                        maxLength={300}
-                      />
-                      <span className="absolute bottom-2 right-2 text-xs text-gray-400">
-                        {watchedValues.paymentTerms?.length || 0}/300
-                      </span>
-                    </div>
-
-                    {/* Bank Account Selector */}
-                    {bankAccountDropdownOptions.length > 0 && (
+                    {/* Customer Selection Section */}
+                    <FormBlockWrapper
+                      title={t('form.to')}
+                      description={t('form.customerDescription')}
+                      className="pt-7 @2xl:pt-9 @3xl:pt-11"
+                    >
                       <div className="col-span-2">
-                        <MultiSelect
-                          label={t('bankAccounts.selectBankAccount')}
-                          options={bankAccountDropdownOptions}
-                          value={selectedBankAccountId ? [selectedBankAccountId] : []}
-                          onChange={handleBankAccountChange}
-                          color="primary"
-                          searchable
-                        />
+                        <div className="mb-4 flex items-end gap-3">
+                          <div className="flex-1">
+                            <Controller
+                              name="customerId"
+                              control={control}
+                              render={({ field: { value } }) => (
+                                <MultiSelect
+                                  label={`${t('form.selectCustomer')} *`}
+                                  options={customerOptions}
+                                  value={value ? [value] : []}
+                                  onChange={(values) =>
+                                    handleCustomerSelect(values, setValue)
+                                  }
+                                  color="primary"
+                                  searchable
+                                  placeholder={t('form.searchCustomer')}
+                                  error={errors.customerId?.message}
+                                  disabled={isLimitedEdit}
+                                />
+                              )}
+                            />
+                          </div>
+                          <Button
+                            variant="outline"
+                            onClick={handleCreateCustomer}
+                            className="mb-[2px]"
+                            disabled={isLimitedEdit}
+                          >
+                            <PiUserPlus className="me-1.5 h-4 w-4" />
+                            {t('form.newCustomer')}
+                          </Button>
+                        </div>
 
-                        {/* Bank Account Preview Card */}
-                        {selectedBankAccount && (
-                          <div className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-4">
+                        {/* Selected Customer Preview */}
+                        {selectedCustomer && (
+                          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
                             <div className="flex items-start gap-3">
-                              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                                <PiBankBold className="h-5 w-5 text-primary" />
+                              <div
+                                className={cn(
+                                  'flex h-10 w-10 items-center justify-center rounded-full',
+                                  selectedCustomer.customer_type ===
+                                    CustomerType.COMPANY
+                                    ? 'bg-blue-100 text-blue-600'
+                                    : 'bg-green-100 text-green-600'
+                                )}
+                              >
+                                {selectedCustomer.customer_type ===
+                                CustomerType.COMPANY ? (
+                                  <PiBuildings className="h-5 w-5" />
+                                ) : (
+                                  <PiUser className="h-5 w-5" />
+                                )}
                               </div>
                               <div className="flex-1">
                                 <Text className="font-medium text-gray-900">
-                                  {selectedBankAccount.bank_name}
+                                  {selectedCustomer.name}
                                 </Text>
-                                <Text className="font-mono text-sm text-gray-500">
-                                  {selectedBankAccount.iban.replace(/(.{4})/g, '$1 ').trim()}
-                                </Text>
-                                {selectedBankAccount.bic && (
+                                {selectedCustomer.email && (
                                   <Text className="text-sm text-gray-500">
-                                    BIC: {selectedBankAccount.bic}
+                                    {selectedCustomer.email}
                                   </Text>
                                 )}
-                                <Text className="text-sm text-gray-500">
-                                  {selectedBankAccount.account_holder}
-                                </Text>
+                                {selectedCustomer.address && (
+                                  <Text className="mt-1 text-sm text-gray-500">
+                                    {selectedCustomer.address}
+                                    {selectedCustomer.city &&
+                                      `, ${selectedCustomer.city}`}
+                                    {selectedCustomer.postcode &&
+                                      ` ${selectedCustomer.postcode}`}
+                                  </Text>
+                                )}
                               </div>
                             </div>
                           </div>
                         )}
                       </div>
-                    )}
-                  </FormBlockWrapper>
+                    </FormBlockWrapper>
 
-                  {/* Line Items Section */}
-                  <AddInvoiceItems
-                    watch={watch}
-                    control={control}
-                    register={register}
-                    setValue={setValue}
-                    errors={errors}
-                    t={t}
-                    businessId={businessId}
-                  />
+                    {/* Schedule Section */}
+                    <FormBlockWrapper
+                      title={t('form.schedule')}
+                      description={t('form.scheduleDescription')}
+                      className="pt-7 @2xl:pt-9 @3xl:pt-11"
+                    >
+                      <div className="col-span-2 grid grid-cols-1 items-end gap-5 @lg:grid-cols-2 @5xl:grid-cols-3">
+                        <div className="[&>.react-datepicker-wrapper]:w-full">
+                          <Controller
+                            name="createDate"
+                            control={control}
+                            render={({ field: { value, onChange } }) => (
+                              <DatePicker
+                                inputProps={{ label: t('form.dateCreate') }}
+                                placeholderText={t('form.selectDate')}
+                                selected={value}
+                                onChange={(date: Date | null) => {
+                                  onChange(date);
+                                  // Recalculate due date if a duration is selected
+                                  if (date && dueDateDuration !== 'custom') {
+                                    const newDueDate = calculateDueDate(
+                                      date,
+                                      parseInt(dueDateDuration, 10)
+                                    );
+                                    setValue('dueDate', newDueDate, {
+                                      shouldValidate: true,
+                                    });
+                                  }
+                                }}
+                              />
+                            )}
+                          />
+                        </div>
+                        <div>
+                          <SelectDropdown
+                            name="dueDateDuration"
+                            label={t('form.dueDateLabel')}
+                            options={dueDateOptions}
+                            value={dueDateDuration}
+                            onChange={(value) => {
+                              const selectedValue = value as string;
+                              setDueDateDuration(selectedValue);
+                              if (selectedValue !== 'custom') {
+                                const createDate =
+                                  watch('createDate') || new Date();
+                                const newDueDate = calculateDueDate(
+                                  createDate,
+                                  parseInt(selectedValue, 10)
+                                );
+                                setValue('dueDate', newDueDate, {
+                                  shouldValidate: true,
+                                });
+                              }
+                            }}
+                            returnType="string"
+                            variant="bordered"
+                          />
+                        </div>
+                        {dueDateDuration === 'custom' && (
+                          <div className="[&>.react-datepicker-wrapper]:w-full">
+                            <Controller
+                              name="dueDate"
+                              control={control}
+                              render={({ field: { value, onChange } }) => (
+                                <DatePicker
+                                  inputProps={{
+                                    label: t('form.customDueDate'),
+                                    error: errors?.dueDate?.message,
+                                  }}
+                                  placeholderText={t('form.selectDate')}
+                                  selected={value}
+                                  onChange={onChange}
+                                />
+                              )}
+                            />
+                          </div>
+                        )}
+                        <Controller
+                          name="status"
+                          control={control}
+                          render={({ field: { onChange, value } }) => (
+                            <SelectDropdown
+                              name="status"
+                              label={t('form.statusLabel')}
+                              options={statusOptions}
+                              value={value || 'DRAFT'}
+                              onChange={(val) => onChange(val as string)}
+                              returnType="string"
+                              variant="bordered"
+                              errorMessage={errors?.status?.message}
+                            />
+                          )}
+                        />
+                      </div>
+                    </FormBlockWrapper>
+
+                    {/* Notes Section */}
+                    <FormBlockWrapper
+                      title={t('form.notes')}
+                      description={t('form.notesDescription')}
+                      className="pt-7 @2xl:pt-9 @3xl:pt-11"
+                    >
+                      <div className="relative">
+                        <Textarea
+                          color="primary"
+                          label={t('form.customerNotes')}
+                          placeholder={t('form.enterNotes')}
+                          {...register('notes')}
+                          textareaClassName="h-20"
+                          maxLength={500}
+                        />
+                        <span className="absolute bottom-2 right-2 text-xs text-gray-400">
+                          {watchedValues.notes?.length || 0}/500
+                        </span>
+                      </div>
+                      <div className="relative">
+                        <Textarea
+                          color="primary"
+                          label={t('form.internalNotes')}
+                          placeholder={t('form.enterInternalNotes')}
+                          {...register('internalNotes')}
+                          textareaClassName="h-20"
+                          maxLength={500}
+                        />
+                        <span className="absolute bottom-2 right-2 text-xs text-gray-400">
+                          {watchedValues.internalNotes?.length || 0}/500
+                        </span>
+                      </div>
+                      <div className="relative col-span-2">
+                        <Input
+                          color="primary"
+                          label={t('form.paymentTerms')}
+                          placeholder={t('form.enterPaymentTerms')}
+                          {...register('paymentTerms')}
+                          maxLength={300}
+                        />
+                        <span className="absolute bottom-2 right-2 text-xs text-gray-400">
+                          {watchedValues.paymentTerms?.length || 0}/300
+                        </span>
+                      </div>
+
+                      {/* Bank Account Selector */}
+                      {bankAccountDropdownOptions.length > 0 && (
+                        <div className="col-span-2">
+                          <MultiSelect
+                            label={t('bankAccounts.selectBankAccount')}
+                            options={bankAccountDropdownOptions}
+                            value={
+                              selectedBankAccountId
+                                ? [selectedBankAccountId]
+                                : []
+                            }
+                            onChange={handleBankAccountChange}
+                            color="primary"
+                            searchable
+                          />
+
+                          {/* Bank Account Preview Card */}
+                          {selectedBankAccount && (
+                            <div className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-4">
+                              <div className="flex items-start gap-3">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                                  <PiBankBold className="h-5 w-5 text-primary" />
+                                </div>
+                                <div className="flex-1">
+                                  <Text className="font-medium text-gray-900">
+                                    {selectedBankAccount.bank_name}
+                                  </Text>
+                                  <Text className="font-mono text-sm text-gray-500">
+                                    {selectedBankAccount.iban
+                                      .replace(/(.{4})/g, '$1 ')
+                                      .trim()}
+                                  </Text>
+                                  {selectedBankAccount.bic && (
+                                    <Text className="text-sm text-gray-500">
+                                      BIC: {selectedBankAccount.bic}
+                                    </Text>
+                                  )}
+                                  <Text className="text-sm text-gray-500">
+                                    {selectedBankAccount.account_holder}
+                                  </Text>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </FormBlockWrapper>
+
+                    {/* Line Items Section */}
+                    <AddInvoiceItems
+                      watch={watch}
+                      control={control}
+                      register={register}
+                      setValue={setValue}
+                      errors={errors}
+                      t={t}
+                      businessId={businessId}
+                      disabled={isLimitedEdit}
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Preview Panel - scrolls independently */}
-            {showPreview && (
-              <div className="min-h-0 w-full flex-1 overflow-hidden min-[1600px]:min-w-[500px] min-[1600px]:flex-1">
-                <InvoiceLivePreview
-                  senderPreset={selectedPreset}
-                  senderMode={senderMode}
-                  fromName={watchedValues.fromName}
-                  fromPhone={watchedValues.fromPhone}
-                  fromAddress={watchedValues.fromAddress}
-                  logoUrl={selectedPreset?.logo_url ?? undefined}
-                  customer={selectedCustomer}
-                  createDate={watchedValues.createDate || new Date()}
-                  dueDate={watchedValues.dueDate || new Date()}
-                  status={watchedValues.status || 'DRAFT'}
-                  items={watchedValues.items || []}
-                  shipping={watchedValues.shipping}
-                  discount={watchedValues.discount}
-                  taxes={watchedValues.taxes}
-                  notes={watchedValues.notes}
-                  paymentTerms={watchedValues.paymentTerms}
-                  bankAccount={selectedBankAccount}
-                  onClose={onTogglePreview || (() => {})}
-                />
-              </div>
-            )}
+              {/* Preview Panel - scrolls independently */}
+              {showPreview && (
+                <div className="min-h-0 w-full flex-1 overflow-hidden min-[1600px]:min-w-[500px] min-[1600px]:flex-1">
+                  <InvoiceLivePreview
+                    senderPreset={selectedPreset}
+                    senderMode={senderMode}
+                    fromName={watchedValues.fromName}
+                    fromPhone={watchedValues.fromPhone}
+                    fromAddress={watchedValues.fromAddress}
+                    logoUrl={selectedPreset?.logo_url ?? undefined}
+                    customer={selectedCustomer}
+                    createDate={watchedValues.createDate || new Date()}
+                    dueDate={watchedValues.dueDate || new Date()}
+                    status={watchedValues.status || 'DRAFT'}
+                    items={watchedValues.items || []}
+                    shipping={watchedValues.shipping}
+                    discount={watchedValues.discount}
+                    taxes={watchedValues.taxes}
+                    notes={watchedValues.notes}
+                    paymentTerms={watchedValues.paymentTerms}
+                    bankAccount={selectedBankAccount}
+                    onClose={onTogglePreview || (() => {})}
+                  />
+                </div>
+              )}
             </div>
           </>
         );

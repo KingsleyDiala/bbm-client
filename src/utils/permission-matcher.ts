@@ -31,7 +31,11 @@ export interface RouteAccessResult {
   /** The matched route configuration, if any */
   matchedConfig?: RoutePermissionConfig;
   /** Reason for denial, if applicable */
-  reason?: 'not_authenticated' | 'missing_permission' | 'missing_role' | 'no_matching_route';
+  reason?:
+    | 'not_authenticated'
+    | 'missing_permission'
+    | 'missing_role'
+    | 'no_matching_route';
 }
 
 /**

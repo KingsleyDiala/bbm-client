@@ -85,9 +85,7 @@ async function fetchAvailableSlots(
 /**
  * Map backend slot reason to frontend SlotBlockReason
  */
-function mapSlotReason(
-  backendReason?: string
-): SlotBlockReason | undefined {
+function mapSlotReason(backendReason?: string): SlotBlockReason | undefined {
   if (!backendReason) return undefined;
 
   const reasonMap: Record<string, SlotBlockReason> = {
@@ -103,9 +101,7 @@ function mapSlotReason(
 /**
  * Map backend block reason to frontend DayBlockReason
  */
-function mapDayBlockReason(
-  backendReason?: string
-): DayBlockReason | undefined {
+function mapDayBlockReason(backendReason?: string): DayBlockReason | undefined {
   if (!backendReason) return undefined;
 
   const reasonMap: Record<string, DayBlockReason> = {
@@ -147,12 +143,17 @@ function getDayLabel(dateStr: string, locale: string): string {
 /**
  * Transform backend slot to frontend TimeSlot
  */
-function transformSlot(backendSlot: BackendTimeSlot, dateStr: string): TimeSlot {
+function transformSlot(
+  backendSlot: BackendTimeSlot,
+  dateStr: string
+): TimeSlot {
   // Calculate end time (assuming 15-minute slots)
   const [hours, minutes] = backendSlot.time.split(':').map(Number);
   const endMinutes = minutes + 15;
   const endHours = hours + Math.floor(endMinutes / 60);
-  const endTime = `${String(endHours).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`;
+  const endTime = `${String(endHours).padStart(2, '0')}:${String(
+    endMinutes % 60
+  ).padStart(2, '0')}`;
 
   return {
     id: `${dateStr}-${backendSlot.time}`,
@@ -171,10 +172,10 @@ function transformDay(
   backendDay: BackendDaySlots,
   locale: string
 ): AvailableDay {
-  const slots = backendDay.slots.map(slot =>
+  const slots = backendDay.slots.map((slot) =>
     transformSlot(slot, backendDay.date)
   );
-  const availableSlots = slots.filter(s => s.isAvailable);
+  const availableSlots = slots.filter((s) => s.isAvailable);
 
   return {
     date: backendDay.date,
@@ -283,7 +284,7 @@ export function useAvailableSlots(
       );
 
       // Transform backend data to frontend format
-      const transformedDays = response.data.map(day =>
+      const transformedDays = response.data.map((day) =>
         transformDay(day, locale)
       );
 
@@ -302,21 +303,20 @@ export function useAvailableSlots(
   // Helper to get slots for a specific date
   const getSlotsForDate = (date: string): TimeSlot[] => {
     if (!query.data?.days) return [];
-    const day = query.data.days.find(d => d.date === date);
+    const day = query.data.days.find((d) => d.date === date);
     return day?.slots || [];
   };
 
   // Helper to get day info
   const getDayInfo = (date: string): AvailableDay | undefined => {
     if (!query.data?.days) return undefined;
-    return query.data.days.find(d => d.date === date);
+    return query.data.days.find((d) => d.date === date);
   };
 
   // Calculate total available slots
-  const totalAvailableSlots = query.data?.days?.reduce(
-    (sum, day) => sum + day.availableSlotCount,
-    0
-  ) || 0;
+  const totalAvailableSlots =
+    query.data?.days?.reduce((sum, day) => sum + day.availableSlotCount, 0) ||
+    0;
 
   return {
     days: query.data?.days || [],
@@ -361,7 +361,7 @@ export function usePrefetchAvailableSlots() {
           endDateStr
         );
 
-        const transformedDays = response.data.map(day =>
+        const transformedDays = response.data.map((day) =>
           transformDay(day, locale)
         );
 

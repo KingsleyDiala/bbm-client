@@ -365,7 +365,7 @@
       "update": "Update"
     },
     "success": {
-      "created": "User created successfully",
+      "created": "User created successfully. Invitation email has been sent.",
       "updated": "User updated successfully"
     },
     "errors": {
@@ -408,14 +408,12 @@
     },
     "access": {
       "title": "Access & Security",
-      "description": "Configure access rights and password",
+      "description": "Configure the user's access rights",
       "role": "Role *",
       "status": "Status *",
       "activeSince": "Active Since *",
-      "password": "Password *",
-      "newPassword": "New Password (optional)",
-      "passwordPlaceholder": "Enter a password for the user",
-      "passwordHelperText": "Note: This password is temporary and must be changed at the first login."
+      "emailOnboardingTitle": "Password will be set via email",
+      "emailOnboardingDescription": "After creation, the user will receive an email to verify their email address. They can then set their own password."
     },
     "review": {
       "title": "Summary",
@@ -436,7 +434,7 @@
       "roles": "Roles",
       "status": "Status",
       "activeSince": "Active Since",
-      "password": "Password"
+      "emailOnboardingNote": "The password will be set by the user after email verification."
     },
     "common": {
       "selectDate": "Select date"

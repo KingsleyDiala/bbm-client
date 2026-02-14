@@ -9,6 +9,7 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import AvatarCard from '@/components/ui/avatar-card';
 import DateCell from '@/components/ui/date-cell';
 import cn from '@/utils/class-names';
+import { translateGender } from '@/utils/translate-gender';
 import { TInstructor } from 'store/fs-manager/types';
 import React from 'react';
 import dynamic from 'next/dynamic';
@@ -329,7 +330,7 @@ export const getColumns = ({
     hidden: true,
     render: (value: string, row: TInstructor) => (
       <Text
-        className={`font-medium text-gray-700 dark:text-gray-600 ${
+        className={`font-medium text-gray-700 ${
           row.archived_at && 'opacity-40'
         }`}
       >
@@ -343,15 +344,18 @@ export const getColumns = ({
     key: 'gender',
     hidden: true,
     width: 150,
-    render: (value: string, row: TInstructor) => (
-      <Text
-        className={`font-medium text-gray-700 dark:text-gray-600 ${
-          row.archived_at && 'opacity-40'
-        }`}
-      >
-        {value}
-      </Text>
-    ),
+    render: (value: string, row: TInstructor) => {
+      const translated = t ? translateGender(value, t) : (value || '-');
+      return (
+        <Text
+          className={`font-medium text-gray-700 ${
+            row.archived_at && 'opacity-40'
+          }`}
+        >
+          {translated}
+        </Text>
+      );
+    },
   },
   {
     title: <HeaderCell title={t?.('table.columns.status') || 'Status'} />,
@@ -375,7 +379,8 @@ export const getColumns = ({
               {
                 title: t?.('table.columns.view') || 'View',
                 description:
-                  t?.('table.columns.viewInstructor') || 'View instructor details',
+                  t?.('table.columns.viewInstructor') ||
+                  'View instructor details',
                 startContent: (
                   <HiOutlineEye className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
                 ),
@@ -384,8 +389,8 @@ export const getColumns = ({
               },
             ]
           : []),
-        // Edit - only if user has update permission
-        ...(props.onUpdate
+        // Edit - only if user has update permission and not archived
+        ...(props.onUpdate && row.status !== 'ARCHIVED'
           ? [
               {
                 title: t?.('table.columns.edit') || 'Edit',
@@ -398,8 +403,8 @@ export const getColumns = ({
               },
             ]
           : []),
-        // Availability - only if user has update permission
-        ...(props.onOpenAvailability
+        // Availability - only if user has update permission and not archived
+        ...(props.onOpenAvailability && row.status !== 'ARCHIVED'
           ? [
               {
                 title: t?.('table.columns.availability') || 'Availability',

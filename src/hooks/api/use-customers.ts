@@ -2,7 +2,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import {
   customerApiHelper,
-  CustomerType,
   CreateCustomerRequest,
   UpdateCustomerRequest,
   ListCustomersResponse,

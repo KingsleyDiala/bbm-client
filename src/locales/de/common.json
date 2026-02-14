@@ -5,11 +5,18 @@
   "success": "Erfolgreich",
   "save": "Speichern",
   "cancel": "Abbrechen",
+  "back": "Zurück",
   "ok": "OK",
   "understood": "Verstanden",
   "delete": "Löschen",
   "deleteConfirmWord": "löschen",
   "deleteConfirmInstruction": "Geben Sie \"{word}\" ein, um das Löschen zu bestätigen",
+  "archiveConfirmWord": "archivieren",
+  "archiveConfirmInstruction": "Geben Sie \"{word}\" ein, um die Archivierung zu bestätigen",
+  "restoreConfirmWord": "wiederherstellen",
+  "restoreConfirmInstruction": "Geben Sie \"{word}\" ein, um die Wiederherstellung zu bestätigen",
+  "disableConfirmWord": "deaktivieren",
+  "disableConfirmInstruction": "Geben Sie \"{word}\" ein, um die Deaktivierung zu bestätigen",
   "deleteConfirmation": {
     "typeToConfirm": "Geben Sie \"{word}\" ein, um zu bestätigen"
   },
@@ -193,18 +200,19 @@
     "cannotBook": "Nicht buchbar",
     "bookingRestricted": "Buchung eingeschränkt",
     "expiredApplicationWarning": "Abgelaufener Antrag",
-    "expiredApplicationTooltip": "Der Führerscheinantrag für Klasse {{className}} ist am {{expiryDate}} abgelaufen. Prüfungsbuchungen sind nicht möglich, bis ein neuer Antrag gestellt wird.",
-    "expiredApplicationsMultiple": "{{count}} abgelaufene Anträge",
+    "expiredApplicationTooltip": "Der Führerscheinantrag für Klasse {className} ist am {expiryDate} abgelaufen. Prüfungsbuchungen sind nicht möglich, bis ein neuer Antrag gestellt wird.",
+    "expiredApplicationsMultiple": "{count} abgelaufene Anträge",
     "reapplyForClass": "Neu beantragen",
     "reapplyDescription": "Stellen Sie einen neuen Führerscheinantrag für diese Klasse, da der vorherige abgelaufen ist.",
     "applicationExpired": "Antrag abgelaufen",
     "cannotBookExamExpired": "Prüfungsbuchung nicht möglich - Führerscheinantrag abgelaufen",
-    "examBookingBlockedExpired": "Der Führerscheinantrag für Klasse {{className}} ist abgelaufen. Bitte stellen Sie einen neuen Antrag, um Prüfungen buchen zu können.",
+    "examBookingBlockedExpired": "Der Führerscheinantrag für Klasse {className} ist abgelaufen. Bitte stellen Sie einen neuen Antrag, um Prüfungen buchen zu können.",
     "noExpiredApplications": "Keine abgelaufenen Anträge gefunden",
     "noStudentFound": "Kein Schüler gefunden"
   },
   "studentStatus": {
     "active": "Aktiv",
+    "pending": "Ausstehend",
     "inactive": "Inaktiv",
     "quit": "Abgebrochen",
     "transferredOut": "Wechsel (ausgehend)",
@@ -215,6 +223,7 @@
   },
   "studentDocuments": {
     "title": "Schülerdokumente",
+    "signDocuments": "Dokumente signieren",
     "noDocumentsFound": "Keine Dokumente gefunden",
     "failedToLoadDocuments": "Fehler beim Laden der Dokumente",
     "viewDocument": "Dokument anzeigen",
@@ -242,7 +251,17 @@
     },
     "info": {
       "noMissingDocuments": "Alle Dokumenttypen sind bereits erstellt"
-    }
+    },
+    "scanQRInstruction": "Scannen Sie diesen QR-Code mit dem Tablet, um mit der Unterschrift zu beginnen",
+    "expiresIn": "Läuft ab in {time}",
+    "instructions": "Anleitung",
+    "instruction1": "Öffnen Sie die BABM-App auf dem Tablet",
+    "instruction2": "Melden Sie sich als Administrator an",
+    "instruction3": "Navigieren Sie zum QR-Scanner",
+    "instruction4": "Scannen Sie diesen QR-Code",
+    "instruction5": "Folgen Sie den Anweisungen auf dem Bildschirm",
+    "regenerateQR": "QR-Code neu generieren",
+    "qrExpired": "QR-Code ist abgelaufen"
   },
   "studentClassManagement": {
     "existingLicenses": "Vorhandene Führerscheine",
@@ -282,6 +301,7 @@
   "next": "Weiter",
   "previous": "Vorherige",
   "close": "Schließen",
+  "student": "Fahrschüler",
   "rbac": {
     "accessDenied": "Zugriff verweigert",
     "noPermissionToAssignStudents": "Sie haben keine Berechtigung, Fahrschüler einem Fahrlehrer zuzuweisen.",
@@ -305,10 +325,14 @@
   "loadMore": "Mehr laden",
   "settings": {
     "title": "Einstellungen",
+    "breadcrumb": {
+      "dashboard": "Dashboard"
+    },
     "tabs": {
       "general": "Allgemein",
       "layout": "Layout",
-      "colors": "Farben"
+      "colors": "Farben",
+      "security": "Sicherheit"
     },
     "theme": {
       "title": "Erscheinungsbild",
@@ -479,6 +503,11 @@
       "birthDate": "Geburtsdatum",
       "birthPlace": "Geburtsort",
       "gender": "Geschlecht",
+      "genderValues": {
+        "male": "Männlich",
+        "female": "Weiblich",
+        "diverse": "Divers"
+      },
       "nationality": "Staatsangehörigkeit",
       "status": "Status",
       "active": "Aktiv",
@@ -1174,7 +1203,174 @@
   "lightMode": "Heller Modus",
   "myProfile": "Mein Profil",
   "accountSettings": "Kontoeinstellungen",
-  "activityLog": "Aktivitätsprotokoll",
+  "activityLog": {
+    "title": "Aktivitätsprotokoll",
+    "description": "Ihre letzten Kontoaktivitäten anzeigen",
+    "search": {
+      "placeholder": "Aktivitäten suchen..."
+    },
+    "filters": {
+      "dateRange": "Zeitraum",
+      "actionType": "Aktionstyp",
+      "entityType": "Kategorie",
+      "clear": "Filter zurücksetzen",
+      "allActions": "Alle Aktionen",
+      "allEntities": "Alle Kategorien"
+    },
+    "view": {
+      "simple": "Einfach",
+      "detailed": "Detailliert"
+    },
+    "actions": {
+      "CREATE": "Erstellt",
+      "UPDATE": "Aktualisiert",
+      "DELETE": "Gelöscht",
+      "DOWNLOAD": "Heruntergeladen",
+      "EXPORT": "Exportiert",
+      "ACTIVATE": "Aktiviert",
+      "DISABLE": "Deaktiviert",
+      "REACTIVATE": "Reaktiviert",
+      "LOGIN_SUCCESS": "Angemeldet",
+      "LOGIN_FAILED": "Fehlgeschlagener Anmeldeversuch",
+      "LOGIN_FAILED_2FA": "2FA-Verifizierung fehlgeschlagen",
+      "LOGIN_FAILED_BACKUP": "Backup-Code fehlgeschlagen",
+      "LOGIN_TRUSTED_DEVICE": "Angemeldet (vertrauenswürdiges Gerät)",
+      "LOGIN_2FA_REQUIRED": "2FA-Verifizierung erforderlich",
+      "LOGIN_2FA_SETUP_REQUIRED": "2FA-Einrichtung erforderlich",
+      "LOGOUT_SUCCESS": "Abgemeldet",
+      "LOGOUT_OTHER_DEVICES": "Andere Geräte abgemeldet",
+      "ACCOUNT_LOCKED": "Konto gesperrt",
+      "ACCOUNT_UNLOCKED": "Konto entsperrt",
+      "RATE_LIMIT_EXCEEDED": "Ratenlimit überschritten",
+      "NEW_DEVICE_LOGIN": "Anmeldung von neuem Gerät",
+      "NEW_LOCATION_LOGIN": "Anmeldung von neuem Standort",
+      "TOKEN_REFRESH_SUCCESS": "Sitzung aktualisiert",
+      "TOKEN_REFRESH_FAILED": "Sitzungsaktualisierung fehlgeschlagen",
+      "TWO_FACTOR_VERIFIED": "2FA verifiziert",
+      "TWO_FACTOR_BACKUP_CODE_USED": "Backup-Code verwendet",
+      "TWO_FACTOR_EMAIL_VERIFIED": "2FA-E-Mail verifiziert",
+      "2FA_SETUP_INITIATED": "2FA-Einrichtung gestartet",
+      "2FA_ENABLED": "2FA aktiviert",
+      "2FA_DISABLED": "2FA deaktiviert",
+      "2FA_EMAIL_SENT": "2FA-E-Mail gesendet",
+      "2FA_BACKUP_REGENERATED": "Backup-Codes neu generiert",
+      "ACCOUNT_CREATED": "Konto erstellt",
+      "ACCOUNT_UPDATED": "Konto aktualisiert",
+      "ACCOUNT_DELETION_REQUESTED": "Kontolöschung angefordert",
+      "ACCOUNTS_DELETED": "Konten gelöscht",
+      "ENTITY_ACCOUNT_CREATED": "Entitätskonto erstellt",
+      "EMAIL_VERIFIED": "E-Mail verifiziert",
+      "INITIAL_PASSWORD_SET": "Erstpasswort gesetzt",
+      "PASSWORD_RESET_REQUESTED": "Passwort-Zurücksetzung angefordert",
+      "PASSWORD_CHANGED": "Passwort geändert",
+      "PASSWORD_CHANGE_FAILED": "Passwortänderung fehlgeschlagen",
+      "SESSION_REVOKED": "Sitzung widerrufen",
+      "TRUSTED_DEVICE_REVOKED": "Vertrauenswürdiges Gerät entfernt",
+      "ALL_TRUSTED_DEVICES_REVOKED": "Alle vertrauenswürdigen Geräte entfernt",
+      "ROLE_ASSIGNED": "Rolle zugewiesen",
+      "ROLE_REMOVED": "Rolle entfernt",
+      "ROLE_CREATED": "Rolle erstellt",
+      "ROLE_UPDATED": "Rolle aktualisiert",
+      "ROLE_DELETED": "Rolle gelöscht",
+      "CREATED": "Erstellt",
+      "UPDATED": "Aktualisiert",
+      "DELETED": "Gelöscht",
+      "SOFT_DELETED": "Archiviert",
+      "HARD_DELETED": "Dauerhaft gelöscht",
+      "RESTORED": "Wiederhergestellt",
+      "ANONYMIZED": "Daten anonymisiert",
+      "BLOCKED": "Gesperrt",
+      "FINALIZED": "Abgeschlossen",
+      "VOIDED": "Storniert",
+      "PAYMENT_RECORDED": "Zahlung verbucht",
+      "STATUS_CHANGED": "Status geändert",
+      "BULK_UPDATE": "Massenaktualisierung",
+      "BULK_DELETE": "Massenlöschung",
+      "SESSION_CLEANUP_SUCCESS": "Sitzungsbereinigung abgeschlossen",
+      "SESSION_CLEANUP_FAILED": "Sitzungsbereinigung fehlgeschlagen",
+      "BOOKING_REQUEST_EXPIRATION_SUCCESS": "Buchungsanfragen abgelaufen",
+      "BOOKING_REQUEST_EXPIRATION_FAILED": "Buchungsanfragen-Ablauf fehlgeschlagen",
+      "COST_ESTIMATE_CLEANUP_SUCCESS": "Kostenvoranschlag-Bereinigung abgeschlossen",
+      "COST_ESTIMATE_CLEANUP_FAILED": "Kostenvoranschlag-Bereinigung fehlgeschlagen",
+      "INVOICE_STATUS_JOB_SUCCESS": "Rechnungsstatus-Aktualisierung abgeschlossen",
+      "INVOICE_STATUS_JOB_FAILED": "Rechnungsstatus-Aktualisierung fehlgeschlagen",
+      "NOTIFICATION_CLEANUP_SUCCESS": "Benachrichtigungs-Bereinigung abgeschlossen",
+      "NOTIFICATION_CLEANUP_FAILED": "Benachrichtigungs-Bereinigung fehlgeschlagen",
+      "PAYMENT_REMINDER_JOB_SUCCESS": "Zahlungserinnerung gesendet",
+      "PAYMENT_REMINDER_JOB_FAILED": "Zahlungserinnerung fehlgeschlagen",
+      "EMAIL_SYNC_COMPLETED": "E-Mail-Synchronisierung abgeschlossen",
+      "EMAIL_SYNC_FAILED": "E-Mail-Synchronisierung fehlgeschlagen",
+      "SCHEDULED_EMAIL_SEND_COMPLETED": "Geplante E-Mail gesendet",
+      "SCHEDULED_EMAIL_SEND_FAILED": "Geplanter E-Mail-Versand fehlgeschlagen",
+      "STUDENT_REQUEST_ESCALATION_SUCCESS": "Schüleranfrage eskaliert",
+      "STUDENT_REQUEST_ESCALATION_FAILED": "Schüleranfragen-Eskalation fehlgeschlagen",
+      "ERROR": "Fehler",
+      "TEMPLATE": "Vorlage",
+      "PAY_NOW": "Jetzt bezahlen"
+    },
+    "entities": {
+      "Student": "Fahrschüler",
+      "Lesson": "Fahrstunde",
+      "BookingRequest": "Buchungsanfrage",
+      "DrivingInstructor": "Fahrlehrer",
+      "CompanySettings": "Unternehmenseinstellungen",
+      "Vehicle": "Fahrzeug",
+      "DocumentTemplate": "Dokumentenvorlage",
+      "Class": "Klasse",
+      "Branch": "Filiale",
+      "User": "Benutzer",
+      "PaymentRecord": "Zahlung",
+      "LicenseApplication": "Führerscheinantrag",
+      "Account": "Konto",
+      "AccountRole": "Kontorolle",
+      "TwoFactorAuth": "Zwei-Faktor-Authentifizierung",
+      "RefreshToken": "Sitzung",
+      "LoginLog": "Anmeldeprotokoll",
+      "Session": "Sitzung",
+      "TrustedDevice": "Vertrauenswürdiges Gerät",
+      "RateLimiter": "Ratenbegrenzer",
+      "Notification": "Benachrichtigung",
+      "CostEstimate": "Kostenvoranschlag",
+      "TrainingCourse": "Ausbildungskurs",
+      "TrainingInvoice": "Ausbildungsrechnung",
+      "LessonAttendance": "Anwesenheit",
+      "LessonRating": "Fahrstundenbewertung",
+      "EmailAccount": "E-Mail-Konto",
+      "ScheduledEmail": "Geplante E-Mail",
+      "PaymentReminder": "Zahlungserinnerung",
+      "FinancialReconciliation": "Finanzabgleich",
+      "DataRetentionConfig": "Datenaufbewahrung",
+      "StudentInstructorRequest": "Schüler-Fahrlehrer-Anfrage",
+      "Role": "Rolle",
+      "StandaloneInvoice": "Rechnung",
+      "RecurringInvoiceSchedule": "Wiederkehrende Rechnung",
+      "Email": "E-Mail",
+      "EmailDraft": "E-Mail-Entwurf",
+      "EmailLabel": "E-Mail-Label",
+      "EmailTemplate": "E-Mail-Vorlage",
+      "EmailAttachment": "E-Mail-Anhang",
+      "Contact": "Kontakt",
+      "ContactTag": "Kontakt-Tag"
+    },
+    "timeline": {
+      "today": "Heute",
+      "yesterday": "Gestern",
+      "ipAddress": "IP-Adresse",
+      "userAgent": "Gerät",
+      "changedFields": "Geänderte Felder",
+      "oldValue": "Alter Wert",
+      "newValue": "Neuer Wert"
+    },
+    "empty": {
+      "noActivity": "Keine Aktivitäten gefunden",
+      "noResults": "Keine Aktivitäten entsprechen Ihren Filtern",
+      "noActivityDescription": "Ihre Kontoaktivitäten werden hier angezeigt",
+      "noResultsDescription": "Versuchen Sie, Ihre Suche oder Filter anzupassen"
+    },
+    "pagination": {
+      "showing": "Zeige {from}–{to} von {total}"
+    }
+  },
   "personalInformation": "Persönliche Informationen",
   "security": {
     "label": "Sicherheit",
@@ -1197,6 +1393,7 @@
   "signingOut": "Sie werden abgemeldet.",
   "pleaseWait": "Einen Moment bitte.",
   "signOutError": "Oops, da ist etwas schiefgelaufen beim Abmelden. Sie werden trotzdem abgemeldet.",
+  "signOutTimeout": "Die Abmeldung dauert zu lange. Sie werden weitergeleitet...",
   "userLoadError": "Fehler beim Laden von Benutzerdaten",
   "all": "Alle",
   "unread": "Ungelesen",
@@ -1269,7 +1466,11 @@
       "cannotDeleteInstructor": "Fahrlehrer kann nicht gelöscht werden",
       "actionBlocked": "Aktion nicht erlaubt",
       "operationFailed": "Vorgang fehlgeschlagen",
-      "removeClass": "Klassenzuordnung entfernen"
+      "removeClass": "Klassenzuordnung entfernen",
+      "deleteCostCarrier": "Kostenträger löschen",
+      "archiveExam": "Prüfung archivieren",
+      "deleteExam": "Prüfung löschen",
+      "restoreExam": "Prüfung wiederherstellen"
     },
     "confirmations": {
       "delete": "Sind Sie sicher, dass Sie dieses Element löschen möchten?",
@@ -1298,7 +1499,11 @@
       "deleteLessonWithAttendance": "Dieser Unterricht hat {attendanceCount} Anwesenheitsnachweise. Bist du sicher, dass du ihn löschen möchtest?",
       "removeClass": "Möchtest du die Klasse {className} von {studentName} entfernen? Der Ausbildungsfortschritt und die zugehörigen Dokumente für diese Klasse werden archiviert.",
       "deleteTuv": "Möchtest du diesen TÜV-Eintrag wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
-      "deleteTuvMultiple": "Möchtest du wirklich {count} TÜV-Einträge löschen? Diese Aktion kann nicht rückgängig gemacht werden."
+      "deleteTuvMultiple": "Möchtest du wirklich {count} TÜV-Einträge löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "deleteCostCarrierDescription": "{name} wird gelöscht. Bist du dir absolut sicher, dass du diesen Kostenträger löschen möchtest?",
+      "archiveExamDescription": "Diese Prüfung {id} wird archiviert.",
+      "deleteExamDescription": "Diese Prüfung {id} wird gelöscht. Bitte mit Vorsicht vorgehen.",
+      "restoreExamDescription": "Diese Prüfung {id} wird wiederhergestellt."
     },
     "errors": {
       "deleteError": "Fehler beim Löschen des Elements",
@@ -1337,7 +1542,8 @@
     "setAsInactive": "Fahrzeug als inaktiv setzen",
     "setAsInMaintenance": "Fahrzeug in Wartung setzen",
     "setAsDamaged": "Fahrzeug als beschädigt markieren",
-    "setAsReserved": "Fahrzeug als reserviert markieren"
+    "setAsReserved": "Fahrzeug als reserviert markieren",
+    "archived": "Archiviert"
   },
   "vehicleStatuses": {
     "active": "Aktiv",
@@ -1503,9 +1709,28 @@
     },
     "status": {
       "active": "Aktiv",
+      "draft": "Entwurf",
       "inactive": "Inaktiv",
       "archived": "Archiviert"
     }
+  },
+  "ledgerEntryTypes": {
+    "INVOICE_ISSUED": "Rechnung erstellt",
+    "PAYMENT_RECEIVED": "Zahlung erhalten",
+    "CREDIT_NOTE_APPLIED": "Gutschrift angewendet",
+    "CREDIT_TOP_UP": "Guthaben aufgeladen",
+    "CREDIT_DEDUCTION": "Guthaben abgezogen",
+    "ADJUSTMENT_CREDIT": "Anpassung (Gutschrift)",
+    "ADJUSTMENT_DEBIT": "Anpassung (Belastung)",
+    "REFUND_ISSUED": "Rückerstattung",
+    "VOID_REVERSAL": "Stornierung"
+  },
+  "ledgerColumns": {
+    "description": "Beschreibung",
+    "date": "Datum",
+    "amount": "Betrag",
+    "type": "Typ",
+    "balanceAfter": "Saldo danach"
   },
   "toast": {
     "success": {
@@ -1821,7 +2046,13 @@
       "selectTrainingType": "Ausbildungsart auswählen",
       "selectStatus": "Status auswählen",
       "selectPriceList": "Preisliste auswählen",
+      "selectVehicle": "Fahrzeug auswählen",
+      "selectGender": "Geschlecht auswählen",
+      "selectBranch": "Filiale auswählen",
       "priceList": "Preisliste",
+      "vehicle": "Fahrzeug",
+      "branch": "Filiale",
+      "registrationDate": "Anmeldedatum",
       "reset": "Zurücksetzen"
     },
     "columns": {
@@ -2356,7 +2587,8 @@
       "costEstimates": "Kostenvoranschläge",
       "paymentCollection": "Zahlungseingang",
       "settings": "Einstellungen",
-      "reconciliation": "Abstimmung"
+      "reconciliation": "Abstimmung",
+      "coupons": "Gutscheine"
     }
   },
   "editor": {
@@ -2519,10 +2751,12 @@
         "password": "Passwort",
         "notifications": "Benachrichtigungen",
         "users": "Benutzer",
+        "security": "Sicherheit",
         "backTo": "Zurück zu"
       },
       "profileSettings": {
         "title": "Profil-Einstellungen",
+        "guest": "Gast",
         "loading": "Daten werden geladen...",
         "updateSuccess": "Profil erfolgreich aktualisiert!",
         "emailVerified": "E-Mail verifiziert",
@@ -2578,12 +2812,16 @@
         "sections": {
           "salutation": {
             "title": "Anrede",
-            "placeholder": "Anrede auswählen"
+            "placeholder": "Anrede auswählen",
+            "mr": "Herr",
+            "ms": "Frau",
+            "other": "Divers"
           },
           "name": {
             "title": "Name",
             "firstName": "Vorname",
-            "lastName": "Nachname"
+            "lastName": "Nachname",
+            "middleName": "Zweiter Vorname (Optional)"
           },
           "email": {
             "title": "E-Mail Adresse",
@@ -2597,6 +2835,10 @@
             "title": "Anschrift",
             "description": "Hier kannst du deine Adresse aktualisieren",
             "searchPlaceholder": "Suchen...",
+            "street": "Straße und Hausnummer (Optional)",
+            "postcode": "Postleitzahl (Optional)",
+            "city": "Stadt (Optional)",
+            "country": "Land (Optional)",
             "postcodePlaceholder": "Postleitzahl eingeben",
             "cityPlaceholder": "Stadt eingeben",
             "countryPlaceholder": "Land eingeben"
@@ -2957,6 +3199,8 @@
     "selectStudent": "Fahrschüler auswählen",
     "branch": "Filiale",
     "selectBranch": "Filiale auswählen",
+    "class": "Klasse",
+    "selectClass": "Klasse auswählen",
     "reset": "Zurücksetzen"
   },
   "lessons": {
@@ -3046,7 +3290,27 @@
       "attendanceRecorded": "Anwesenheit erfolgreich erfasst",
       "attendanceError": "Fehler beim Erfassen der Anwesenheit",
       "allStudentsMarked": "Alle Schüler als {status} markiert",
-      "studentMarked": "{name} als {status} markiert"
+      "studentMarked": "{name} als {status} markiert",
+      "bulkSign": "Ausgewählte unterschreiben",
+      "bulkSignTitle": "Sammelunterschrift",
+      "bulkSignDescription": "Anwesenheit für {count} Schüler mit einer Unterschrift bestätigen",
+      "bulkSignSuccess": "{count} Anwesenheit(en) erfolgreich unterschrieben",
+      "bulkSignNoEligible": "Keine berechtigten Schüler",
+      "bulkSignNoEligibleDesc": "Alle ausgewählten Schüler sind bereits unterschrieben, abwesend oder entschuldigt",
+      "unsignedPresentWarning": "{count} Schüler als anwesend markiert aber nicht unterschrieben — Fortschritt wird erst nach Unterschrift gezählt",
+      "unsignedPresentTooltip": "Anwesend aber nicht unterschrieben — Fortschritt nicht gezählt",
+      "viewSignature": "Unterschrift anzeigen",
+      "signatureLoadError": "Unterschrift konnte nicht geladen werden",
+      "confirmStatusChange": "Status ändern",
+      "confirmStatusChangeDescription": "{name} als {status} markieren?",
+      "summary": {
+        "total": "Gesamt",
+        "present": "Anwesend",
+        "absent": "Abwesend",
+        "excused": "Entschuldigt",
+        "pending": "Ausstehend",
+        "signingProgress": "Unterschriften"
+      }
     }
   },
   "courses": {
@@ -3151,6 +3415,22 @@
     }
   },
   "days": "Tage",
+  "dayNames": {
+    "MONDAY": "Montag",
+    "TUESDAY": "Dienstag",
+    "WEDNESDAY": "Mittwoch",
+    "THURSDAY": "Donnerstag",
+    "FRIDAY": "Freitag",
+    "SATURDAY": "Samstag",
+    "SUNDAY": "Sonntag",
+    "Montag": "Montag",
+    "Dienstag": "Dienstag",
+    "Mittwoch": "Mittwoch",
+    "Donnerstag": "Donnerstag",
+    "Freitag": "Freitag",
+    "Samstag": "Samstag",
+    "Sonntag": "Sonntag"
+  },
   "enabled": "Aktiviert",
   "disabled": "Deaktiviert",
   "pageHeaders": {
@@ -3159,7 +3439,8 @@
     "coursePlanner": "Kursplanner",
     "testPlanner": "Prüfungen",
     "calendar": "Terminkalender",
-    "vehicles": "Fahrzeuge"
+    "vehicles": "Fahrzeuge",
+    "costCarriers": "Kostenträger"
   },
   "testStatus": {
     "scheduled": "Geplant",
@@ -3167,6 +3448,31 @@
     "cancelled": "Abgesagt",
     "postponed": "Aufgeschoben",
     "archived": "Archiviert"
+  },
+  "examPlannerTable": {
+    "columns": {
+      "selectAll": "Alle wählen",
+      "testCenter": "Prüfungsort",
+      "date": "Datum",
+      "examType": "Prüfungsart",
+      "class": "Klasse",
+      "seats": "Plätze",
+      "booked": "Gebucht",
+      "status": "Status",
+      "actions": "Aktionen"
+    },
+    "examTypes": {
+      "theory": "Theorieprüfung",
+      "practical": "Praxisprüfung"
+    },
+    "actions": {
+      "edit": "Prüfung bearbeiten",
+      "archive": "Prüfung archivieren",
+      "restore": "Prüfung wiederherstellen",
+      "delete": "Prüfung löschen"
+    },
+    "classPlaceholder": "Noch nicht zugeordnet",
+    "createExam": "Prüfung anlegen"
   },
   "instructorStatus": {
     "active": "Aktiv",
@@ -3191,9 +3497,22 @@
     },
     "settings": {
       "title": "Kalendereinstellungen",
+      "description": "Verwalten Sie Ihre Kalender-Anzeigeeinstellungen.",
       "settingsButton": "Einstellungen",
       "weekendsOnlyHint": "Nur in der Wochenansicht verfügbar",
-      "showCancelled": "Stornierte Termine anzeigen"
+      "weekendsDescription": "Samstag und Sonntag im Kalender anzeigen",
+      "showCancelled": "Stornierte Termine",
+      "showCancelledDescription": "Stornierte Termine im Kalender anzeigen",
+      "showPending": "Ausstehende Anfragen",
+      "showPendingDescription": "Ausstehende Buchungsanfragen im Kalender anzeigen",
+      "showPendingOnlyHint": "Nur im Fahrlehrermodus verfügbar",
+      "defaultView": "Standardansicht",
+      "defaultViewDescription": "Wählen Sie die Ansicht beim Öffnen des Kalenders",
+      "startHour": "Startzeit",
+      "startHourDescription": "Legen Sie fest, wann der Kalendertag beginnt",
+      "timeSlot": "Zeitintervall",
+      "timeSlotDescription": "Legen Sie die Granularität der Zeitfenster fest",
+      "minutes": "{count} Min."
     },
     "navigate": {
       "previous": "Zurück",
@@ -3284,5 +3603,556 @@
     "EXCUSE_LETTER": "Entschuldigungsschreiben",
     "excuse_letter": "Entschuldigungsschreiben",
     "entschuldigungsschreiben": "Entschuldigungsschreiben"
+  },
+  "security": {
+    "title": "Sicherheitseinstellungen",
+    "twoFactor": {
+      "title": "Zwei-Faktor-Authentifizierung",
+      "description": "Fügen Sie Ihrem Konto eine zusätzliche Sicherheitsebene hinzu, indem Sie neben Ihrem Passwort einen Bestätigungscode verlangen.",
+      "enabled": "Aktiviert",
+      "disabled": "Deaktiviert",
+      "method": "Methode",
+      "methodTotp": "TOTP (Authenticator-App)",
+      "verifiedAt": "Aktiviert seit",
+      "backupCodesRemaining": "Verbleibende Backup-Codes",
+      "enable": "2FA aktivieren",
+      "disable": "2FA deaktivieren",
+      "regenerateBackupCodes": "Backup-Codes neu generieren"
+    },
+    "backupCodes": {
+      "copy": "Kopieren",
+      "copied": "Kopiert!",
+      "download": "Herunterladen",
+      "done": "Fertig",
+      "downloadTitle": "BABM - Backup-Codes",
+      "singleUseNote": "Jeder Code kann nur einmal verwendet werden.",
+      "storeNote": "Bewahren Sie diese Codes an einem sicheren Ort auf."
+    },
+    "trustedDevices": {
+      "title": "Vertrauenswürdige Geräte",
+      "description": "Geräte, die die Zwei-Faktor-Authentifizierung für 30 Tage überspringen können.",
+      "unknownDevice": "Unbekanntes Gerät",
+      "noDevices": "Keine vertrauenswürdigen Geräte",
+      "revokeAll": "Alle widerrufen",
+      "revoke": "Widerrufen",
+      "trustedSince": "Vertraut seit",
+      "lastUsed": "Zuletzt verwendet",
+      "expires": "Läuft ab"
+    },
+    "disable": {
+      "title": "Zwei-Faktor-Authentifizierung deaktivieren",
+      "description": "Geben Sie Ihr Passwort und einen aktuellen Bestätigungscode ein, um 2FA zu deaktivieren.",
+      "password": "Passwort",
+      "passwordPlaceholder": "Passwort eingeben",
+      "code": "Bestätigungscode",
+      "codePlaceholder": "6-stelligen Code eingeben",
+      "confirm": "2FA deaktivieren",
+      "cancel": "Abbrechen"
+    },
+    "regenerate": {
+      "title": "Backup-Codes neu generieren",
+      "description": "Geben Sie einen aktuellen Bestätigungscode ein, um Ihre Backup-Codes neu zu generieren. Alle bestehenden Codes werden ungültig.",
+      "code": "Bestätigungscode",
+      "codePlaceholder": "6-stelligen Code eingeben",
+      "confirm": "Neu generieren",
+      "cancel": "Abbrechen"
+    },
+    "twoFactorEnabled": "Zwei-Faktor-Authentifizierung wurde aktiviert",
+    "twoFactorDisabled": "Zwei-Faktor-Authentifizierung wurde deaktiviert",
+    "backupCodesRegenerated": "Backup-Codes wurden neu generiert",
+    "deviceRevoked": "Gerät wurde widerrufen",
+    "allDevicesRevoked": "Alle vertrauenswürdigen Geräte wurden widerrufen",
+    "errors": {
+      "initFailed": "2FA-Einrichtung konnte nicht initialisiert werden",
+      "verifyFailed": "Ungültiger Bestätigungscode",
+      "disableFailed": "2FA konnte nicht deaktiviert werden",
+      "regenerateFailed": "Backup-Codes konnten nicht neu generiert werden",
+      "revokeFailed": "Gerät konnte nicht widerrufen werden"
+    }
+  },
+  "adminSecurity": {
+    "title": "Sicherheitseinstellungen",
+    "description": "Konfigurieren Sie die Sicherheitsrichtlinien für alle Konten in Ihrer Organisation.",
+    "enforcement": {
+      "title": "Zwei-Faktor-Authentifizierung Richtlinie",
+      "description": "Steuern Sie, ob die Zwei-Faktor-Authentifizierung für alle Benutzer in Ihrer Organisation erforderlich ist.",
+      "optional": "Optional",
+      "optionalDescription": "Benutzer können 2FA freiwillig in ihren Kontoeinstellungen aktivieren.",
+      "requiredAll": "Für alle erforderlich",
+      "requiredAllDescription": "Alle Benutzer müssen bei ihrer nächsten Anmeldung 2FA einrichten. Benutzer ohne 2FA können das System erst nutzen, wenn sie die Einrichtung abgeschlossen haben.",
+      "currentPolicy": "Aktuelle Richtlinie",
+      "warning": "Wenn Sie diese Einstellung auf 'Für alle erforderlich' ändern, werden alle Benutzer ohne 2FA gezwungen, diese bei der nächsten Anmeldung einzurichten.",
+      "save": "Richtlinie speichern",
+      "saving": "Speichern...",
+      "saved": "Sicherheitsrichtlinie erfolgreich aktualisiert",
+      "saveFailed": "Sicherheitsrichtlinie konnte nicht aktualisiert werden"
+    }
+  },
+  "mobileAccess": {
+    "title": "Mobiler App-Zugriff",
+    "disabled": "Deaktiviert",
+    "accessControl": "Zugriffskontrolle",
+    "featureRestrictions": "Funktionseinschränkungen",
+    "activeSessions": "Aktive Sitzungen",
+    "lastLogin": "Letzte Anmeldung",
+    "mobileAccess": "Mobiler Zugriff",
+    "mobileLoginAccess": "Mobiler Login-Zugriff",
+    "mobileLoginAccessDescription": "Erlaubt dem Fahrlehrer, sich in der mobilen App anzumelden",
+    "pushNotifications": "Push-Benachrichtigungen",
+    "pushNotificationsDescription": "Push-Benachrichtigungen an das mobile Gerät senden",
+    "availabilitySelfEdit": "Verfügbarkeit selbst bearbeiten",
+    "availabilitySelfEditDescription": "Fahrlehrer kann eigene Verfügbarkeit in der App bearbeiten",
+    "studentContactVisible": "Schülerkontaktdaten",
+    "studentContactVisibleDescription": "Telefonnummer und E-Mail der Schüler anzeigen",
+    "studentContacts": "Schülerkontaktdaten",
+    "studentContactsDescription": "Telefonnummer und E-Mail der Schüler anzeigen",
+    "lessonReadOnly": "Nur-Ansicht-Modus für Fahrstunden",
+    "lessonReadOnlyDescription": "Fahrstunden können nur angezeigt, nicht erstellt oder bearbeitet werden",
+    "lessonManagement": "Fahrstundenverwaltung",
+    "lessonManagementDescription": "Zugriffsebene für die Fahrstundenverwaltung",
+    "fullAccess": "Voller Zugriff",
+    "readOnly": "Nur Ansicht",
+    "revokeSession": "Beenden",
+    "documentAccess": "Dokumentenzugriff",
+    "documentAccessDescription": "Zugriff auf Dokumente in der mobilen App",
+    "offlineCaching": "Offline-Datenspeicherung",
+    "offlineCachingDescription": "Daten für die Offline-Nutzung zwischenspeichern",
+    "settingsUpdated": "Mobile Einstellungen aktualisiert",
+    "updateFailed": "Mobile Einstellungen konnten nicht aktualisiert werden",
+    "allSessionsRevoked": "Alle mobilen Sitzungen beendet",
+    "revokeAllFailed": "Sitzungen konnten nicht beendet werden",
+    "sessionRevoked": "Sitzung beendet",
+    "revokeSessionFailed": "Sitzung konnte nicht beendet werden",
+    "disableAccessTitle": "Mobilen Zugriff deaktivieren",
+    "disableAccessDescription": "Dadurch wird der Fahrlehrer sofort aus allen mobilen Geräten abgemeldet und kann sich nicht mehr in der App anmelden.",
+    "revokeAllTitle": "Alle Sitzungen beenden",
+    "revokeAllDescription": "Der Fahrlehrer wird von allen mobilen Geräten abgemeldet. Er kann sich danach erneut anmelden.",
+    "allSessions": "Alle Sitzungen",
+    "noActiveSessions": "Keine aktiven mobilen Sitzungen",
+    "unknownDevice": "Unbekanntes Gerät",
+    "lastActive": "Zuletzt aktiv:",
+    "revoke": "Beenden",
+    "revokeAll": "Alle beenden",
+    "loadError": "Mobile Einstellungen konnten nicht geladen werden",
+    "unknownBrowser": "Mobil",
+    "unknownOS": "Unbekannt"
+  },
+  "benefactorExport": {
+    "button": "Exportieren",
+    "title": "Kostenträger exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "name": "Name",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "address": "Adresse",
+      "postcode": "PLZ",
+      "city": "Stadt",
+      "branch": "Filiale",
+      "status": "Status",
+      "toPay": "Zu zahlen",
+      "paid": "Bezahlt",
+      "balance": "Saldo",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "examExport": {
+    "button": "Exportieren",
+    "title": "Prüfungen exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "testCenter": "Prüfungsort",
+      "address": "Adresse",
+      "date": "Datum",
+      "type": "Prüfungsart",
+      "classes": "Klassen",
+      "seatsAvailable": "Plätze",
+      "seatsBooked": "Gebucht",
+      "status": "Status",
+      "notes": "Notizen",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "courseExport": {
+    "button": "Exportieren",
+    "title": "Kurse exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "name": "Bezeichnung",
+      "startDate": "Startdatum",
+      "endDate": "Enddatum",
+      "branch": "Filiale",
+      "instructor": "Fahrlehrer",
+      "maxParticipants": "Max. Teilnehmer",
+      "participantCount": "Teilnehmeranzahl",
+      "lessonCount": "Fahrstunden",
+      "classes": "Klassen",
+      "status": "Status",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "studentExport": {
+    "button": "Exportieren",
+    "title": "Fahrschüler exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "firstName": "Vorname",
+      "lastName": "Nachname",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "address": "Adresse",
+      "postcode": "PLZ",
+      "city": "Stadt",
+      "birthday": "Geburtsdatum",
+      "gender": "Geschlecht",
+      "branch": "Filiale",
+      "classes": "Klassen",
+      "instructors": "Fahrlehrer",
+      "balance": "Saldo",
+      "status": "Status",
+      "registrationDate": "Anmeldedatum",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "instructorExport": {
+    "button": "Exportieren",
+    "title": "Fahrlehrer exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "firstName": "Vorname",
+      "lastName": "Nachname",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "address": "Adresse",
+      "postcode": "PLZ",
+      "city": "Stadt",
+      "birthday": "Geburtsdatum",
+      "gender": "Geschlecht",
+      "classes": "Klassen",
+      "vehicles": "Fahrzeuge",
+      "status": "Status",
+      "activeSince": "Aktiv seit",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "vehicleExport": {
+    "button": "Exportieren",
+    "title": "Fahrzeuge exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "name": "Name",
+      "brand": "Marke",
+      "model": "Modell",
+      "licensePlate": "Kennzeichen",
+      "transmission": "Getriebe",
+      "classes": "Klassen",
+      "instructors": "Fahrlehrer",
+      "year": "Baujahr",
+      "color": "Farbe",
+      "status": "Status",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "invoiceExport": {
+    "button": "Exportieren",
+    "title": "Rechnungen exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "invoiceNumber": "Rechnungsnummer",
+      "type": "Typ",
+      "student": "Fahrschüler",
+      "benefactor": "Kostenträger",
+      "subtotal": "Zwischensumme",
+      "taxAmount": "Steuerbetrag",
+      "totalAmount": "Gesamtbetrag",
+      "amountPaid": "Bezahlt",
+      "balanceDue": "Offener Betrag",
+      "status": "Status",
+      "issueDate": "Rechnungsdatum",
+      "dueDate": "Fälligkeitsdatum",
+      "paidAt": "Bezahlt am"
+    }
+  },
+  "costEstimateExport": {
+    "button": "Exportieren",
+    "title": "Kostenvoranschläge exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "estimateNumber": "KV-Nummer",
+      "type": "Typ",
+      "recipientName": "Empfänger",
+      "recipientEmail": "E-Mail",
+      "class": "Klasse",
+      "priceList": "Preisliste",
+      "subtotal": "Zwischensumme",
+      "totalAmount": "Gesamtbetrag",
+      "status": "Status",
+      "validUntil": "Gültig bis",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "trainingHoursExport": {
+    "button": "Exportieren",
+    "title": "Ausbildungsstunden exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "class": "Klasse",
+      "type": "Typ",
+      "product": "Produkt",
+      "mandatoryHours": "Pflichtstunden",
+      "minsPerHour": "Minuten pro Stunde",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "priceListItemExport": {
+    "button": "Exportieren",
+    "title": "Preislisten-Positionen exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "entryType": "Positionstyp",
+      "description": "Beschreibung",
+      "class": "Klasse",
+      "mainClassPrice": "Hauptklasse-Preis",
+      "additionalClassPrice": "Zusatzklasse-Preis",
+      "upgradePrice": "Aufstiegs-Preis",
+      "taxRate": "Steuersatz",
+      "priceList": "Preisliste",
+      "status": "Status",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "priceListExport": {
+    "button": "Exportieren",
+    "title": "Preislisten exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "name": "Name",
+      "isStandard": "Standard",
+      "yes": "Ja",
+      "no": "Nein",
+      "itemCount": "Anzahl Positionen",
+      "studentCount": "Anzahl Schüler",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "standaloneInvoiceExport": {
+    "button": "Exportieren",
+    "title": "Rechnungen exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "invoiceNumber": "Rechnungsnummer",
+      "customer": "Kunde",
+      "type": "Typ",
+      "totalAmount": "Gesamtbetrag",
+      "amountPaid": "Bezahlt",
+      "balanceDue": "Offener Betrag",
+      "status": "Status",
+      "issueDate": "Rechnungsdatum",
+      "dueDate": "Fälligkeitsdatum",
+      "paidAt": "Bezahlt am",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "lessonExport": {
+    "button": "Exportieren",
+    "title": "Unterrichtsstunden exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "description": "Beschreibung",
+      "start": "Beginn",
+      "end": "Ende",
+      "instructor": "Fahrlehrer",
+      "course": "Kurs",
+      "studentCount": "Teilnehmeranzahl",
+      "chapters": "Kapitel",
+      "status": "Status",
+      "createdAt": "Erstellt am"
+    }
+  },
+  "discrepancyExport": {
+    "button": "Exportieren",
+    "title": "Diskrepanzen exportieren",
+    "subtitle": "{count} Einträge ausgewählt",
+    "selectFormat": "Format auswählen",
+    "export": "Exportieren",
+    "formats": {
+      "csv": "CSV",
+      "csvDesc": "Komma-getrennte Werte",
+      "excel": "Excel",
+      "excelDesc": "Microsoft Excel",
+      "json": "JSON",
+      "jsonDesc": "Strukturierte Daten",
+      "pdf": "PDF",
+      "pdfDesc": "Druckfreundlich"
+    },
+    "columns": {
+      "entityType": "Entitätstyp",
+      "entityId": "Entitäts-ID",
+      "discrepancyType": "Diskrepanztyp",
+      "description": "Beschreibung",
+      "storedValue": "Gespeicherter Wert",
+      "calculatedValue": "Berechneter Wert",
+      "difference": "Differenz",
+      "status": "Status",
+      "resolutionNotes": "Lösungshinweise",
+      "detectedAt": "Erkannt am",
+      "resolvedAt": "Gelöst am"
+    }
   }
 }

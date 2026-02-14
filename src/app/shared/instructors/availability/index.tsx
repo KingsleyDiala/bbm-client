@@ -17,6 +17,7 @@ import toast from 'react-hot-toast';
 import SimpleBar from 'simplebar-react';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { TInstructor } from 'store/fs-manager/types';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -34,6 +35,7 @@ interface IUpdateAvailability {
 }
 const UpdateAvailability: React.FC<IUpdateAvailability> = (props) => {
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const defaultValues = React.useMemo(() => {
     return props.instructor.availability.reduce(
       (acc: Record<string, any>, availability) => {
@@ -92,7 +94,9 @@ const UpdateAvailability: React.FC<IUpdateAvailability> = (props) => {
       toast.success(t('table.columns.availabilityUpdateSuccess'));
       props.onClose();
     } catch (error) {
-      toast.error(t('table.columns.availabilityUpdateError'));
+      showError(t('table.columns.availabilityUpdateError'), {
+        title: t('error'),
+      });
     }
   };
 

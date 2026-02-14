@@ -11,11 +11,13 @@ import type { SettingsTab } from './einstellungen-view';
 interface SettingsNavProps {
   activeTab: SettingsTab;
   setActiveTab: (tab: SettingsTab) => void;
+  showSecurity?: boolean;
 }
 
 export default function SettingsNav({
   activeTab,
   setActiveTab,
+  showSecurity = false,
 }: SettingsNavProps) {
   const t = useTranslations('common.settings.tabs');
   const { layout } = useLayout();
@@ -25,6 +27,7 @@ export default function SettingsNav({
     { key: 'general', label: t('general') },
     { key: 'layout', label: t('layout') },
     { key: 'colors', label: t('colors') },
+    ...(showSecurity ? [{ key: 'security' as SettingsTab, label: t('security') }] : []),
   ];
 
   return (
@@ -34,8 +37,8 @@ export default function SettingsNav({
         layout === LAYOUT_OPTIONS.LITHIUM
           ? 'top-[66px] sm:top-[70px] md:top-[73px]'
           : layout === LAYOUT_OPTIONS.BERYLLIUM
-            ? 'top-[62px] sm:top-[72px] 2xl:top-[72px]'
-            : 'top-[62px] md:top-[71px]',
+          ? 'top-[62px] sm:top-[72px] 2xl:top-[72px]'
+          : 'top-[62px] md:top-[71px]',
         layout === LAYOUT_OPTIONS.BERYLLIUM &&
           expandedLeft &&
           'xl:-ms-1 xl:px-0 3xl:-ms-2 3xl:ps-0 4xl:-ms-2'

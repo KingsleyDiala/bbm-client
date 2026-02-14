@@ -7,6 +7,7 @@ import { useMedia } from '@/hooks/use-media';
 import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
 import { SelectOption } from '@/components/ui/select';
+import MultiSelect, { MultiSelectOption } from '@/components/ui/multi-select';
 import { useQuery } from '@tanstack/react-query';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import {
@@ -49,27 +50,41 @@ export default function FilterElement({
     staleTime: 5 * 60 * 1000,
   });
 
+  // Map camelCase option values to UPPER_SNAKE_CASE DB enum values
+  const statusValueMap: Record<string, string> = {
+    active: 'ACTIVE',
+    inactive: 'INACTIVE',
+    inMaintenance: 'IN_MAINTENANCE',
+    outOfService: 'OUT_OF_SERVICE',
+    reserved: 'RESERVED',
+    waitingForApproval: 'AWAITING_APPROVAL',
+    pendingMaintenance: 'PENDING_MAINTENANCE',
+    damaged: 'DAMAGED',
+    archived: 'ARCHIVED',
+  };
+
   const statusOptions: SelectOption[] = getVehicleStatusOptions(t).map(
     (status) => ({
       name: status.name,
-      value: status.value,
+      value: statusValueMap[status.value] ?? status.value,
       label: status.name,
     })
   );
 
   // Get classes from the filter data
-  const classOptions: SelectOption[] = useMemo(
+  const classOptions: MultiSelectOption[] = useMemo(
     () =>
       (filterData?.classes ?? []).map((item) => ({
         value: item.id,
         name: item.name,
         label: item.name,
+        category: item.category,
       })),
     [filterData?.classes]
   );
 
   // Get instructors from the filter data
-  const instructorOptions: SelectOption[] = useMemo(
+  const instructorOptions: MultiSelectOption[] = useMemo(
     () =>
       (filterData?.instructors ?? []).map((item) => ({
         value: item.id,
@@ -93,22 +108,24 @@ export default function FilterElement({
       return (
         <>
           {/* CLASS FILTER */}
-          <Select
+          <MultiSelect
             withChips
-            withCheckBox
-            name="classes"
+            withCheckbox
+            withSection
+            searchable
+            multiple
+            clearable
             placeholder={t('forms.placeholders.selectClass')}
-            aria-label="class-select-filter"
             options={classOptions}
-            selectionMode="multiple"
-            value={filters['class']?.value}
-            selectedKeys={filters['class']?.value}
-            onChange={(e) => updateFilter('class', e as any[], 'array')}
+            value={(filters['class']?.value as string[]) ?? []}
+            onChange={(values) =>
+              updateFilter('class', values as string[], 'array')
+            }
             className="w-fit min-w-[200px]"
             {...(isMediumScreen && {
               label: t('forms.labels.class'),
               labelClassName: 'font-medium text-gray-700',
-              className: 'w-ful',
+              className: 'w-full',
             })}
           />
           {/* Transmission FILTER */}
@@ -117,7 +134,7 @@ export default function FilterElement({
             withCheckBox
             name="transmission"
             placeholder={t('forms.placeholders.selectTransmission')}
-            aria-label="class-select-filter"
+            aria-label="transmission-filter"
             options={transmissionOptions}
             selectionMode="multiple"
             value={filters['transmission']?.value}
@@ -127,22 +144,23 @@ export default function FilterElement({
             {...(isMediumScreen && {
               label: t('forms.labels.transmission'),
               labelClassName: 'font-medium text-gray-700',
-              className: 'w-ful',
+              className: 'w-full',
             })}
           />
 
           {/* FILTER DATA BY INSTRUCTOR */}
-          <Select
+          <MultiSelect
             withChips
-            withCheckBox
-            name="instructor"
+            withCheckbox
+            searchable
+            multiple
+            clearable
             placeholder={t('forms.placeholders.selectInstructor')}
-            aria-label="class-select-filter"
             options={instructorOptions}
-            selectionMode="multiple"
-            value={filters['instructor']?.value}
-            selectedKeys={filters['instructor']?.value}
-            onChange={(e) => updateFilter('instructor', e as any[], 'array')}
+            value={(filters['instructor']?.value as string[]) ?? []}
+            onChange={(values) =>
+              updateFilter('instructor', values as string[], 'array')
+            }
             className="w-fit min-w-[200px]"
             {...(isMediumScreen && {
               label: t('forms.labels.instructor'),
@@ -157,7 +175,7 @@ export default function FilterElement({
             withCheckBox
             name="status"
             placeholder={t('forms.placeholders.selectStatus')}
-            aria-label="class-select-filter"
+            aria-label="status-filter"
             options={statusOptions}
             selectionMode="multiple"
             value={filters['status']?.value}
@@ -182,19 +200,22 @@ export default function FilterElement({
     return (
       <>
         {/* CLASS FILTER */}
-        <Select
+        <MultiSelect
           withChips
-          withCheckBox
-          name="classes"
-          placeholder={t('forms.placeholders.selectClass')}
-          aria-label="class-select-filter"
-          options={classOptions}
-          selectionMode="multiple"
-          value={filters['class']?.value}
-          selectedKeys={filters['class']?.value}
-          onChange={(e) => updateFilter('class', e as any[], 'array')}
-          className="w-full min-w-[200px]"
+          withCheckbox
+          withSection
+          searchable
+          multiple
+          clearable
           label={t('forms.labels.class')}
+          placeholder={t('forms.placeholders.selectClass')}
+          options={classOptions}
+          value={(filters['class']?.value as string[]) ?? []}
+          onChange={(values) =>
+            updateFilter('class', values as string[], 'array')
+          }
+          className="w-full min-w-[200px]"
+          disablePortal
         />
         {/* Transmission FILTER */}
         <Select
@@ -202,7 +223,7 @@ export default function FilterElement({
           withCheckBox
           name="transmission"
           placeholder={t('forms.placeholders.selectTransmission')}
-          aria-label="class-select-filter"
+          aria-label="transmission-filter"
           options={transmissionOptions}
           selectionMode="multiple"
           value={filters['transmission']?.value}
@@ -213,19 +234,21 @@ export default function FilterElement({
         />
 
         {/* FILTER DATA BY INSTRUCTOR */}
-        <Select
+        <MultiSelect
           withChips
-          withCheckBox
-          name="instructor"
-          placeholder={t('forms.placeholders.selectInstructor')}
-          aria-label="class-select-filter"
-          options={instructorOptions}
-          selectionMode="multiple"
-          value={filters['instructor']?.value}
-          selectedKeys={filters['instructor']?.value}
-          onChange={(e) => updateFilter('instructor', e as any[], 'array')}
-          className="w-full min-w-[200px]"
+          withCheckbox
+          searchable
+          multiple
+          clearable
           label={t('forms.labels.instructor')}
+          placeholder={t('forms.placeholders.selectInstructor')}
+          options={instructorOptions}
+          value={(filters['instructor']?.value as string[]) ?? []}
+          onChange={(values) =>
+            updateFilter('instructor', values as string[], 'array')
+          }
+          className="w-full min-w-[200px]"
+          disablePortal
         />
 
         {/* FILTER DATA BY STATUS */}
@@ -234,7 +257,7 @@ export default function FilterElement({
           withCheckBox
           name="status"
           placeholder={t('forms.placeholders.selectStatus')}
-          aria-label="class-select-filter"
+          aria-label="status-filter"
           options={statusOptions}
           selectionMode="multiple"
           value={filters['status']?.value}

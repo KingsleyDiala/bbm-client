@@ -11,6 +11,7 @@ import studentApi from '@/data/api/fs-manager/students-api';
 import { toast } from 'sonner';
 import { useCreditTransactionsTranslation } from '@/hooks/use-translation';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface CreditLimitModalProps {
   student: TStudent;
@@ -27,6 +28,7 @@ const CreditLimitModal = ({
   onSuccess,
 }: CreditLimitModalProps): JSX.Element => {
   const { t: tCredit } = useCreditTransactionsTranslation();
+  const { showError } = useFeedbackModal();
   const queryClient = useQueryClient();
 
   // Default credit limit is 500 if not set
@@ -51,7 +53,9 @@ const CreditLimitModal = ({
     onSuccess: () => {
       // Invalidate student queries to refresh data silently in background
       // React Query will refetch and components will re-render automatically
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT, student.id] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT, student.id],
+      });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
 
       toast.success(tCredit('creditLimit.success'));
@@ -60,10 +64,11 @@ const CreditLimitModal = ({
       onClose();
     },
     onError: (err: any) => {
-      toast.error(
+      showError(
         err?.response?.data?.message ||
           err?.message ||
-          tCredit('creditLimit.error')
+          tCredit('creditLimit.error'),
+        { title: tCredit('error') }
       );
     },
   });
@@ -123,7 +128,7 @@ const CreditLimitModal = ({
       </div>
 
       {/* New limit input */}
-      <div className="mt-8 mb-6">
+      <div className="mb-6 mt-8">
         <MoneyInput
           label={tCredit('creditLimit.newLimit')}
           value={creditLimit}

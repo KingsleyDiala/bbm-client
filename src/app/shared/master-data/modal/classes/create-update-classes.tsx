@@ -23,6 +23,7 @@ import SwitchComponent from '@/components/ui/switch-component';
 import Select from '@/components/ui/select-dropdown';
 import { useSafeBack } from '@/hooks/use-safe-back';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface AddClassModalViewProps {
   class?: TClass;
@@ -37,6 +38,8 @@ export default function CreateUpdateClassModalView(
   const router = useRouter();
   const safeBack = useSafeBack();
   const tForm = useTranslations('forms');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   const defaultValues = {
     name: props.class?.name ?? '',
@@ -66,12 +69,11 @@ export default function CreateUpdateClassModalView(
             Klasse erfolgreich angelegt!
           </Text>
         );
-      } catch (error) {
-        toast.error(
-          <Text as="b" className="font-semibold">
-            Fehler beim Erstellen der Klasse! Versuch es noch einmal.
-          </Text>
-        );
+      } catch (error: any) {
+        const errorMessage =
+          error?.response?.data?.message ||
+          'Fehler beim Erstellen der Klasse! Versuch es noch einmal.';
+        showError(errorMessage, { title: tCommon('error') });
       }
     } else {
       try {
@@ -89,12 +91,11 @@ export default function CreateUpdateClassModalView(
             Klasse erfolgreich aktualisiert!
           </Text>
         );
-      } catch (error) {
-        toast.error(
-          <Text as="b" className="font-semibold">
-            Fehler beim Aktualisieren der Klasse! Versuch es noch einmal.
-          </Text>
-        );
+      } catch (error: any) {
+        const errorMessage =
+          error?.response?.data?.message ||
+          'Fehler beim Aktualisieren der Klasse! Versuch es noch einmal.';
+        showError(errorMessage, { title: tCommon('error') });
       }
     }
   };

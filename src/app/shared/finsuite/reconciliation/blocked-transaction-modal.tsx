@@ -17,7 +17,10 @@ import {
   PiUserDuotone,
   PiBuildingsDuotone,
 } from 'react-icons/pi';
-import { BlockedTransactionError, DiscrepancyStatus } from '@/types/reconciliation';
+import {
+  BlockedTransactionError,
+  DiscrepancyStatus,
+} from '@/types/reconciliation';
 import { useUpdateDiscrepancy } from '@/hooks/api/use-reconciliation';
 
 // ============================================================================
@@ -50,10 +53,12 @@ export default function BlockedTransactionModal({
 
   if (!error) return null;
 
-  const entityLabel = error.entityType === 'student'
-    ? t('entityTypes.STUDENT')
-    : t('entityTypes.BENEFACTOR');
-  const EntityIcon = error.entityType === 'student' ? PiUserDuotone : PiBuildingsDuotone;
+  const entityLabel =
+    error.entityType === 'student'
+      ? t('entityTypes.STUDENT')
+      : t('entityTypes.BENEFACTOR');
+  const EntityIcon =
+    error.entityType === 'student' ? PiUserDuotone : PiBuildingsDuotone;
 
   const handleRequestReview = async () => {
     if (!error.discrepancyId) return;
@@ -106,7 +111,9 @@ export default function BlockedTransactionModal({
             </div>
             <div>
               <Text className="font-medium text-gray-900">{entityLabel}</Text>
-              <Text className="text-sm text-gray-500">ID: {error.entityId}</Text>
+              <Text className="text-sm text-gray-500">
+                ID: {error.entityId}
+              </Text>
             </div>
           </div>
         </div>
@@ -120,19 +127,25 @@ export default function BlockedTransactionModal({
 
           <div className="grid grid-cols-3 gap-4 rounded-lg bg-gray-0 p-3">
             <div className="text-center">
-              <Text className="text-xs text-gray-500">{t('detail.stored')}</Text>
+              <Text className="text-xs text-gray-500">
+                {t('detail.stored')}
+              </Text>
               <Text className="text-lg font-semibold text-gray-900">
                 {error.stored}€
               </Text>
             </div>
             <div className="text-center">
-              <Text className="text-xs text-gray-500">{t('detail.calculated')}</Text>
+              <Text className="text-xs text-gray-500">
+                {t('detail.calculated')}
+              </Text>
               <Text className="text-lg font-semibold text-gray-900">
                 {error.calculated}€
               </Text>
             </div>
             <div className="text-center">
-              <Text className="text-xs text-gray-500">{t('detail.difference')}</Text>
+              <Text className="text-xs text-gray-500">
+                {t('detail.difference')}
+              </Text>
               <Text className="text-lg font-semibold text-red-600">
                 {error.difference}€
               </Text>
@@ -142,7 +155,9 @@ export default function BlockedTransactionModal({
 
         {/* Explanation */}
         <div className="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-4">
-          <Text className="font-medium text-blue-700">{t('blocked.whatMeans')}</Text>
+          <Text className="font-medium text-blue-700">
+            {t('blocked.whatMeans')}
+          </Text>
           <Text className="mt-1 text-sm text-gray-600">
             {t('blocked.explanation')}
           </Text>

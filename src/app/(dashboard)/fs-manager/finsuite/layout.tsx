@@ -5,7 +5,6 @@ import { routes } from '@/config/routes';
 import PageHeader from '@/app/shared/page-header';
 import FinSuitePageNavigation from '@/app/shared/finsuite/finsuite-page-navigation';
 import { useQuery } from '@tanstack/react-query';
-import toast from 'react-hot-toast';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 import priceListItemApi from '@/data/api/fs-manager/finSuite/price-list-items-api';
@@ -13,6 +12,7 @@ import useClassStore from 'store/fs-manager/class-store';
 import usePriceListStore from 'store/fs-manager/finsuite/price-list-store';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const pageHeader = {
   title: 'FinSuite',
@@ -43,6 +43,7 @@ export default function FinSuitePageLayout({
   const t = useTranslations('errors');
   const classStore = useClassStore();
   const priceListStore = usePriceListStore();
+  const { showError } = useFeedbackModal();
 
   const classesQuery = useQuery({
     queryKey: [QUERY_KEYS.CLASSES],
@@ -69,9 +70,9 @@ export default function FinSuitePageLayout({
 
   useEffect(() => {
     if (classesQuery.error) {
-      toast.error(t('loadClassesFailed'));
+      showError(t('loadClassesFailed'), { title: t('error') });
     }
-  }, [classesQuery.error, t]);
+  }, [classesQuery.error, t, showError]);
 
   // Handle price lists query success/error
   useEffect(() => {
@@ -83,9 +84,9 @@ export default function FinSuitePageLayout({
 
   useEffect(() => {
     if (priceListsQuery.error) {
-      toast.error(t('loadPriceListsFailed'));
+      showError(t('loadPriceListsFailed'), { title: t('error') });
     }
-  }, [priceListsQuery.error, t]);
+  }, [priceListsQuery.error, t, showError]);
 
   // Handle price list items query success/error
   useEffect(() => {
@@ -97,9 +98,9 @@ export default function FinSuitePageLayout({
 
   useEffect(() => {
     if (priceListItemsQuery.error) {
-      toast.error(t('loadPriceListItemsFailed'));
+      showError(t('loadPriceListItemsFailed'), { title: t('error') });
     }
-  }, [priceListItemsQuery.error, t]);
+  }, [priceListItemsQuery.error, t, showError]);
 
   return (
     <>

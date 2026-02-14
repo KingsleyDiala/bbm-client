@@ -85,7 +85,8 @@ export interface LinkContactRequest {
   contact_id: string;
 }
 
-export interface UpdateCustomerRequest extends Partial<Omit<CreateCustomerRequest, 'business_id'>> {
+export interface UpdateCustomerRequest
+  extends Partial<Omit<CreateCustomerRequest, 'business_id'>> {
   status?: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
 }
 
@@ -225,7 +226,9 @@ export const customerApiHelper = {
       limit?: number;
       status?: string;
     }
-  ): Promise<AxiosResponse<ApiResponse<{ invoices: unknown[]; total: number }>>> => {
+  ): Promise<
+    AxiosResponse<ApiResponse<{ invoices: unknown[]; total: number }>>
+  > => {
     return apiClient.get(`${BASE_URL}/${customerId}/invoices`, {
       params: { business_id: businessId, ...params },
     });

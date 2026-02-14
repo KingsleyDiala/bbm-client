@@ -32,6 +32,9 @@
   "uploadFile": "Upload File",
   "addInvoice": "Add Invoice",
   "invoiceList": "Invoice List",
+  "yes": "Yes",
+  "no": "No",
+  "days": "Days",
 
   "breadcrumb": {
     "home": "Home",
@@ -46,6 +49,7 @@
     "from": "From:",
     "fromDescription": "From who is sending this invoice",
     "senderPreset": "Select sender",
+    "selectSenderPreset": "Select sender preset",
     "useCompanySettings": "Use company settings",
     "customSender": "Custom",
     "senderPreview": "Sender preview",
@@ -55,15 +59,19 @@
     "selectCustomer": "Select Customer",
     "searchCustomer": "Search customers...",
     "newCustomer": "New Customer",
+    "customer": "Customer",
     "schedule": "Schedule:",
     "scheduleDescription": "Invoice timing and status",
     "notes": "Notes:",
     "notesDescription": "Remarks and payment terms",
     "customerNotes": "Customer Notes",
+    "customerNotesPlaceholder": "Enter notes for customer...",
     "internalNotes": "Internal Notes",
+    "internalNotesPlaceholder": "Enter internal notes (for internal use only)...",
     "enterNotes": "Enter notes...",
     "enterInternalNotes": "Enter internal notes...",
     "paymentTerms": "Payment Terms",
+    "paymentTermsPlaceholder": "Enter payment terms...",
     "enterPaymentTerms": "Enter payment terms...",
     "itemDetails": "Item Details:",
     "itemDescription": "Add one or multiple items",
@@ -72,9 +80,13 @@
     "newProduct": "New Product",
     "manualEntry": "Manual Entry",
     "name": "Name",
+    "phone": "Phone",
     "phoneNumber": "Phone Number",
     "address": "Address",
+    "postalCode": "Postal Code",
+    "city": "City",
     "enterName": "Enter your name",
+    "enterBusinessName": "Enter business name",
     "enterAddress": "Enter your address",
     "invoiceNumber": "Invoice Number",
     "enterInvoiceNumber": "Enter invoice number",
@@ -101,14 +113,30 @@
       "60days": "60 Days",
       "90days": "90 Days",
       "custom": "Custom"
-    }
+    },
+    "limitedEditTitle": "Limited Editing",
+    "limitedEditDescription": "This invoice has been sent. You can only change the due date, notes, and payment terms. Customer and line items are locked.",
+    "customerDeletedTitle": "Customer Deleted",
+    "customerDeletedDescription": "The customer for this invoice has been deleted. Customer details are displayed from the invoice record but can no longer be changed.",
+    "paymentAmount": "Payment Amount",
+    "paymentMethod": "Payment Method",
+    "paymentReference": "Payment Reference",
+    "paymentReferencePlaceholder": "e.g. Transaction ID or transfer reference",
+    "voidReason": "Void Reason",
+    "voidReasonPlaceholder": "Enter the reason for voiding...",
+    "voidReasonHelp": "The void reason will be saved for your records"
   },
 
   "table": {
     "selectAll": "Select All",
+    "invoiceNumber": "Invoice No.",
+    "type": "Type",
     "customer": "Customer",
     "email": "Email",
+    "issueDate": "Issue Date",
     "created": "Created",
+    "total": "Total",
+    "balanceDue": "Balance Due",
     "editInvoice": "Edit Invoice",
     "viewInvoice": "View Invoice",
     "deleteInvoice": "Delete the invoice",
@@ -131,7 +159,15 @@
     "billTo": "Bill To",
     "creationDate": "Creation Date",
     "notesTitle": "Notes",
-    "notesText": "We appreciate your business. Should you need us to add VAT or extra notes let us know!"
+    "notesText": "We appreciate your business. Should you need us to add VAT or extra notes let us know!",
+    "bankDetails": "Bank Details",
+    "accountHolder": "Account Holder",
+    "reference": "Reference",
+    "scanToPay": "Scan to Pay",
+    "paymentTerms": "Payment Terms",
+    "customer": "Customer",
+    "alreadyPaid": "Already Paid",
+    "balanceDue": "Balance Due"
   },
 
   "placeholders": {
@@ -156,17 +192,28 @@
     "INVOICE": "Invoice",
     "CREDIT_NOTE": "Credit Note",
     "QUOTE": "Quote",
-    "RECEIPT": "Receipt"
+    "RECEIPT": "Receipt",
+    "invoice": "Invoice",
+    "creditNote": "Credit Note",
+    "quote": "Quote",
+    "receipt": "Receipt"
   },
 
   "actions": {
+    "actions": "Actions",
+    "dangerZone": "Danger Zone",
     "create": "Create",
     "edit": "Edit",
     "delete": "Delete",
     "view": "View",
     "finalize": "Finalize",
     "send": "Send",
+    "sendEmail": "Send Email",
     "void": "Void",
+    "voidInvoice": "Void Invoice",
+    "markPaid": "Mark as Paid",
+    "confirmPayment": "Confirm Payment",
+    "confirmVoid": "Void Invoice",
     "cancel": "Cancel",
     "close": "Close",
     "createCreditNote": "Create Credit Note",
@@ -176,6 +223,20 @@
     "createPaymentLink": "Create Payment Link"
   },
 
+  "sendEmail": {
+    "toCustomer": "Send to Customer",
+    "toCustomEmail": "Send to Custom Email",
+    "toCustomEmailDescription": "Enter a different email address",
+    "noCustomerEmail": "Customer has no email",
+    "customTitle": "Send to Custom Email",
+    "customDescription": "Enter the email address where you want to send this invoice.",
+    "emailLabel": "Email Address",
+    "emailPlaceholder": "e.g. accountant@example.com",
+    "emailRequired": "Email address is required",
+    "invalidEmail": "Please enter a valid email address",
+    "send": "Send Invoice"
+  },
+
   "success": {
     "created": "Invoice created successfully",
     "updated": "Invoice updated successfully",
@@ -183,6 +244,7 @@
     "finalized": "Invoice finalized successfully",
     "sent": "Invoice sent successfully",
     "voided": "Invoice voided successfully",
+    "markedPaid": "Invoice marked as paid",
     "creditNoteCreated": "Credit note created successfully",
     "pdfDownloaded": "PDF downloaded successfully",
     "paymentRecorded": "Payment recorded successfully",
@@ -190,17 +252,31 @@
     "paypalOrderCreated": "PayPal order created",
     "lineItemAdded": "Line item added",
     "lineItemUpdated": "Line item updated",
-    "lineItemDeleted": "Line item deleted"
+    "lineItemDeleted": "Line item deleted",
+    "scheduleCreated": "Schedule created successfully",
+    "scheduleUpdated": "Schedule updated successfully",
+    "schedulePaused": "Schedule paused",
+    "scheduleResumed": "Schedule resumed",
+    "invoiceGenerated": "Invoice generated successfully"
   },
 
   "errors": {
     "loadFailed": "Failed to load invoice",
+    "notFound": "Invoice not found",
+    "pdfLoadFailed": "Failed to load PDF",
     "createFailed": "Failed to create invoice",
     "updateFailed": "Failed to update invoice",
     "deleteFailed": "Failed to delete invoice",
     "finalizeFailed": "Failed to finalize invoice",
     "sendFailed": "Failed to send invoice",
     "voidFailed": "Failed to void invoice",
+    "markPaidFailed": "Failed to mark invoice as paid",
+    "saveFailed": "Save failed",
+    "scheduleNotFound": "Schedule not found",
+    "actionFailed": "Action failed",
+    "paymentMethodRequired": "Payment method is required",
+    "invalidAmount": "Invalid amount",
+    "voidReasonRequired": "Please provide a reason for voiding",
     "creditNoteFailed": "Failed to create credit note",
     "pdfDownloadFailed": "Failed to download PDF",
     "printFailed": "Failed to print",
@@ -425,7 +501,23 @@
     "edit": "Edit Schedule",
     "view": "View Schedule",
     "name": "Name",
+    "namePlaceholder": "e.g. Monthly Maintenance Invoice",
     "description": "Description",
+    "descriptionPlaceholder": "Enter schedule description...",
+    "scheduleInfo": "Schedule Information",
+    "scheduleInfoDescription": "Name and description of the schedule",
+    "recurrenceSettings": "Recurrence Settings",
+    "recurrenceDescription": "Frequency and timing",
+    "itemDescription": "Items to include in recurring invoices",
+    "estimatedTotal": "Estimated Total",
+    "totalNote": "Note: Actual amounts may vary based on settings",
+    "endCondition": "End Condition",
+    "byDate": "By Date",
+    "byRuns": "By Count",
+    "both": "Both",
+    "createSchedule": "Create Schedule",
+    "updateSchedule": "Update Schedule",
+    "days": "Days",
     "frequency": "Frequency",
     "frequencies": {
       "WEEKLY": "Weekly",
@@ -436,7 +528,25 @@
       "ANNUALLY": "Annually",
       "CUSTOM": "Custom"
     },
+    "recurrencePattern": "Recurrence Pattern",
+    "presets": {
+      "weekly": "Weekly",
+      "biweekly": "Every 2 Weeks",
+      "monthly": "Monthly",
+      "quarterly": "Quarterly",
+      "semiAnnually": "Semi-Annually",
+      "annually": "Annually",
+      "custom": "Custom"
+    },
+    "repeatEvery": "Repeat every",
+    "baseUnit": "Base unit",
+    "baseUnits": {
+      "WEEKLY": "Week(s)",
+      "MONTHLY": "Month(s)",
+      "ANNUALLY": "Year(s)"
+    },
     "interval": "Interval",
+    "intervalDescription": "Combined with frequency (e.g., Monthly + 3 = every 3 months)",
     "startDate": "Start Date",
     "endDate": "End Date",
     "nextRun": "Next Run",
@@ -451,12 +561,31 @@
       "COMPLETED": "Completed"
     },
     "autoSend": "Auto-send",
+    "autoSendEnabled": "Auto",
     "daysBeforeDue": "Days before due",
+    "amount": "Amount",
+    "customerEmail": "Customer Email",
+    "paymentTerms": "Payment Terms",
+    "invoicePrefix": "Invoice Prefix",
+    "itemsCount": "Items",
+    "items": "Item(s)",
+    "createdAt": "Created At",
+    "unlimited": "Unlimited",
+    "afterRuns": "After {count} runs",
+    "filters": {
+      "selectStatus": "Select status",
+      "selectFrequency": "Select frequency"
+    },
     "actions": {
       "pause": "Pause",
+      "pauseDesc": "Temporarily stop schedule",
       "resume": "Resume",
+      "resumeDesc": "Reactivate schedule",
       "cancel": "Cancel",
-      "generate": "Generate Invoice"
+      "cancelDesc": "Permanently end schedule",
+      "generate": "Generate Invoice",
+      "generateDesc": "Create an invoice immediately",
+      "editDesc": "Edit schedule details"
     },
     "success": {
       "created": "Schedule created successfully",
@@ -468,7 +597,11 @@
       "invoiceGenerated": "Invoice generated successfully",
       "itemAdded": "Item added",
       "itemUpdated": "Item updated",
-      "itemDeleted": "Item deleted"
+      "itemDeleted": "Item deleted",
+      "scheduleCreated": "Schedule created successfully",
+      "scheduleUpdated": "Schedule updated successfully",
+      "schedulePaused": "Schedule paused",
+      "scheduleResumed": "Schedule resumed"
     },
     "errors": {
       "createFailed": "Failed to create schedule",
@@ -480,7 +613,9 @@
       "generateFailed": "Failed to generate invoice",
       "itemAddFailed": "Failed to add item",
       "itemUpdateFailed": "Failed to update item",
-      "itemDeleteFailed": "Failed to delete item"
+      "itemDeleteFailed": "Failed to delete item",
+      "scheduleNotFound": "Schedule not found",
+      "actionFailed": "Action failed"
     }
   },
 
@@ -558,6 +693,30 @@
     "subtitle": "Manage your invoice settings"
   },
 
+  "numbering": {
+    "title": "Invoice Numbers",
+    "subtitle": "Configure your invoice number format",
+    "infoText": "The invoice number format will be used for all new invoices. Existing invoices will keep their numbers.",
+    "prefixTitle": "Invoice Prefix",
+    "prefixDescription": "The prefix appears at the beginning of each invoice number. Use your company initials or a unique identifier.",
+    "prefixLabel": "Prefix",
+    "previewLabel": "Preview of next invoice number",
+    "previewNote": "Format: PREFIX-YEAR-SEQUENCE",
+    "sequenceTitle": "Current Numbering",
+    "sequenceDescription": "The sequence number is automatically incremented for each new invoice and resets to 1 each year.",
+    "currentYear": "Current Year",
+    "lastSequence": "Last Sequence",
+    "nextNumber": "Next Invoice Number",
+    "warningTitle": "Note about changing the prefix",
+    "warningText": "If you change the prefix, the numbering for the new prefix will start at 1. Existing invoices will keep their original numbers. For accounting purposes, the prefix should rarely be changed.",
+    "success": {
+      "updated": "Invoice numbering settings saved successfully"
+    },
+    "errors": {
+      "updateFailed": "Failed to save settings"
+    }
+  },
+
   "senderPresets": {
     "title": "Sender Presets",
     "subtitle": "Manage your sender presets",
@@ -633,6 +792,12 @@
 
   "cancel": "Cancel",
   "delete": "Delete",
+  "backToList": "Back to List",
+
+  "void": {
+    "warningTitle": "Warning: Voiding is Permanent",
+    "warningMessage": "Once voided, this invoice cannot be edited or reactivated. The invoice number will be preserved for your accounting records."
+  },
 
   "filters": {
     "search": "Search...",

@@ -67,7 +67,9 @@ export function exportToCSV(options: ExportOptions): void {
   const rows = data.map((row) => {
     return columns
       .map((col) => {
-        const value = col.formatter ? col.formatter(row[col.key], row) : row[col.key];
+        const value = col.formatter
+          ? col.formatter(row[col.key], row)
+          : row[col.key];
         return escapeCSVValue(value);
       })
       .join(',');
@@ -92,7 +94,9 @@ export function exportToJSON(options: ExportOptions): void {
   const formattedData = data.map((row) => formatRow(row, columns));
 
   const jsonContent = JSON.stringify(formattedData, null, 2);
-  const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8;' });
+  const blob = new Blob([jsonContent], {
+    type: 'application/json;charset=utf-8;',
+  });
   downloadBlob(blob, `${filename}.json`);
 }
 
@@ -135,7 +139,9 @@ export function exportToExcel(options: ExportOptions): void {
       <table>
         <thead>
           <tr>
-            ${columns.map((col) => `<th>${escapeHTML(col.header)}</th>`).join('')}
+            ${columns
+              .map((col) => `<th>${escapeHTML(col.header)}</th>`)
+              .join('')}
           </tr>
         </thead>
         <tbody>
@@ -144,7 +150,9 @@ export function exportToExcel(options: ExportOptions): void {
   data.forEach((row) => {
     html += '<tr>';
     columns.forEach((col) => {
-      const value = col.formatter ? col.formatter(row[col.key], row) : row[col.key];
+      const value = col.formatter
+        ? col.formatter(row[col.key], row)
+        : row[col.key];
       html += `<td>${escapeHTML(value ?? '')}</td>`;
     });
     html += '</tr>';
@@ -226,7 +234,9 @@ export function exportToPDF(options: ExportOptions): void {
       <table>
         <thead>
           <tr>
-            ${columns.map((col) => `<th>${escapeHTML(col.header)}</th>`).join('')}
+            ${columns
+              .map((col) => `<th>${escapeHTML(col.header)}</th>`)
+              .join('')}
           </tr>
         </thead>
         <tbody>
@@ -249,13 +259,16 @@ export function exportToPDF(options: ExportOptions): void {
         </tbody>
       </table>
       <div class="footer">
-        ${createdAtLabel || 'Created at'}: ${new Date().toLocaleDateString('de-DE', {
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-        })}
+        ${createdAtLabel || 'Created at'}: ${new Date().toLocaleDateString(
+          'de-DE',
+          {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+          }
+        )}
       </div>
     </body>
     </html>

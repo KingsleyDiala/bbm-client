@@ -20,14 +20,15 @@ export const vehicleApiHelper = {
     return response;
   },
   update: async (data: any): Promise<AxiosResponse<TVehicle>> => {
+    const { id, ...updateData } = data;
     const response = await accountApi.patch(
-      `/fahrschule/vehicles/vehicle`,
-      data
+      `/fahrschule/vehicles/${id}`,
+      { id, ...updateData }
     );
     return response;
   },
   delete: async (ids: string | string[]): Promise<AxiosResponse<any>> => {
-    const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
+    const payload = Array.isArray(ids) ? { id: ids } : { id: [ids] };
     const response = await accountApi.post(
       `/fahrschule/vehicles/delete`,
       payload
@@ -58,7 +59,9 @@ export const vehicleApiHelper = {
   getFormDependencies: async (): Promise<
     AxiosResponse<VehicleFormDependencies>
   > => {
-    const response = await accountApi.get(`/fahrschule/vehicles/form-dependencies`);
+    const response = await accountApi.get(
+      `/fahrschule/vehicles/form-dependencies`
+    );
     return response;
   },
 };
@@ -68,7 +71,7 @@ export const vehicleApiHelper = {
  */
 export type VehicleFormDependencies = {
   instructors: Array<{ id: string; name: string }>;
-  classes: Array<{ id: string; name: string }>;
+  classes: Array<{ id: string; name: string; category?: string }>;
 };
 
 export type TVehicle = {

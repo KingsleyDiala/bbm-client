@@ -26,6 +26,8 @@ import cn from '@/utils/class-names';
 import SwitchComponent from '@/components/ui/switch-component';
 import { useModal } from '@/app/shared/modal-views/use-modal';
 import AlertComponent from '@/components/alert';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { useTranslations } from 'next-intl';
 import { QUERY_KEYS } from '@/config/query-config';
 
 export default function PriceListItemFormModalView({
@@ -43,6 +45,9 @@ export default function PriceListItemFormModalView({
   const queryClient = useQueryClient();
   const classesStore = useClassStore();
   const { openModal, closeModal } = useModal();
+  const { showError } = useFeedbackModal();
+  const t = useTranslations('forms.priceList');
+  const tCommon = useTranslations('common');
   const createPriceListItem =
     priceListId && store.getPriceListById(priceListId);
 
@@ -78,7 +83,7 @@ export default function PriceListItemFormModalView({
         onClose(false);
         // Invalidate price list items
         queryClient.invalidateQueries({ queryKey: ['price-list-items'] });
-        toast.success('Artikel erfolgreich bearbeitet!');
+        toast.success(t('updateSuccess'));
       } else {
         // Create price list
         const payload = { ...data } as any;
@@ -87,7 +92,7 @@ export default function PriceListItemFormModalView({
         onClose(false);
         // Invalidate price list items
         queryClient.invalidateQueries({ queryKey: ['price-list-items'] });
-        toast.success('Artikel erfolgreich angelegt!');
+        toast.success(t('createSuccess'));
       }
     } catch (error: any) {
       if (isAxiosError(error)) {
@@ -125,13 +130,17 @@ export default function PriceListItemFormModalView({
             ),
           });
         } else {
-          toast.error(
-            error.response?.data?.message ||
-              'Ein unbekannter Fehler ist aufgetreten. Bitte versuche es erneut.'
+          showError(
+            error.response?.data?.message || error.message || tCommon('error'),
+            {
+              title: tCommon('error'),
+            }
           );
         }
       } else {
-        toast.error('Es ist ein Fehler aufgetreten. Probiere es noch einmal.');
+        showError(tCommon('error'), {
+          title: tCommon('error'),
+        });
       }
     }
   };
@@ -219,10 +228,11 @@ export function PriceListForm({
 }: any) {
   const classStore = useClassStore();
   const queryClient = useQueryClient();
-  const priceListItems =
-    queryClient.getQueryData<AxiosResponse<TPriceListItem[]>>([
-      'price-list-items',
-    ]);
+  const { showError } = useFeedbackModal();
+  const tCommon = useTranslations('common');
+  const priceListItems = queryClient.getQueryData<
+    AxiosResponse<TPriceListItem[]>
+  >(['price-list-items']);
 
   // Fetch tax rates
   const taxRateQuery = useQuery({
@@ -233,9 +243,13 @@ export function PriceListForm({
   // Handle tax rates success (v5 pattern)
   React.useEffect(() => {
     if (taxRateQuery.data) {
-      setValue('tax_rate_id', taxRateQuery.data.data.find((x) => x.rate === 19)?.id, {
-        shouldValidate: true,
-      });
+      setValue(
+        'tax_rate_id',
+        taxRateQuery.data.data.find((x) => x.rate === 19)?.id,
+        {
+          shouldValidate: true,
+        }
+      );
     }
   }, [taxRateQuery.data, setValue]);
 
@@ -243,14 +257,21 @@ export function PriceListForm({
   React.useEffect(() => {
     if (taxRateQuery.error) {
       if (axios.isAxiosError(taxRateQuery.error)) {
-        toast.error(
+        showError(
           taxRateQuery.error.response?.data?.message ||
             taxRateQuery.error.response?.data?.msg ||
-            taxRateQuery.error.message
+            taxRateQuery.error.message,
+          {
+            title: tCommon('error'),
+          }
         );
-      } else toast.error('Fehler beim Abrufen der Steuersätze');
+      } else {
+        showError(tCommon('error'), {
+          title: tCommon('error'),
+        });
+      }
     }
-  }, [taxRateQuery.error]);
+  }, [taxRateQuery.error, showError, tCommon]);
 
   // Fetch entry types
   const entryTypesQuery = useQuery({
@@ -262,14 +283,21 @@ export function PriceListForm({
   React.useEffect(() => {
     if (entryTypesQuery.error) {
       if (axios.isAxiosError(entryTypesQuery.error)) {
-        toast.error(
+        showError(
           entryTypesQuery.error.response?.data?.message ||
             entryTypesQuery.error.response?.data?.msg ||
-            entryTypesQuery.error.message
+            entryTypesQuery.error.message,
+          {
+            title: tCommon('error'),
+          }
         );
-      } else toast.error('Fehler beim Abrufen der Einträge');
+      } else {
+        showError(tCommon('error'), {
+          title: tCommon('error'),
+        });
+      }
     }
-  }, [entryTypesQuery.error]);
+  }, [entryTypesQuery.error, showError, tCommon]);
 
   const classOptions = classStore.classes.map((item) => ({
     value: item.id,

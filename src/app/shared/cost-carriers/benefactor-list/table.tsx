@@ -14,20 +14,24 @@ import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-tabl
 import { getLocalTimeZone } from '@internationalized/date';
 import toISODateFormat from '@/utils/to-iso-date-format';
 import { useQuery } from '@tanstack/react-query';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import BenefactorContainerView from '@/app/(dashboard)/fs-manager/cost-carriers/[[...id]]/create-edit/components/container';
 import { QUERY_KEYS } from '@/config/query-config';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
 import ActionConfirmationBody from '../../action-confirmation-body';
-import { IoArchiveOutline } from 'react-icons/io5';
 import ActionConfirmationFooter from '../../action-confirmation-footer';
 import { LuArchiveRestore } from 'react-icons/lu';
-import { BsTrash3 } from 'react-icons/bs';
 import { BenefactorDetailsView } from '@/app/(dashboard)/fs-manager/cost-carriers/details';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import BenefactorCreditLimitModal from '@/app/(dashboard)/fs-manager/cost-carriers/details/credit-limit-modal';
 import PaymentCollectionModal from '@/app/shared/finsuite/payment-collection/payment-collection-modal';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
+import BenefactorExportModal from './export-modal';
+import { Button } from '@/components/ui/button';
+import { PiArrowLineUpBold } from 'react-icons/pi';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/cost-carriers/benefactor-list/filter-element'),
@@ -38,7 +42,7 @@ const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
 });
 
 const filterState: IFilterState = {
-  status: { type: 'array', value: ['Aktiv', 'Entwurf', 'Inaktiv'] },
+  status: { type: 'array', value: ['Aktiv', 'Entwurf'] },
   branch: { type: 'array', value: [] },
   balance: { type: 'range', value: ['', ''] },
   paid: { type: 'range', value: ['', ''] },
@@ -52,6 +56,7 @@ export default function CourseTable() {
   const [_, copyToClipboard] = useCopyToClipboard();
   const { t } = useCommonTranslation();
   const { canUpdate, canDelete } = useEntityPermissions('invoices');
+  const { showError } = useFeedbackModal();
 
   const benefactorQuery = useQuery({
     queryKey: [QUERY_KEYS.BENEFACTORS],
@@ -69,7 +74,7 @@ export default function CourseTable() {
   // Handle error effect for TanStack Query v5
   React.useEffect(() => {
     if (benefactorQuery.error) {
-      toast.error('Fehler beim Abrufen von Daten.');
+      showError(t('toast.errors.loadError'), { title: t('error') });
     }
   }, [benefactorQuery.error]);
 
@@ -216,8 +221,13 @@ export default function CourseTable() {
       handleDelete(id);
       closeModal();
       toast.success(t('toast.success.deleted'));
-    } catch (error) {
-      toast.error(t('dialogs.errors.deleteError'));
+    } catch (error: any) {
+      showError(
+        error?.response?.data?.message ||
+          error?.message ||
+          t('dialogs.errors.deleteError'),
+        { title: t('error') }
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -237,8 +247,13 @@ export default function CourseTable() {
       }
       closeModal();
       toast.success(t('toast.success.archived'));
-    } catch (error) {
-      toast.error(t('dialogs.errors.archiveError'));
+    } catch (error: any) {
+      showError(
+        error?.response?.data?.message ||
+          error?.message ||
+          t('dialogs.errors.archiveError'),
+        { title: t('error') }
+      );
       throw error;
     }
   }, []);
@@ -254,9 +269,14 @@ export default function CourseTable() {
       );
       store.updateBenefactor(response.data);
       closeModal();
-      toast.success('kostenträger erfolgreich wiederhergestellt');
-    } catch (error) {
-      toast.error(t('dialogs.errors.restoreError'));
+      toast.success(t('toast.success.restored'));
+    } catch (error: any) {
+      showError(
+        error?.response?.data?.message ||
+          error?.message ||
+          t('dialogs.errors.restoreError'),
+        { title: t('error') }
+      );
     }
   }, []);
 
@@ -278,29 +298,16 @@ export default function CourseTable() {
   const handleConfirmArchive = (id: string) => {
     if (id) {
       openModal(
-        <ActionConfirmationBody
-          heading={t('dialogs.titles.archive')}
+        <ArchiveConfirmationModal
+          title={t('dialogs.titles.archive')}
           description={t('dialogs.confirmations.archiveWithId', { id })}
-          icon={<IoArchiveOutline size={'70px'} className="text-warning" />}
-          className="bg-warning-50 bg-opacity-50 p-5"
+          itemName={`ID: ${id}`}
+          onConfirm={async () => await onArchiveItem(id)}
+          onClose={closeModal}
         />,
         {
-          size: 'lg',
-          noPadding: true,
+          size: 'md',
           isDismissible: true,
-          isOpen: true,
-          header: <></>,
-          footer: (
-            <ActionConfirmationFooter
-              acceptTitle={t('dialogs.buttons.archive')}
-              rejectTitle={t('dialogs.buttons.cancel')}
-              onAccept={async () => {
-                await onArchiveItem(id);
-              }}
-              onReject={() => closeModal()}
-              color="warning"
-            />
-          ),
         }
       );
     }
@@ -337,31 +344,21 @@ export default function CourseTable() {
 
   const handleConfirmDelete = (id: string) => {
     if (id) {
+      const benefactor = store.benefactors.find((b) => b.id === id);
+      const itemName = benefactor?.name || `ID: ${id}`;
       openModal(
-        <ActionConfirmationBody
-          heading={t('dialogs.titles.delete')}
-          description={`${t('dialogs.confirmations.deletePermanentWithId', {
-            id,
-          })} ${t('dialogs.confirmations.actionCannotBeUndone')}`}
-          className={'bg-red-50 px-5 py-5 dark:bg-red-950 dark:bg-opacity-30'}
-          icon={<BsTrash3 size={'70px'} className="mt-3 text-red" />}
+        <DeleteConfirmationModal
+          title={t('dialogs.titles.deleteCostCarrier')}
+          description={t('dialogs.confirmations.deleteCostCarrierDescription', {
+            name: itemName,
+          })}
+          itemName={itemName}
+          onConfirm={async () => await onDeleteItem(id)}
+          onClose={closeModal}
         />,
         {
-          size: 'lg',
-          backdrop: 'opaque',
-          noPadding: true,
+          size: 'md',
           isDismissible: true,
-          isOpen: true,
-          header: <></>,
-          footer: (
-            <ActionConfirmationFooter
-              acceptTitle={t('dialogs.buttons.delete')}
-              rejectTitle={t('dialogs.buttons.cancel')}
-              onAccept={() => onDeleteItem(id)}
-              onReject={() => closeModal()}
-              color="danger"
-            />
-          ),
         }
       );
     }
@@ -369,7 +366,7 @@ export default function CourseTable() {
 
   const handleCopyToClipboard = (value: string) => {
     copyToClipboard(value);
-    toast.success('ID kopiert');
+    toast.success(t('toast.success.copiedToClipboard'));
   };
 
   const onViewBenefactor = (benefactor: TBenefactor) => {
@@ -408,11 +405,26 @@ export default function CourseTable() {
     );
   };
 
+  const handleExport = () => {
+    const selectedBenefactors = store.benefactors.filter((b) =>
+      selectedRowKeys.includes(b.id)
+    );
+    openModal(
+      <BenefactorExportModal
+        benefactors={selectedBenefactors}
+        onClose={closeModal}
+      />,
+      {
+        size: 'xl',
+      }
+    );
+  };
+
   const columns = React.useMemo(
     () =>
       getColumns({
         data: store.benefactors,
-        sortConfig,
+        sortConfig: sortConfig as { key: string; direction: 'asc' | 'desc' },
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
         onChecked: handleRowSelect,
@@ -426,7 +438,10 @@ export default function CourseTable() {
         onRestoreItem: canUpdate ? handleConfirmRestore : undefined,
         onEditCreditLimit: canUpdate ? onEditCreditLimit : undefined,
         onPaymentCollection: canUpdate ? onPaymentCollection : undefined,
-        t,
+        t: t as (
+          key: string,
+          values?: Record<string, string | number>
+        ) => string,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -497,7 +512,12 @@ export default function CourseTable() {
               setSelectedRowKeys([]);
               handleDelete(ids);
             }}
-          ></TableFooter>
+          >
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {t('benefactorExport.button')}
+            </Button>
+          </TableFooter>
         }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"
       />

@@ -6,62 +6,15 @@ import { Button } from '@/components/ui/button';
 import { IFilterCriteria } from '@/hooks/use-table';
 import Select from '@/components/ui/select-dropdown';
 import useBranchStore from 'store/fs-manager/master-data/branch-store';
-import toast from 'react-hot-toast';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import { AxiosResponse } from 'axios';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { useQuery } from '@tanstack/react-query';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { useCommonTranslation } from '@/hooks/use-translation';
 import PriceField from '@/components/controlled-table/price-field';
 import { Badge, Text } from 'rizzui';
 import { QUERY_KEYS } from '@/config/query-config';
-
-type TStatusOptions = {
-  value: string;
-  name: string;
-  label: React.ReactNode;
-}[];
-const statusOptions: TStatusOptions = [
-  {
-    value: 'Aktiv',
-    name: 'Aktiv',
-    label: (
-      <div className="flex items-center">
-        <Badge color="success" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">Aktiv</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'Entwurf',
-    name: 'Entwurf',
-    label: (
-      <div className="flex items-center">
-        <Badge color="warning" renderAsDot />
-        <Text className="ms-2 font-medium text-orange-dark">Entwurf</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'Inaktiv',
-    name: 'Inaktiv',
-    label: (
-      <div className="flex items-center">
-        <Badge color="danger" renderAsDot />
-        <Text className="ms-2 font-medium text-red-dark">Inaktiv</Text>
-      </div>
-    ),
-  },
-  {
-    value: 'Archiviert',
-    name: 'Archiviert',
-    label: (
-      <div className="flex items-center">
-        <Badge className="bg-gray-400" renderAsDot />
-        <Text className="ms-2 font-medium text-gray-600">Archiviert</Text>
-      </div>
-    ),
-  },
-];
 
 type FilterElementProps = {
   isFiltered: boolean;
@@ -88,6 +41,61 @@ export default function FilterElement({
   ...props
 }: FilterElementProps) {
   const branchStore = useBranchStore();
+  const { showError } = useFeedbackModal();
+  const { t } = useCommonTranslation();
+
+  // Status options with localized display names
+  // Note: values must match DB-stored strings (German)
+  const statusOptions = [
+    {
+      value: 'Aktiv',
+      name: t('benefactorTable.status.active'),
+      label: (
+        <div className="flex items-center">
+          <Badge color="success" renderAsDot />
+          <Text className="ms-2 font-medium text-green-dark">
+            {t('benefactorTable.status.active')}
+          </Text>
+        </div>
+      ),
+    },
+    {
+      value: 'Entwurf',
+      name: t('benefactorTable.status.draft'),
+      label: (
+        <div className="flex items-center">
+          <Badge color="warning" renderAsDot />
+          <Text className="ms-2 font-medium text-orange-dark">
+            {t('benefactorTable.status.draft')}
+          </Text>
+        </div>
+      ),
+    },
+    {
+      value: 'Inaktiv',
+      name: t('benefactorTable.status.inactive'),
+      label: (
+        <div className="flex items-center">
+          <Badge color="danger" renderAsDot />
+          <Text className="ms-2 font-medium text-red-dark">
+            {t('benefactorTable.status.inactive')}
+          </Text>
+        </div>
+      ),
+    },
+    {
+      value: 'Archiviert',
+      name: t('benefactorTable.status.archived'),
+      label: (
+        <div className="flex items-center">
+          <Badge className="bg-gray-400" renderAsDot />
+          <Text className="ms-2 font-medium text-gray-600">
+            {t('benefactorTable.status.archived')}
+          </Text>
+        </div>
+      ),
+    },
+  ];
 
   // Runs when the api call is successful
   const onSuccessfulApiCall = (data: TData) => {
@@ -98,7 +106,7 @@ export default function FilterElement({
 
   // Runs when the api call fails
   const onErrorApiCall = () => {
-    toast.error('Fehler beim Laden der Daten');
+    showError(t('toast.errors.loadError'), { title: t('error') });
   };
 
   // Use Query to await al api branches and classes
@@ -147,21 +155,21 @@ export default function FilterElement({
         <>
           {/* PRICE BALANCE  */}
           <PriceField
-            label="Saldo"
+            label={t('benefactorTable.columns.balance')}
             value={filters['balance']}
             onChange={(data) => updateFilter('balance', data, 'range')}
           />
 
           {/* PRICE PAID  */}
           <PriceField
-            label="Gezahlt"
+            label={t('benefactorTable.columns.paid')}
             value={filters['paid']}
             onChange={(data) => updateFilter('paid', data, 'range')}
           />
 
           {/* PRICE TOTAL  */}
           <PriceField
-            label="Zu zahlen"
+            label={t('benefactorTable.columns.toPay')}
             value={filters['total']}
             onChange={(data) => updateFilter('total', data, 'range')}
           />
@@ -175,7 +183,7 @@ export default function FilterElement({
               variant="flat"
             >
               <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
-              Zurücksetzen
+              {t('button.reset')}
             </Button>
           ) : null}
         </>
@@ -185,21 +193,21 @@ export default function FilterElement({
       <>
         {/* PRICE BALANCE  */}
         <PriceField
-          label="Saldo"
+          label={t('benefactorTable.columns.balance')}
           value={filters['balance']}
           onChange={(data) => updateFilter('balance', data, 'range')}
         />
 
         {/* PRICE PAID  */}
         <PriceField
-          label="Gezahlt"
+          label={t('benefactorTable.columns.paid')}
           value={filters['paid']}
           onChange={(data) => updateFilter('paid', data, 'range')}
         />
 
         {/* PRICE TOTAL  */}
         <PriceField
-          label="Zu zahlen"
+          label={t('benefactorTable.columns.toPay')}
           value={filters['total']}
           onChange={(data) => updateFilter('total', data, 'range')}
         />
@@ -208,7 +216,7 @@ export default function FilterElement({
           withCheckBox
           withChips
           name="branch"
-          placeholder="Filiale auswählen"
+          placeholder={t('forms.placeholders.selectBranch')}
           aria-label="branch-select-filter"
           options={branchOptions}
           selectionMode="multiple"
@@ -216,7 +224,7 @@ export default function FilterElement({
           selectedKeys={filters['branch']?.value}
           onChange={(e) => updateFilter('branch', e as any[], 'array')}
           className="w-full min-w-[300px] max-w-[400px]"
-          label="Filiale"
+          label={t('forms.labels.branch')}
         />
 
         {/* FILTER DATA BY STATUS */}
@@ -224,7 +232,7 @@ export default function FilterElement({
           withCheckBox
           withChips
           name="status"
-          placeholder="Status auswählen"
+          placeholder={t('forms.placeholders.selectStatus')}
           aria-label="status-select-filter"
           options={statusOptions}
           selectionMode="multiple"
@@ -232,7 +240,7 @@ export default function FilterElement({
           selectedKeys={filters['status']?.value}
           onChange={(e) => updateFilter('status', e as any[], 'array')}
           className="w-full min-w-[300px] max-w-[400px]"
-          label="Status"
+          label={t('benefactorTable.columns.status')}
         />
         {isFiltered ? (
           <Button
@@ -241,7 +249,8 @@ export default function FilterElement({
             className="h-8 bg-gray-200/70"
             variant="flat"
           >
-            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> Zurücksetzen
+            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
+            {t('button.reset')}
           </Button>
         ) : null}
       </>

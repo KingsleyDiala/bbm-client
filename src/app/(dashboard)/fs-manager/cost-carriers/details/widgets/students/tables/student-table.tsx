@@ -8,6 +8,8 @@ import cn from '@/utils/class-names';
 import { TStudent } from 'store/fs-manager/types';
 import StudentDetailsView from '@/app/(dashboard)/fs-manager/students/details/student-details-view';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useCommonTranslation } from '@/hooks/use-translation';
+import type { CommonKeys } from '@/types/i18n';
 
 type ColumnTypes = {
   data?: any[];
@@ -18,6 +20,7 @@ type ColumnTypes = {
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   onViewStudent: (student: TStudent) => void;
+  t: (key: CommonKeys, values?: Record<string, string | number>) => string;
 };
 
 type BasicTableWidgetProps = {
@@ -60,6 +63,7 @@ export default function StudentsTable({
   sticky,
   scroll = { x: 500, y: 400 },
 }: BasicTableWidgetProps) {
+  const { t } = useCommonTranslation();
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
       handleSort(value);
@@ -126,6 +130,7 @@ export default function StudentsTable({
         onChecked: handleRowSelect,
         handleSelectAll,
         onViewStudent,
+        t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

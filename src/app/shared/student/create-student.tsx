@@ -14,9 +14,9 @@ import { AddInvoiceItems } from './add-student-items';
 import FormFooter from '@/components/form-footer';
 import { toast } from 'react-hot-toast';
 import {
-  InvoiceFormInput,
+  InvoiceFormTypes as InvoiceFormInput,
   invoiceFormSchema,
-} from '@/utils/validators/create-invoice.schema';
+} from './form-utils';
 
 const invoiceItems = [
   { item: '', description: '', quantity: 1, price: undefined },

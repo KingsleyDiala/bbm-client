@@ -11,14 +11,14 @@ import ControlledTable from '@/components/controlled-table';
 import { useMutation } from '@tanstack/react-query';
 import { branchesData, TBranch } from '@/data/api/helper/fahrschule/branch';
 import toast from 'react-hot-toast';
-import { Text } from 'rizzui';
 import useBranchStore from 'store/fs-manager/master-data/branch-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import CreateUpdateBranchForm from '../modal/branches/create-update-branch';
-import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const TuvTable = ({
   className,
@@ -34,6 +34,7 @@ const TuvTable = ({
   const { canUpdate, canDelete } = useEntityPermissions('branches');
   const t = useTranslations('common');
   const tForms = useTranslations('forms');
+  const { showError } = useFeedbackModal();
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
       handleSort(value);
@@ -41,7 +42,6 @@ const TuvTable = ({
   });
 
   const { openModal, closeModal } = useStackedModal();
-  const confirmationModal = useConfirmationModal();
 
   // Use to make api post request to delete branch
   const mutate = useMutation({
@@ -58,33 +58,46 @@ const TuvTable = ({
     },
     onError: (error: any) => {
       console.log('error:', error);
-      toast.error(
-        <Text as="b" className="font-semibold">
-          {error?.message || tForms('branches.delete.error')}
-        </Text>
+      showError(
+        error?.response?.data?.message ||
+          error?.message ||
+          tForms('branches.delete.error'),
+        { title: tForms('error') }
       );
     },
   });
 
   const onDeleteItem = (id: string | string[]) => {
-    confirmationModal({
-      title: tForms('branches.delete.title'),
-      description: tForms('branches.delete.description'),
-      confirmLabel: t('delete'),
-      confirmColor: 'danger',
-      onConfirm: async () => {
-        try {
-          await mutate.mutateAsync(id);
-          typeof id === 'string'
-            ? store.removeBranch([id])
-            : store.removeBranch(id);
-          toast.success(tForms('branches.delete.success'));
-          closeModal();
-        } catch (error) {
-          toast.error(tForms('branches.delete.error'));
-        }
-      },
-    });
+    const itemName =
+      typeof id === 'string' ? id : `${id.length} ${t('branches')}`;
+
+    openModal(
+      <DeleteConfirmationModal
+        title={tForms('branches.delete.title')}
+        description={tForms('branches.delete.description')}
+        itemName={itemName}
+        onConfirm={async () => {
+          try {
+            await mutate.mutateAsync(id);
+            typeof id === 'string'
+              ? store.removeBranch([id])
+              : store.removeBranch(id);
+            toast.success(tForms('branches.delete.success'));
+            closeModal();
+          } catch (error) {
+            showError(tForms('branches.delete.error'), {
+              title: tForms('error'),
+            });
+          }
+        }}
+        onClose={closeModal}
+      />,
+      {
+        size: 'md',
+        isDismissible: true,
+        isOpen: true,
+      }
+    );
   };
 
   const onEditItem = React.useCallback(

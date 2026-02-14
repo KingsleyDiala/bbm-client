@@ -17,11 +17,13 @@ import { EmptyProductBoxIcon } from 'rizzui';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 export default function PaymentMethodView() {
   const store = usePaymentMethodStore();
   const data = store.paymentMethods;
   const { canUpdate } = useEntityPermissions('paymentMethods');
+  const { showError } = useFeedbackModal();
 
   // Fetch payment methods
   const paymentMethods = useQuery({
@@ -39,9 +41,9 @@ export default function PaymentMethodView() {
   // Show error toast when fetch fails
   useEffect(() => {
     if (paymentMethods.isError) {
-      toast.error('Fehler beim Laden von Daten.');
+      showError('Fehler beim Laden von Daten.', { title: 'Fehler' });
     }
-  }, [paymentMethods.isError]);
+  }, [paymentMethods.isError, showError]);
 
   // Use to make api post request to crate new class
   const mutate = useMutation({
@@ -59,11 +61,10 @@ export default function PaymentMethodView() {
         </Text>
       );
     } catch (error: any) {
-      toast.error(
-        <Text as="b" className="font-semibold">
-          Fehler beim Aktualisieren der Zahlungsmethode! Erneut versuchen
-        </Text>
-      );
+      const errorMessage =
+        error?.response?.data?.message ||
+        'Fehler beim Aktualisieren der Zahlungsmethode! Erneut versuchen';
+      showError(errorMessage, { title: 'Fehler' });
     }
   };
 

@@ -12,7 +12,6 @@ import { HeroUIProvider } from '@heroui/react';
 import { useRouter } from 'next/navigation';
 import { QUERY_CONFIG } from '@/config/query-config';
 import ColorPresetInitializer from '@/components/settings/color-preset-initializer';
-import { BlockedTransactionProvider } from '@/hooks/use-blocked-transaction';
 
 const AppProviders = ({ children }: { children: React.ReactNode }) => {
   // Use useState to create QueryClient once and persist it across renders
@@ -31,7 +30,9 @@ const AppProviders = ({ children }: { children: React.ReactNode }) => {
           onError: (error, _variables, _context, mutation) => {
             // Log mutation errors for debugging
             console.error(
-              `[Mutation Error] ${mutation.options.mutationKey?.join('/') || 'unknown'}: ${error.message}`
+              `[Mutation Error] ${
+                mutation.options.mutationKey?.join('/') || 'unknown'
+              }: ${error.message}`
             );
           },
         }),
@@ -46,10 +47,8 @@ const AppProviders = ({ children }: { children: React.ReactNode }) => {
   return (
     <QueryClientProvider client={queryClient}>
       <HeroUIProvider locale="de-De" navigate={router.push}>
-        <BlockedTransactionProvider>
-          <ColorPresetInitializer />
-          {children}
-        </BlockedTransactionProvider>
+        <ColorPresetInitializer />
+        {children}
       </HeroUIProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>

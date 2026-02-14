@@ -24,8 +24,8 @@ import type { TPriceList } from 'store/fs-manager/finsuite/price-list-store';
 import type { TPaymentMethod } from '@/data/api/helper/fahrschule/payment-methods-data';
 import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
-import { toast } from 'sonner';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { featuredImageApi } from '@/data/api/featured-image-api';
 import FeaturedAvatars from '@/app/shared/fs-manager/featured-avatars';
 import { formatDate } from '@/utils/format-date';
@@ -51,6 +51,7 @@ export default function StepReview({
   paymentMethods,
 }: StepReviewProps) {
   const { t } = useFormsTranslation();
+  const { showError } = useFeedbackModal();
 
   const { watch, setValue } = useFormContext<FullRegistrationSchemaType>();
 
@@ -85,9 +86,11 @@ export default function StepReview({
   // Handle error (v5 pattern)
   useEffect(() => {
     if (avatarsQuery.error) {
-      toast.error(t('studentRegistration.errors.loadingFailed'));
+      showError(t('studentRegistration.errors.loadingFailed'), {
+        title: t('error'),
+      });
     }
-  }, [avatarsQuery.error, t]);
+  }, [avatarsQuery.error, t, showError]);
 
   // Select a random avatar by default if no image is selected
   useEffect(() => {
@@ -251,9 +254,13 @@ export default function StepReview({
             )}
             defaultOpen={false}
             onSelect={(image) => {
-              setValue('review.image_id', image ? image.id : undefined, { shouldDirty: true });
+              setValue('review.image_id', image ? image.id : undefined, {
+                shouldDirty: true,
+              });
               setValue('review.new_image', undefined, { shouldDirty: true });
-              setValue('review.image_preview', undefined, { shouldDirty: true });
+              setValue('review.image_preview', undefined, {
+                shouldDirty: true,
+              });
             }}
           />
         </div>
@@ -341,7 +348,9 @@ export default function StepReview({
                     value={formData.personal.second_guardian_name}
                   />
                   <SummaryItem
-                    label={t('studentRegistration.labels.secondGuardianRelationship')}
+                    label={t(
+                      'studentRegistration.labels.secondGuardianRelationship'
+                    )}
                     value={getGuardianRelationshipLabel(
                       formData.personal.second_guardian_relationship
                     )}

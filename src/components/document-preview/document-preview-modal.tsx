@@ -22,6 +22,7 @@ import { getDocumentStatusBadge } from '@/app/shared/finsuite/document-templates
 import cn from '@/utils/class-names';
 import { Accordion, AccordionItem } from '@heroui/react';
 import { sanitizeHtml } from '@/utils/sanitize-html';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface DocumentPreviewModalProps {
   template: TDocumentTemplate;
@@ -52,6 +53,7 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
   const { t: tCommon } = useCommonTranslation();
   // Cast t to accept any string key for dynamic translation keys
   const t = tCommon as (key: string) => string;
+  const { showError } = useFeedbackModal();
 
   // Create translated options
   const formatOptions = [
@@ -128,19 +130,19 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
 
       if (isAxiosError(error)) {
         if (error.response?.status === 404) {
-          toast.error(t('templateNotFound'));
+          showError(t('templateNotFound'), { title: t('error') });
         } else if (error.response?.status === 403) {
-          toast.error(t('noPermissionToViewTemplate'));
+          showError(t('noPermissionToViewTemplate'), { title: t('error') });
         } else if (error.response?.status === 400) {
-          toast.error(t('invalidTemplateData'));
+          showError(t('invalidTemplateData'), { title: t('error') });
         } else {
-          toast.error(t('failedToGeneratePreview'));
+          showError(t('failedToGeneratePreview'), { title: t('error') });
         }
       } else {
-        toast.error(t('failedToGeneratePreview'));
+        showError(t('failedToGeneratePreview'), { title: t('error') });
       }
     }
-  }, [error, t]);
+  }, [error, t, showError]);
 
   const downloadPreview = useCallback(() => {
     if (!previewResponse?.success || !previewResponse.data?.preview_data)
@@ -171,9 +173,9 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
       toast.success(t('previewDownloadedSuccessfully'));
     } catch (error) {
       console.error('Download error:', error);
-      toast.error(t('failedToDownloadPreview'));
+      showError(t('failedToDownloadPreview'), { title: t('error') });
     }
-  }, [previewResponse, options.format, template.name]);
+  }, [previewResponse, options.format, template.name, t, showError]);
 
   const handleClose = useCallback(() => {
     closeModal();
@@ -220,7 +222,11 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
     const { preview_data, content_type } = previewResponse.data;
 
     // Additional guard: ensure preview_data is a non-empty string
-    if (!preview_data || typeof preview_data !== 'string' || preview_data.trim() === '') {
+    if (
+      !preview_data ||
+      typeof preview_data !== 'string' ||
+      preview_data.trim() === ''
+    ) {
       return (
         <div className="flex h-full min-h-[500px] flex-col items-center justify-center space-y-4 p-4">
           <IoDocumentTextOutline className="h-12 w-12 text-gray-400 sm:h-16 sm:w-16" />
@@ -277,7 +283,7 @@ const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
           <div className="flex items-center space-x-3">
             <IoDocumentTextOutline className="h-6 w-6 text-primary sm:h-8 sm:w-8" />
             <div className="min-w-0 flex-1">
-              <Text className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+              <Text className="text-xs font-medium uppercase tracking-wide text-gray-500">
                 {t('documentPreview.title')}
               </Text>
               <Text className="truncate text-lg font-semibold sm:text-xl">

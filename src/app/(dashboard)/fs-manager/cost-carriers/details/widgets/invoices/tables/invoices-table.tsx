@@ -38,13 +38,11 @@ export default function InvoicesTable({
   const { openInvoiceView } = useInvoiceViewModal();
 
   // Fetch invoices for this benefactor
-  const {
-    data: invoicesResponse,
-    isLoading: isQueryLoading,
-  } = useQuery({
+  const { data: invoicesResponse, isLoading: isQueryLoading } = useQuery({
     queryKey: ['BENEFACTOR_INVOICES', benefactorId],
     queryFn: async () => {
-      const response = await invoiceApiHelper.getBenefactorInvoices(benefactorId);
+      const response =
+        await invoiceApiHelper.getBenefactorInvoices(benefactorId);
       return response.data.data;
     },
     enabled: !!benefactorId,
@@ -91,12 +89,11 @@ export default function InvoicesTable({
     });
   };
 
-  const {
-    isLoading,
-    sortConfig,
-    tableData,
-    handleSort,
-  } = useTable(invoices, pageSize, applyFilters);
+  const { isLoading, sortConfig, tableData, handleSort } = useTable(
+    invoices,
+    pageSize,
+    applyFilters
+  );
 
   const columns = useMemo(
     () =>

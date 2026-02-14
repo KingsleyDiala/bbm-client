@@ -123,40 +123,44 @@ export default function FilterWithAccordion({
           {filteredData!.length > 5 ? (
             <CollapsibleFilterOptions data={filteredData}>
               <div className="space-y-3.5 pt-3.5">
-                {filteredData?.slice(5, filteredData.length).map((item: any) => {
-                  const slug = generateSlug(item.name);
-                  const isChecked = values.includes(slug);
-                  return (
-                    <div
-                      key={`${item.name}-key-${item.id}`}
-                      className="flex items-center gap-2"
-                    >
-                      <CheckboxComponent
-                        checked={isChecked}
-                        value={isChecked}
-                        onChange={(checked: boolean) => {
-                          if (checked) {
-                            setValues((prev) => [...prev, slug]);
-                          } else {
-                            setValues((prev) => prev.filter((v) => v !== slug));
-                          }
-                          setEvent(checked);
-                        }}
-                      />
-                      <div className="w-full">
-                        <FilterOption
-                          name={item.name}
-                          count={item.count}
-                          isPrice={isPrice}
-                          {...(item?.isTooltip && {
-                            isTooltip: item.isTooltip,
-                          })}
-                          {...(item?.color && { color: item.color })}
+                {filteredData
+                  ?.slice(5, filteredData.length)
+                  .map((item: any) => {
+                    const slug = generateSlug(item.name);
+                    const isChecked = values.includes(slug);
+                    return (
+                      <div
+                        key={`${item.name}-key-${item.id}`}
+                        className="flex items-center gap-2"
+                      >
+                        <CheckboxComponent
+                          checked={isChecked}
+                          value={isChecked}
+                          onChange={(checked: boolean) => {
+                            if (checked) {
+                              setValues((prev) => [...prev, slug]);
+                            } else {
+                              setValues((prev) =>
+                                prev.filter((v) => v !== slug)
+                              );
+                            }
+                            setEvent(checked);
+                          }}
                         />
+                        <div className="w-full">
+                          <FilterOption
+                            name={item.name}
+                            count={item.count}
+                            isPrice={isPrice}
+                            {...(item?.isTooltip && {
+                              isTooltip: item.isTooltip,
+                            })}
+                            {...(item?.color && { color: item.color })}
+                          />
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
               </div>
             </CollapsibleFilterOptions>
           ) : null}

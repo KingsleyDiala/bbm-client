@@ -6,6 +6,7 @@ import {
   useMutation,
   UseMutationResult,
 } from '@tanstack/react-query';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 type FetchFunction<R> = (id?: string | number) => Promise<R | R[]>;
 type UpdateInput<T> = { data: Partial<T>; id: string | number };
@@ -32,6 +33,7 @@ export const useGlobalFetch = <T, R>({
   onError,
 }: UseGlobalFetchOptions<T, R>) => {
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
 
   // Fetch Data
   const useFetchData = (
@@ -57,7 +59,7 @@ export const useGlobalFetch = <T, R>({
         if (onError) {
           onError(error);
         } else {
-          toast.error(errorMessage);
+          showError(errorMessage, { title: t('error') });
           console.error(`Error creating ${queryKey}:`, error);
         }
       },
@@ -66,7 +68,8 @@ export const useGlobalFetch = <T, R>({
   // Update Data
   const useUpdateData = (): UseMutationResult<R, unknown, UpdateInput<T>> =>
     useMutation({
-      mutationFn: ({ data, id }: UpdateInput<T>) => updateFunction({ data, id }),
+      mutationFn: ({ data, id }: UpdateInput<T>) =>
+        updateFunction({ data, id }),
       onSuccess: (data) => {
         toast.success(
           t('toast.success.updatedSuccessfully', { item: queryKey })
@@ -79,7 +82,7 @@ export const useGlobalFetch = <T, R>({
         if (onError) {
           onError(error);
         } else {
-          toast.error(errorMessage);
+          showError(errorMessage, { title: t('error') });
           console.error(`Error updating ${queryKey}:`, error);
         }
       },

@@ -23,6 +23,7 @@ import {
   amountToCollectAtom,
   overpaymentAtom,
   effectiveCreditToApplyAtom,
+  couponDiscountAtom,
 } from '../store';
 import {
   TPaymentMethod,
@@ -49,6 +50,7 @@ export default function ConfirmationStep() {
   const amountToCollect = useAtomValue(amountToCollectAtom);
   const overpayment = useAtomValue(overpaymentAtom);
   const effectiveCredit = useAtomValue(effectiveCreditToApplyAtom);
+  const couponDiscount = useAtomValue(couponDiscountAtom);
   const { closeModal } = useStackedModal();
 
   const [isPrintingReceipt, setIsPrintingReceipt] = useState(false);
@@ -352,6 +354,25 @@ export default function ConfirmationStep() {
         </div>
       )}
 
+      {/* Coupon Applied */}
+      {state.appliedCoupon && (
+        <div className="rounded-lg border border-orange-200 bg-orange-50 p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-sm font-medium text-orange-700">
+                {t('confirmation.couponApplied')}
+              </span>
+              <span className="block text-xs text-orange-600">
+                {state.appliedCoupon.code} — {state.appliedCoupon.name}
+              </span>
+            </div>
+            <span className="font-semibold text-orange-900">
+              -{Number(state.appliedCoupon.discountAmount).toFixed(2)} €
+            </span>
+          </div>
+        </div>
+      )}
+
       {/* Payment Methods */}
       <div className="rounded-lg border border-gray-200 bg-gray-0 p-4">
         <div className="mb-3 text-sm font-medium text-gray-500">
@@ -384,13 +405,18 @@ export default function ConfirmationStep() {
           {isSmartTopUp && advancePreview ? (
             <>
               {/* Total being paid towards invoices (payment amount minus remaining credit) */}
-              {(advancePreview.paymentAmount - advancePreview.remainingCredit) > 0 && (
+              {advancePreview.paymentAmount - advancePreview.remainingCredit >
+                0 && (
                 <div className="flex items-center justify-between">
                   <span className="text-gray-500">
                     {t('invoices.smartTopUp.totalOutstanding')}
                   </span>
                   <span className="text-gray-900">
-                    {Number(advancePreview.paymentAmount - advancePreview.remainingCredit).toFixed(2)} €
+                    {Number(
+                      advancePreview.paymentAmount -
+                        advancePreview.remainingCredit
+                    ).toFixed(2)}{' '}
+                    €
                   </span>
                 </div>
               )}
@@ -398,7 +424,9 @@ export default function ConfirmationStep() {
               {advancePreview.remainingCredit > 0 && (
                 <div className="flex items-center justify-between text-green-600">
                   <span>{t('invoices.smartTopUp.remainingCredit')}</span>
-                  <span>+{Number(advancePreview.remainingCredit).toFixed(2)} €</span>
+                  <span>
+                    +{Number(advancePreview.remainingCredit).toFixed(2)} €
+                  </span>
                 </div>
               )}
             </>
@@ -419,6 +447,12 @@ export default function ConfirmationStep() {
                 <div className="flex items-center justify-between text-green-600">
                   <span>- {t('confirmation.creditApplied')}</span>
                   <span>-{Number(effectiveCredit).toFixed(2)} €</span>
+                </div>
+              )}
+              {couponDiscount > 0 && (
+                <div className="flex items-center justify-between text-orange-600">
+                  <span>- {t('payment.couponDiscount')}</span>
+                  <span>-{Number(couponDiscount).toFixed(2)} €</span>
                 </div>
               )}
               <div className="flex items-center justify-between">

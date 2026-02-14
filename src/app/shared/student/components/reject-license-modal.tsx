@@ -5,10 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { PiX } from 'react-icons/pi';
 import { useCommonTranslation } from '@/hooks/use-translation';
-import toast from 'react-hot-toast';
 import SimpleBar from 'simplebar-react';
 import 'simplebar-react/dist/simplebar.min.css';
 import type { RejectLicenseModalProps } from './types';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 export default function RejectLicenseModal({
   license,
@@ -17,12 +17,13 @@ export default function RejectLicenseModal({
   onClose,
 }: RejectLicenseModalProps) {
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const [reason, setReason] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async () => {
     if (!reason.trim()) {
-      toast.error(t('forms.validation.required'));
+      showError(t('forms.validation.required'), { title: t('error') });
       return;
     }
     setIsLoading(true);

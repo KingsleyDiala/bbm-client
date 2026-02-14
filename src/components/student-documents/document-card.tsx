@@ -6,11 +6,12 @@ import { ActionIcon } from '@/components/ui/action-icon';
 import { Tooltip } from '@/components/ui/tooltip';
 import DateCell from '@/components/ui/date-cell';
 import { HiOutlineEye, HiOutlineDownload } from 'react-icons/hi';
-import { PiFilePdf, PiPenNib } from 'react-icons/pi';
+import { PiFilePdf, PiPenNib, PiArchive } from 'react-icons/pi';
 import { TStudentDocument } from '@/types/document-templates';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { getStatusBadge } from '@/components/student-documents/document-status-badge';
 import { useTranslations } from 'next-intl';
+import cn from '@/utils/class-names';
 
 interface DocumentCardProps {
   document: TStudentDocument;
@@ -28,25 +29,62 @@ const DocumentCard: React.FC<DocumentCardProps> = ({
   const { t } = useCommonTranslation();
   const tCommon = useTranslations('common');
 
-  // Check if document can be signed
+  // Check if document is archived - either by archived_at timestamp OR by ARCHIVED status
+  const isArchived =
+    Boolean(document.archived_at) || document.status === 'ARCHIVED';
+
+  // Check if document can be signed using signature counts
+  // A document can be signed if required_signatures_count > completed_signatures_count
+  // Archived documents can NEVER be signed
+  // This correctly accounts for:
+  // - Documents that only have drivingSchool placeholders (auto-embedded, not user-signable)
+  // - Guardian signatures when student has no guardians
+  const requiredCount = isArchived
+    ? 0
+    : document.required_signatures_count ??
+      (document.signature_required ? 1 : 0);
+  const completedCount =
+    document.completed_signatures_count ??
+    (document.status === 'SIGNED' ? requiredCount : 0);
   const canBeSigned =
-    document.signature_required &&
-    document.status === 'GENERATED' &&
-    !document.signed_at;
+    !isArchived && requiredCount > 0 && completedCount < requiredCount;
 
   return (
-    <div className="flex items-center justify-between rounded-lg border border-gray-200 p-4 transition-colors hover:border-primary">
+    <div
+      className={cn(
+        'flex items-center justify-between rounded-lg border p-4 transition-colors',
+        isArchived
+          ? 'border-dashed border-gray-300 bg-gray-50 opacity-60'
+          : 'border-gray-200 hover:border-primary'
+      )}
+    >
       <div className="flex items-center space-x-5">
         <div className="flex-shrink-0">
-          <PiFilePdf className="h-8 w-8 text-red-500" />
+          {isArchived ? (
+            <PiArchive className="h-8 w-8 text-gray-400" />
+          ) : (
+            <PiFilePdf className="h-8 w-8 text-red-500" />
+          )}
         </div>
         <div className="min-w-0 flex-1">
-          <Text className="truncate font-medium text-gray-900">
+          <Text
+            className={cn(
+              'truncate font-medium',
+              isArchived ? 'text-gray-500' : 'text-gray-900'
+            )}
+          >
             {document.document_name}
           </Text>
           <div className="mt-1 flex items-center space-x-5">
-            {getStatusBadge(document.status, t)}
-            {canBeSigned && (
+            {isArchived ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-600">
+                <PiArchive className="h-3 w-3" />
+                Archived
+              </span>
+            ) : (
+              getStatusBadge(document.status, t)
+            )}
+            {canBeSigned && !isArchived && (
               <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800 dark:bg-orange-900/30 dark:text-orange-400">
                 <svg
                   className="h-3 w-3"

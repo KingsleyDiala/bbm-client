@@ -34,7 +34,7 @@ const notificationsApiHelper = {
     if (filters?.is_archived !== undefined)
       params.is_archived = filters.is_archived;
 
-    return api.get(`/notifications`, { params });
+    return api.get(`/notifications`, params);
   },
 
   /**
@@ -109,6 +109,22 @@ const notificationsApiHelper = {
     AxiosResponse<ApiResponse<{ count: number }>>
   > => {
     return api.delete(`/notifications`);
+  },
+
+  /**
+   * Resolve a deletion request — archives ALL related notifications for the account
+   * and sends an email to the user informing them of the decision
+   */
+  resolveDeletionRequest: async (
+    accountId: string,
+    action: 'approved' | 'rejected',
+    rejectionReason?: string
+  ): Promise<AxiosResponse<ApiResponse<{ archivedCount: number }>>> => {
+    return api.post(`/accounts/resolve-deletion-request`, {
+      accountId,
+      action,
+      ...(rejectionReason ? { rejectionReason } : {}),
+    });
   },
 };
 

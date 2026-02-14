@@ -11,6 +11,7 @@ import { documentTemplatesApi } from '@/data/api/fs-manager/finSuite/document-te
 import toast from 'react-hot-toast';
 import { isAxiosError } from 'axios';
 import { PiBuildingsBold } from 'react-icons/pi';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface BulkAssignBranchesModalProps {
   selectedIds: string[];
@@ -25,10 +26,14 @@ export default function BulkAssignBranchesModal({
 }: BulkAssignBranchesModalProps) {
   const { t: tCommon } = useCommonTranslation();
   // Cast t to accept any string key for dynamic translation keys
-  const t = tCommon as (key: string, options?: Record<string, unknown>) => string;
+  const t = tCommon as (
+    key: string,
+    options?: Record<string, unknown>
+  ) => string;
   const queryClient = useQueryClient();
   const [selectedBranches, setSelectedBranches] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { showError } = useFeedbackModal();
 
   // Fetch template dependencies to get branches list
   const { data: dependencies, isLoading: isLoadingDependencies } = useQuery({
@@ -51,7 +56,9 @@ export default function BulkAssignBranchesModal({
 
   const handleSubmit = async () => {
     if (selectedBranches.length === 0) {
-      toast.error(t('table.documentTemplates.bulk.noBranchesSelected'));
+      showError(t('table.documentTemplates.bulk.noBranchesSelected'), {
+        title: t('error'),
+      });
       return;
     }
 
@@ -78,17 +85,24 @@ export default function BulkAssignBranchesModal({
     } catch (error) {
       if (isAxiosError(error)) {
         if (error.response?.status === 401) {
-          toast.error(t('informationBanners.sessionExpired'));
+          showError(t('informationBanners.sessionExpired'), {
+            title: t('error'),
+          });
         } else if (error.response?.status === 403) {
-          toast.error(t('table.documentTemplates.noPermissionUpdate'));
+          showError(t('table.documentTemplates.noPermissionUpdate'), {
+            title: t('error'),
+          });
         } else {
-          toast.error(
+          showError(
             error.response?.data?.message ||
-              t('table.documentTemplates.bulk.assignBranchesFailed')
+              t('table.documentTemplates.bulk.assignBranchesFailed'),
+            { title: t('error') }
           );
         }
       } else {
-        toast.error(t('table.documentTemplates.bulk.assignBranchesFailed'));
+        showError(t('table.documentTemplates.bulk.assignBranchesFailed'), {
+          title: t('error'),
+        });
       }
     } finally {
       setIsSubmitting(false);

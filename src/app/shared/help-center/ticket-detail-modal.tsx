@@ -243,7 +243,9 @@ export default function TicketDetailModal({
           <img
             src={ticket.screenshot.url}
             alt={t('support.ticketDetails.screenshot')}
-            className={`max-h-[90vh] max-w-[90vw] rounded-lg object-contain transition-opacity ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
+            className={`max-h-[90vh] max-w-[90vw] rounded-lg object-contain transition-opacity ${
+              imageLoading ? 'opacity-0' : 'opacity-100'
+            }`}
             onClick={(e) => e.stopPropagation()}
             onLoad={() => setImageLoading(false)}
             onError={() => {

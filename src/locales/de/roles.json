@@ -365,7 +365,7 @@
       "update": "Aktualisieren"
     },
     "success": {
-      "created": "Benutzer erfolgreich angelegt",
+      "created": "Benutzer erfolgreich angelegt. Einladungs-E-Mail wurde versendet.",
       "updated": "Benutzer erfolgreich aktualisiert"
     },
     "errors": {
@@ -408,14 +408,12 @@
     },
     "access": {
       "title": "Zugang & Sicherheit",
-      "description": "Konfigurieren Sie die Zugriffsrechte und das Passwort",
+      "description": "Konfigurieren Sie die Zugriffsrechte des Benutzers",
       "role": "Rolle *",
       "status": "Status *",
       "activeSince": "Aktiv ab *",
-      "password": "Passwort *",
-      "newPassword": "Neues Passwort (optional)",
-      "passwordPlaceholder": "Ein Passwort für den Benutzer eingeben",
-      "passwordHelperText": "Achtung: dieses Passwort ist vorübergehend und muss bei der ersten Anmeldung geändert werden."
+      "emailOnboardingTitle": "Passwort wird per E-Mail festgelegt",
+      "emailOnboardingDescription": "Nach dem Anlegen erhält der Benutzer eine E-Mail zur Verifizierung seiner E-Mail-Adresse. Anschließend kann er sein eigenes Passwort festlegen."
     },
     "review": {
       "title": "Zusammenfassung",
@@ -436,7 +434,7 @@
       "roles": "Rollen",
       "status": "Status",
       "activeSince": "Aktiv ab",
-      "password": "Passwort"
+      "emailOnboardingNote": "Das Passwort wird vom Benutzer nach der E-Mail-Verifizierung selbst festgelegt."
     },
     "common": {
       "selectDate": "Datum auswählen"

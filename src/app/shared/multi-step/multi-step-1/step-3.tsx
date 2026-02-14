@@ -2,7 +2,6 @@
 
 import { useAtom } from 'jotai';
 import { useEffect } from 'react';
-import { toast } from 'react-hot-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { AdvancedRadio, RadioGroup } from '@/components/ui/advanced-radio';
@@ -18,6 +17,8 @@ import {
   placeTypeSchema,
   PlaceTypeSchema,
 } from '@/utils/validators/multistep-form.schema';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const places: {
   value: string;
@@ -48,6 +49,8 @@ const places: {
 export default function StepTwo() {
   const { step, gotoNextStep } = useStepperOne();
   const [formData, setFormData] = useAtom(formDataAtom);
+  const { showError } = useFeedbackModal();
+  const { t } = useCommonTranslation();
 
   const {
     control,
@@ -62,9 +65,9 @@ export default function StepTwo() {
 
   useEffect(() => {
     if (errors.placeType) {
-      toast.error(errors.placeType.message as string);
+      showError(errors.placeType.message as string, { title: t('error') });
     }
-  }, [errors]);
+  }, [errors, showError, t]);
 
   const onSubmit: SubmitHandler<PlaceTypeSchema> = (data) => {
     console.log('data', data);

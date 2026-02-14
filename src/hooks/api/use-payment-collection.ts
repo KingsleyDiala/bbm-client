@@ -10,6 +10,7 @@ import {
 } from '@/data/api/helper/fahrschule/payment-collection-data';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // =============================================================================
 // Query Hooks
@@ -32,12 +33,18 @@ export function usePaymentCollectionSettings() {
 /**
  * Hook to fetch payer info (Step 1 of wizard)
  */
-export function usePayerInfo(payerType: TPayerType | null, payerId: string | null) {
+export function usePayerInfo(
+  payerType: TPayerType | null,
+  payerId: string | null
+) {
   return useQuery({
     queryKey: [QUERY_KEYS.PAYMENT_COLLECTION_PAYER_INFO, payerType, payerId],
     queryFn: async () => {
       if (!payerType || !payerId) throw new Error('Payer type and ID required');
-      const response = await paymentCollectionData.getPayerInfo(payerType, payerId);
+      const response = await paymentCollectionData.getPayerInfo(
+        payerType,
+        payerId
+      );
       return response.data.data;
     },
     enabled: !!payerType && !!payerId,
@@ -47,12 +54,22 @@ export function usePayerInfo(payerType: TPayerType | null, payerId: string | nul
 /**
  * Hook to fetch unpaid invoices for a payer (Step 2 of wizard)
  */
-export function useUnpaidInvoices(payerType: TPayerType | null, payerId: string | null) {
+export function useUnpaidInvoices(
+  payerType: TPayerType | null,
+  payerId: string | null
+) {
   return useQuery({
-    queryKey: [QUERY_KEYS.PAYMENT_COLLECTION_UNPAID_INVOICES, payerType, payerId],
+    queryKey: [
+      QUERY_KEYS.PAYMENT_COLLECTION_UNPAID_INVOICES,
+      payerType,
+      payerId,
+    ],
     queryFn: async () => {
       if (!payerType || !payerId) throw new Error('Payer type and ID required');
-      const response = await paymentCollectionData.getUnpaidInvoices(payerType, payerId);
+      const response = await paymentCollectionData.getUnpaidInvoices(
+        payerType,
+        payerId
+      );
       return response.data.data;
     },
     enabled: !!payerType && !!payerId,
@@ -69,7 +86,12 @@ export function useAdvancePaymentPreview(
   amount: number | null
 ) {
   return useQuery({
-    queryKey: [QUERY_KEYS.PAYMENT_COLLECTION_ADVANCE_PREVIEW, payerType, payerId, amount],
+    queryKey: [
+      QUERY_KEYS.PAYMENT_COLLECTION_ADVANCE_PREVIEW,
+      payerType,
+      payerId,
+      amount,
+    ],
     queryFn: async () => {
       if (!payerType || !payerId || !amount || amount <= 0) {
         throw new Error('Valid payer type, ID and amount required');
@@ -133,6 +155,8 @@ export function usePaymentRecords(params?: {
 export function useProcessPayment() {
   const queryClient = useQueryClient();
   const t = useTranslations('paymentCollection');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async (input: TPaymentCollectionInput) => {
@@ -157,7 +181,9 @@ export function useProcessPayment() {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT] });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.BENEFACTORS] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.CREDIT_TRANSACTIONS],
+      });
     },
     onError: (error: any) => {
       // Don't show toast for 409 Conflict (balance mismatch) errors
@@ -166,8 +192,10 @@ export function useProcessPayment() {
         return;
       }
       const message =
-        error.response?.data?.message || error.message || t('messages.paymentError');
-      toast.error(message);
+        error.response?.data?.message ||
+        error.message ||
+        t('messages.paymentError');
+      showError(message, { title: tCommon('error') });
     },
   });
 }
@@ -178,10 +206,21 @@ export function useProcessPayment() {
 export function useVoidPayment() {
   const queryClient = useQueryClient();
   const t = useTranslations('paymentCollection');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   return useMutation({
-    mutationFn: async ({ paymentId, reason }: { paymentId: string; reason: string }) => {
-      const response = await paymentCollectionData.voidPayment(paymentId, reason);
+    mutationFn: async ({
+      paymentId,
+      reason,
+    }: {
+      paymentId: string;
+      reason: string;
+    }) => {
+      const response = await paymentCollectionData.voidPayment(
+        paymentId,
+        reason
+      );
       return response.data;
     },
     onSuccess: (data) => {
@@ -195,8 +234,10 @@ export function useVoidPayment() {
     },
     onError: (error: any) => {
       const message =
-        error.response?.data?.message || error.message || t('messages.voidError');
-      toast.error(message);
+        error.response?.data?.message ||
+        error.message ||
+        t('messages.voidError');
+      showError(message, { title: tCommon('error') });
     },
   });
 }

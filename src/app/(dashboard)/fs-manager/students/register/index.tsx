@@ -5,7 +5,10 @@ import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { useFormsTranslation, useCommonTranslation } from '@/hooks/use-translation';
+import {
+  useFormsTranslation,
+  useCommonTranslation,
+} from '@/hooks/use-translation';
 import cn from '@/utils/class-names';
 import {
   PiUser,
@@ -372,7 +375,8 @@ export default function StudentRegistrationForm({
         guardian_relationship: data.personal.guardian_relationship,
         second_guardian_name: data.personal.second_guardian_name,
         second_guardian_phone: data.personal.second_guardian_phone,
-        second_guardian_relationship: data.personal.second_guardian_relationship,
+        second_guardian_relationship:
+          data.personal.second_guardian_relationship,
         // Address
         address: data.address.address,
         postcode: data.address.postcode,

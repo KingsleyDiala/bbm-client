@@ -1,9 +1,8 @@
+'use client';
+
 import { routes } from '@/config/routes';
+import { useTranslations } from 'next-intl';
 
-import { invoiceData } from '@/data/invoice-data';
-import { metaObject } from '@/config/site.config';
-
-// Modal components
 import TableLayout from '../table-layout';
 import dynamic from 'next/dynamic';
 const CreateBenefactorModal = dynamic(() => import('./create-edit'), {
@@ -14,35 +13,30 @@ const BenefactorsTable = dynamic(
   { ssr: false }
 );
 
-export const metadata = {
-  ...metaObject('Kostenträger'),
-};
-
-const pageHeader = {
-  title: 'Kostenträger',
-  breadcrumb: [
-    {
-      href: routes.fsManager.students.index,
-      name: 'Apps',
-    },
-    {
-      href: routes.drivingSchool,
-      name: 'FS Manager',
-    },
-    {
-      name: 'Kostenträger',
-    },
-  ],
-};
-
 export default function BenefactorsPage() {
+  const t = useTranslations('common');
+
+  const pageHeader = {
+    title: t('pageHeaders.costCarriers'),
+    breadcrumb: [
+      {
+        href: routes.fsManager.students.index,
+        name: t('pageHeaders.apps'),
+      },
+      {
+        href: routes.drivingSchool,
+        name: t('pageHeaders.fsManager'),
+      },
+      {
+        name: t('pageHeaders.costCarriers'),
+      },
+    ],
+  };
+
   return (
     <TableLayout
       title={pageHeader.title}
       breadcrumb={pageHeader.breadcrumb}
-      data={invoiceData}
-      fileName="instructor_data"
-      header="ID,Name,Email,Amount,Status,Created,Balance"
     >
       <BenefactorsTable />
 

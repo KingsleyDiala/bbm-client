@@ -53,6 +53,7 @@ import {
   ProofDocumentViewer,
 } from './components';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { PiShieldWarning } from 'react-icons/pi';
 
 const MultiSelect = dynamic(() => import('@/components/ui/multi-select'), {
@@ -78,6 +79,7 @@ export default function StudentClassManagement({
   const { t } = useCommonTranslation();
   const { t: tForms } = useFormsTranslation();
   const { openModal, closeModal } = useStackedModal();
+  const { showError } = useFeedbackModal();
   const classStore = useClassStore();
   const queryClient = useQueryClient();
 
@@ -191,14 +193,20 @@ export default function StudentClassManagement({
         setShowWarningModal(true);
       }
       // Invalidate the correct query key to refresh the list
-      await queryClient.invalidateQueries({ queryKey: ['student-classes', student.id] });
+      await queryClient.invalidateQueries({
+        queryKey: ['student-classes', student.id],
+      });
       setSelectedClassIds([]);
       setValidationResults([]);
       toast.success(t('success'));
       onUpdate?.();
     },
-    onError: () => {
-      toast.error(t('error'));
+    onError: (error: any) => {
+      const message =
+        error?.response?.data?.message || error?.message || t('error');
+      showError(message, {
+        title: t('error'),
+      });
     },
   });
 
@@ -231,12 +239,18 @@ export default function StudentClassManagement({
         }
       );
       // Invalidate to ensure data is fresh before showing success
-      await queryClient.invalidateQueries({ queryKey: ['student-classes', student.id] });
+      await queryClient.invalidateQueries({
+        queryKey: ['student-classes', student.id],
+      });
       toast.success(t('success'));
       onUpdate?.();
     },
-    onError: () => {
-      toast.error(t('error'));
+    onError: (error: any) => {
+      const message =
+        error?.response?.data?.message || error?.message || t('error');
+      showError(message, {
+        title: t('error'),
+      });
     },
   });
 
@@ -245,15 +259,20 @@ export default function StudentClassManagement({
     mutationFn: (payload: CreateExistingLicensePayload) =>
       studentClassApi.createExistingLicense(student.id, payload),
     onSuccess: async (response) => {
-      await queryClient.invalidateQueries({ queryKey: ['student-classes', student.id] });
+      await queryClient.invalidateQueries({
+        queryKey: ['student-classes', student.id],
+      });
       const message = response?.message || t('success');
       toast.success(message);
       closeModal();
       onUpdate?.();
     },
     onError: (error: any) => {
-      const message = error?.response?.data?.message || t('error');
-      toast.error(message);
+      const message =
+        error?.response?.data?.message || error?.message || t('error');
+      showError(message, {
+        title: t('error'),
+      });
     },
   });
 
@@ -267,15 +286,20 @@ export default function StudentClassManagement({
       payload: UpdateExistingLicensePayload;
     }) => studentClassApi.updateExistingLicense(student.id, licenseId, payload),
     onSuccess: async (response) => {
-      await queryClient.invalidateQueries({ queryKey: ['student-classes', student.id] });
+      await queryClient.invalidateQueries({
+        queryKey: ['student-classes', student.id],
+      });
       const message = response?.message || t('success');
       toast.success(message);
       closeModal();
       onUpdate?.();
     },
     onError: (error: any) => {
-      const message = error?.response?.data?.message || t('error');
-      toast.error(message);
+      const message =
+        error?.response?.data?.message || error?.message || t('error');
+      showError(message, {
+        title: t('error'),
+      });
     },
   });
 
@@ -284,15 +308,20 @@ export default function StudentClassManagement({
     mutationFn: (licenseId: string) =>
       studentClassApi.deleteExistingLicense(student.id, licenseId),
     onSuccess: async (response) => {
-      await queryClient.invalidateQueries({ queryKey: ['student-classes', student.id] });
+      await queryClient.invalidateQueries({
+        queryKey: ['student-classes', student.id],
+      });
       const message = response?.message || t('success');
       toast.success(message);
       closeModal();
       onUpdate?.();
     },
     onError: (error: any) => {
-      const message = error?.response?.data?.message || t('error');
-      toast.error(message);
+      const message =
+        error?.response?.data?.message || error?.message || t('error');
+      showError(message, {
+        title: t('error'),
+      });
     },
   });
 
@@ -301,32 +330,47 @@ export default function StudentClassManagement({
     mutationFn: (licenseId: string) =>
       studentClassApi.verifyExistingLicense(student.id, licenseId),
     onSuccess: async (response) => {
-      await queryClient.invalidateQueries({ queryKey: ['student-classes', student.id] });
+      await queryClient.invalidateQueries({
+        queryKey: ['student-classes', student.id],
+      });
       const message = response?.message || t('success');
       toast.success(message);
       closeModal();
       onUpdate?.();
     },
     onError: (error: any) => {
-      const message = error?.response?.data?.message || t('error');
-      toast.error(message);
+      const message =
+        error?.response?.data?.message || error?.message || t('error');
+      showError(message, {
+        title: t('error'),
+      });
     },
   });
 
   // Reject existing license mutation
   const rejectLicenseMutation = useMutation({
-    mutationFn: ({ licenseId, reason }: { licenseId: string; reason: string }) =>
-      studentClassApi.rejectExistingLicense(student.id, licenseId, reason),
+    mutationFn: ({
+      licenseId,
+      reason,
+    }: {
+      licenseId: string;
+      reason: string;
+    }) => studentClassApi.rejectExistingLicense(student.id, licenseId, reason),
     onSuccess: async (response) => {
-      await queryClient.invalidateQueries({ queryKey: ['student-classes', student.id] });
+      await queryClient.invalidateQueries({
+        queryKey: ['student-classes', student.id],
+      });
       const message = response?.message || t('success');
       toast.success(message);
       closeModal();
       onUpdate?.();
     },
     onError: (error: any) => {
-      const message = error?.response?.data?.message || t('error');
-      toast.error(message);
+      const message =
+        error?.response?.data?.message || error?.message || t('error');
+      showError(message, {
+        title: t('error'),
+      });
     },
   });
 
@@ -352,15 +396,18 @@ export default function StudentClassManagement({
 
   const handleAssignClasses = useCallback(() => {
     if (selectedClassIds.length === 0) {
-      toast.error(
+      showError(
         t('forms.validation.selectAtLeastOne', {
           field: t('forms.labels.class'),
-        })
+        }),
+        {
+          title: t('error'),
+        }
       );
       return;
     }
     assignMutation.mutate(selectedClassIds);
-  }, [selectedClassIds, assignMutation, t]);
+  }, [selectedClassIds, assignMutation, t, showError]);
 
   const handleRemoveClass = useCallback(
     (classId: string, className: string) => {
@@ -580,7 +627,9 @@ export default function StudentClassManagement({
   const handleViewProofDocument = useCallback(
     (license: ExistingLicense) => {
       if (!license.file_id || !license.file) {
-        toast.error(t('studentClassManagement.errors.fileNotFound'));
+        showError(t('studentClassManagement.errors.fileNotFound'), {
+          title: t('error'),
+        });
         return;
       }
 
@@ -595,7 +644,7 @@ export default function StudentClassManagement({
         { size: '4xl', isDismissible: true }
       );
     },
-    [openModal, t]
+    [openModal, t, showError]
   );
 
   const isMutating =

@@ -95,8 +95,12 @@ interface DuplicateContactCardProps {
 
 function DuplicateContactCard({ contact }: DuplicateContactCardProps) {
   const fullName = `${contact.first_name} ${contact.last_name}`;
-  const initials = `${contact.first_name.charAt(0)}${contact.last_name.charAt(0)}`.toUpperCase();
-  const primaryEmail = contact.emails?.find((e) => e.is_primary)?.email || contact.emails?.[0]?.email;
+  const initials = `${contact.first_name.charAt(0)}${contact.last_name.charAt(
+    0
+  )}`.toUpperCase();
+  const primaryEmail =
+    contact.emails?.find((e) => e.is_primary)?.email ||
+    contact.emails?.[0]?.email;
 
   return (
     <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3">

@@ -1,7 +1,16 @@
 import { CalendarEvent } from '@/types';
-import { PiMapPin, PiUserDuotone, PiCheckCircleBold, PiWarning } from 'react-icons/pi';
+import {
+  PiMapPin,
+  PiUserDuotone,
+  PiWarning,
+} from 'react-icons/pi';
 import { Button, Text, Title, Badge } from 'rizzui';
-import { MdOutlineCalendarMonth, MdOutlineClass, MdOutlineDelete, MdOutlineCancel } from 'react-icons/md';
+import {
+  MdOutlineCalendarMonth,
+  MdOutlineClass,
+  MdOutlineDelete,
+  MdOutlineCancel,
+} from 'react-icons/md';
 import useEventCalendar from '@/hooks/use-event-calendar';
 import { format, isEqual, isFuture } from 'date-fns';
 import { de } from 'date-fns/locale';
@@ -19,8 +28,7 @@ import { AppointmentStatusChip } from './get-appointment-status-chip';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import ButtonGroupComponent from '@/components/ui/button-group';
 import { RiRefund2Fill } from 'react-icons/ri';
-import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
-import MarkCompletedWorkflow from './MarkCompletedWorkflow';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import { useTheme } from 'next-themes';
 import { createCalendarEvent } from '@/utils/calendar/createCalendarEvent';
 import React from 'react';
@@ -29,6 +37,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { PERMISSIONS } from '@/data/api/helper/auth';
 import { translateAppointmentType } from '../utils/translate-appointment-type';
 import { CancellationReasonModal } from './CancellationReasonModal';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // ============================================================================
 // Pending Request Details Component
@@ -109,7 +118,10 @@ function PendingRequestDetails({
         {event.student && (
           <Text className="mt-3 xl:leading-6">
             {(t as any)('appointments.descriptionFormat', {
-              lessonType: translateAppointmentType(event.title?.replace('⏳ ', '') || '', t),
+              lessonType: translateAppointmentType(
+                event.title?.replace('⏳ ', '') || '',
+                t
+              ),
               studentName: `${event.student.first_name} ${event.student.last_name}`,
               time: format(event.start, 'HH:mm'),
             })}
@@ -140,7 +152,9 @@ function PendingRequestDetails({
               <AiOutlineUser className="h-5 w-5" />
               <span>{t('appointments.student')}</span>
               <span className="font-medium text-gray-1000">
-                {`${event.student.first_name} ${event.student.middle_name || ''} ${event.student.last_name}`.trim()}
+                {`${event.student.first_name} ${
+                  event.student.middle_name || ''
+                } ${event.student.last_name}`.trim()}
               </span>
             </li>
           )}
@@ -184,7 +198,7 @@ function DetailsEvents({
   const { resolvedTheme } = useTheme();
   const { events, deleteEvent, updateEvent } = useEventCalendar();
   const { openModal, closeModal, closeAll } = useStackedModal();
-  const showConfirmationModal = useConfirmationModal();
+  const { showError } = useFeedbackModal();
 
   // RBAC: Check if user can manage bookings (edit/delete/cancel/complete)
   const { can } = useAuth();
@@ -210,7 +224,7 @@ function DetailsEvents({
         variables.data
       ),
     onError: () => {
-      toast.error(t('appointments.cancelError'));
+      showError(t('appointments.cancelError'), { title: t('error') });
     },
     onSuccess(data) {
       // API returns data directly, not nested in response.data
@@ -224,7 +238,9 @@ function DetailsEvents({
 
   // If this is a pending request, show the pending request details view
   if (event.isPendingRequest) {
-    return <PendingRequestDetails event={event} closeModal={props.closeModal} />;
+    return (
+      <PendingRequestDetails event={event} closeModal={props.closeModal} />
+    );
   }
 
   const isInFuture = isFuture(event.start);
@@ -254,7 +270,7 @@ function DetailsEvents({
       toast.success(t('appointments.deleteSuccess'));
       closeAll();
     } catch {
-      toast.error(t('appointments.deleteError'));
+      showError(t('appointments.deleteError'), { title: t('error') });
     }
   }
 
@@ -288,7 +304,6 @@ function DetailsEvents({
     }[] = [];
 
     const isCancelled = event.status === TrainingAppointmentStatus.CANCELLED;
-    const isCompleted = event.status === TrainingAppointmentStatus.COMPLETED;
 
     if (!isCancelled) {
       // Edit
@@ -307,38 +322,6 @@ function DetailsEvents({
         });
       }
 
-      // Mark as completed
-      if (
-        !isCompleted &&
-        !isInFuture &&
-        event.type !== TrainingTestAppointmentTypes.Practical &&
-        event.status !== TrainingAppointmentStatus.FAILED &&
-        event.status !== TrainingAppointmentStatus.PASSED
-      ) {
-        actions.push({
-          label: t('appointments.markAsCompleted'),
-          description: t('appointments.markAsCompletedDescription'),
-          color: 'success',
-          onClick: () => {
-            const latestEvent = events.find((e) => e.id === event.id) || event;
-            const key = latestEvent.updated_at
-              ? typeof latestEvent.updated_at === 'string'
-                ? latestEvent.updated_at
-                : latestEvent.updated_at.toString()
-              : latestEvent.id;
-            openModal(
-              <MarkCompletedWorkflow
-                key={key}
-                appointment={latestEvent}
-                onClose={closeModal}
-              />,
-              { size: '2xl' }
-            );
-          },
-          startContent:
-            actions.length === 0 ? undefined : <PiCheckCircleBold size={30} />,
-        });
-      }
 
       // Cancel
       if (
@@ -418,13 +401,23 @@ function DetailsEvents({
         label: t('appointments.delete'),
         description: t('appointments.deleteDescription'),
         onClick: () =>
-          showConfirmationModal({
-            title: t('appointments.deleteTitle'),
-            description: t('appointments.deleteConfirmation'),
-            onConfirm: () => handleDelete(event.id as string),
-            confirmLabel: t('appointments.deleteButton'),
-            confirmColor: 'danger',
-          }),
+          openModal(
+            <DeleteConfirmationModal
+              title={t('appointments.deleteTitle')}
+              description={t('appointments.deleteConfirmation')}
+              itemName={translateAppointmentType(event.title, t)}
+              onConfirm={async () => {
+                await handleDelete(event.id as string);
+                closeModal();
+              }}
+              onClose={closeModal}
+            />,
+            {
+              size: 'md',
+              isDismissible: true,
+              isOpen: true,
+            }
+          ),
         color: 'danger',
         startContent: <MdOutlineDelete size={30} />,
       });

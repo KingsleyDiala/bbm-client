@@ -11,14 +11,15 @@ import ControlledTable from '@/components/controlled-table';
 import { useMutation } from '@tanstack/react-query';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import toast from 'react-hot-toast';
-import { Text } from 'rizzui';
 import useClassStore from 'store/fs-manager/master-data/class-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import CreateUpdateClassModalView from '../modal/classes/create-update-classes';
-import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { useTranslations } from 'next-intl';
 
 const ClassTable = ({
   className,
@@ -31,9 +32,10 @@ const ClassTable = ({
 }) => {
   const { openModal, closeModal } = useStackedModal();
   const store = useClassStore();
-  const confirmationModal = useConfirmationModal();
   const [pageSize, setPageSize] = useState(10);
   const { canUpdate, canDelete } = useEntityPermissions('classes');
+  const { showError } = useFeedbackModal();
+  const t = useTranslations('common');
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
       handleSort(value);
@@ -44,33 +46,43 @@ const ClassTable = ({
   const mutate = useMutation({ mutationFn: classApi.deleteClass });
 
   const onDeleteItem = async (id: string | string[]) => {
-    confirmationModal({
-      title: 'Klasse löschen',
-      description:
-        'Bist du sicher, dass du diese Klasse löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.',
-      confirmLabel: 'Löschen',
-      confirmColor: 'danger',
-      onConfirm: async () => {
-        try {
-          if (typeof id === 'string') {
-            await mutate.mutateAsync([id]);
-            store.removeClass([id]);
-          } else {
-            await mutate.mutateAsync(id);
-            store.removeClass(id);
+    const itemName = typeof id === 'string' ? id : `${id.length} Klassen`;
+
+    openModal(
+      <DeleteConfirmationModal
+        title="Klasse löschen"
+        description="Bist du sicher, dass du diese Klasse löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden."
+        itemName={itemName}
+        onConfirm={async () => {
+          try {
+            if (typeof id === 'string') {
+              await mutate.mutateAsync([id]);
+              store.removeClass([id]);
+            } else {
+              await mutate.mutateAsync(id);
+              store.removeClass(id);
+            }
+            // call handleDelete function to remove deleted class from table
+            handleDelete(id);
+            toast.success(<b>Klasse erfolgreich gelöscht</b>);
+            closeModal();
+          } catch (error: any) {
+            showError(
+              error?.response?.data?.message ||
+                error?.message ||
+                'Fehler beim Löschen der Klasse! Versuch es noch einmal.',
+              { title: t('error') }
+            );
           }
-          // call handleDelete function to remove deleted class from table
-          handleDelete(id);
-          toast.success(<b>Klasse erfolgreich gelöscht</b>);
-        } catch (error) {
-          toast.error(
-            <Text as="b" className="font-semibold">
-              Fehler beim Löschen der Klasse! Versuch es noch einmal.
-            </Text>
-          );
-        }
-      },
-    });
+        }}
+        onClose={closeModal}
+      />,
+      {
+        size: 'md',
+        isDismissible: true,
+        isOpen: true,
+      }
+    );
   };
   const onEditItem = React.useCallback(
     (item: TClass) => {

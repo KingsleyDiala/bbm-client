@@ -5,7 +5,15 @@ import { useTranslations } from 'next-intl';
 import { routes } from '@/config/routes';
 import PageHeader from '@/app/shared/page-header';
 import { Text, Title } from '@/components/ui/text';
-import { PiPaintBrushBold, PiCreditCardBold, PiArrowRightBold, PiUsersBold, PiNotePencilBold, PiBankBold } from 'react-icons/pi';
+import {
+  PiPaintBrushBold,
+  PiCreditCardBold,
+  PiArrowRightBold,
+  PiUsersBold,
+  PiNotePencilBold,
+  PiBankBold,
+  PiHashBold,
+} from 'react-icons/pi';
 import cn from '@/utils/class-names';
 
 export default function InvoiceSettingsPage() {
@@ -29,6 +37,12 @@ export default function InvoiceSettingsPage() {
   };
 
   const settingsSections = [
+    {
+      href: `${routes.invoice.home}/settings/numbering`,
+      icon: PiHashBold,
+      title: t('numbering.title'),
+      description: t('numbering.subtitle'),
+    },
     {
       href: `${routes.invoice.home}/settings/branding`,
       icon: PiPaintBrushBold,
@@ -82,7 +96,9 @@ export default function InvoiceSettingsPage() {
               <Title as="h3" className="text-lg font-semibold text-gray-900">
                 {section.title}
               </Title>
-              <Text className="text-sm text-gray-500">{section.description}</Text>
+              <Text className="text-sm text-gray-500">
+                {section.description}
+              </Text>
             </div>
             <PiArrowRightBold className="h-5 w-5 text-gray-400 transition-transform group-hover:translate-x-1 group-hover:text-primary" />
           </Link>

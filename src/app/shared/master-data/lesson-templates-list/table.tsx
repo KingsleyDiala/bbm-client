@@ -13,11 +13,12 @@ import { Text } from 'rizzui';
 import useLessonTemplateStore from 'store/fs-manager/master-data/lesson-template-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import lessonTemplateApi from '@/data/api/fs-manager/stammdaten/lesson-template-api';
-import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import { useOpenTemplateModal } from '@/app/(dashboard)/fs-manager/master-data/lesson-templates/create-edit/open-template-modal';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const LessonTemplateTable = ({
   className,
@@ -29,12 +30,12 @@ const LessonTemplateTable = ({
   loading?: boolean;
 }) => {
   const store = useLessonTemplateStore();
-  const confirmationModal = useConfirmationModal();
-  const { closeModal } = useStackedModal();
+  const { openModal, closeModal } = useStackedModal();
   const openTemplateModal = useOpenTemplateModal();
   const { t } = useCommonTranslation();
   const [pageSize, setPageSize] = useState(10);
   const { canUpdate, canDelete } = useEntityPermissions('lessons');
+  const { showError } = useFeedbackModal();
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -45,31 +46,39 @@ const LessonTemplateTable = ({
   const mutate = useMutation({ mutationFn: lessonTemplateApi.deleteTemplate });
 
   const onDeleteItem = async (id: string) => {
-    confirmationModal({
-      title: t('lessonTemplates.deleteTemplate'),
-      description: t('lessonTemplates.deleteConfirmation'),
-      confirmLabel: t('delete'),
-      confirmColor: 'danger',
-      onConfirm: async () => {
-        try {
-          await mutate.mutateAsync(id);
-          store.removeTemplate(id);
-          handleDelete(id);
-          closeModal();
-          toast.success(
-            <Text as="b" className="font-semibold">
-              {t('lessonTemplates.success.deleted')}
-            </Text>
-          );
-        } catch (error) {
-          toast.error(
-            <Text as="b" className="font-semibold">
-              {t('lessonTemplates.errors.deleteFailed')}
-            </Text>
-          );
-        }
-      },
-    });
+    openModal(
+      <DeleteConfirmationModal
+        title={t('lessonTemplates.deleteTemplate')}
+        description={t('lessonTemplates.deleteConfirmation')}
+        itemName={id}
+        onConfirm={async () => {
+          try {
+            await mutate.mutateAsync(id);
+            store.removeTemplate(id);
+            handleDelete(id);
+            closeModal();
+            toast.success(
+              <Text as="b" className="font-semibold">
+                {t('lessonTemplates.success.deleted')}
+              </Text>
+            );
+          } catch (error: any) {
+            showError(
+              error?.response?.data?.message ||
+                error?.message ||
+                t('lessonTemplates.errors.deleteFailed'),
+              { title: t('error') }
+            );
+          }
+        }}
+        onClose={closeModal}
+      />,
+      {
+        size: 'md',
+        isDismissible: true,
+        isOpen: true,
+      }
+    );
   };
 
   const onEditItem = React.useCallback(

@@ -18,6 +18,7 @@ import CheckboxComponent from '@/components/ui/checkbox-component';
 import { Loader } from '@/components/ui/loader';
 import { Input } from 'rizzui';
 import { IoClose } from 'react-icons/io5';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface DocumentSignatureModalProps {
   onClose: () => void;
@@ -34,6 +35,7 @@ export default function DocumentSignatureModal({
   onSuccess,
 }: DocumentSignatureModalProps) {
   const t = useTranslations('common');
+  const { showError } = useFeedbackModal();
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingStatus, setIsLoadingStatus] = useState(true);
@@ -163,17 +165,17 @@ export default function DocumentSignatureModal({
 
   const handleSave = async (signatureDataURL: string) => {
     if (!selectedSignatureType) {
-      toast.error(t('signature.selectTypePlaceholder'));
+      showError(t('signature.selectTypePlaceholder'), { title: t('error') });
       return;
     }
 
     if (!confirmedIdentity) {
-      toast.error(t('signature.confirmIdentity.required'));
+      showError(t('signature.confirmIdentity.required'), { title: t('error') });
       return;
     }
 
     if (isSignerNameRequired && !signerName.trim()) {
-      toast.error(t('signature.signerNameRequired'));
+      showError(t('signature.signerNameRequired'), { title: t('error') });
       return;
     }
 
@@ -220,7 +222,7 @@ export default function DocumentSignatureModal({
         error?.message ||
         t('signature.error_message');
 
-      toast.error(errorMessage);
+      showError(errorMessage, { title: t('error') });
     } finally {
       setIsLoading(false);
     }

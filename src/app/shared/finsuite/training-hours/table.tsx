@@ -7,7 +7,8 @@ import { useColumn } from '@/hooks/use-column';
 import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
-import { exportToCSV } from '@/utils/export-to-csv';
+import TrainingHoursExportModal from './export-modal';
+import { PiArrowLineUpBold } from 'react-icons/pi';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
 import useTrainingHoursStore from 'store/fs-manager/finsuite/training-hours-store';
@@ -16,10 +17,13 @@ import trainingHourApi from '@/data/api/fs-manager/finSuite/training-details';
 import { IFilterState } from '../../instructors/instructor-list/instructor-table';
 import FilterElement from './filter-element';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
+import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
 import TrainingHoursFormModalView from '../modal/create-edit-training-hours';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface TrainingHoursTableProps {
   className?: string;
@@ -47,6 +51,7 @@ const TrainingHoursTable = ({
   const queryClient = useQueryClient();
   const confirmationModal = useConfirmationModal();
   const { closeModal, openModal } = useStackedModal();
+  const { showError } = useFeedbackModal();
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -67,51 +72,67 @@ const TrainingHoursTable = ({
   // Handles archiving record
   const onArchive = useCallback(
     async (id: string) => {
-      confirmationModal({
-        title: t('dialogs.buttons.archive'),
-        description: t('dialogs.confirmations.archive'),
-        confirmLabel: t('dialogs.buttons.archive'),
-        confirmColor: 'warning',
-        onConfirm: async () => {
-          try {
-            const response = await trainingHourApi.update(id, {
-              archived_at: new Date().toISOString(),
-            });
-            queryClient.invalidateQueries({ queryKey: ['training-details'] });
-            // @ts-ignore
-            store.updateTrainingHour(response.data);
-            toast.success(t('toast.success.archived'));
-            closeModal();
-          } catch (error) {
-            toast.error(t('toast.errors.archiveFailed'));
-          }
-        },
-      });
+      openModal(
+        <ArchiveConfirmationModal
+          title={t('dialogs.buttons.archive')}
+          description={t('dialogs.confirmations.archive')}
+          itemName={`ID: ${id}`}
+          onConfirm={async () => {
+            try {
+              const response = await trainingHourApi.update(id, {
+                archived_at: new Date().toISOString(),
+              });
+              queryClient.invalidateQueries({ queryKey: ['training-details'] });
+              // @ts-ignore
+              store.updateTrainingHour(response.data);
+              toast.success(t('toast.success.archived'));
+              closeModal();
+            } catch (error) {
+              showError(t('toast.errors.archiveFailed'), { title: t('error') });
+            }
+          }}
+          onClose={closeModal}
+        />,
+        {
+          size: 'md',
+          isDismissible: true,
+        }
+      );
     },
-    [t]
+    [t, openModal, closeModal, queryClient, store, showError]
   );
 
   // Handle delete
-  const onDelete = useCallback(async (id: string) => {
-    confirmationModal({
-      title: t('dialogs.buttons.delete'),
-      description: t('dialogs.confirmations.deletePermanent'),
-      confirmLabel: t('dialogs.buttons.delete'),
-      confirmColor: 'danger',
-      onConfirm: async () => {
-        try {
-          await trainingHourApi.update(id, {
-            deleted_at: new Date().toISOString(),
-          });
-          store.removeTrainingHour(id);
-          toast.success(t('toast.success.deleted'));
-          closeModal();
-        } catch (error) {
-          toast.error(t('toast.errors.deleteFailed'));
+  const onDelete = useCallback(
+    async (id: string) => {
+      openModal(
+        <DeleteConfirmationModal
+          title={t('dialogs.buttons.delete')}
+          description={t('dialogs.confirmations.deletePermanent')}
+          itemName={`ID: ${id}`}
+          onConfirm={async () => {
+            try {
+              await trainingHourApi.update(id, {
+                deleted_at: new Date().toISOString(),
+              });
+              store.removeTrainingHour(id);
+              toast.success(t('toast.success.deleted'));
+              closeModal();
+            } catch (error) {
+              showError(t('toast.errors.deleteFailed'), { title: t('error') });
+            }
+          }}
+          onClose={closeModal}
+        />,
+        {
+          size: 'md',
+          isDismissible: true,
+          isOpen: true,
         }
-      },
-    });
-  }, []);
+      );
+    },
+    [openModal, closeModal, store, t]
+  );
 
   // Handle restore
   const onRestore = useCallback(async (id: string) => {
@@ -130,7 +151,7 @@ const TrainingHoursTable = ({
           toast.success(t('toast.success.restored'));
           closeModal();
         } catch (error) {
-          toast.error(t('toast.errors.restoreFailed'));
+          showError(t('toast.errors.restoreFailed'), { title: t('error') });
         }
       },
     });
@@ -252,16 +273,15 @@ const TrainingHoursTable = ({
     'training-hours-table-data'
   );
 
-  const selectedData = priceLists.filter((item) =>
-    selectedRowKeys.includes(item.id.toString())
-  );
-  function handleExportData() {
-    exportToCSV(
-      selectedData,
-      'Id,Name, Category,Description,IsActive',
-      `Filialen_${selectedData.length}`
+  const handleExport = () => {
+    const selectedHours = data.filter((item) =>
+      selectedRowKeys.includes(item.id.toString())
     );
-  }
+    openModal(
+      <TrainingHoursExportModal trainingHours={selectedHours} onClose={closeModal} />,
+      { size: 'xl' }
+    );
+  };
 
   const minWidth = visibleColumns.reduce((acc, col) => acc + col.width || 0, 0);
 
@@ -315,15 +335,9 @@ const TrainingHoursTable = ({
               ids.forEach((id) => onArchive(id));
             }}
           >
-            <Button
-              size="sm"
-              onClick={() => handleExportData()}
-              className="dark:bg-gray-300 dark:text-gray-800"
-            >
-              {t('table.download' as any)} {selectedRowKeys.length}
-              {selectedRowKeys.length > 1
-                ? t('table.files' as any)
-                : t('table.file' as any)}
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {t('trainingHoursExport.button')}
             </Button>
           </TableFooter>
         }

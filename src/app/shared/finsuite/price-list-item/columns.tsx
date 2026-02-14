@@ -7,7 +7,7 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
 import PencilIcon from '@/components/icons/pencil';
-import ActionPopover from '@/app/shared/delete-popover';
+import TrashIcon from '@/components/icons/trash';
 import { MdOutlinePriceChange } from 'react-icons/md';
 import { TPriceListItem } from 'store/fs-manager/finsuite/price-list-store';
 import {
@@ -27,7 +27,7 @@ type Columns = {
   // Action handlers - optional to support permission-based hiding
   onArchiveItem?: (id: string) => void;
   onEditItem?: (priceList: TPriceListItem) => void;
-  onDeleteItem?: (id: string) => void;
+  onDeleteItem?: (item: TPriceListItem) => void;
   onRestoreItem?: (id: string) => void;
 };
 
@@ -270,11 +270,22 @@ export const getColumns = ({
           )}
           {/* Delete popover - only show if user has delete permission */}
           {onDeleteItem && (
-            <ActionPopover
-              title={tCommon('delete')}
-              description={t('deleteItemConfirmation')}
-              onClick={() => onDeleteItem(row.id)}
-            />
+            <Tooltip
+              size="sm"
+              content={() => tCommon('delete')}
+              placement="top"
+              color="invert"
+            >
+              <ActionIcon
+                disabled={!!row.archived_at}
+                onClick={() => onDeleteItem(row)}
+                size="sm"
+                variant="outline"
+                className="hover:!border-danger hover:text-danger"
+              >
+                <TrashIcon className="h-4 w-4" />
+              </ActionIcon>
+            </Tooltip>
           )}
         </div>
       );

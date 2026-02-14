@@ -19,8 +19,13 @@ import {
   getCostEstimatePdfUrl,
 } from '@/data/api/helper/fahrschule/cost-estimate-data';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
-import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import SendEmailModal from './send-email-modal';
+import CostEstimateExportModal from './export-modal';
+import { Button } from '@/components/ui/button';
+import { PiArrowLineUpBold } from 'react-icons/pi';
+import { useCommonTranslation } from '@/hooks/use-translation';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const FilterElement = dynamic(() => import('./filter-element'), { ssr: false });
 
@@ -60,7 +65,8 @@ const CostEstimatesTable = ({ className }: CostEstimateTableProps) => {
   const t = useTranslations('costEstimate');
   const tCommon = useTranslations('common');
   const { openModal, closeModal } = useStackedModal();
-  const confirmationModal = useConfirmationModal();
+  const { showError } = useFeedbackModal();
+  const { t: tCommonExport } = useCommonTranslation();
 
   // Fetch cost estimates
   const { data: estimatesResponse, isLoading: isQueryLoading } =
@@ -86,22 +92,26 @@ const CostEstimatesTable = ({ className }: CostEstimateTableProps) => {
     },
   });
 
-  const onPreviewPdf = useCallback(async (estimate: CostEstimate) => {
-    setPreviewingEstimateId(estimate.id);
-    try {
-      const pdfUrl = await getCostEstimatePdfUrl(estimate.id);
-      // Open PDF in new tab
-      window.open(pdfUrl, '_blank');
-    } catch (error: any) {
-      toast.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          t('errors.pdfGenerationFailed')
-      );
-    } finally {
-      setPreviewingEstimateId(null);
-    }
-  }, [t]);
+  const onPreviewPdf = useCallback(
+    async (estimate: CostEstimate) => {
+      setPreviewingEstimateId(estimate.id);
+      try {
+        const pdfUrl = await getCostEstimatePdfUrl(estimate.id);
+        // Open PDF in new tab
+        window.open(pdfUrl, '_blank');
+      } catch (error: any) {
+        showError(
+          error?.response?.data?.message ||
+            error?.message ||
+            t('errors.pdfGenerationFailed'),
+          { title: t('errors.title') }
+        );
+      } finally {
+        setPreviewingEstimateId(null);
+      }
+    },
+    [t, showError]
+  );
 
   const onDownloadPdf = useCallback(
     (estimateId: string, estimateNumber: string) => {
@@ -118,51 +128,61 @@ const CostEstimatesTable = ({ className }: CostEstimateTableProps) => {
           },
           onError: (error: any) => {
             setDownloadingEstimateId(null);
-            toast.error(
+            showError(
               error?.response?.data?.message ||
                 error?.message ||
-                t('errors.downloadFailed')
+                t('errors.downloadFailed'),
+              { title: t('errors.title') }
             );
           },
         }
       );
     },
-    [downloadPdf, t]
+    [downloadPdf, t, showError]
   );
 
   const onSendEmail = useCallback(
     (estimate: CostEstimate) => {
-      openModal(
-        <SendEmailModal estimate={estimate} onClose={closeModal} />
-      );
+      openModal(<SendEmailModal estimate={estimate} onClose={closeModal} />);
     },
     [openModal, closeModal]
   );
 
   const onDelete = useCallback(
     (estimate: CostEstimate) => {
-      confirmationModal({
-        title: t('deleteConfirm.title'),
-        description: t('deleteConfirm.message', {
-          number: estimate.estimate_number_formatted || `#${estimate.estimate_number}`,
-        }),
-        confirmLabel: tCommon('actions.delete'),
-        confirmColor: 'danger',
-        onConfirm: async () => {
-          try {
-            await deleteMutation.mutateAsync(estimate.id);
-            toast.success(t('messages.deleted'));
-          } catch (error: any) {
-            toast.error(
-              error?.response?.data?.message ||
-                error?.message ||
-                t('errors.deleteFailed')
-            );
-          }
-        },
-      });
+      const estimateNumber =
+        estimate.estimate_number_formatted || `#${estimate.estimate_number}`;
+
+      openModal(
+        <DeleteConfirmationModal
+          title={t('deleteConfirm.title')}
+          description={t('deleteConfirm.message', { number: estimateNumber })}
+          itemName={estimateNumber}
+          onConfirm={async () => {
+            try {
+              await deleteMutation.mutateAsync(estimate.id);
+              toast.success(t('messages.deleted'));
+              closeModal();
+            } catch (error: any) {
+              showError(
+                error?.response?.data?.message ||
+                  error?.message ||
+                  t('errors.deleteFailed'),
+                { title: t('errors.title') }
+              );
+            }
+          }}
+          onClose={closeModal}
+          isLoading={deleteMutation.isPending}
+        />,
+        {
+          size: 'md',
+          isDismissible: true,
+          isOpen: true,
+        }
+      );
     },
-    [confirmationModal, deleteMutation, t, tCommon]
+    [openModal, closeModal, deleteMutation, t, showError]
   );
 
   // ============================================================================
@@ -170,11 +190,7 @@ const CostEstimatesTable = ({ className }: CostEstimateTableProps) => {
   // ============================================================================
 
   const applyFilters = useCallback(
-    (
-      data: CostEstimate[],
-      filters: FilterState,
-      searchTerm: string
-    ) => {
+    (data: CostEstimate[], filters: FilterState, searchTerm: string) => {
       return data.filter((estimate) => {
         // Filter by status (multi-select)
         const statusFilter = filters.status?.value;
@@ -275,6 +291,13 @@ const CostEstimatesTable = ({ className }: CostEstimateTableProps) => {
   // COLUMNS
   // ============================================================================
 
+  const handleExport = () => {
+    openModal(
+      <CostEstimateExportModal estimates={tableData} onClose={closeModal} />,
+      { size: 'xl' }
+    );
+  };
+
   const columns = useMemo(
     () =>
       getColumns({
@@ -328,6 +351,12 @@ const CostEstimatesTable = ({ className }: CostEstimateTableProps) => {
 
   return (
     <div className={className}>
+      <div className="mb-4 flex justify-end">
+        <Button variant="outline" size="sm" onClick={handleExport}>
+          <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+          {tCommonExport('costEstimateExport.button')}
+        </Button>
+      </div>
       <ControlledTable
         showSearch
         isLoading={isLoading || isQueryLoading}

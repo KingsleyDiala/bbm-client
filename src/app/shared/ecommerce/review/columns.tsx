@@ -65,7 +65,15 @@ export const getColumns = ({
           checked={false}
           value={false}
           className="cursor-pointer"
-          {...(onChecked && { onChange: (checked: boolean) => onChecked({ target: { checked, value: row.id } } as React.ChangeEvent<HTMLInputElement>, row.id) })}
+          {...(onChecked && {
+            onChange: (checked: boolean) =>
+              onChecked(
+                {
+                  target: { checked, value: row.id },
+                } as React.ChangeEvent<HTMLInputElement>,
+                row.id
+              ),
+          })}
         />
       </div>
     ),

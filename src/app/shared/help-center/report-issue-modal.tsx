@@ -189,7 +189,9 @@ export default function ReportIssueModal({
                 placeholder={t('support.form.categoryPlaceholder')}
                 options={categoryOptions}
                 value={field.value}
-                onChange={(value) => field.onChange(Array.isArray(value) ? value[0] : value)}
+                onChange={(value) =>
+                  field.onChange(Array.isArray(value) ? value[0] : value)
+                }
                 errorMessage={errors.category?.message}
               />
             )}
@@ -205,7 +207,9 @@ export default function ReportIssueModal({
                 placeholder={t('support.form.priorityPlaceholder')}
                 options={priorityOptions}
                 value={field.value}
-                onChange={(value) => field.onChange(Array.isArray(value) ? value[0] : value)}
+                onChange={(value) =>
+                  field.onChange(Array.isArray(value) ? value[0] : value)
+                }
                 errorMessage={errors.priority?.message}
               />
             )}

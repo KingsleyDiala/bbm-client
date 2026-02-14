@@ -1,14 +1,13 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { useCustomModal as useModal } from '@/app/shared/modal-views/use-custom-modal';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import View from './components/container';
 import useTrainingCourseStore from 'store/fs-manager/course-planner';
-import { useTheme } from 'next-themes';
 
 const CreateCourseModal: React.FC = () => {
-  const { openModal } = useModal();
+  const { openModal, closeModal } = useStackedModal();
   const [shouldOpenCreateModal, setShouldOpenCreateModal] = useState(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] = useState(false);
   const [id, setId] = useState<string>('');
@@ -17,7 +16,6 @@ const CreateCourseModal: React.FC = () => {
   const store = useTrainingCourseStore();
   const createUrl = routes.fsManager.coursePlanner.create;
   const editUrl = routes.fsManager.coursePlanner.update(id);
-  const theme = useTheme();
 
   useEffect(() => {
     if (pathname === createUrl) {
@@ -39,20 +37,12 @@ const CreateCourseModal: React.FC = () => {
 
     // If the url is the create or edit url, open the modal respectively
     if (shouldOpenCreateModal) {
-      openModal({
-        view: <View />,
-        size: '4xl',
-        className: 'dark:bg-gray-30',
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-        noPadding: false,
+      openModal(<View onClose={closeModal} />, {
+        className: 'max-w-[1000px]',
       });
     } else if (shouldOpenEditModal && course) {
-      openModal({
-        view: <View course={course} />,
-        size: '4xl',
-        className: 'dark:bg-gray-30',
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-        noPadding: false,
+      openModal(<View course={course} onClose={closeModal} />, {
+        className: 'max-w-[1000px]',
       });
     }
   }, [params, shouldOpenCreateModal, shouldOpenEditModal, store.courses]);

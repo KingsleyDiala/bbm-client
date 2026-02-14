@@ -31,10 +31,26 @@ interface BookingConversionSectionProps {
   params: AnalyticsQueryParams;
 }
 
-const COLORS = ['#10B981', '#EF4444', '#F59E0B', '#6B7280', '#3872FA', '#8B5CF6'];
-const COLOR_CLASSES = ['bg-[#10B981]', 'bg-[#EF4444]', 'bg-[#F59E0B]', 'bg-[#6B7280]', 'bg-[#3872FA]', 'bg-[#8B5CF6]'];
+const COLORS = [
+  '#10B981',
+  '#EF4444',
+  '#F59E0B',
+  '#6B7280',
+  '#3872FA',
+  '#8B5CF6',
+];
+const COLOR_CLASSES = [
+  'bg-[#10B981]',
+  'bg-[#EF4444]',
+  'bg-[#F59E0B]',
+  'bg-[#6B7280]',
+  'bg-[#3872FA]',
+  'bg-[#8B5CF6]',
+];
 
-export default function BookingConversionSection({ params }: BookingConversionSectionProps) {
+export default function BookingConversionSection({
+  params,
+}: BookingConversionSectionProps) {
   const t = useTranslations('analytics');
   const { data, isLoading, error } = useBookingConversionAnalytics(params);
 
@@ -57,10 +73,11 @@ export default function BookingConversionSection({ params }: BookingConversionSe
   }
 
   // Prepare mini chart data from trend
-  const miniChartData = data.conversion_trend?.slice(-7).map((item) => ({
-    name: item.period,
-    value: item.approved,
-  })) || [];
+  const miniChartData =
+    data.conversion_trend?.slice(-7).map((item) => ({
+      name: item.period,
+      value: item.approved,
+    })) || [];
 
   return (
     <div className="@container">
@@ -91,7 +108,7 @@ export default function BookingConversionSection({ params }: BookingConversionSe
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -118,7 +135,7 @@ export default function BookingConversionSection({ params }: BookingConversionSe
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -145,14 +162,16 @@ export default function BookingConversionSection({ params }: BookingConversionSe
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
             title={t('bookingConversion.totals.avgResponseTime')}
-            metric={data.totals.avg_response_hours !== null
-              ? `${data.totals.avg_response_hours.toFixed(1)}h`
-              : '-'}
+            metric={
+              data.totals.avg_response_hours !== null
+                ? `${data.totals.avg_response_hours.toFixed(1)}h`
+                : '-'
+            }
             rounded="lg"
             metricClassName="text-2xl mt-1"
             info={
@@ -174,7 +193,7 @@ export default function BookingConversionSection({ params }: BookingConversionSe
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
         </div>
 
@@ -186,13 +205,21 @@ export default function BookingConversionSection({ params }: BookingConversionSe
             description={
               <>
                 {data.by_status?.map((status, index) => (
-                  <span key={status.status} className="inline-flex items-center">
+                  <span
+                    key={status.status}
+                    className="inline-flex items-center"
+                  >
                     <Badge
                       renderAsDot
-                      className={cn('me-0.5', COLOR_CLASSES[index % COLOR_CLASSES.length])}
-                    />
-                    {' '}{status.status}
-                    {index < (data.by_status?.length || 0) - 1 && <span className="mx-2">|</span>}
+                      className={cn(
+                        'me-0.5',
+                        COLOR_CLASSES[index % COLOR_CLASSES.length]
+                      )}
+                    />{' '}
+                    {status.status}
+                    {index < (data.by_status?.length || 0) - 1 && (
+                      <span className="mx-2">|</span>
+                    )}
                   </span>
                 ))}
               </>
@@ -257,7 +284,13 @@ export default function BookingConversionSection({ params }: BookingConversionSe
                     tick={{ fontSize: 12 }}
                   />
                   <Tooltip content={<CustomTooltip />} />
-                  <Bar dataKey="conversion_rate" name={t('bookingConversion.totals.conversionRate')} barSize={14} radius={4} fill="#10B981" />
+                  <Bar
+                    dataKey="conversion_rate"
+                    name={t('bookingConversion.totals.conversionRate')}
+                    barSize={14}
+                    radius={4}
+                    fill="#10B981"
+                  />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -269,9 +302,12 @@ export default function BookingConversionSection({ params }: BookingConversionSe
           title={t('bookingConversion.trend.title')}
           description={
             <>
-              <Badge renderAsDot className="me-0.5 bg-[#10B981]" /> {t('bookingConversion.byStatus.approved')}
-              <Badge renderAsDot className="me-0.5 ms-4 bg-[#EF4444]" /> {t('bookingConversion.byStatus.rejected')}
-              <Badge renderAsDot className="me-0.5 ms-4 bg-[#F59E0B]" /> {t('bookingConversion.byStatus.expired')}
+              <Badge renderAsDot className="me-0.5 bg-[#10B981]" />{' '}
+              {t('bookingConversion.byStatus.approved')}
+              <Badge renderAsDot className="me-0.5 ms-4 bg-[#EF4444]" />{' '}
+              {t('bookingConversion.byStatus.rejected')}
+              <Badge renderAsDot className="me-0.5 ms-4 bg-[#F59E0B]" />{' '}
+              {t('bookingConversion.byStatus.expired')}
             </>
           }
           descriptionClassName="text-gray-500 mt-1.5 mb-3"
@@ -285,8 +321,18 @@ export default function BookingConversionSection({ params }: BookingConversionSe
                 className="[&_.recharts-cartesian-axis-tick-value]:fill-gray-500"
               >
                 <defs>
-                  <linearGradient id="approvedGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10B981" className="[stop-opacity:0.15]" />
+                  <linearGradient
+                    id="approvedGradient"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="5%"
+                      stopColor="#10B981"
+                      className="[stop-opacity:0.15]"
+                    />
                     <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
                   </linearGradient>
                 </defs>
@@ -326,7 +372,12 @@ export default function BookingConversionSection({ params }: BookingConversionSe
 
 function LoadingSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn('rounded-lg border border-gray-200 bg-gray-0 p-4', className)}>
+    <div
+      className={cn(
+        'rounded-lg border border-gray-200 bg-gray-0 p-4',
+        className
+      )}
+    >
       <Skeleton className="mb-4 h-5 w-32" />
       <Skeleton className="h-[200px] w-full" />
     </div>

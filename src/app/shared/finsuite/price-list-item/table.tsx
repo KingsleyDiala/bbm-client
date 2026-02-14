@@ -7,14 +7,18 @@ import { useColumn } from '@/hooks/use-column';
 import { Button } from '@/components/ui/button';
 import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
-import { exportToCSV } from '@/utils/export-to-csv';
+import PriceListItemExportModal from './export-modal';
+import { PiArrowLineUpBold } from 'react-icons/pi';
 import toast from 'react-hot-toast';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useCustomModal } from '../../modal-views/use-custom-modal';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import usePriceListStore, {
   TPriceListItem,
 } from 'store/fs-manager/finsuite/price-list-store';
 import PriceListItemFormModalView from '../modal/price-lists/create-edit-price-list-item';
+import { getLocalizedTrainingType } from '@/utils/translation-helpers';
 import priceListItemApi from '@/data/api/fs-manager/finSuite/price-list-items-api';
 import axios from 'axios';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
@@ -23,6 +27,7 @@ import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useTranslations } from 'next-intl';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const PriceListItemTable = ({ className }: { className?: string }) => {
   const store = usePriceListStore();
@@ -33,6 +38,8 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
   const t = useTranslations('forms.tables.priceListItems');
   const tCommon = useTranslations('common');
   const { canUpdate, canDelete } = useEntityPermissions('invoices');
+  const { showError } = useFeedbackModal();
+  const { openModal: openStackedModal, closeModal: closeStackedModal } = useStackedModal();
 
   const priceListItems = useQuery({
     queryKey: [QUERY_KEYS.PRICE_LIST_ITEMS],
@@ -50,9 +57,11 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
   // Handle error (v5 pattern)
   useEffect(() => {
     if (priceListItems.error) {
-      toast.error(tCommon('toast.errors.loadFailed'));
+      showError(tCommon('toast.errors.loadFailed'), {
+        title: tCommon('error'),
+      });
     }
-  }, [priceListItems.error, tCommon]);
+  }, [priceListItems.error, tCommon, showError]);
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -79,13 +88,16 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
       toast.success(tCommon('toast.success.archived'));
     } catch (error) {
       if (axios.isAxiosError(error)) {
-        toast.error(
+        showError(
           error.response?.data?.message ||
-            error.response?.data?.msg ||
-            tCommon('toast.errors.archiveFailed')
+            error.message ||
+            tCommon('toast.errors.archiveFailed'),
+          { title: tCommon('error') }
         );
       } else {
-        toast.error(tCommon('toast.errors.archiveFailed'));
+        showError(tCommon('toast.errors.archiveFailed'), {
+          title: tCommon('error'),
+        });
       }
     }
   };
@@ -100,36 +112,56 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
       toast.success(tCommon('toast.success.restored'));
     } catch (error) {
       if (axios.isAxiosError(error)) {
-        toast.error(
+        showError(
           error.response?.data?.message ||
-            error.response?.data?.msg ||
-            tCommon('toast.errors.restoreFailed')
+            error.message ||
+            tCommon('toast.errors.restoreFailed'),
+          { title: tCommon('error') }
         );
       } else {
-        toast.error(tCommon('toast.errors.restoreFailed'));
+        showError(tCommon('toast.errors.restoreFailed'), {
+          title: tCommon('error'),
+        });
       }
     }
   };
 
-  const onDeleteItem = async (id: string) => {
-    try {
-      await priceListItemApi.update(id, {
-        deleted_at: new Date(),
-      });
-      handleDelete(id.toString());
-      store.removePriceListItems([id]);
-      toast.success(tCommon('toast.success.deleted'));
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        toast.error(
-          error.response?.data?.message ||
-            error.response?.data?.msg ||
-            tCommon('toast.errors.deleteFailed')
-        );
-      } else {
-        toast.error(tCommon('toast.errors.deleteFailed'));
-      }
-    }
+  const handleConfirmDelete = (item: TPriceListItem) => {
+    openModal({
+      view: (
+        <DeleteConfirmationModal
+          title={tCommon('delete')}
+          description={t('deleteItemConfirmation')}
+          itemName={getLocalizedTrainingType(item?.entry_type?.name, tCommon)}
+          onConfirm={async () => {
+            try {
+              await priceListItemApi.update(item.id, {
+                deleted_at: new Date(),
+              });
+              handleDelete(item.id.toString());
+              store.removePriceListItems([item.id]);
+              toast.success(tCommon('toast.success.deleted'));
+              closeModal();
+            } catch (error) {
+              if (axios.isAxiosError(error)) {
+                showError(
+                  error.response?.data?.message ||
+                    error.message ||
+                    tCommon('toast.errors.deleteFailed'),
+                  { title: tCommon('error') }
+                );
+              } else {
+                showError(tCommon('toast.errors.deleteFailed'), {
+                  title: tCommon('error'),
+                });
+              }
+            }
+          }}
+          onClose={closeModal}
+        />
+      ),
+      size: 'md',
+    });
   };
 
   const onEditItem = (item: TPriceListItem) => {
@@ -244,7 +276,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
         // Permission-protected actions: only pass handlers if user has permission
         onArchiveItem: canUpdate ? onArchiveItem : undefined,
         onEditItem: canUpdate ? onEditItem : undefined,
-        onDeleteItem: canDelete ? onDeleteItem : undefined,
+        onDeleteItem: canDelete ? handleConfirmDelete : undefined,
         onRestoreItem: canUpdate ? onRestoreItem : undefined,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -254,7 +286,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
       sortConfig.key,
       sortConfig.direction,
       onArchiveItem,
-      onDeleteItem,
+      handleConfirmDelete,
       onEditItem,
       handleRowSelect,
       handleSelectAll,
@@ -266,16 +298,15 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
   const { visibleColumns, checkedColumns, setCheckedColumns } =
     useColumn(columns);
 
-  const selectedData = listItems.filter((item) =>
-    selectedRowKeys.includes(item.id.toString())
-  );
-  function handleExportData() {
-    exportToCSV(
-      selectedData,
-      'Id,Name, Category,Description,IsActive',
-      `Filialen_${selectedData.length}`
+  const handleExport = () => {
+    const selectedItems = listItems.filter((item) =>
+      selectedRowKeys.includes(item.id.toString())
     );
-  }
+    openStackedModal(
+      <PriceListItemExportModal items={selectedItems} onClose={closeStackedModal} />,
+      { size: 'xl' }
+    );
+  };
 
   if (isStoreLoading) {
     return (
@@ -336,20 +367,12 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
             checkedItems={selectedRowKeys}
             handleDelete={(ids: string[]) => {
               setSelectedRowKeys([]);
-              ids.forEach((id) => onDeleteItem(id));
+              ids.forEach((id) => handleDelete(id));
             }}
           >
-            <Button
-              disabled
-              size="sm"
-              onClick={() => handleExportData()}
-              className="dark:bg-gray-300 dark:text-gray-800"
-            >
-              {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1
-                ? tCommon('table.files' as any)
-                : tCommon('table.file' as any)}{' '}
-              {tCommon('table.download' as any)}
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {tCommon('priceListItemExport.button')}
             </Button>
           </TableFooter>
         }

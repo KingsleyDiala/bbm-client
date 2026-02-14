@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { SubmitHandler, Controller } from 'react-hook-form';
 import { Password } from '@/components/ui/password';
@@ -20,6 +20,7 @@ import {
   PiGooglePlayLogo,
   PiDeviceMobile,
 } from 'react-icons/pi';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 export default function SetPasswordForm() {
   const { t } = useAuthTranslation();
@@ -27,26 +28,32 @@ export default function SetPasswordForm() {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [entityType, setEntityType] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<any[]>([]);
   const [token, setToken] = useState<string | null>(null);
   const [tokenError, setTokenError] = useState<string | null>(null);
+  const { showError } = useFeedbackModal();
 
-  const setPasswordSchema = z
-    .object({
-      password: z
-        .string()
-        .min(8, t('pages.setPassword.passwordMinLength'))
-        .max(128, t('pages.setPassword.validation.maxLength'))
-        .regex(/[A-Z]/, t('pages.setPassword.validation.uppercase'))
-        .regex(/[a-z]/, t('pages.setPassword.validation.lowercase'))
-        .regex(/\d/, t('pages.setPassword.validation.number'))
-        .regex(/[@$!%*?&]/, t('pages.setPassword.validation.specialChar')),
-      confirmPassword: z.string(),
-    })
-    .refine((data) => data.password === data.confirmPassword, {
-      message: t('passwordsDoNotMatch'),
-      path: ['confirmPassword'],
-    });
+  const setPasswordSchema = useMemo(
+    () =>
+      z
+        .object({
+          password: z
+            .string()
+            .min(8, t('pages.setPassword.passwordMinLength'))
+            .max(128, t('pages.setPassword.validation.maxLength'))
+            .regex(/[A-Z]/, t('pages.setPassword.validation.uppercase'))
+            .regex(/[a-z]/, t('pages.setPassword.validation.lowercase'))
+            .regex(/\d/, t('pages.setPassword.validation.number'))
+            .regex(/[@$!%*?&]/, t('pages.setPassword.validation.specialChar')),
+          confirmPassword: z.string(),
+        })
+        .refine((data) => data.password === data.confirmPassword, {
+          message: t('passwordsDoNotMatch'),
+          path: ['confirmPassword'],
+        }),
+    [t]
+  );
 
   type SetPasswordSchema = z.infer<typeof setPasswordSchema>;
 
@@ -66,7 +73,9 @@ export default function SetPasswordForm() {
 
   const onSubmit: SubmitHandler<SetPasswordSchema> = async (data) => {
     if (!token) {
-      toast.error(t('pages.setPassword.noValidToken'));
+      showError(t('pages.setPassword.noValidToken'), {
+        title: t('error' as any),
+      });
       return;
     }
 
@@ -80,6 +89,7 @@ export default function SetPasswordForm() {
       );
 
       if (response.status === 200) {
+        setEntityType(response.data?.data?.entity_type || null);
         setIsSuccess(true);
         toast.success(
           response.data?.message || t('pages.setPassword.successTitle')
@@ -127,13 +137,13 @@ export default function SetPasswordForm() {
         }
       } else if (axiosError.response?.status === 429) {
         errorMessage = t('tooManyAttemptsError');
-      } else if (
-        axiosError.response?.data?.message
-      ) {
+      } else if (axiosError.response?.data?.message) {
         errorMessage = axiosError.response.data.message;
       }
 
-      toast.error(errorMessage);
+      showError(errorMessage, {
+        title: t('error' as any),
+      });
     } finally {
       setLoading(false);
     }
@@ -170,49 +180,51 @@ export default function SetPasswordForm() {
           {t('pages.setPassword.successMessage')}
         </Text>
 
-        {/* Mobile App Download Section */}
-        <div className="rounded-lg bg-gray-50 p-6">
-          <div className="mb-4 flex items-center justify-center gap-2 text-gray-700">
-            <PiDeviceMobile className="h-6 w-6" />
-            <Text className="font-semibold">
-              {t('pages.setPassword.downloadApp')}
-            </Text>
-          </div>
+        {/* Mobile App Download Section - Only for students */}
+        {entityType === 'STUDENT' && (
+          <div className="rounded-lg bg-gray-50 p-6">
+            <div className="mb-4 flex items-center justify-center gap-2 text-gray-700">
+              <PiDeviceMobile className="h-6 w-6" />
+              <Text className="font-semibold">
+                {t('pages.setPassword.downloadApp')}
+              </Text>
+            </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-            {/* App Store Button */}
-            <a
-              href="#" // TODO: Replace with actual App Store URL
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 px-6 py-3 text-gray-0 transition-colors hover:bg-gray-800"
-            >
-              <PiAppleLogo className="h-6 w-6" />
-              <div className="text-left">
-                <div className="text-xs opacity-80">Download on the</div>
-                <div className="font-semibold">
-                  {t('pages.setPassword.appStore')}
+            <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+              {/* App Store Button */}
+              <a
+                href="#" // TODO: Replace with actual App Store URL
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 px-6 py-3 text-gray-0 transition-colors hover:bg-gray-800"
+              >
+                <PiAppleLogo className="h-6 w-6" />
+                <div className="text-left">
+                  <div className="text-xs opacity-80">Download on the</div>
+                  <div className="font-semibold">
+                    {t('pages.setPassword.appStore')}
+                  </div>
                 </div>
-              </div>
-            </a>
+              </a>
 
-            {/* Google Play Button */}
-            <a
-              href="#" // TODO: Replace with actual Google Play URL
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 px-6 py-3 text-gray-0 transition-colors hover:bg-gray-800"
-            >
-              <PiGooglePlayLogo className="h-6 w-6" />
-              <div className="text-left">
-                <div className="text-xs opacity-80">Get it on</div>
-                <div className="font-semibold">
-                  {t('pages.setPassword.googlePlay')}
+              {/* Google Play Button */}
+              <a
+                href="#" // TODO: Replace with actual Google Play URL
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 px-6 py-3 text-gray-0 transition-colors hover:bg-gray-800"
+              >
+                <PiGooglePlayLogo className="h-6 w-6" />
+                <div className="text-left">
+                  <div className="text-xs opacity-80">Get it on</div>
+                  <div className="font-semibold">
+                    {t('pages.setPassword.googlePlay')}
+                  </div>
                 </div>
-              </div>
-            </a>
+              </a>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     );
   }
@@ -324,12 +336,7 @@ export default function SetPasswordForm() {
               autoComplete="new-password"
             />
 
-            {/* Mobile App Note */}
-            <div className="rounded-md bg-blue-50 p-3 text-center">
-              <Text className="text-sm text-blue-700">
-                {t('pages.setPassword.mobileAppNote')}
-              </Text>
-            </div>
+            {/* Mobile App Note - shown before submission, entity_type unknown yet */}
 
             <Button
               className="w-full"

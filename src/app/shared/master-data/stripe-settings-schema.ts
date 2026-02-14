@@ -42,25 +42,33 @@ export const createStripeSettingsSchema = (t: TranslationFn) =>
     publishableKey: z
       .string()
       .max(200)
-      .refine(isValidPublishableKey, { message: t('stripe.validation.invalidPublishableKey') })
+      .refine(isValidPublishableKey, {
+        message: t('stripe.validation.invalidPublishableKey'),
+      })
       .optional()
       .or(z.literal('')),
     secretKey: z
       .string()
       .max(200)
-      .refine(isValidSecretKey, { message: t('stripe.validation.invalidSecretKey') })
+      .refine(isValidSecretKey, {
+        message: t('stripe.validation.invalidSecretKey'),
+      })
       .optional()
       .or(z.literal('')),
     webhookSecret: z
       .string()
       .max(200)
-      .refine(isValidWebhookSecret, { message: t('stripe.validation.invalidWebhookSecret') })
+      .refine(isValidWebhookSecret, {
+        message: t('stripe.validation.invalidWebhookSecret'),
+      })
       .optional()
       .or(z.literal('')),
     terminalLocationId: z
       .string()
       .max(100)
-      .refine(isValidTerminalLocation, { message: t('stripe.validation.invalidTerminalLocation') })
+      .refine(isValidTerminalLocation, {
+        message: t('stripe.validation.invalidTerminalLocation'),
+      })
       .optional()
       .or(z.literal('')),
     feeAbsorbedBy: z.enum(['company', 'student']).default('company'),

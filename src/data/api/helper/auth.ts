@@ -44,6 +44,7 @@ export const PERMISSIONS = {
   READ_INSTRUCTORS: 'READ_INSTRUCTORS',
   UPDATE_INSTRUCTORS: 'UPDATE_INSTRUCTORS',
   DELETE_INSTRUCTORS: 'DELETE_INSTRUCTORS',
+  MANAGE_INSTRUCTOR_MOBILE_ACCESS: 'MANAGE_INSTRUCTOR_MOBILE_ACCESS',
 
   // Lesson Management (Action-based)
   TEACH_LESSONS: 'TEACH_LESSONS',
@@ -283,11 +284,16 @@ export const authApiHelper = {
     return httpClient.auth.verifyStudentEmail(token);
   },
 
-  // Set initial password for student (after email verification)
+  // Set initial password (after email verification)
   setInitialPassword: async (
     token: string,
     password: string
-  ): Promise<AxiosResponse<{ message: string }>> => {
+  ): Promise<
+    AxiosResponse<{
+      message: string;
+      data?: { entity_type?: string };
+    }>
+  > => {
     return httpClient.auth.setInitialPassword(token, password);
   },
 

@@ -1,4 +1,4 @@
-import PersonalInfoView from '@/app/shared/account-settings/personal-info';
+import ComprehensiveProfileView from '@/app/shared/account-settings/comprehensive-profile';
 import { metaObject } from '@/config/site.config';
 import { getLocale, getTranslations } from 'next-intl/server';
 
@@ -12,5 +12,5 @@ export async function generateMetadata() {
 }
 
 export default function ProfileSettingsFormPage() {
-  return <PersonalInfoView />;
+  return <ComprehensiveProfileView />;
 }

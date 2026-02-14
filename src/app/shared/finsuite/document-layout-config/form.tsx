@@ -30,7 +30,6 @@ import { FileInput } from '@/components/ui/file-input';
 import { Button } from 'rizzui';
 import { base64ToFile } from '@/utils/base64ToFile';
 import SignatureModal from './signature-modal';
-import toast from 'react-hot-toast';
 import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import {
@@ -52,6 +51,7 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import compareObjects from '@/utils/compare-objects';
 import { formatFileSize } from '@/utils/file-size';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 /**
  * Get form default values following the API flow:
@@ -109,6 +109,7 @@ export default function DocumentLayoutConfigForm({
 }: DocumentLayoutConfigFormProps) {
   const { t } = useCommonTranslation();
   const { openModal } = useStackedModal();
+  const { showError } = useFeedbackModal();
   const [currentSignaturePreview, setCurrentSignaturePreview] = React.useState<
     string | null
   >(null);
@@ -348,7 +349,7 @@ export default function DocumentLayoutConfigForm({
         ? error.response?.data?.message ||
           getTranslatedText('error', 'Error occurred')
         : getTranslatedText('error', 'Error occurred');
-      toast.error(message);
+      showError(message, { title: t('error') });
     }
   };
 

@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { TTrainingAppointment } from 'store/fs-manager/types';
 import { useMedia } from '@/hooks/use-media';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useDisclosureState } from '@/hooks/use-disclosure-state';
 
 interface IAppointment {
   appointments: TTrainingAppointment[];
@@ -14,12 +15,13 @@ interface IAppointment {
 const Appointment: React.FC<IAppointment> = (props) => {
   const isMedium = useMedia('(max-width: 1200px)', false);
   const { t } = useCommonTranslation();
+  const { isOpen, toggleDisclosure } = useDisclosureState('instructor-detail-view', 'appointments', true);
   return (
-    <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-50 dark:text-gray-800">
-      <Disclosure defaultOpen={true}>
+    <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out">
+      <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
-            <Disclosure.Button className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-100 dark:text-gray-800">
+            <Disclosure.Button onClick={toggleDisclosure} className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring">
               <h2>{t('forms.labels.appointments')}</h2>
               <PiCaretUpBold
                 className={`${

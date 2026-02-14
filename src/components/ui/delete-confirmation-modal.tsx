@@ -54,6 +54,9 @@ export function DeleteConfirmationModal({
 }: DeleteConfirmationModalProps) {
   const t = useTranslations('common');
   const [inputValue, setInputValue] = useState('');
+  const [internalLoading, setInternalLoading] = useState(false);
+
+  const loading = isLoading || internalLoading;
 
   // The word that must be typed to confirm deletion
   const requiredWord = confirmWord || t('deleteConfirmWord');
@@ -61,17 +64,22 @@ export function DeleteConfirmationModal({
     inputValue.toLowerCase() === requiredWord.toLowerCase();
 
   const handleConfirm = useCallback(async () => {
-    if (!isConfirmEnabled || isLoading) return;
-    await onConfirm();
-  }, [isConfirmEnabled, isLoading, onConfirm]);
+    if (!isConfirmEnabled || loading) return;
+    setInternalLoading(true);
+    try {
+      await onConfirm();
+    } finally {
+      setInternalLoading(false);
+    }
+  }, [isConfirmEnabled, loading, onConfirm]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter' && isConfirmEnabled && !isLoading) {
+      if (e.key === 'Enter' && isConfirmEnabled && !loading) {
         handleConfirm();
       }
     },
-    [isConfirmEnabled, isLoading, handleConfirm]
+    [isConfirmEnabled, loading, handleConfirm]
   );
 
   return (
@@ -112,7 +120,7 @@ export function DeleteConfirmationModal({
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={requiredWord}
-          disabled={isLoading}
+          disabled={loading}
           className="text-center"
           autoFocus
         />
@@ -124,7 +132,7 @@ export function DeleteConfirmationModal({
           variant="outline"
           className="flex-1"
           onClick={onClose}
-          disabled={isLoading}
+          disabled={loading}
         >
           {t('cancel')}
         </Button>
@@ -133,8 +141,8 @@ export function DeleteConfirmationModal({
           color="danger"
           className="flex-1"
           onClick={handleConfirm}
-          disabled={!isConfirmEnabled || isLoading}
-          isLoading={isLoading}
+          disabled={!isConfirmEnabled || loading}
+          isLoading={loading}
         >
           <PiTrash className="mr-2 h-4 w-4" />
           {t('delete')}

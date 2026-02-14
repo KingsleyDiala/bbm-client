@@ -23,6 +23,7 @@ import { convertHeicToJpeg } from '@/utils/heic-to-jpeg';
 import FilePreviewModal from './file-preview-modal';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
@@ -48,6 +49,7 @@ export default function FileListTable({
   const { openModal, closeModal } = useStackedModal();
   const queryClient = useQueryClient();
   const [_, copyToClipboard] = useCopyToClipboard();
+  const { showError } = useFeedbackModal();
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -82,16 +84,24 @@ export default function FileListTable({
       const responseData = response.data as any;
 
       if (responseData.success === false) {
-        toast.error(responseData.message || t('toast.errors.deleteFile'));
+        showError(responseData.message || t('toast.errors.deleteFile'), {
+          title: t('error'),
+        });
         return;
       }
 
-      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
-      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_ANALYTICS] });
+      await queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.FILES_QUERY],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.FILES_ANALYTICS],
+      });
       closeModal();
       toast.success(responseData.message || t('toast.success.fileDeleted'));
     } catch (error) {
-      toast.error(t('toast.errors.deleteFile'));
+      showError(t('toast.errors.deleteFile'), {
+        title: t('error'),
+      });
     }
   };
 
@@ -99,10 +109,14 @@ export default function FileListTable({
   const onAddToFeaturedImage = async (file: TFile) => {
     try {
       await featuredImageApi.create({ file_id: file.id });
-      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
+      await queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.FILES_QUERY],
+      });
       toast.success(t('toast.success.addedToFeatured'));
     } catch (error) {
-      toast.error(t('toast.errors.addToFeatured'));
+      showError(t('toast.errors.addToFeatured'), {
+        title: t('error'),
+      });
     }
   };
 
@@ -115,14 +129,20 @@ export default function FileListTable({
           ? file.feat_images[0]
           : null;
       if (!featured || !featured.id) {
-        toast.error(t('toast.errors.imageNotDisplayed'));
+        showError(t('toast.errors.imageNotDisplayed'), {
+          title: t('error'),
+        });
         return;
       }
       await featuredImageApi.delete(featured.id);
-      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
+      await queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.FILES_QUERY],
+      });
       toast.success(t('toast.success.removedFromFeatured'));
     } catch (error) {
-      toast.error(t('toast.errors.removeFromFeatured'));
+      showError(t('toast.errors.removeFromFeatured'), {
+        title: t('error'),
+      });
     }
   };
 
@@ -220,7 +240,9 @@ export default function FileListTable({
       window.URL.revokeObjectURL(link.href);
       toast.success(t('toast.success.fileDownloading'));
     } catch (error) {
-      toast.error(t('toast.errors.downloadFile'));
+      showError(t('toast.errors.downloadFile'), {
+        title: t('error'),
+      });
     }
   };
 
@@ -274,7 +296,9 @@ export default function FileListTable({
       'application/vnd.ms-powerpoint', // .ppt
     ];
     if (!file.url || !previewTypes.includes(file.type)) {
-      toast.error(t('toast.errors.fileTypeNotSupported'));
+      showError(t('toast.errors.fileTypeNotSupported'), {
+        title: t('error'),
+      });
       return;
     }
     let previewUrl = file.url;
@@ -300,7 +324,9 @@ export default function FileListTable({
       previewUrl = (await convertHeicToJpeg(file.url)) || '';
       isLoading = false;
       if (!previewUrl) {
-        toast.error(t('toast.errors.heicConversionFailed'));
+        showError(t('toast.errors.heicConversionFailed'), {
+          title: t('error'),
+        });
         return;
       }
     }
@@ -374,7 +400,9 @@ export default function FileListTable({
       );
       toast.success(t('toast.success.filesDownloading'));
     } catch (error) {
-      toast.error(t('toast.errors.downloadFiles'));
+      showError(t('toast.errors.downloadFiles'), {
+        title: t('error'),
+      });
     }
   };
 
@@ -399,22 +427,31 @@ export default function FileListTable({
               const responseData = response.data as any;
 
               if (responseData.success === false) {
-                toast.error(
-                  responseData.message || t('toast.errors.deleteFiles')
+                showError(
+                  responseData.message || t('toast.errors.deleteFiles'),
+                  {
+                    title: t('error'),
+                  }
                 );
                 return;
               }
 
               handleDelete(selectedRowKeys);
-              await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_QUERY] });
-              await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FILES_ANALYTICS] });
+              await queryClient.invalidateQueries({
+                queryKey: [QUERY_KEYS.FILES_QUERY],
+              });
+              await queryClient.invalidateQueries({
+                queryKey: [QUERY_KEYS.FILES_ANALYTICS],
+              });
               setSelectedRowKeys([]);
               closeModal();
               toast.success(
                 responseData.message || t('toast.success.filesDeleted')
               );
             } catch (error) {
-              toast.error(t('toast.errors.deleteFiles'));
+              showError(t('toast.errors.deleteFiles'), {
+                title: t('error'),
+              });
             }
           },
           label: t('button.delete'),

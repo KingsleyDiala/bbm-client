@@ -17,6 +17,7 @@ import {
   ListInvoicesResponse,
   GetInvoiceResponse,
 } from '@/data/api/helper/standalone/invoice-data';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // ============================================================================
 // HELPERS
@@ -63,7 +64,9 @@ interface UseStandaloneInvoicesResult {
 /**
  * Hook to fetch all standalone invoices
  */
-export const useStandaloneInvoices = (options: UseStandaloneInvoicesOptions) => {
+export const useStandaloneInvoices = (
+  options: UseStandaloneInvoicesOptions
+) => {
   return useQuery<UseStandaloneInvoicesResult, Error>({
     queryKey: [QUERY_KEYS.STANDALONE_INVOICES, options],
     queryFn: async () => {
@@ -109,7 +112,9 @@ export const useStandaloneInvoice = (
  */
 export const useCreateStandaloneInvoice = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async (data: CreateStandaloneInvoiceRequest) => {
@@ -125,7 +130,7 @@ export const useCreateStandaloneInvoice = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.createFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 };
@@ -135,7 +140,9 @@ export const useCreateStandaloneInvoice = () => {
  */
 export const useUpdateStandaloneInvoice = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -160,7 +167,7 @@ export const useUpdateStandaloneInvoice = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.updateFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 };
@@ -170,7 +177,9 @@ export const useUpdateStandaloneInvoice = () => {
  */
 export const useDeleteStandaloneInvoice = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -195,7 +204,7 @@ export const useDeleteStandaloneInvoice = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.deleteFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 };
@@ -209,7 +218,9 @@ export const useDeleteStandaloneInvoice = () => {
  */
 export const useFinalizeStandaloneInvoice = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -237,7 +248,7 @@ export const useFinalizeStandaloneInvoice = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.finalizeFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 };
@@ -247,7 +258,9 @@ export const useFinalizeStandaloneInvoice = () => {
  */
 export const useVoidStandaloneInvoice = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -272,7 +285,7 @@ export const useVoidStandaloneInvoice = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.voidFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 };
@@ -282,7 +295,9 @@ export const useVoidStandaloneInvoice = () => {
  */
 export const useCreateStandaloneCreditNote = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -299,7 +314,10 @@ export const useCreateStandaloneCreditNote = () => {
       return response.data;
     },
     onSuccess: (response, { invoiceId }) => {
-      const message = getSuccessMessage(response, t('success.creditNoteCreated'));
+      const message = getSuccessMessage(
+        response,
+        t('success.creditNoteCreated')
+      );
       toast.success(message);
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.STANDALONE_INVOICES],
@@ -310,29 +328,35 @@ export const useCreateStandaloneCreditNote = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.creditNoteFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 };
 
 /**
  * Hook to send invoice by email
+ * @param email - Optional custom email address (if not provided, sends to customer's email)
  */
 export const useSendStandaloneInvoice = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
       invoiceId,
       businessId,
+      email,
     }: {
       invoiceId: string;
       businessId: string;
+      email?: string;
     }) => {
       const response = await standaloneInvoiceApiHelper.sendEmail(
         invoiceId,
-        businessId
+        businessId,
+        email
       );
       return response.data;
     },
@@ -345,7 +369,7 @@ export const useSendStandaloneInvoice = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.sendFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 };
@@ -359,7 +383,9 @@ export const useSendStandaloneInvoice = () => {
  */
 export const useAddStandaloneLineItem = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -384,7 +410,7 @@ export const useAddStandaloneLineItem = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.lineItemAddFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 };
@@ -394,7 +420,9 @@ export const useAddStandaloneLineItem = () => {
  */
 export const useUpdateStandaloneLineItem = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -422,7 +450,7 @@ export const useUpdateStandaloneLineItem = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.lineItemUpdateFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 };
@@ -432,7 +460,9 @@ export const useUpdateStandaloneLineItem = () => {
  */
 export const useDeleteStandaloneLineItem = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -460,7 +490,7 @@ export const useDeleteStandaloneLineItem = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.lineItemDeleteFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 };
@@ -474,7 +504,9 @@ export const useDeleteStandaloneLineItem = () => {
  */
 export const useRecordStandalonePayment = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -502,7 +534,7 @@ export const useRecordStandalonePayment = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.paymentFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 };
@@ -512,7 +544,9 @@ export const useRecordStandalonePayment = () => {
  */
 export const useCreateStripePaymentLink = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -540,7 +574,7 @@ export const useCreateStripePaymentLink = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.paymentLinkFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 };
@@ -550,7 +584,9 @@ export const useCreateStripePaymentLink = () => {
  */
 export const useCreatePayPalOrder = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -578,7 +614,7 @@ export const useCreatePayPalOrder = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.paypalOrderFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 };
@@ -592,6 +628,8 @@ export const useCreatePayPalOrder = () => {
  */
 export const useDownloadStandaloneInvoicePdf = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -628,7 +666,7 @@ export const useDownloadStandaloneInvoicePdf = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.pdfDownloadFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 };
@@ -638,6 +676,8 @@ export const useDownloadStandaloneInvoicePdf = () => {
  */
 export const usePrintStandaloneInvoicePdf = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -697,7 +737,7 @@ export const usePrintStandaloneInvoicePdf = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.printFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 };

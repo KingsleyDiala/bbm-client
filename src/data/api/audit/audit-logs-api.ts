@@ -53,6 +53,43 @@ export const auditLogsApi = {
   },
 
   /**
+   * Get own activity logs (self-service, no admin permission required)
+   * @param filters - Optional filters for pagination, action type, entity, date range, search
+   * @returns Promise with paginated audit log data
+   */
+  getMyAuditLogs: async (
+    filters?: {
+      limit?: number;
+      offset?: number;
+      action?: string;
+      entity?: string;
+      search?: string;
+      startDate?: string;
+      endDate?: string;
+    }
+  ): Promise<{ logs: AuditLogEntry[]; total: number; limit: number; offset: number }> => {
+    try {
+      const queryParams = new URLSearchParams();
+
+      if (filters?.limit) queryParams.append('limit', filters.limit.toString());
+      if (filters?.offset) queryParams.append('offset', filters.offset.toString());
+      if (filters?.action) queryParams.append('action', filters.action);
+      if (filters?.entity) queryParams.append('entity', filters.entity);
+      if (filters?.search) queryParams.append('search', filters.search);
+      if (filters?.startDate) queryParams.append('startDate', filters.startDate);
+      if (filters?.endDate) queryParams.append('endDate', filters.endDate);
+
+      const queryString = queryParams.toString();
+      const url = `/audit/my-logs${queryString ? `?${queryString}` : ''}`;
+
+      const response = await apiClient.get(url);
+      return response.data;
+    } catch (error) {
+      return handleError('Error fetching activity logs', error);
+    }
+  },
+
+  /**
    * Get audit logs for a specific document template
    * Convenience method for document template audit logs
    * @param templateId - Document template ID

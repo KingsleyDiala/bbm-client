@@ -19,7 +19,9 @@ const getStatusOptions = (t: (key: string) => string) => [
     label: (
       <div className="flex items-center">
         <Badge className="bg-gray-400" renderAsDot />
-        <Text className="ms-2 font-medium text-gray-600">{t('statuses.DRAFT')}</Text>
+        <Text className="ms-2 font-medium text-gray-600">
+          {t('statuses.DRAFT')}
+        </Text>
       </div>
     ),
   },
@@ -29,7 +31,9 @@ const getStatusOptions = (t: (key: string) => string) => [
     label: (
       <div className="flex items-center">
         <Badge color="info" renderAsDot />
-        <Text className="ms-2 font-medium text-blue-dark">{t('statuses.SENT')}</Text>
+        <Text className="ms-2 font-medium text-blue-dark">
+          {t('statuses.SENT')}
+        </Text>
       </div>
     ),
   },
@@ -39,7 +43,9 @@ const getStatusOptions = (t: (key: string) => string) => [
     label: (
       <div className="flex items-center">
         <Badge color="info" renderAsDot />
-        <Text className="ms-2 font-medium text-blue-dark">{t('statuses.VIEWED')}</Text>
+        <Text className="ms-2 font-medium text-blue-dark">
+          {t('statuses.VIEWED')}
+        </Text>
       </div>
     ),
   },
@@ -49,7 +55,9 @@ const getStatusOptions = (t: (key: string) => string) => [
     label: (
       <div className="flex items-center">
         <Badge color="warning" renderAsDot />
-        <Text className="ms-2 font-medium text-orange-dark">{t('statuses.PARTIAL')}</Text>
+        <Text className="ms-2 font-medium text-orange-dark">
+          {t('statuses.PARTIAL')}
+        </Text>
       </div>
     ),
   },
@@ -59,7 +67,9 @@ const getStatusOptions = (t: (key: string) => string) => [
     label: (
       <div className="flex items-center">
         <Badge color="success" renderAsDot />
-        <Text className="ms-2 font-medium text-green-dark">{t('statuses.PAID')}</Text>
+        <Text className="ms-2 font-medium text-green-dark">
+          {t('statuses.PAID')}
+        </Text>
       </div>
     ),
   },
@@ -69,7 +79,9 @@ const getStatusOptions = (t: (key: string) => string) => [
     label: (
       <div className="flex items-center">
         <Badge color="danger" renderAsDot />
-        <Text className="ms-2 font-medium text-red-dark">{t('statuses.OVERDUE')}</Text>
+        <Text className="ms-2 font-medium text-red-dark">
+          {t('statuses.OVERDUE')}
+        </Text>
       </div>
     ),
   },
@@ -79,7 +91,9 @@ const getStatusOptions = (t: (key: string) => string) => [
     label: (
       <div className="flex items-center">
         <Badge className="bg-gray-400" renderAsDot />
-        <Text className="ms-2 font-medium text-gray-600">{t('statuses.VOID')}</Text>
+        <Text className="ms-2 font-medium text-gray-600">
+          {t('statuses.VOID')}
+        </Text>
       </div>
     ),
   },
@@ -113,7 +127,10 @@ export default function FilterElement({
   const statusValue = filters['status']?.value ?? '';
 
   // PriceField expects the full filter object {type, value}
-  const amountFilter = filters['total_amount'] ?? { type: 'range', value: ['', ''] };
+  const amountFilter = filters['total_amount'] ?? {
+    type: 'range',
+    value: ['', ''],
+  };
 
   return (
     <>
@@ -174,7 +191,8 @@ export default function FilterElement({
           className="h-8 bg-gray-200/70"
           variant="flat"
         >
-          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" /> {t('filter.clear')}
+          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
+          {t('filter.clear')}
         </Button>
       ) : null}
     </>

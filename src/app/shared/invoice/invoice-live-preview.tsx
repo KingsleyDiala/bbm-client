@@ -4,6 +4,7 @@ import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { format } from 'date-fns';
 import { de } from 'date-fns/locale';
+import { throttle } from 'lodash';
 import { PiX } from 'react-icons/pi';
 import { QRCodeSVG } from 'qrcode.react';
 import { ActionIcon } from '@/components/ui/action-icon';
@@ -12,6 +13,7 @@ import { SenderOption } from '@/data/api/helper/standalone/sender-preset-data';
 import { Customer } from '@/data/api/helper/standalone/customer-data';
 import { BankAccountOption } from '@/data/api/helper/standalone/bank-account-preset-data';
 import cn from '@/utils/class-names';
+import { formatCurrencyValue } from '@/utils/format-currency';
 
 // ============================================================================
 // TYPES
@@ -55,7 +57,8 @@ interface InvoiceLivePreviewProps {
   // Bank account
   bankAccount?: BankAccountOption | null;
   // UI
-  onClose: () => void;
+  onClose?: () => void;
+  showHeader?: boolean;
   className?: string;
 }
 
@@ -91,19 +94,19 @@ const LINE_ITEM_HEIGHT_MEDIUM = 48; // Medium description (50-100 chars)
 const LINE_ITEM_HEIGHT_LONG = 60; // Long description (> 100 chars)
 
 // First page has header content, subsequent pages have more space
-const FIRST_PAGE_HEADER_CONTENT = HEADER_HEIGHT + META_SECTION_HEIGHT + CUSTOMER_SECTION_HEIGHT + TABLE_HEADER_HEIGHT;
+const FIRST_PAGE_HEADER_CONTENT =
+  HEADER_HEIGHT +
+  META_SECTION_HEIGHT +
+  CUSTOMER_SECTION_HEIGHT +
+  TABLE_HEADER_HEIGHT;
 const CONTINUATION_PAGE_HEADER = TABLE_HEADER_HEIGHT + 15; // Just table header + small margin
 
 // ============================================================================
 // HELPER FUNCTIONS
 // ============================================================================
 
-const formatCurrency = (value: number): string => {
-  return new Intl.NumberFormat('de-DE', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value);
-};
+// Use the shared formatCurrencyValue utility
+const formatCurrency = formatCurrencyValue;
 
 // Calculate height for a line item based on description length
 const getItemHeight = (item: InvoiceItem): number => {
@@ -130,18 +133,18 @@ const generateEpcQrCode = (
 ): string => {
   // EPC QR Code format (version 002)
   const lines = [
-    'BCD',                                    // Service Tag
-    '002',                                    // Version
-    '1',                                      // Character set (1 = UTF-8)
-    'SCT',                                    // Identification code (SEPA Credit Transfer)
-    bankAccount.bic || '',                    // BIC (optional for German IBANs)
+    'BCD', // Service Tag
+    '002', // Version
+    '1', // Character set (1 = UTF-8)
+    'SCT', // Identification code (SEPA Credit Transfer)
+    bankAccount.bic || '', // BIC (optional for German IBANs)
     recipientName || bankAccount.account_holder, // Beneficiary name (max 70 chars)
-    bankAccount.iban.replace(/\s/g, ''),      // IBAN (no spaces)
-    `EUR${amount.toFixed(2)}`,                // Amount with currency
-    '',                                       // Purpose code (optional)
-    reference.substring(0, 35),               // Reference (max 35 chars)
-    '',                                       // Remittance text (optional, use either reference or this)
-    '',                                       // Beneficiary to originator info (optional)
+    bankAccount.iban.replace(/\s/g, ''), // IBAN (no spaces)
+    `EUR${amount.toFixed(2)}`, // Amount with currency
+    '', // Purpose code (optional)
+    reference.substring(0, 35), // Reference (max 35 chars)
+    '', // Remittance text (optional, use either reference or this)
+    '', // Beneficiary to originator info (optional)
   ];
   return lines.join('\n');
 };
@@ -260,6 +263,7 @@ export default function InvoiceLivePreview({
   paymentTerms,
   bankAccount,
   onClose,
+  showHeader = true,
   className,
 }: InvoiceLivePreviewProps) {
   const t = useTranslations('standalone-invoice');
@@ -280,7 +284,7 @@ export default function InvoiceLivePreview({
     }
   }, []);
 
-  // Set up ResizeObserver to track container size changes
+  // Set up ResizeObserver to track container size changes with throttling
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -288,14 +292,21 @@ export default function InvoiceLivePreview({
     // Initial scale calculation
     updateScale();
 
-    // Observe resize
+    // Throttle the resize callback to prevent performance issues
+    const throttledUpdateScale = throttle(updateScale, 100, {
+      leading: true,
+      trailing: true,
+    });
+
+    // Observe resize with throttled callback
     const resizeObserver = new ResizeObserver(() => {
-      updateScale();
+      throttledUpdateScale();
     });
     resizeObserver.observe(container);
 
     return () => {
       resizeObserver.disconnect();
+      throttledUpdateScale.cancel();
     };
   }, [updateScale]);
 
@@ -365,7 +376,11 @@ export default function InvoiceLivePreview({
     height += 25;
 
     // Maximum available space on a continuation page for footer content
-    const maxFooterSpace = PAGE_CONTENT_HEIGHT - CONTINUATION_PAGE_HEADER - PAGE_NUMBER_SPACE - PAGE_BOTTOM_BUFFER;
+    const maxFooterSpace =
+      PAGE_CONTENT_HEIGHT -
+      CONTINUATION_PAGE_HEADER -
+      PAGE_NUMBER_SPACE -
+      PAGE_BOTTOM_BUFFER;
     // Cap footer height to prevent overflow - if content is too large, it will be clipped
     // but at least the page number area remains protected
     return Math.min(height, maxFooterSpace);
@@ -375,16 +390,18 @@ export default function InvoiceLivePreview({
   const pages = useMemo((): PageContent[] => {
     if (items.length === 0) {
       // Single page with no items
-      return [{
-        pageNumber: 1,
-        isFirstPage: true,
-        isLastPage: true,
-        items: [],
-        showHeader: true,
-        showTotals: true,
-        showNotes: true,
-        showFooter: true,
-      }];
+      return [
+        {
+          pageNumber: 1,
+          isFirstPage: true,
+          isLastPage: true,
+          items: [],
+          showHeader: true,
+          showTotals: true,
+          showNotes: true,
+          showFooter: true,
+        },
+      ];
     }
 
     const result: PageContent[] = [];
@@ -394,9 +411,17 @@ export default function InvoiceLivePreview({
     let itemIndex = 0;
 
     // First page available height (minus header content, page number space, and bottom buffer)
-    const firstPageAvailable = PAGE_CONTENT_HEIGHT - FIRST_PAGE_HEADER_CONTENT - PAGE_NUMBER_SPACE - PAGE_BOTTOM_BUFFER;
+    const firstPageAvailable =
+      PAGE_CONTENT_HEIGHT -
+      FIRST_PAGE_HEADER_CONTENT -
+      PAGE_NUMBER_SPACE -
+      PAGE_BOTTOM_BUFFER;
     // Continuation pages have more space
-    const continuationPageAvailable = PAGE_CONTENT_HEIGHT - CONTINUATION_PAGE_HEADER - PAGE_NUMBER_SPACE - PAGE_BOTTOM_BUFFER;
+    const continuationPageAvailable =
+      PAGE_CONTENT_HEIGHT -
+      CONTINUATION_PAGE_HEADER -
+      PAGE_NUMBER_SPACE -
+      PAGE_BOTTOM_BUFFER;
 
     // Helper: Calculate total height of remaining items from a given index
     const getRemainingItemsHeight = (fromIndex: number): number => {
@@ -411,14 +436,20 @@ export default function InvoiceLivePreview({
       const item = items[itemIndex];
       const itemHeight = getItemHeight(item);
       const isFirstPage = pageNumber === 1;
-      const availableHeight = isFirstPage ? firstPageAvailable : continuationPageAvailable;
+      const availableHeight = isFirstPage
+        ? firstPageAvailable
+        : continuationPageAvailable;
 
       // Calculate if all remaining items (including current) + footer can fit on this page
       const remainingItemsHeight = getRemainingItemsHeight(itemIndex);
-      const canFitAllRemainingWithFooter = currentPageHeight + remainingItemsHeight + footerContentHeight <= availableHeight;
+      const canFitAllRemainingWithFooter =
+        currentPageHeight + remainingItemsHeight + footerContentHeight <=
+        availableHeight;
 
       // Only reserve footer space if we can actually fit all remaining items on this page
-      const reservedHeight = canFitAllRemainingWithFooter ? footerContentHeight : 0;
+      const reservedHeight = canFitAllRemainingWithFooter
+        ? footerContentHeight
+        : 0;
       const effectiveAvailable = availableHeight - reservedHeight;
 
       if (currentPageHeight + itemHeight <= effectiveAvailable) {
@@ -453,8 +484,11 @@ export default function InvoiceLivePreview({
     // Add the last page with remaining items
     // Check if footer content fits on the same page as remaining items
     const isFirstPageForLastItems = pageNumber === 1;
-    const lastPageAvailable = isFirstPageForLastItems ? firstPageAvailable : continuationPageAvailable;
-    const canFitFooterOnLastPage = currentPageHeight + footerContentHeight <= lastPageAvailable;
+    const lastPageAvailable = isFirstPageForLastItems
+      ? firstPageAvailable
+      : continuationPageAvailable;
+    const canFitFooterOnLastPage =
+      currentPageHeight + footerContentHeight <= lastPageAvailable;
 
     if (currentPageItems.length > 0 || result.length === 0) {
       if (canFitFooterOnLastPage) {
@@ -564,7 +598,13 @@ export default function InvoiceLivePreview({
             {/* Meta Section */}
             <div className="invoice-section mt-1 grid grid-cols-2 gap-2">
               {/* Sender Address */}
-              <div style={{ fontSize: '11px', color: '#4b5563', lineHeight: '1.3' }}>
+              <div
+                style={{
+                  fontSize: '11px',
+                  color: '#4b5563',
+                  lineHeight: '1.3',
+                }}
+              >
                 {senderName && (
                   <p className="font-medium" style={{ color: '#111827' }}>
                     {senderName}
@@ -639,30 +679,33 @@ export default function InvoiceLivePreview({
               </div>
 
               {/* EPC QR Code for bank transfer - only when not paid or void */}
-              {bankAccount && status !== 'PAID' && status !== 'VOID' && calculations.total > 0 && (
-                <div className="text-center" style={{ marginLeft: '6px' }}>
-                  <QRCodeSVG
-                    value={generateEpcQrCode(
-                      bankAccount,
-                      calculations.total,
-                      invoiceNumber || 'RE-XXXX',
-                      senderName
-                    )}
-                    size={50}
-                    level="M"
-                    style={{ display: 'block' }}
-                  />
-                  <p
-                    style={{
-                      fontSize: '6px',
-                      color: '#6b7280',
-                      marginTop: '1px',
-                    }}
-                  >
-                    QR-Code
-                  </p>
-                </div>
-              )}
+              {bankAccount &&
+                status !== 'PAID' &&
+                status !== 'VOID' &&
+                calculations.total > 0 && (
+                  <div className="text-center" style={{ marginLeft: '6px' }}>
+                    <QRCodeSVG
+                      value={generateEpcQrCode(
+                        bankAccount,
+                        calculations.total,
+                        invoiceNumber || 'RE-XXXX',
+                        senderName
+                      )}
+                      size={50}
+                      level="M"
+                      style={{ display: 'block' }}
+                    />
+                    <p
+                      style={{
+                        fontSize: '6px',
+                        color: '#6b7280',
+                        marginTop: '1px',
+                      }}
+                    >
+                      QR-Code
+                    </p>
+                  </div>
+                )}
 
               {/* PAID stamp - shown instead of QR code when invoice is paid */}
               {status === 'PAID' && (
@@ -737,7 +780,11 @@ export default function InvoiceLivePreview({
         {!page.showHeader && (
           <div
             className="invoice-section mb-2 flex items-center justify-between border-b pb-2"
-            style={{ borderColor: '#e5e7eb', fontSize: '10px', color: '#6b7280' }}
+            style={{
+              borderColor: '#e5e7eb',
+              fontSize: '10px',
+              color: '#6b7280',
+            }}
           >
             <span>Rechnung {invoiceNumber || 'RE-XXXX'} — Fortsetzung</span>
             <span>{senderName}</span>
@@ -745,7 +792,9 @@ export default function InvoiceLivePreview({
         )}
 
         {/* Line Items Table */}
-        <div className={cn('invoice-section', page.showHeader ? 'mt-2' : 'mt-1')}>
+        <div
+          className={cn('invoice-section', page.showHeader ? 'mt-2' : 'mt-1')}
+        >
           <table className="w-full" style={{ fontSize: '11px' }}>
             <thead>
               <tr
@@ -799,7 +848,11 @@ export default function InvoiceLivePreview({
                         {item.description && (
                           <span
                             className="mt-0.5 block"
-                            style={{ fontSize: '10px', color: '#6b7280', lineHeight: '1.3' }}
+                            style={{
+                              fontSize: '10px',
+                              color: '#6b7280',
+                              lineHeight: '1.3',
+                            }}
                           >
                             {item.description}
                           </span>
@@ -918,57 +971,64 @@ export default function InvoiceLivePreview({
         )}
 
         {/* Bank Details Section - only on last page and only if not paid or void */}
-        {page.showTotals && bankAccount && status !== 'PAID' && status !== 'VOID' && (
-          <div
-            className="invoice-section mt-2 rounded border px-2 py-1.5"
-            style={{
-              backgroundColor: '#f9fafb',
-              borderColor: '#e5e7eb',
-              fontSize: '9px',
-              lineHeight: '1.3',
-            }}
-          >
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-              <div className="flex items-center gap-1">
-                <span className="font-semibold" style={{ color: '#374151' }}>
-                  Bankverbindung:
-                </span>
-                <span style={{ color: '#4b5563' }}>
-                  {bankAccount.account_holder}
-                </span>
-                {bankAccount.bank_name && (
-                  <span style={{ color: '#6b7280' }}>
-                    ({bankAccount.bank_name})
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-1">
-                <span style={{ color: '#6b7280' }}>IBAN:</span>
-                <span className="font-medium" style={{ color: '#374151' }}>
-                  {bankAccount.iban}
-                </span>
-              </div>
-              {bankAccount.bic && (
+        {page.showTotals &&
+          bankAccount &&
+          status !== 'PAID' &&
+          status !== 'VOID' && (
+            <div
+              className="invoice-section mt-2 rounded border px-2 py-1.5"
+              style={{
+                backgroundColor: '#f9fafb',
+                borderColor: '#e5e7eb',
+                fontSize: '9px',
+                lineHeight: '1.3',
+              }}
+            >
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
                 <div className="flex items-center gap-1">
-                  <span style={{ color: '#6b7280' }}>BIC:</span>
-                  <span style={{ color: '#374151' }}>{bankAccount.bic}</span>
+                  <span className="font-semibold" style={{ color: '#374151' }}>
+                    Bankverbindung:
+                  </span>
+                  <span style={{ color: '#4b5563' }}>
+                    {bankAccount.account_holder}
+                  </span>
+                  {bankAccount.bank_name && (
+                    <span style={{ color: '#6b7280' }}>
+                      ({bankAccount.bank_name})
+                    </span>
+                  )}
                 </div>
-              )}
-              <div className="flex items-center gap-1">
-                <span style={{ color: '#6b7280' }}>Verwendungszweck:</span>
-                <span className="font-medium" style={{ color: '#374151' }}>
-                  {invoiceNumber || 'RE-XXXX'}
-                </span>
+                <div className="flex items-center gap-1">
+                  <span style={{ color: '#6b7280' }}>IBAN:</span>
+                  <span className="font-medium" style={{ color: '#374151' }}>
+                    {bankAccount.iban}
+                  </span>
+                </div>
+                {bankAccount.bic && (
+                  <div className="flex items-center gap-1">
+                    <span style={{ color: '#6b7280' }}>BIC:</span>
+                    <span style={{ color: '#374151' }}>{bankAccount.bic}</span>
+                  </div>
+                )}
+                <div className="flex items-center gap-1">
+                  <span style={{ color: '#6b7280' }}>Verwendungszweck:</span>
+                  <span className="font-medium" style={{ color: '#374151' }}>
+                    {invoiceNumber || 'RE-XXXX'}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
         {/* Notes Section - only on last page */}
         {page.showNotes && notes && (
           <div
             className="invoice-section mt-2 rounded p-2"
-            style={{ backgroundColor: '#f9fafb', fontSize: '10px', lineHeight: '1.3' }}
+            style={{
+              backgroundColor: '#f9fafb',
+              fontSize: '10px',
+              lineHeight: '1.3',
+            }}
           >
             <p
               className="font-semibold"
@@ -976,7 +1036,10 @@ export default function InvoiceLivePreview({
             >
               Hinweise
             </p>
-            <p className="whitespace-pre-line" style={{ color: '#4b5563', lineHeight: '1.3' }}>
+            <p
+              className="whitespace-pre-line"
+              style={{ color: '#4b5563', lineHeight: '1.3' }}
+            >
               {notes}
             </p>
           </div>
@@ -996,7 +1059,14 @@ export default function InvoiceLivePreview({
               Vielen Dank für Ihr Vertrauen!
             </p>
             {paymentTerms && (
-              <p style={{ color: '#6b7280', marginTop: '3px', fontSize: '8px', lineHeight: '1.3' }}>
+              <p
+                style={{
+                  color: '#6b7280',
+                  marginTop: '3px',
+                  fontSize: '8px',
+                  lineHeight: '1.3',
+                }}
+              >
                 Zahlungsbedingungen: {paymentTerms}
               </p>
             )}
@@ -1006,7 +1076,8 @@ export default function InvoiceLivePreview({
 
       {/* Page Number */}
       <div className="page-number">
-        Seite {page.pageNumber}{totalPages > 1 ? ` von ${totalPages}` : ''}
+        Seite {page.pageNumber}
+        {totalPages > 1 ? ` von ${totalPages}` : ''}
       </div>
     </div>
   );
@@ -1022,29 +1093,31 @@ export default function InvoiceLivePreview({
       <style>{invoiceStyles}</style>
 
       {/* Header */}
-      <div className="flex flex-shrink-0 items-center justify-between border-b border-gray-200 bg-gray-0 px-4 py-3">
-        <div className="flex items-center gap-2">
-          <Text className="text-sm font-semibold text-gray-900">
-            {t('preview.title')}
-          </Text>
-          <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
-            A4
-          </span>
-          {totalPages > 1 && (
-            <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-600">
-              {totalPages} {totalPages === 1 ? 'Seite' : 'Seiten'}
+      {showHeader && (
+        <div className="flex flex-shrink-0 items-center justify-between border-b border-gray-200 bg-gray-0 px-4 py-3">
+          <div className="flex items-center gap-2">
+            <Text className="text-sm font-semibold text-gray-900">
+              {t('preview.title')}
+            </Text>
+            <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
+              A4
             </span>
-          )}
+            {totalPages > 1 && (
+              <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-600">
+                {totalPages} {totalPages === 1 ? 'Seite' : 'Seiten'}
+              </span>
+            )}
+          </div>
+          <ActionIcon
+            size="sm"
+            variant="text"
+            onClick={onClose}
+            className="text-gray-500 hover:text-gray-900"
+          >
+            <PiX className="h-5 w-5" />
+          </ActionIcon>
         </div>
-        <ActionIcon
-          size="sm"
-          variant="text"
-          onClick={onClose}
-          className="text-gray-500 hover:text-gray-900"
-        >
-          <PiX className="h-5 w-5" />
-        </ActionIcon>
-      </div>
+      )}
 
       {/* Invoice Preview Content - Scrollable with A4 pages */}
       <div ref={containerRef} className="min-h-0 flex-1 overflow-y-auto p-4">

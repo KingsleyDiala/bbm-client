@@ -7,7 +7,6 @@ import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
-import toast from 'react-hot-toast';
 import { useTranslations } from 'next-intl';
 import {
   useInvoices,
@@ -15,6 +14,12 @@ import {
 } from '@/hooks/api/use-invoice-lifecycle';
 import { TrainingInvoiceWithRelations } from '@/data/api/helper/fahrschule/invoice-data';
 import { useInvoiceViewModal } from '@/components/invoice/invoice-view-modal';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import InvoiceExportModal from './export-modal';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { Button } from '@/components/ui/button';
+import { PiArrowLineUpBold } from 'react-icons/pi';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const FilterElement = dynamic(() => import('./filter-element'), { ssr: false });
 
@@ -60,6 +65,9 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
   >(null);
   const t = useTranslations('invoice');
   const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
+  const { openModal, closeModal } = useStackedModal();
+  const { t: tCommonExport } = useCommonTranslation();
 
   // Stacked modal hook for invoice view
   const { openInvoiceView } = useInvoiceViewModal();
@@ -105,10 +113,11 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
           },
           onError: (error: any) => {
             setDownloadingInvoiceId(null);
-            toast.error(
+            showError(
               error?.response?.data?.message ||
                 error?.message ||
-                t('errors.downloadFailed')
+                t('errors.downloadFailed'),
+              { title: t('errors.title') }
             );
           },
         }
@@ -306,6 +315,13 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
     searchTerm,
   } = useTable(invoices, pageSize, applyFilters, filterState);
 
+  const handleExport = () => {
+    openModal(
+      <InvoiceExportModal invoices={tableData} onClose={closeModal} />,
+      { size: 'xl' }
+    );
+  };
+
   // ============================================================================
   // COLUMNS
   // ============================================================================
@@ -331,8 +347,10 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
     ]
   );
 
-  const { visibleColumns, checkedColumns, setCheckedColumns } =
-    useColumn(columns);
+  const { visibleColumns, checkedColumns, setCheckedColumns } = useColumn(
+    columns,
+    'invoice'
+  );
 
   // ============================================================================
   // LOADING STATE
@@ -357,6 +375,12 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
 
   return (
     <div className={className}>
+      <div className="mb-4 flex justify-end">
+        <Button variant="outline" size="sm" onClick={handleExport}>
+          <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+          {tCommonExport('invoiceExport.button')}
+        </Button>
+      </div>
       <ControlledTable
         showSearch
         isLoading={isLoading || isQueryLoading}

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useCommonTranslation } from '@/hooks/use-translation';
-import toast from 'react-hot-toast';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import studentApi from '@/data/api/fs-manager/students-api';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
@@ -14,6 +14,7 @@ import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 
 export const useLessonData = (currentCourse: TTrainingCourse) => {
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const instructorStore = useInstructorStore();
   const studentsStore = useStudentStore();
   const templateStore = useLessonTemplateStore();
@@ -38,12 +39,12 @@ export const useLessonData = (currentCourse: TTrainingCourse) => {
   // Handle instructors error (v5 pattern)
   useEffect(() => {
     if (instructorsQuery.error) {
-      const error = instructorsQuery.error as any;
+      const error = instructorsQuery.error as { response?: { data?: { message?: string } } };
       const message =
         error?.response?.data?.message || t('toast.errors.loadInstructors');
-      toast.error(message);
+      showError(message, { title: t('error') });
     }
-  }, [instructorsQuery.error, t]);
+  }, [instructorsQuery.error, t, showError]);
 
   // Query for fetching students data
   const studentsQuery = useQuery({
@@ -65,13 +66,13 @@ export const useLessonData = (currentCourse: TTrainingCourse) => {
   // Handle students error (v5 pattern)
   useEffect(() => {
     if (studentsQuery.error) {
-      const error = studentsQuery.error as any;
+      const error = studentsQuery.error as { response?: { data?: { message?: string } } };
       const message =
         error?.response?.data?.message ||
         t('toast.errors.fetchingError', { item: 'Schülerdaten' });
-      toast.error(message);
+      showError(message, { title: t('error') });
     }
-  }, [studentsQuery.error, t]);
+  }, [studentsQuery.error, t, showError]);
 
   // Query for fetching chapters
   const { data: chaptersData, isLoading: isLoadingChapters } = useQuery({

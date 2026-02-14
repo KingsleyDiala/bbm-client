@@ -29,8 +29,8 @@ export default function DefaultLayout({
     }
   }, [isAuthenticated, loading, router]);
 
-  // Show loading state while component is mounting (hydration) or checking auth
-  if (!isMounted || loading) {
+  // Show loading state while component is mounting (hydration), checking auth, or loading layout
+  if (!isMounted || loading || !layout) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <Spinner color="primary" size="lg" variant="dots" />
@@ -51,16 +51,17 @@ export default function DefaultLayout({
   const protectedChildren = <RouteGuard>{children}</RouteGuard>;
 
   // Render appropriate layout based on user preferences
-  if (layout === LAYOUT_OPTIONS.HELIUM) {
-    return <HeliumLayout>{protectedChildren}</HeliumLayout>;
+  // Use switch statement to ensure only one layout renders
+  switch (layout) {
+    case LAYOUT_OPTIONS.HELIUM:
+      return <HeliumLayout>{protectedChildren}</HeliumLayout>;
+    case LAYOUT_OPTIONS.LITHIUM:
+      return <LithiumLayout>{protectedChildren}</LithiumLayout>;
+    case LAYOUT_OPTIONS.BERYLLIUM:
+      return <BerylLiumLayout>{protectedChildren}</BerylLiumLayout>;
+    case LAYOUT_OPTIONS.HYDROGEN:
+    default:
+      // Default to Hydrogen layout for authenticated users
+      return <HydrogenLayout>{protectedChildren}</HydrogenLayout>;
   }
-  if (layout === LAYOUT_OPTIONS.LITHIUM) {
-    return <LithiumLayout>{protectedChildren}</LithiumLayout>;
-  }
-  if (layout === LAYOUT_OPTIONS.BERYLLIUM) {
-    return <BerylLiumLayout>{protectedChildren}</BerylLiumLayout>;
-  }
-
-  // Default to Hydrogen layout for authenticated users
-  return <HydrogenLayout>{protectedChildren}</HydrogenLayout>;
 }

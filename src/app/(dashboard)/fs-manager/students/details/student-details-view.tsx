@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import studentApi from '@/data/api/fs-manager/students-api';
-import toast from 'react-hot-toast';
 import { useQuery } from '@tanstack/react-query';
 import { TStudent } from 'store/fs-manager/types';
 import StudentEntries from '../new-entries/new-entries';
@@ -8,12 +7,17 @@ import StudentDetailsBody from './components/body';
 import Footer from './components/footer';
 import StudentDetailsHeader from './components/header';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 // StudentDetailsView is now the default export for dynamic import
 export default function StudentDetailsView(props: {
   student?: TStudent;
   onClose?: VoidFunction;
 }) {
+  const { showError } = useFeedbackModal();
+  const { t } = useCommonTranslation();
+
   // Fetch the student from database
   // Uses QUERY_KEYS.STUDENT for consistent cache invalidation
   const studentQuery = useQuery({
@@ -27,12 +31,14 @@ export default function StudentDetailsView(props: {
   useEffect(() => {
     if (studentQuery.error && !hasShownErrorRef.current) {
       hasShownErrorRef.current = true;
-      toast.error('Fehler beim Laden des Schülers.');
+      showError('Fehler beim Laden des Schülers.', {
+        title: t('error'),
+      });
     }
     if (!studentQuery.error) {
       hasShownErrorRef.current = false;
     }
-  }, [studentQuery.error]);
+  }, [studentQuery.error, showError, t]);
 
   // Only show loading spinner on initial fetch (when no cached data exists)
   // Background refetches keep showing existing data for better UX

@@ -11,15 +11,15 @@ import { useMutation } from '@tanstack/react-query';
 import { TCreditRule } from '@/data/api/helper/fahrschule/credit-rule';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import toast from 'react-hot-toast';
-import { Text } from 'rizzui';
 import useCreditRuleStore from 'store/fs-manager/master-data/credit-rule-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import creditRuleApi from '@/data/api/fs-manager/stammdaten/credit-rule-api';
 import CreateUpdateCreditRuleModalView from '../modal/credit-rules/create-update-credit-rule';
-import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import { useTranslations } from 'next-intl';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const FilterElement = dynamic(() => import('./filter-element'), { ssr: false });
 
@@ -47,11 +47,11 @@ const CreditRulesTable = ({
 }: CreditRulesTableProps) => {
   const { openModal, closeModal } = useStackedModal();
   const store = useCreditRuleStore();
-  const confirmationModal = useConfirmationModal();
   const t = useTranslations('forms');
   const tCommon = useTranslations('common');
   const [pageSize, setPageSize] = useState(10);
   const { canUpdate, canDelete } = useEntityPermissions('creditRules');
+  const { showError } = useFeedbackModal();
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -60,39 +60,49 @@ const CreditRulesTable = ({
   });
 
   // Mutations for deleting credit rules
-  const deleteMutation = useMutation({ mutationFn: creditRuleApi.deleteCreditRule });
-  const deleteManyMutation = useMutation({ mutationFn: creditRuleApi.deleteManyCreditRules });
+  const deleteMutation = useMutation({
+    mutationFn: creditRuleApi.deleteCreditRule,
+  });
+  const deleteManyMutation = useMutation({
+    mutationFn: creditRuleApi.deleteManyCreditRules,
+  });
 
   const onDeleteItem = async (id: string | string[]) => {
-    confirmationModal({
-      title: t('creditRules.delete.title'),
-      description: t('creditRules.delete.description'),
-      confirmLabel: tCommon('actions.delete'),
-      confirmColor: 'danger',
-      onConfirm: async () => {
-        try {
-          if (typeof id === 'string') {
-            await deleteMutation.mutateAsync(id);
-            store.removeCreditRule([id]);
-          } else {
-            await deleteManyMutation.mutateAsync(id);
-            store.removeCreditRule(id);
+    const itemName =
+      typeof id === 'string' ? id : `${id.length} ${t('creditRules.items')}`;
+
+    openModal(
+      <DeleteConfirmationModal
+        title={t('creditRules.delete.title')}
+        description={t('creditRules.delete.description')}
+        itemName={itemName}
+        onConfirm={async () => {
+          try {
+            if (typeof id === 'string') {
+              await deleteMutation.mutateAsync(id);
+              store.removeCreditRule([id]);
+            } else {
+              await deleteManyMutation.mutateAsync(id);
+              store.removeCreditRule(id);
+            }
+            handleDelete(id);
+            toast.success(<b>{t('creditRules.delete.success')}</b>);
+            closeModal();
+          } catch (error: any) {
+            // Prioritize backend error message
+            const errorMessage =
+              error?.response?.data?.message || t('creditRules.delete.error');
+            showError(errorMessage, { title: tCommon('error') });
           }
-          handleDelete(id);
-          toast.success(<b>{t('creditRules.delete.success')}</b>);
-          closeModal();
-        } catch (error: any) {
-          // Prioritize backend error message
-          const errorMessage =
-            error?.response?.data?.message || t('creditRules.delete.error');
-          toast.error(
-            <Text as="b" className="font-semibold">
-              {errorMessage}
-            </Text>
-          );
-        }
-      },
-    });
+        }}
+        onClose={closeModal}
+      />,
+      {
+        size: 'md',
+        isDismissible: true,
+        isOpen: true,
+      }
+    );
   };
 
   const onEditItem = React.useCallback(

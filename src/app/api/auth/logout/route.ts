@@ -18,15 +18,27 @@ export async function POST(_request: NextRequest) {
       .map((cookie) => `${cookie.name}=${cookie.value}`)
       .join('; ');
 
+    // Forward client IP and User-Agent for accurate audit trails
+    const forwardHeaders: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Cookie: cookieHeader,
+    };
+    const clientIp =
+      _request.headers.get('x-forwarded-for') || _request.ip || '';
+    if (clientIp) {
+      forwardHeaders['X-Forwarded-For'] = clientIp;
+    }
+    const userAgent = _request.headers.get('user-agent');
+    if (userAgent) {
+      forwardHeaders['User-Agent'] = userAgent;
+    }
+
     // Forward logout request to backend
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/accounts/logout`,
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Cookie: cookieHeader,
-        },
+        headers: forwardHeaders,
         credentials: 'include',
       }
     );

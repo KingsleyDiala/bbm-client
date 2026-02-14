@@ -8,7 +8,7 @@ import { Collapse } from '@/components/ui/collapse';
 import cn from '@/utils/class-names';
 import { PiCaretDownBold } from 'react-icons/pi';
 import SimpleBar from '@/components/ui/simplebar';
-import { berylliumSidebarMenuItems } from '@/layouts/beryllium/beryllium-sidebar-menu-items';
+import { useBerylliumMenuItems } from '@/layouts/beryllium/beryllium-sidebar-menu-items';
 import Logo from '@/components/logo';
 import getStatusBadge from '@/components/get-status-badge';
 import { Modal } from '@/components/ui/modal';
@@ -17,6 +17,7 @@ import SearchList from '@/components/search/search-list';
 export default function Sidebar({ className }: { className?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState<boolean>(false);
+  const berylliumSidebarMenuItems = useBerylliumMenuItems();
 
   return (
     <aside
@@ -120,8 +121,9 @@ export default function Sidebar({ className }: { className?: string }) {
                                   {dropdownItem?.name}
                                 </span>
                               </div>
-                              {dropdownItem?.badge?.length
-                                ? getStatusBadge(dropdownItem?.badge)
+                              {'badge' in dropdownItem &&
+                              dropdownItem.badge?.length
+                                ? getStatusBadge(dropdownItem.badge)
                                 : null}
                             </Link>
                           );

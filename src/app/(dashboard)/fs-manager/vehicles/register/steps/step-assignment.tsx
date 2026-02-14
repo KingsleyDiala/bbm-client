@@ -30,9 +30,7 @@ export default function StepAssignment({
     <div className={cn('space-y-6', className)}>
       {/* Section Header */}
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-900">
-          Zuweisung
-        </h3>
+        <h3 className="text-lg font-semibold text-gray-900">Zuweisung</h3>
         <p className="mt-1 text-sm text-gray-500">
           Weisen Sie das Fahrzeug Klassen und Fahrlehrern zu
         </p>

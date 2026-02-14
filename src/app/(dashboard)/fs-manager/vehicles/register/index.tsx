@@ -258,10 +258,15 @@ export default function VehicleRegistrationForm({
   }, [vehicle]);
 
   // Translation function for schema
-  const tValidation = (key: string, params?: Record<string, unknown>): string => {
+  const tValidation = (
+    key: string,
+    params?: Record<string, unknown>
+  ): string => {
     return (
-      (tForm as (key: string, params?: Record<string, unknown>) => string)(key, params) ||
-      key
+      (tForm as (key: string, params?: Record<string, unknown>) => string)(
+        key,
+        params
+      ) || key
     );
   };
 
@@ -326,7 +331,8 @@ export default function VehicleRegistrationForm({
         return true; // All fields optional
       case VehicleRegistrationStep.Assignment:
         return !!(
-          formValues.assignment?.classes && formValues.assignment.classes.length > 0
+          formValues.assignment?.classes &&
+          formValues.assignment.classes.length > 0
         );
       case VehicleRegistrationStep.Review:
         return true;
@@ -378,7 +384,9 @@ export default function VehicleRegistrationForm({
           updates.classes = cleanArray(updates.classes as string[]);
         }
         if (updates.driving_instructors) {
-          updates.driving_instructors = cleanArray(updates.driving_instructors as string[]);
+          updates.driving_instructors = cleanArray(
+            updates.driving_instructors as string[]
+          );
         }
         updates.id = vehicle.id;
 
@@ -406,8 +414,7 @@ export default function VehicleRegistrationForm({
     },
     onError: (error: any) => {
       const message =
-        error?.response?.data?.message ||
-        'Fehler beim Speichern des Fahrzeugs';
+        error?.response?.data?.message || 'Fehler beim Speichern des Fahrzeugs';
       openModal(
         <AlertComponent
           title="Fehler"
@@ -426,16 +433,21 @@ export default function VehicleRegistrationForm({
 
   // Step validation and navigation
   const validateCurrentStep = async (): Promise<boolean> => {
-    const stepValidations: Record<VehicleRegistrationStep, () => Promise<boolean>> = {
+    const stepValidations: Record<
+      VehicleRegistrationStep,
+      () => Promise<boolean>
+    > = {
       [VehicleRegistrationStep.BasicInfo]: () =>
         trigger([
           'basicInfo.name',
           'basicInfo.license_plate',
           ...(isEditMode ? [] : ['basicInfo.status' as const]),
         ]),
-      [VehicleRegistrationStep.Technical]: () => trigger(['technical.transmission']),
+      [VehicleRegistrationStep.Technical]: () =>
+        trigger(['technical.transmission']),
       [VehicleRegistrationStep.DatesFinancial]: () => Promise.resolve(true),
-      [VehicleRegistrationStep.Assignment]: () => trigger(['assignment.classes']),
+      [VehicleRegistrationStep.Assignment]: () =>
+        trigger(['assignment.classes']),
       [VehicleRegistrationStep.Review]: () => Promise.resolve(true),
     };
 
@@ -493,7 +505,10 @@ export default function VehicleRegistrationForm({
   if (isDependenciesError) {
     return (
       <div className="flex min-h-[600px] items-center justify-center">
-        <ApiError error={dependenciesError as any} retry={refreshDependencies} />
+        <ApiError
+          error={dependenciesError as any}
+          retry={refreshDependencies}
+        />
       </div>
     );
   }
@@ -503,9 +518,7 @@ export default function VehicleRegistrationForm({
       <div className="flex min-h-[600px] items-center justify-center">
         <div className="flex flex-col items-center justify-center text-center">
           <LoadingSpinner />
-          <p className="mt-4 text-sm text-gray-500">
-            Lade Daten...
-          </p>
+          <p className="mt-4 text-sm text-gray-500">Lade Daten...</p>
         </div>
       </div>
     );
@@ -514,8 +527,13 @@ export default function VehicleRegistrationForm({
   return (
     <FormProvider {...methods}>
       <form onSubmit={onSubmit} className="flex h-full min-h-0 flex-col">
-        {/* Header with Close Button */}
-        <div className="flex flex-shrink-0 items-center justify-end px-6 py-4">
+        {/* Header with Title and Close Button */}
+        <div className="flex flex-shrink-0 items-center justify-between pb-4">
+          <h2 className="text-lg font-semibold text-gray-900">
+            {isEditMode
+              ? tCommon('vehicleActions.editVehicle')
+              : tCommon('vehicleActions.createVehicle')}
+          </h2>
           {onCancel && (
             <button
               type="button"
@@ -529,7 +547,7 @@ export default function VehicleRegistrationForm({
         </div>
 
         {/* Progress Indicator */}
-        <div className="flex-shrink-0 px-6 pb-6">
+        <div className="flex-shrink-0 pb-4">
           <div className="relative">
             {/* Progress Line */}
             <div className="absolute left-0 top-5 h-0.5 w-full bg-gray-200">
@@ -610,7 +628,7 @@ export default function VehicleRegistrationForm({
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, ease: 'easeInOut' }}
-              className="px-6 py-4"
+              className=" py-4"
             >
               {currentStep === VehicleRegistrationStep.BasicInfo && (
                 <StepBasicInfo utils={formUtils} isEditMode={isEditMode} />
@@ -636,7 +654,7 @@ export default function VehicleRegistrationForm({
         </div>
 
         {/* Footer - Fixed at bottom */}
-        <div className="flex flex-shrink-0 items-center justify-between border-t border-gray-200 px-6 py-4">
+        <div className="flex flex-shrink-0 items-center justify-between border-t border-gray-200 pt-4">
           <div>
             {onCancel && currentStep === VehicleRegistrationStep.BasicInfo && (
               <Button

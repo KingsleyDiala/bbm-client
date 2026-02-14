@@ -8,11 +8,11 @@ import { Input } from '@/components/ui/input';
 import ModalButton from '@/app/shared/modal-button';
 import CreateUser from '@/app/shared/roles-permissions/create-user';
 import { IFilterCriteria } from '@/hooks/use-table';
-import { UserStatus } from '@/data/api/helper/user';
-import { useRoles } from '@/hooks/api/use-roles';
+import { TUser, UserStatus } from '@/data/api/helper/user';
 import dynamic from 'next/dynamic';
-import Spinner from '@/components/ui/spinner';
 import { useTranslations } from 'next-intl';
+import Spinner from '@/components/ui/spinner';
+import { formatRoleName } from '@/utils/format-helpers';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -21,16 +21,6 @@ const SelectDropdown = dynamic(
     loading: () => <Spinner />,
   }
 );
-
-/**
- * Format role name from UPPER_CASE to Title Case
- */
-function formatRoleName(name: string): string {
-  return name
-    .split('_')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(' ');
-}
 
 type FilterElementProps = {
   isFiltered: boolean;
@@ -43,6 +33,8 @@ type FilterElementProps = {
   handleReset: () => void;
   onSearch: (searchTerm: string) => void;
   searchTerm: string;
+  canCreate: boolean;
+  users: TUser[];
 };
 
 export default function FilterElement({
@@ -52,11 +44,10 @@ export default function FilterElement({
   updateFilter,
   onSearch,
   searchTerm,
+  canCreate,
+  users,
 }: FilterElementProps) {
   const t = useTranslations('common.account.settings.usersTable');
-
-  // Fetch roles for the filter dropdown
-  const { data: roles, isLoading: isLoadingRoles } = useRoles();
 
   // Build localized status options
   const statusOptions = useMemo(
@@ -77,15 +68,21 @@ export default function FilterElement({
     [t]
   );
 
-  // Build role options for filter dropdown
+  // Derive unique role options from user data (avoids MANAGE_ROLES permission requirement)
   const roleOptions = useMemo(() => {
-    if (!roles || roles.length === 0) return [];
-
-    return roles.map((role) => ({
-      value: role.id,
-      name: formatRoleName(role.name),
+    const roleMap = new Map<string, string>();
+    users.forEach((user) => {
+      user.roles?.forEach((accountRole) => {
+        if (accountRole.role?.id && !roleMap.has(accountRole.role.id)) {
+          roleMap.set(accountRole.role.id, accountRole.role.name);
+        }
+      });
+    });
+    return Array.from(roleMap, ([id, name]) => ({
+      value: id,
+      name: formatRoleName(name),
     }));
-  }, [roles]);
+  }, [users]);
 
   return (
     <>
@@ -117,7 +114,6 @@ export default function FilterElement({
             updateFilter('roles', value, 'array');
           }}
           returnType="array"
-          isLoading={isLoadingRoles}
         />
 
         {isFiltered && (
@@ -143,15 +139,17 @@ export default function FilterElement({
           clearable
           className="-order-4 w-full @xl:-order-5 @xl:ms-auto @xl:w-auto @4xl:-order-2 @4xl:w-[230px] @5xl:w-auto"
         />
-        <div className="-order-5 flex basis-auto justify-end @xl:-order-4 @4xl:-order-1">
-          <ModalButton
-            label={t('filters.createButton')}
-            view={<CreateUser />}
-            customSize="1000px"
-            className="mt-0"
-            modalClassName="px-6 py-2"
-          />
-        </div>
+        {canCreate && (
+          <div className="-order-5 flex basis-auto justify-end @xl:-order-4 @4xl:-order-1">
+            <ModalButton
+              label={t('filters.createButton')}
+              view={<CreateUser />}
+              customSize="1000px"
+              className="mt-0"
+              modalClassName="px-6 py-2"
+            />
+          </div>
+        )}
       </div>
     </>
   );

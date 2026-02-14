@@ -20,6 +20,7 @@ import usePriceListStore, {
 import priceListApi from '@/data/api/fs-manager/finSuite/price-list-api';
 import SwitchComponent from '@/components/ui/switch-component';
 import cn from '@/utils/class-names';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { useTranslations } from 'next-intl';
 
 export default function PriceListFormModalView({
@@ -33,6 +34,7 @@ export default function PriceListFormModalView({
   const [reset, setReset] = useState({});
   const store = usePriceListStore();
   const router = useRouter();
+  const { showError } = useFeedbackModal();
   const t = useTranslations('forms.priceList');
   const tCommon = useTranslations('common');
 
@@ -67,7 +69,9 @@ export default function PriceListFormModalView({
         router.push(routes.fsManager.finSuite.priceList.index);
       }
     } catch (error: any) {
-      toast.error(error?.message);
+      showError(error?.message, {
+        title: tCommon('error'),
+      });
     }
   };
 

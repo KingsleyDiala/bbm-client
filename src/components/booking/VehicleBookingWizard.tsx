@@ -19,12 +19,12 @@ import { useTranslations } from 'next-intl';
 import { Spinner } from '@heroui/react';
 import { Avatar } from 'rizzui';
 import SimpleBar from 'simplebar-react';
-import { toast } from 'react-hot-toast';
 import cn from '@/utils/class-names';
 import type { TInstructor } from 'store/fs-manager/types';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // Store
 import {
@@ -78,7 +78,11 @@ interface InstructorCardProps {
   onSelect: () => void;
 }
 
-function InstructorCard({ instructor, isSelected, onSelect }: InstructorCardProps) {
+function InstructorCard({
+  instructor,
+  isSelected,
+  onSelect,
+}: InstructorCardProps) {
   const fullName = `${instructor.first_name} ${instructor.last_name}`;
 
   return (
@@ -107,7 +111,9 @@ function InstructorCard({ instructor, isSelected, onSelect }: InstructorCardProp
       <div className="min-w-0 flex-1">
         <h4 className="truncate font-medium text-gray-900">{fullName}</h4>
         {instructor.email && (
-          <p className="mt-0.5 truncate text-sm text-gray-500">{instructor.email}</p>
+          <p className="mt-0.5 truncate text-sm text-gray-500">
+            {instructor.email}
+          </p>
         )}
       </div>
 
@@ -220,11 +226,13 @@ export default function VehicleBookingWizard({
   className,
 }: VehicleBookingWizardProps) {
   const t = useTranslations('booking');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   // Local state for phase management
-  const [phase, setPhase] = useState<'loading' | 'instructor-selection' | 'booking'>(
-    'loading'
-  );
+  const [phase, setPhase] = useState<
+    'loading' | 'instructor-selection' | 'booking'
+  >('loading');
   const [vehicle, setVehicle] = useState<TVehicle | null>(null);
   const [instructor, setInstructor] = useState<TInstructor | null>(null);
   const [isLoadingInstructor, setIsLoadingInstructor] = useState(false);
@@ -248,13 +256,13 @@ export default function VehicleBookingWizard({
         setPhase('instructor-selection');
       } catch (error) {
         console.error('Failed to fetch vehicle:', error);
-        toast.error(t('vehicle.fetchError'));
+        showError(t('vehicle.fetchError'), { title: tCommon('error') });
         onClose?.();
       }
     };
 
     fetchVehicle();
-  }, [vehicleId, t, onClose]);
+  }, [vehicleId, t, tCommon, showError, onClose]);
 
   // Handle instructor selection
   const handleInstructorSelect = useCallback(
@@ -292,12 +300,22 @@ export default function VehicleBookingWizard({
         setPhase('booking');
       } catch (error) {
         console.error('Failed to fetch instructor:', error);
-        toast.error(t('vehicle.instructorFetchError'));
+        showError(t('vehicle.instructorFetchError'), {
+          title: tCommon('error'),
+        });
       } finally {
         setIsLoadingInstructor(false);
       }
     },
-    [initInstructorBooking, initialSlot, vehicle, setVehicleInStore, t]
+    [
+      initInstructorBooking,
+      initialSlot,
+      vehicle,
+      setVehicleInStore,
+      t,
+      tCommon,
+      showError,
+    ]
   );
 
   // Reset booking state on unmount
@@ -355,7 +373,9 @@ export default function VehicleBookingWizard({
         id: selectedStudent.id,
         first_name: selectedStudent.firstName,
         last_name: selectedStudent.lastName,
-        image: selectedStudent.imageUrl ? { url: selectedStudent.imageUrl } : undefined,
+        image: selectedStudent.imageUrl
+          ? { url: selectedStudent.imageUrl }
+          : undefined,
         classes:
           selectedStudent.classes?.map((cls) => ({
             id: cls.id,

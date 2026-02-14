@@ -261,6 +261,10 @@ export interface TStudentDocument {
   gdpr_consent_at?: Date | null;
   signature_required?: boolean;
   version_used?: string | null;
+  /** Number of user signatures required (excludes drivingSchool which is auto-embedded) */
+  required_signatures_count?: number;
+  /** Number of signatures already completed */
+  completed_signatures_count?: number;
   // Relations
   pdf_file?: File | null;
   signature_file?: File | null;
@@ -320,7 +324,11 @@ export enum TDocumentPriority {
 }
 
 // Multi-signature types for consent forms
-export type SignatureType = 'student' | 'guardian1' | 'guardian2' | 'drivingSchool';
+export type SignatureType =
+  | 'student'
+  | 'guardian1'
+  | 'guardian2'
+  | 'drivingSchool';
 
 export interface SignatureStatus {
   signed: boolean;

@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
 import { useTranslations } from 'next-intl';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { QUERY_KEYS } from '@/config/query-config';
 import {
   recurringApiHelper,
@@ -51,7 +52,9 @@ interface UseRecurringSchedulesOptions {
 /**
  * Hook to fetch all recurring schedules
  */
-export const useRecurringSchedules = (options: UseRecurringSchedulesOptions) => {
+export const useRecurringSchedules = (
+  options: UseRecurringSchedulesOptions
+) => {
   return useQuery<ListRecurringSchedulesResponse['data'], Error>({
     queryKey: [QUERY_KEYS.STANDALONE_RECURRING, options],
     queryFn: async () => {
@@ -71,7 +74,11 @@ export const useRecurringSchedule = (
   businessId: string
 ) => {
   return useQuery<GetRecurringScheduleResponse['data'], Error>({
-    queryKey: [QUERY_KEYS.STANDALONE_RECURRING_SCHEDULE, scheduleId, businessId],
+    queryKey: [
+      QUERY_KEYS.STANDALONE_RECURRING_SCHEDULE,
+      scheduleId,
+      businessId,
+    ],
     queryFn: async () => {
       if (!scheduleId) throw new Error('Schedule ID is required');
       const response = await recurringApiHelper.getById(scheduleId, businessId);
@@ -91,6 +98,7 @@ export const useRecurringSchedule = (
 export const useCreateRecurringSchedule = () => {
   const t = useTranslations('standalone-invoice');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async (data: CreateRecurringScheduleRequest) => {
@@ -112,7 +120,7 @@ export const useCreateRecurringSchedule = () => {
         error,
         t('recurring.errors.createFailed')
       );
-      toast.error(message);
+      showError(message, { title: t('error') });
     },
   });
 };
@@ -123,6 +131,7 @@ export const useCreateRecurringSchedule = () => {
 export const useUpdateRecurringSchedule = () => {
   const t = useTranslations('standalone-invoice');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -153,7 +162,7 @@ export const useUpdateRecurringSchedule = () => {
         error,
         t('recurring.errors.updateFailed')
       );
-      toast.error(message);
+      showError(message, { title: t('error') });
     },
   });
 };
@@ -164,6 +173,7 @@ export const useUpdateRecurringSchedule = () => {
 export const useDeleteRecurringSchedule = () => {
   const t = useTranslations('standalone-invoice');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -191,7 +201,7 @@ export const useDeleteRecurringSchedule = () => {
         error,
         t('recurring.errors.deleteFailed')
       );
-      toast.error(message);
+      showError(message, { title: t('error') });
     },
   });
 };
@@ -206,6 +216,7 @@ export const useDeleteRecurringSchedule = () => {
 export const usePauseRecurringSchedule = () => {
   const t = useTranslations('standalone-invoice');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -219,7 +230,10 @@ export const usePauseRecurringSchedule = () => {
       return response.data;
     },
     onSuccess: (response, { scheduleId }) => {
-      const message = getSuccessMessage(response, t('recurring.success.paused'));
+      const message = getSuccessMessage(
+        response,
+        t('recurring.success.paused')
+      );
       toast.success(message);
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.STANDALONE_RECURRING],
@@ -230,7 +244,7 @@ export const usePauseRecurringSchedule = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('recurring.errors.pauseFailed'));
-      toast.error(message);
+      showError(message, { title: t('error') });
     },
   });
 };
@@ -241,6 +255,7 @@ export const usePauseRecurringSchedule = () => {
 export const useResumeRecurringSchedule = () => {
   const t = useTranslations('standalone-invoice');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -271,7 +286,7 @@ export const useResumeRecurringSchedule = () => {
         error,
         t('recurring.errors.resumeFailed')
       );
-      toast.error(message);
+      showError(message, { title: t('error') });
     },
   });
 };
@@ -282,6 +297,7 @@ export const useResumeRecurringSchedule = () => {
 export const useCancelRecurringSchedule = () => {
   const t = useTranslations('standalone-invoice');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -312,7 +328,7 @@ export const useCancelRecurringSchedule = () => {
         error,
         t('recurring.errors.cancelFailed')
       );
-      toast.error(message);
+      showError(message, { title: t('error') });
     },
   });
 };
@@ -323,6 +339,7 @@ export const useCancelRecurringSchedule = () => {
 export const useGenerateInvoiceFromSchedule = () => {
   const t = useTranslations('standalone-invoice');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -359,7 +376,7 @@ export const useGenerateInvoiceFromSchedule = () => {
         error,
         t('recurring.errors.generateFailed')
       );
-      toast.error(message);
+      showError(message, { title: t('error') });
     },
   });
 };
@@ -374,6 +391,7 @@ export const useGenerateInvoiceFromSchedule = () => {
 export const useAddScheduleItem = () => {
   const t = useTranslations('standalone-invoice');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -410,7 +428,7 @@ export const useAddScheduleItem = () => {
         error,
         t('recurring.errors.itemAddFailed')
       );
-      toast.error(message);
+      showError(message, { title: t('error') });
     },
   });
 };
@@ -421,6 +439,7 @@ export const useAddScheduleItem = () => {
 export const useUpdateScheduleItem = () => {
   const t = useTranslations('standalone-invoice');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -463,7 +482,7 @@ export const useUpdateScheduleItem = () => {
         error,
         t('recurring.errors.itemUpdateFailed')
       );
-      toast.error(message);
+      showError(message, { title: t('error') });
     },
   });
 };
@@ -474,6 +493,7 @@ export const useUpdateScheduleItem = () => {
 export const useDeleteScheduleItem = () => {
   const t = useTranslations('standalone-invoice');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async ({
@@ -507,7 +527,7 @@ export const useDeleteScheduleItem = () => {
         error,
         t('recurring.errors.itemDeleteFailed')
       );
-      toast.error(message);
+      showError(message, { title: t('error') });
     },
   });
 };

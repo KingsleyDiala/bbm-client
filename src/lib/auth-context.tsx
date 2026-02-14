@@ -52,6 +52,19 @@ const sleep = (ms: number): Promise<void> =>
 // =============================================================================
 
 // Types based on your existing user structure
+export interface AccountData {
+  id: string;
+  email: string;
+  entity_type: string;
+  entity_id: string;
+  user_id?: string;
+  first_name?: string;
+  last_name?: string;
+  entity?: Record<string, unknown>;
+  roles?: Array<{ id: string; role: { id: string; name: string } }>;
+  [key: string]: unknown;
+}
+
 export interface User {
   id: string;
   email: string;
@@ -59,7 +72,7 @@ export interface User {
   entityType: string;
   entityId: string;
   userId: string;
-  account: any;
+  account: AccountData;
   permissions: string[];
 }
 
@@ -74,7 +87,7 @@ export interface AuthContextType extends AuthState {
     email: string,
     password: string,
     redirectUrl?: string
-  ) => Promise<{ success: boolean; error?: string; message?: string }>;
+  ) => Promise<{ success: boolean; error?: string; message?: string; data?: any }>;
   logout: () => Promise<void>;
   refreshAuth: (silent?: boolean) => Promise<void>;
   refreshPermissions: () => Promise<void>;
@@ -110,7 +123,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const canRefresh = useCallback(() => {
     if (lastRefreshRef.current === null) return true;
     const timeSinceLastRefresh = Date.now() - lastRefreshRef.current;
-    return timeSinceLastRefresh >= PERMISSION_REFRESH_CONFIG.MIN_REFRESH_INTERVAL_MS;
+    return (
+      timeSinceLastRefresh >= PERMISSION_REFRESH_CONFIG.MIN_REFRESH_INTERVAL_MS
+    );
   }, []);
 
   /**
@@ -165,7 +180,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const delay =
             VALIDATION_RETRY_CONFIG.INITIAL_DELAY_MS * Math.pow(2, retryCount);
           console.log(
-            `[Auth Context] Race condition on validate, retrying in ${delay}ms (attempt ${retryCount + 1}/${VALIDATION_RETRY_CONFIG.MAX_RETRIES})`
+            `[Auth Context] Race condition on validate, retrying in ${delay}ms (attempt ${
+              retryCount + 1
+            }/${VALIDATION_RETRY_CONFIG.MAX_RETRIES})`
           );
           await sleep(delay);
           return validateAuth(retryCount + 1);
@@ -186,13 +203,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const delay =
           VALIDATION_RETRY_CONFIG.INITIAL_DELAY_MS * Math.pow(2, retryCount);
         console.log(
-          `[Auth Context] Network error on validate, retrying in ${delay}ms (attempt ${retryCount + 1}/${VALIDATION_RETRY_CONFIG.MAX_RETRIES})`
+          `[Auth Context] Network error on validate, retrying in ${delay}ms (attempt ${
+            retryCount + 1
+          }/${VALIDATION_RETRY_CONFIG.MAX_RETRIES})`
         );
         await sleep(delay);
         return validateAuth(retryCount + 1);
       }
 
-      console.error('[Auth Context] validateAuth - max retries exceeded:', error);
+      console.error(
+        '[Auth Context] validateAuth - max retries exceeded:',
+        error
+      );
       // Handle network issues silently in production after retries exhausted
       return null;
     }
@@ -206,7 +228,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     email: string,
     password: string,
     redirectUrl?: string
-  ): Promise<{ success: boolean; error?: string; message?: string }> => {
+  ): Promise<{ success: boolean; error?: string; message?: string; data?: any }> => {
     try {
       setAuthState((prev) => ({ ...prev, loading: true }));
 
@@ -223,6 +245,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (response.ok) {
         const result = (await response.json()) as any;
+
+        // Handle 2FA required (user has 2FA enabled, needs to verify)
+        if (result.success && result.data?.two_factor_required) {
+          setAuthState((prev) => ({ ...prev, loading: false }));
+          return {
+            success: false,
+            error: 'TWO_FACTOR_REQUIRED',
+            message: result.message,
+            data: {
+              partialToken: result.data.partialToken,
+              expiresAt: result.data.expiresAt,
+              account: result.data.account,
+            },
+          };
+        }
+
+        // Handle 2FA setup required (enforcement - user must set up 2FA)
+        if (result.success && result.data?.two_factor_setup_required) {
+          setAuthState((prev) => ({ ...prev, loading: false }));
+          return {
+            success: false,
+            error: 'TWO_FACTOR_SETUP_REQUIRED',
+            message: result.message,
+            data: {
+              partialToken: result.data.partialToken,
+              expiresAt: result.data.expiresAt,
+              account: result.data.account,
+            },
+          };
+        }
 
         if (result.success && result.data?.account) {
           const user: User = {
@@ -321,7 +373,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       clearTimeout(timeoutId);
 
       if (response.ok) {
-        const result = await response.json();
+        const result = (await response.json()) as {
+          success?: boolean;
+          data?: { sessions_revoked?: number };
+        };
         // Verify backend confirmed revocation
         if (result.success && result.data?.sessions_revoked !== undefined) {
           console.log(

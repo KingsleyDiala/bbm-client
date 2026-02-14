@@ -117,8 +117,7 @@ export function getColumns({
           title={tInvoice('table.columns.paid')}
           sortable
           ascending={
-            sortConfig?.direction === 'asc' &&
-            sortConfig?.key === 'amount_paid'
+            sortConfig?.direction === 'asc' && sortConfig?.key === 'amount_paid'
           }
         />
       ),
@@ -152,7 +151,8 @@ export function getColumns({
             <div className="flex flex-col">
               <Text className="text-gray-400">0,00 €</Text>
               <Text className="text-xs text-gray-500">
-                {tInvoice('table.openAmount')}: {convertToDecimalPlaces(balanceDue)} €
+                {tInvoice('table.openAmount')}:{' '}
+                {convertToDecimalPlaces(balanceDue)} €
               </Text>
             </div>
           );
@@ -165,7 +165,8 @@ export function getColumns({
               {convertToDecimalPlaces(amountPaid)} €
             </Text>
             <Text className="text-xs text-orange-600">
-              {tInvoice('table.openAmount')}: {convertToDecimalPlaces(balanceDue)} €
+              {tInvoice('table.openAmount')}:{' '}
+              {convertToDecimalPlaces(balanceDue)} €
             </Text>
           </div>
         );

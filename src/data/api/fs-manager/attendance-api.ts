@@ -3,6 +3,7 @@ import {
   attendance,
   TLessonAttendance,
   AttendanceStatus,
+  BulkSignResult,
 } from '@/data/api/helper/fahrschule/lesson';
 import { AxiosResponse } from 'axios';
 
@@ -60,12 +61,24 @@ const bulkUpdate = (
   return attendance.bulkUpdate(lessonId, updates);
 };
 
+/**
+ * Bulk sign attendances for a lesson
+ */
+const bulkSign = (
+  lessonId: string,
+  studentIds: string[],
+  signatureFile: File
+): Promise<AxiosResponse<ApiResponse<BulkSignResult>>> => {
+  return attendance.bulkSign(lessonId, studentIds, signatureFile);
+};
+
 const attendanceApi = {
   getByLesson,
   getOne,
   update,
   sign,
   bulkUpdate,
+  bulkSign,
 };
 
 export default attendanceApi;

@@ -10,6 +10,7 @@ import {
 } from '@/types/student-exam';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 /**
  * Hook to fetch all exams for a student
@@ -86,6 +87,7 @@ export const useStudentEligibility = (
 export const useCreateStudentExam = () => {
   const { t } = useCommonTranslation();
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     TStudentExam,
@@ -103,14 +105,18 @@ export const useCreateStudentExam = () => {
         })
       );
       // Invalidate related queries
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT_EXAMS, studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT_EXAMS, studentId],
+      });
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.STUDENT_EXAM_STATS, studentId],
       });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
     },
     onError: (error) => {
-      toast.error(error.message || t('toast.errors.createFailed'));
+      showError(error.message || t('toast.errors.createFailed'), {
+        title: t('error'),
+      });
       console.error('Error creating exam:', error);
     },
   });
@@ -122,6 +128,7 @@ export const useCreateStudentExam = () => {
 export const useUpdateStudentExam = () => {
   const { t } = useCommonTranslation();
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     TStudentExam,
@@ -139,7 +146,9 @@ export const useUpdateStudentExam = () => {
         })
       );
       // Invalidate related queries
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT_EXAMS, studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT_EXAMS, studentId],
+      });
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.STUDENT_EXAMS, studentId, examId],
       });
@@ -149,7 +158,9 @@ export const useUpdateStudentExam = () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
     },
     onError: (error) => {
-      toast.error(error.message || t('toast.errors.updateFailed'));
+      showError(error.message || t('toast.errors.updateFailed'), {
+        title: t('error'),
+      });
       console.error('Error updating exam:', error);
     },
   });
@@ -161,6 +172,7 @@ export const useUpdateStudentExam = () => {
 export const useDeleteStudentExam = () => {
   const { t } = useCommonTranslation();
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<void, Error, { studentId: string; examId: string }>({
     mutationFn: async ({ studentId, examId }) => {
@@ -169,14 +181,18 @@ export const useDeleteStudentExam = () => {
     onSuccess: (_, { studentId }) => {
       toast.success(t('toast.success.deleted'));
       // Invalidate related queries
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENT_EXAMS, studentId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STUDENT_EXAMS, studentId],
+      });
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.STUDENT_EXAM_STATS, studentId],
       });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
     },
     onError: (error) => {
-      toast.error(error.message || t('toast.errors.deleteFailed'));
+      showError(error.message || t('toast.errors.deleteFailed'), {
+        title: t('error'),
+      });
       console.error('Error deleting exam:', error);
     },
   });

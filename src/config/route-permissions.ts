@@ -197,19 +197,31 @@ export const routePermissions: RoutePermissionConfig[] = [
   // ============================================
   {
     pattern: '/fs-manager/finsuite/document-config/create',
-    requirement: { type: 'permission', value: PERMISSIONS.CREATE_DOCUMENT_TEMPLATE },
+    requirement: {
+      type: 'permission',
+      value: PERMISSIONS.CREATE_DOCUMENT_TEMPLATE,
+    },
   },
   {
     pattern: '/fs-manager/finsuite/document-config/*/edit',
-    requirement: { type: 'permission', value: PERMISSIONS.UPDATE_DOCUMENT_TEMPLATE },
+    requirement: {
+      type: 'permission',
+      value: PERMISSIONS.UPDATE_DOCUMENT_TEMPLATE,
+    },
   },
   {
     pattern: '/fs-manager/finsuite/document-config/**',
-    requirement: { type: 'permission', value: PERMISSIONS.READ_DOCUMENT_TEMPLATE },
+    requirement: {
+      type: 'permission',
+      value: PERMISSIONS.READ_DOCUMENT_TEMPLATE,
+    },
   },
   {
     pattern: '/fs-manager/finsuite/document-config',
-    requirement: { type: 'permission', value: PERMISSIONS.READ_DOCUMENT_TEMPLATE },
+    requirement: {
+      type: 'permission',
+      value: PERMISSIONS.READ_DOCUMENT_TEMPLATE,
+    },
   },
 
   // ============================================
@@ -257,7 +269,10 @@ export const routePermissions: RoutePermissionConfig[] = [
   // ============================================
   {
     pattern: '/fs-manager/finsuite/cost-estimates/create',
-    requirement: { type: 'permission', value: PERMISSIONS.CREATE_COST_ESTIMATE },
+    requirement: {
+      type: 'permission',
+      value: PERMISSIONS.CREATE_COST_ESTIMATE,
+    },
   },
   {
     pattern: '/fs-manager/finsuite/cost-estimates/*',
@@ -299,11 +314,17 @@ export const routePermissions: RoutePermissionConfig[] = [
   // ============================================
   {
     pattern: '/fs-manager/master-data/company/**',
-    requirement: { type: 'permission', value: PERMISSIONS.MANAGE_COMPANY_SETTINGS },
+    requirement: {
+      type: 'permission',
+      value: PERMISSIONS.MANAGE_COMPANY_SETTINGS,
+    },
   },
   {
     pattern: '/fs-manager/master-data/company',
-    requirement: { type: 'permission', value: PERMISSIONS.MANAGE_COMPANY_SETTINGS },
+    requirement: {
+      type: 'permission',
+      value: PERMISSIONS.MANAGE_COMPANY_SETTINGS,
+    },
   },
 
   // ============================================

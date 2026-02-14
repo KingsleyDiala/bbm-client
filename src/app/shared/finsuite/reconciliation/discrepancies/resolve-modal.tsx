@@ -79,9 +79,8 @@ export default function ResolveDiscrepancyModal({
   const t = useTranslations('reconciliation');
   const tCommon = useTranslations('common');
 
-  const [selectedStatus, setSelectedStatus] = useState<DiscrepancyStatus | null>(
-    null
-  );
+  const [selectedStatus, setSelectedStatus] =
+    useState<DiscrepancyStatus | null>(null);
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -153,7 +152,9 @@ export default function ResolveDiscrepancyModal({
             >
               <span className="mt-0.5 shrink-0">{option.icon}</span>
               <div className="flex-1">
-                <Text className="font-medium text-gray-900">{option.label}</Text>
+                <Text className="font-medium text-gray-900">
+                  {option.label}
+                </Text>
                 <Text className="text-sm text-gray-500">
                   {option.description}
                 </Text>

@@ -12,6 +12,7 @@ import {
 } from '@/types/license-application';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 /**
  * Hook to fetch all license applications for a student
@@ -55,6 +56,7 @@ export const useLicenseApplication = (
 export const useCreateLicenseApplication = () => {
   const { t } = useCommonTranslation();
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     TLicenseApplication,
@@ -77,8 +79,12 @@ export const useCreateLicenseApplication = () => {
       });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
     },
-    onError: (error) => {
-      toast.error(error.message || t('toast.errors.createFailed'));
+    onError: (error: any) => {
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        t('toast.errors.createFailed');
+      showError(message, { title: t('error') });
       console.error('Error creating license application:', error);
     },
   });
@@ -90,6 +96,7 @@ export const useCreateLicenseApplication = () => {
 export const useUpdateLicenseApplication = () => {
   const { t } = useCommonTranslation();
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     TLicenseApplication,
@@ -123,8 +130,12 @@ export const useUpdateLicenseApplication = () => {
       });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
     },
-    onError: (error) => {
-      toast.error(error.message || t('toast.errors.updateFailed'));
+    onError: (error: any) => {
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        t('toast.errors.updateFailed');
+      showError(message, { title: t('error') });
       console.error('Error updating license application:', error);
     },
   });
@@ -136,24 +147,31 @@ export const useUpdateLicenseApplication = () => {
 export const useDeleteLicenseApplication = () => {
   const { t } = useCommonTranslation();
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
-  return useMutation<void, Error, { studentId: string; applicationId: string }>({
-    mutationFn: async ({ studentId, applicationId }) => {
-      await licenseApplicationsApi.delete(studentId, applicationId);
-    },
-    onSuccess: (_, { studentId }) => {
-      toast.success(t('toast.success.deleted'));
-      // Invalidate related queries
-      queryClient.invalidateQueries({
-        queryKey: [QUERY_KEYS.LICENSE_APPLICATIONS, studentId],
-      });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
-    },
-    onError: (error) => {
-      toast.error(error.message || t('toast.errors.deleteFailed'));
-      console.error('Error deleting license application:', error);
-    },
-  });
+  return useMutation<void, Error, { studentId: string; applicationId: string }>(
+    {
+      mutationFn: async ({ studentId, applicationId }) => {
+        await licenseApplicationsApi.delete(studentId, applicationId);
+      },
+      onSuccess: (_, { studentId }) => {
+        toast.success(t('toast.success.deleted'));
+        // Invalidate related queries
+        queryClient.invalidateQueries({
+          queryKey: [QUERY_KEYS.LICENSE_APPLICATIONS, studentId],
+        });
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
+      },
+      onError: (error: any) => {
+        const message =
+          error.response?.data?.message ||
+          error.message ||
+          t('toast.errors.deleteFailed');
+        showError(message, { title: t('error') });
+        console.error('Error deleting license application:', error);
+      },
+    }
+  );
 };
 
 /**
@@ -202,6 +220,7 @@ export const useReapplyEligibility = (
 export const useReapplyForClass = () => {
   const { t } = useCommonTranslation();
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<
     TLicenseApplication,
@@ -234,8 +253,12 @@ export const useReapplyForClass = () => {
       });
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
     },
-    onError: (error) => {
-      toast.error(error.message || t('toast.errors.createFailed'));
+    onError: (error: any) => {
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        t('toast.errors.createFailed');
+      showError(message, { title: t('error') });
       console.error('Error reapplying for class:', error);
     },
   });

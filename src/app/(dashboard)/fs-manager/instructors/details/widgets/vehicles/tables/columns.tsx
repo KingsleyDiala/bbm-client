@@ -9,45 +9,37 @@ import { PiTrashBold } from 'react-icons/pi';
 import type { CommonTranslationFn } from '@/types/i18n';
 
 function getStatusBadge(status: string, t: CommonTranslationFn) {
-  switch (status.toLowerCase()) {
-    case 'werkstadt':
-    case 'workshop':
-      return (
-        <div className="flex items-center">
-          <Badge color="warning" renderAsDot />
-          <Text className="ms-2 font-medium text-orange-dark">
-            {t('table.status.workshop')}
-          </Text>
-        </div>
-      );
-    case 'aktiv':
-    case 'active':
-      return (
-        <div className="flex items-center">
-          <Badge color="success" renderAsDot />
-          <Text className="ms-2 font-medium text-green-dark">
-            {t('table.status.active')}
-          </Text>
-        </div>
-      );
-    case 'inaktiv':
-    case 'inactive':
-      return (
-        <div className="flex items-center">
-          <Badge color="danger" renderAsDot />
-          <Text className="ms-2 font-medium text-red-dark">
-            {t('table.status.inactive')}
-          </Text>
-        </div>
-      );
-    default:
-      return (
-        <div className="flex items-center">
-          <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">{status}</Text>
-        </div>
-      );
-  }
+  const getConfig = () => {
+    switch (status?.toUpperCase()) {
+      case 'ACTIVE':
+      case 'AKTIV':
+        return { color: 'success' as const, textClass: 'text-green-dark', label: t('vehicleStatus.aktiv') };
+      case 'IN_MAINTENANCE':
+      case 'WERKSTADT':
+      case 'WORKSHOP':
+        return { color: 'warning' as const, textClass: 'text-orange-dark', label: t('vehicleStatus.inWartung') };
+      case 'INACTIVE':
+      case 'INAKTIV':
+        return { color: undefined, className: 'bg-gray-400', textClass: 'text-gray-600', label: t('vehicleStatus.inaktiv') };
+      case 'DAMAGED':
+        return { color: 'danger' as const, textClass: 'text-red-dark', label: t('vehicleStatus.beschadigt') };
+      case 'RESERVED':
+        return { color: 'info' as const, textClass: 'text-blue-dark', label: t('vehicleStatus.reserviert') };
+      case 'ARCHIVED':
+        return { color: undefined, className: 'bg-gray-400', textClass: 'text-gray-600', label: t('vehicleStatus.archived') };
+      default:
+        return { color: undefined, className: 'bg-gray-400', textClass: 'text-gray-600', label: status };
+    }
+  };
+
+  const config = getConfig();
+
+  return (
+    <div className="flex items-center">
+      <Badge renderAsDot color={config.color} className={config.className} />
+      <Text className={`ms-2 font-medium ${config.textClass}`}>{config.label}</Text>
+    </div>
+  );
 }
 
 type Columns = {
@@ -109,9 +101,20 @@ export const getColumns = ({
       dataIndex: 'transmission',
       key: 'transmission',
       width: 70,
-      render: (value: string) => (
-        <Text className="font-medium text-gray-700">{value}</Text>
-      ),
+      render: (value: string) => {
+        const lower = value?.toLowerCase();
+        const translatedTransmission =
+          lower === 'schaltung' || lower === 'manual'
+            ? t('vehicleTransmissions.manual')
+            : lower === 'automatik' || lower === 'automatic'
+              ? t('vehicleTransmissions.automatic')
+              : value;
+        return (
+          <Text className="font-medium text-gray-700">
+            {translatedTransmission}
+          </Text>
+        );
+      },
     },
     {
       title: <HeaderCell title={t('forms.labels.currentMileage')} />,

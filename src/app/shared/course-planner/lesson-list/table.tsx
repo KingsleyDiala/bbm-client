@@ -10,6 +10,7 @@ import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
 import { isAxiosError } from 'axios';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { getLocalTimeZone } from '@internationalized/date';
 import AlertComponent from '@/components/alert';
@@ -23,14 +24,18 @@ import { useLocale } from 'next-intl';
 import { useAlert } from '@/hooks/use-alert';
 import { LessonHistoryModal } from '@/components/audit/lesson-history-modal';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
+import LessonExportModal from './export-modal';
+import { Button } from '@/components/ui/button';
+import { PiArrowLineUpBold } from 'react-icons/pi';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/course-planner/lesson-list/filter-element'),
   { ssr: false }
 );
-// const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
-//   ssr: false,
-// });
+const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
+  ssr: false,
+});
 
 const filterState: IFilterState = {
   date: { type: 'date', value: [null, null] },
@@ -61,6 +66,7 @@ export default function LessonTable(props: LessonTableProps) {
   const store = useTrainingCourseStore();
   const showAlert = useAlert();
   const { canUpdate, canDelete } = useEntityPermissions('lessons');
+  const { showError } = useFeedbackModal();
 
   // Helper function to check if any attendance has a signature
   const hasSignedAttendances = (lessonId: string): boolean => {
@@ -136,7 +142,7 @@ export default function LessonTable(props: LessonTableProps) {
     sortConfig,
     handleSort,
     selectedRowKeys,
-    // setSelectedRowKeys,
+    setSelectedRowKeys,
     handleRowSelect,
     handleSelectAll,
     handleDelete,
@@ -164,11 +170,13 @@ export default function LessonTable(props: LessonTableProps) {
         closeModal();
         toast.success(t('toast.success.deleted'));
       } catch (error) {
-        toast.error(t('toast.errors.deleteFailed'));
+        showError(t('toast.errors.deleteFailed'), {
+          title: t('error'),
+        });
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     },
-    []
+    [showError, t]
   );
 
   const deleteMutation = useMutation({ mutationFn: onDeleteItem });
@@ -230,7 +238,9 @@ export default function LessonTable(props: LessonTableProps) {
 
       toast.success(t('toast.success.archived'));
     } catch (error) {
-      toast.error(t('toast.errors.archiveFailed'));
+      showError(t('toast.errors.archiveFailed'), {
+        title: t('error'),
+      });
     }
   };
 
@@ -239,28 +249,25 @@ export default function LessonTable(props: LessonTableProps) {
   const archivePrompt = useCallback(
     (props: { course_id: string; lesson_id: string }) => {
       openModal(
-        <AlertComponent
+        <ArchiveConfirmationModal
           title={t('dialogs.titles.archiveLesson')}
           description={t('dialogs.confirmations.archiveLessonDescription')}
-          actionButton={{
-            isLoading: archiveMutation.isPending,
-            isDisabled: archiveMutation.isPending,
-            label: t('dialogs.buttons.continue'),
-            onClick: async () =>
-              await archiveMutation.mutateAsync({
-                course_id: props.course_id,
-                lesson_id: props.lesson_id,
-              }),
-          }}
-          cancelButton={{
-            label: t('dialogs.buttons.cancel'),
-            onClick: () => closeModal(),
-          }}
+          onConfirm={async () =>
+            await archiveMutation.mutateAsync({
+              course_id: props.course_id,
+              lesson_id: props.lesson_id,
+            })
+          }
+          onClose={closeModal}
+          isLoading={archiveMutation.isPending}
         />,
-        {}
+        {
+          size: 'md',
+          isDismissible: true,
+        }
       );
     },
-    [archiveMutation.isPending]
+    [archiveMutation.isPending, openModal, closeModal, t]
   );
 
   const onRestoreItem = useCallback(
@@ -280,10 +287,12 @@ export default function LessonTable(props: LessonTableProps) {
         closeModal();
         toast.success(t('toast.success.restored'));
       } catch (error) {
-        toast.error(t('toast.errors.restoreFailed'));
+        showError(t('toast.errors.restoreFailed'), {
+          title: t('error'),
+        });
       }
     },
-    []
+    [showError, t]
   );
 
   const restoreMutation = useMutation({ mutationFn: onRestoreItem });
@@ -332,10 +341,12 @@ export default function LessonTable(props: LessonTableProps) {
         closeModal();
         toast.success(t('toast.success.updated'));
       } catch (error) {
-        toast.error(t('toast.errors.updateFailed'));
+        showError(t('toast.errors.updateFailed'), {
+          title: t('error'),
+        });
       }
     },
-    []
+    [showError, t]
   );
 
   const cancelMutation = useMutation({ mutationFn: onCancelItem });
@@ -376,43 +387,6 @@ export default function LessonTable(props: LessonTableProps) {
     []
   );
 
-  // Toggle lesson completion status (mark as completed or revert to scheduled)
-  const onToggleCompletion = useCallback(
-    async (props: {
-      course_id: string;
-      lesson_id: string;
-      newStatus: LessonStatus;
-    }) => {
-      try {
-        await lessonApi.update(props.lesson_id, {
-          status: props.newStatus,
-        });
-
-        const course = await courseApi.getOne(props.course_id);
-
-        // Update record in the store
-        store.updateCourse(course.data.data);
-
-        toast.success(
-          props.newStatus === LessonStatus.COMPLETED
-            ? t('toast.success.lessonCompleted')
-            : t('toast.success.lessonMarkedScheduled')
-        );
-      } catch (error) {
-        // Handle backend error messages (e.g., pending attendances)
-        if (isAxiosError(error) && error.response?.data?.message) {
-          showAlert({
-            title: t('dialogs.titles.cannotComplete'),
-            description: error.response.data.message,
-          });
-        } else {
-          toast.error(t('toast.errors.updateFailed'));
-        }
-      }
-    },
-    [store, t, showAlert]
-  );
-
   // View lesson history
   const onViewHistory = useCallback(
     (lesson: TLesson) => {
@@ -426,6 +400,16 @@ export default function LessonTable(props: LessonTableProps) {
     },
     [openModal, closeModal]
   );
+
+  const handleExport = () => {
+    const selectedLessons = props.lessons.filter((l) =>
+      selectedRowKeys.includes(l.id)
+    );
+    openModal(
+      <LessonExportModal lessons={selectedLessons} onClose={closeModal} />,
+      { size: 'xl' }
+    );
+  };
 
   const columns = React.useMemo(
     () =>
@@ -444,7 +428,6 @@ export default function LessonTable(props: LessonTableProps) {
         onArchiveItem: canUpdate ? archivePrompt : undefined,
         onRestoreItem: canUpdate ? restorePrompt : undefined,
         onCancelItem: canUpdate ? cancelPrompt : undefined,
-        onToggleCompletion: canUpdate ? onToggleCompletion : undefined,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -514,15 +497,20 @@ export default function LessonTable(props: LessonTableProps) {
               />
             ),
           })}
-        // tableFooter={
-        //   <TableFooter
-        //     checkedItems={selectedRowKeys}
-        //     handleDelete={(ids: string[]) => {
-        //       setSelectedRowKeys([]);
-        //       handleDelete(ids);
-        //     }}
-        //   ></TableFooter>
-        // }
+        tableFooter={
+          <TableFooter
+            checkedItems={selectedRowKeys}
+            handleDelete={(ids: string[]) => {
+              setSelectedRowKeys([]);
+              handleDelete(ids);
+            }}
+          >
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {t('lessonExport.button')}
+            </Button>
+          </TableFooter>
+        }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"
       />
     </>

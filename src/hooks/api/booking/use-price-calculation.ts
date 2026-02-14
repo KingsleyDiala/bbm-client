@@ -16,7 +16,11 @@ import {
   priceListProductData,
   TPriceListEntryType,
 } from '@/data/api/helper/fahrschule/finSuite/price-list-products';
-import { bookingQueryKeys, PriceBreakdown, SelectedProduct } from '@/store/booking';
+import {
+  bookingQueryKeys,
+  PriceBreakdown,
+  SelectedProduct,
+} from '@/store/booking';
 
 // ============================================================================
 // Types
@@ -115,7 +119,11 @@ export function usePriceCalculation(
 
   // Fetch product details to get pricing info
   const productQuery = useQuery<TPriceListEntryType>({
-    queryKey: bookingQueryKeys.priceCalculation(productId || '', units, classId),
+    queryKey: bookingQueryKeys.priceCalculation(
+      productId || '',
+      units,
+      classId
+    ),
     queryFn: async () => {
       if (!productId) {
         throw new Error('Product ID is required');
@@ -142,7 +150,11 @@ export function usePriceCalculation(
       };
     }
 
-    const pricePerUnit = getPriceFromProduct(productQuery.data, classId, student);
+    const pricePerUnit = getPriceFromProduct(
+      productQuery.data,
+      classId,
+      student
+    );
     const subtotal = pricePerUnit * units;
 
     // TODO: Add discount calculation based on student's coupons/benefits
@@ -181,7 +193,9 @@ export function usePriceCalculation(
     isLoading: productQuery.isLoading,
     error: productQuery.error as Error | null,
     formattedTotal: formatEuro(calculation.total),
-    formattedPerUnit: `${formatEuro(calculation.pricePerUnit)} / ${t('price.perUnit')}`,
+    formattedPerUnit: `${formatEuro(calculation.pricePerUnit)} / ${t(
+      'price.perUnit'
+    )}`,
   };
 }
 

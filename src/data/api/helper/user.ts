@@ -34,7 +34,7 @@ const userApiHelper = {
     const payload = Array.isArray(ids.ids)
       ? { ids: ids.ids }
       : { ids: [ids.ids] };
-    return api.delete(`/users`, payload);
+    return api.delete(`/users`, { data: payload });
   },
   getStudents: async (
     id: string,
@@ -93,7 +93,6 @@ export interface TUser {
   updated_at: Date | null;
   active_since: Date | null;
   status: UserStatus | null;
-  temporary_password: string | null;
   availability: TAvailability[];
   instructors: TInstructor | null;
   students: TStudent | null;
@@ -116,10 +115,7 @@ export type UpdateUserInput = Partial<
 >;
 
 // Utility types
-export type UserWithoutSensitiveData = Omit<
-  TUser,
-  'password' | 'temporary_password'
->;
+export type UserWithoutSensitiveData = Omit<TUser, 'password'>;
 
 export type UserSummary = Pick<
   TUser,

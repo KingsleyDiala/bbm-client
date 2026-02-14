@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import toast from 'react-hot-toast';
 import { useAtom, useSetAtom } from 'jotai';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -18,11 +17,15 @@ import {
   locationSchema,
   LocationSchema,
 } from '@/utils/validators/multistep-form.schema';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 export default function StepTwo() {
   const setLocation = useSetAtom(locationAtom);
   const { step, gotoNextStep } = useStepperOne();
   const [formData, setFormData] = useAtom(formDataAtom);
+  const { showError } = useFeedbackModal();
+  const { t } = useCommonTranslation();
 
   const {
     setValue,
@@ -39,9 +42,9 @@ export default function StepTwo() {
 
   useEffect(() => {
     if (errors.address) {
-      toast.error(errors.address.message as string);
+      showError(errors.address.message as string, { title: t('error') });
     }
-  }, [errors]);
+  }, [errors, showError, t]);
 
   useEffect(() => {
     navigator.geolocation.getCurrentPosition(function (position) {

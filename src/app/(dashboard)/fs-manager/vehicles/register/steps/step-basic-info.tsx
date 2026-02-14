@@ -49,9 +49,8 @@ export default function StepBasicInfo({
 
   // Year options
   const currentYear = new Date().getFullYear();
-  const years = Array.from(
-    { length: currentYear - 1899 + 2 },
-    (_, i) => (currentYear + 2 - i).toString()
+  const years = Array.from({ length: currentYear - 1899 + 2 }, (_, i) =>
+    (currentYear + 2 - i).toString()
   );
 
   return (

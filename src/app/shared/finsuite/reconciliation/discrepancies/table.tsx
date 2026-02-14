@@ -19,6 +19,10 @@ import {
 } from '@/types/reconciliation';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import DiscrepancyDetailDrawer from './detail-drawer';
+import DiscrepancyExportModal from './export-modal';
+import { Button } from '@/components/ui/button';
+import { PiArrowLineUpBold } from 'react-icons/pi';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 // Dynamically import the resolve modal for performance
 const ResolveDiscrepancyModal = dynamic(() => import('./resolve-modal'), {
@@ -59,6 +63,7 @@ const DiscrepanciesTable = ({ className }: DiscrepanciesTableProps) => {
   const t = useTranslations('reconciliation');
   const tCommon = useTranslations('common');
   const locale = useLocale();
+  const { t: tCommonExport } = useCommonTranslation();
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -142,7 +147,14 @@ const DiscrepanciesTable = ({ className }: DiscrepanciesTableProps) => {
         );
       }, 150);
     },
-    [openModal, closeModal, handleResolveSubmit, urlDiscrepancyId, router, pathname]
+    [
+      openModal,
+      closeModal,
+      handleResolveSubmit,
+      urlDiscrepancyId,
+      router,
+      pathname,
+    ]
   );
 
   // ============================================================================
@@ -255,6 +267,13 @@ const DiscrepanciesTable = ({ className }: DiscrepanciesTableProps) => {
   // COLUMNS
   // ============================================================================
 
+  const handleExport = () => {
+    openModal(
+      <DiscrepancyExportModal discrepancies={tableData} onClose={closeModal} />,
+      { size: 'xl' }
+    );
+  };
+
   const columns = useMemo(
     () =>
       getColumns({
@@ -325,6 +344,12 @@ const DiscrepanciesTable = ({ className }: DiscrepanciesTableProps) => {
   return (
     <>
       <div className={className}>
+        <div className="mb-4 flex justify-end">
+          <Button variant="outline" size="sm" onClick={handleExport}>
+            <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+            {tCommonExport('discrepancyExport.button')}
+          </Button>
+        </div>
         <ControlledTable
           showSearch
           isLoading={isLoading || isQueryLoading}

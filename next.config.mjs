@@ -13,6 +13,8 @@ const withBundleAnalyzer =
 const nextConfig = {
   // Performance optimizations for faster builds
   swcMinify: true,
+  // Disable source maps in production to save memory during build
+  productionBrowserSourceMaps: false,
   // Remove console logs in production for cleaner output and smaller bundle
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
@@ -21,9 +23,49 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  // Webpack optimizations for memory-constrained builds (Vercel 8GB limit)
+  webpack: (config, { isServer }) => {
+    // Reduce parallelism to lower peak memory usage
+    config.parallelism = 1;
+
+    // Disable persistent caching to reduce memory pressure during build
+    config.cache = false;
+
+    // Reduce memory usage during build
+    if (!isServer) {
+      // Client-side optimizations
+      config.optimization = {
+        ...config.optimization,
+        // Keep module IDs deterministic for better caching
+        moduleIds: 'deterministic',
+        // Minimize in single pass to reduce memory
+        minimize: true,
+      };
+    }
+
+    // Reduce terser parallelism to prevent memory spikes
+    if (config.optimization?.minimizer) {
+      config.optimization.minimizer = config.optimization.minimizer.map(
+        (minimizer) => {
+          if (minimizer.constructor.name === 'TerserPlugin') {
+            minimizer.options.parallel = 1;
+          }
+          return minimizer;
+        }
+      );
+    }
+
+    return config;
+  },
   experimental: {
     // optimizeCss disabled - causes out of memory errors on Vercel (8GB limit)
     // optimizeCss: true,
+    // Use fewer CPUs during build to reduce memory usage
+    cpus: 1,
+    // Offload webpack compilation to a worker to prevent memory accumulation
+    webpackBuildWorker: true,
+    // Reduce memory by processing fewer pages in parallel
+    workerThreads: false,
     optimizePackageImports: [
       // Icon libraries (major build time impact)
       'react-icons',

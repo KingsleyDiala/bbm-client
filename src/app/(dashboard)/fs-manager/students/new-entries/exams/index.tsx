@@ -15,13 +15,13 @@ import SelectFieldsSchema, { addTestInput } from './validatorSchema';
 import DateTimeFields from './date-time-fields';
 import { useParams, useRouter } from 'next/navigation';
 import useTestPlanStore, { ExamStatus } from 'store/fs-manager/test-store';
-import toast from 'react-hot-toast';
 import { isAxiosError } from 'axios';
 import { routes } from '@/config/routes';
 import combineDateAndTime from '@/utils/combine-date-time';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useCreditTransactionsTranslation } from '@/hooks/use-translation';
 import { useCanBook } from '@/hooks/api/use-credit-transactions';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { TStudent } from 'store/fs-manager/types';
 import useStudentStore from 'store/fs-manager/students';
 import AlertComponent from '@/components/alert';
@@ -71,6 +71,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
   const createExamMutation = useCreateStudentExam();
   const { t } = useCommonTranslation();
   const { t: tCredit } = useCreditTransactionsTranslation();
+  const { showError } = useFeedbackModal();
   const studentId = props.student ? props.student.id : params.id?.[0];
 
   // RBAC permissions - check SCHEDULE_EXAMS permission
@@ -184,14 +185,18 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
 
     // Double-check required fields before submission
     if (!selectedDate || !selectedTime) {
-      toast.error(t('forms.validation.required'));
+      showError(t('forms.validation.required'), {
+        title: t('error'),
+      });
       return;
     }
 
     try {
       // Validate that studentId exists
       if (!studentId) {
-        toast.error(t('forms.validation.required'));
+        showError(t('forms.validation.required'), {
+          title: t('error'),
+        });
         return;
       }
 
@@ -491,9 +496,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
         className="flex max-h-[85vh] min-h-[400px] w-full flex-col overflow-hidden rounded-2xl bg-gray-50 p-6 dark:bg-gray-0"
       >
         {renderHeader()}
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          {renderBody()}
-        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto">{renderBody()}</div>
         {renderFooter()}
       </form>
     </FormProvider>

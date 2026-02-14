@@ -1,0 +1,82 @@
+{
+  "pageHeader": {
+    "title": "Account Deletion Requests",
+    "breadcrumbHome": "Home",
+    "breadcrumbFsManager": "School Management",
+    "breadcrumbCurrent": "Deletion Requests"
+  },
+  "columns": {
+    "user": "User",
+    "type": "Account Type",
+    "requestDate": "Request Date",
+    "reason": "Reason",
+    "priority": "Priority",
+    "status": "Status",
+    "actions": "Actions"
+  },
+  "priority": {
+    "urgent": "Urgent",
+    "high": "High",
+    "normal": "Normal",
+    "low": "Low"
+  },
+  "userType": {
+    "student": "Student",
+    "instructor": "Instructor"
+  },
+  "status": {
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "actions": {
+    "view": "View Details",
+    "approve": "Approve",
+    "reject": "Reject"
+  },
+  "confirmModal": {
+    "approveTitle": "Approve Deletion?",
+    "approveDescription": "Are you sure you want to approve the deletion of this account? This action cannot be undone.",
+    "rejectTitle": "Reject Request?",
+    "rejectDescription": "Are you sure you want to reject this deletion request? The user will be notified.",
+    "approveWarning": "WARNING: The account will be soft-deleted. All associated data will be permanently deleted after the retention period expires.",
+    "name": "Name",
+    "email": "Email",
+    "type": "Account Type",
+    "requestDate": "Request Date",
+    "reason": "Reason",
+    "cancel": "Cancel",
+    "confirmApprove": "Yes, Delete Account",
+    "confirmReject": "Yes, Reject",
+    "rejectionReasonLabel": "Reason for Rejection",
+    "rejectionReasonPlaceholder": "Please provide a reason for rejecting this request (optional). The user will see this reason."
+  },
+  "viewModal": {
+    "title": "Deletion Request Details",
+    "userInfo": "User Information",
+    "rejectionReason": "Rejection Reason",
+    "close": "Close"
+  },
+  "toast": {
+    "approveSuccess": "Deletion request for {userName} has been approved. The account has been deactivated.",
+    "approveError": "Error approving deletion request",
+    "rejectSuccess": "Deletion request for {userName} has been rejected.",
+    "rejectError": "Error rejecting deletion request"
+  },
+  "filter": {
+    "showAll": "Show All",
+    "showPending": "Pending Only"
+  },
+  "refresh": "Refresh",
+  "pendingCount": "pending",
+  "noReasonProvided": "No reason provided",
+  "infoCard": {
+    "title": "GDPR Compliance",
+    "description": "According to GDPR, deletion requests must be processed within 30 days. Please review each request carefully before approving or rejecting."
+  },
+  "emptyState": {
+    "title": "No Deletion Requests",
+    "description": "There are currently no pending account deletion requests. New requests will appear here when users request to delete their accounts."
+  },
+  "error": "Error"
+}

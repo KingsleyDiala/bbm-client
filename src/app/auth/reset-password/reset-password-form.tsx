@@ -15,6 +15,7 @@ import toast from 'react-hot-toast';
 import { z } from 'zod';
 import { useAuthTranslation } from '@/hooks/use-translation';
 import cn from '@/utils/class-names';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 export default function ResetPasswordForm() {
   const { t } = useAuthTranslation();
@@ -25,6 +26,7 @@ export default function ResetPasswordForm() {
   const [fieldError, setFieldError] = useState<any[]>([]);
   const [token, setToken] = useState<string | null>(null);
   const [tokenError, setTokenError] = useState<string | null>(null);
+  const { showError } = useFeedbackModal();
 
   const resetPasswordSchema = z
     .object({
@@ -61,7 +63,9 @@ export default function ResetPasswordForm() {
 
   const onSubmit: SubmitHandler<ResetPasswordSchema> = async (data) => {
     if (!token) {
-      toast.error(t('pages.resetPassword.noValidToken'));
+      showError(t('pages.resetPassword.noValidToken'), {
+        title: t('error' as any),
+      });
       return;
     }
 
@@ -123,7 +127,9 @@ export default function ResetPasswordForm() {
         errorMessage = error.message;
       }
 
-      toast.error(errorMessage);
+      showError(errorMessage, {
+        title: t('error' as any),
+      });
     } finally {
       setLoading(false);
     }

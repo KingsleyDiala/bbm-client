@@ -43,7 +43,9 @@ const STATUS_COLOR_CLASSES: Record<string, string> = {
   INACTIVE: 'bg-[#6B7280]',
 };
 
-export default function VehicleAnalyticsSection({ params }: VehicleAnalyticsSectionProps) {
+export default function VehicleAnalyticsSection({
+  params,
+}: VehicleAnalyticsSectionProps) {
   const t = useTranslations('analytics');
   const { data, isLoading, error } = useVehicleAnalytics(params);
 
@@ -52,7 +54,10 @@ export default function VehicleAnalyticsSection({ params }: VehicleAnalyticsSect
       <div className="space-y-6">
         <div className="grid grid-cols-1 gap-5 @xl:grid-cols-2">
           {[1, 2].map((i) => (
-            <div key={i} className="rounded-lg border border-gray-200 bg-gray-0 p-5">
+            <div
+              key={i}
+              className="rounded-lg border border-gray-200 bg-gray-0 p-5"
+            >
               <Skeleton className="mb-3 h-4 w-24" />
               <Skeleton className="mb-4 h-8 w-32" />
               <Skeleton className="h-4 w-20" />
@@ -107,9 +112,11 @@ export default function VehicleAnalyticsSection({ params }: VehicleAnalyticsSect
   ];
 
   // Calculate average utilization
-  const avgUtilization = data.vehicles.length > 0
-    ? data.vehicles.reduce((sum, v) => sum + v.utilization_percent, 0) / data.vehicles.length
-    : 0;
+  const avgUtilization =
+    data.vehicles.length > 0
+      ? data.vehicles.reduce((sum, v) => sum + v.utilization_percent, 0) /
+        data.vehicles.length
+      : 0;
 
   return (
     <div className="@container">
@@ -123,7 +130,7 @@ export default function VehicleAnalyticsSection({ params }: VehicleAnalyticsSect
               metric={card.value}
               metricClassName="text-xl font-bold"
               rounded="lg"
-              className="@container bg-gray-50"
+              className="bg-gray-50 @container"
               chartClassName="w-24"
               chart={
                 <div className="h-10 w-full">
@@ -147,19 +154,40 @@ export default function VehicleAnalyticsSection({ params }: VehicleAnalyticsSect
             metric={`${avgUtilization.toFixed(1)}%`}
             metricClassName={cn(
               'text-xl font-bold',
-              avgUtilization >= 70 ? 'text-green' : avgUtilization >= 40 ? 'text-amber-500' : 'text-red'
+              avgUtilization >= 70
+                ? 'text-green'
+                : avgUtilization >= 40
+                ? 'text-amber-500'
+                : 'text-red'
             )}
             rounded="lg"
-            className="@container bg-gray-50"
+            className="bg-gray-50 @container"
             chartClassName="w-24"
             chart={
               <div className="h-10 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={generateSparkline(avgUtilization)} margin={{ left: -20 }}>
+                  <AreaChart
+                    data={generateSparkline(avgUtilization)}
+                    margin={{ left: -20 }}
+                  >
                     <defs>
-                      <linearGradient id="utilizationGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#10B981" stopOpacity={0.2} />
-                        <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
+                      <linearGradient
+                        id="utilizationGradient"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop
+                          offset="5%"
+                          stopColor="#10B981"
+                          stopOpacity={0.2}
+                        />
+                        <stop
+                          offset="95%"
+                          stopColor="#10B981"
+                          stopOpacity={0}
+                        />
                       </linearGradient>
                     </defs>
                     <Area
@@ -187,10 +215,15 @@ export default function VehicleAnalyticsSection({ params }: VehicleAnalyticsSect
                   <span key={item.status} className="inline-flex items-center">
                     <Badge
                       renderAsDot
-                      className={cn('me-0.5', STATUS_COLOR_CLASSES[item.status] || 'bg-[#94A3B8]')}
-                    />
-                    {' '}{item.status}
-                    {index < data.by_status.length - 1 && <span className="mx-2">|</span>}
+                      className={cn(
+                        'me-0.5',
+                        STATUS_COLOR_CLASSES[item.status] || 'bg-[#94A3B8]'
+                      )}
+                    />{' '}
+                    {item.status}
+                    {index < data.by_status.length - 1 && (
+                      <span className="mx-2">|</span>
+                    )}
                   </span>
                 ))}
               </>
@@ -230,7 +263,9 @@ export default function VehicleAnalyticsSection({ params }: VehicleAnalyticsSect
                       return (
                         <div className="rounded-lg border border-gray-200 bg-gray-0 p-3 shadow-lg">
                           <p className="font-medium">{item.name}</p>
-                          <p className="text-sm text-gray-500">{item.value} vehicles</p>
+                          <p className="text-sm text-gray-500">
+                            {item.value} vehicles
+                          </p>
                         </div>
                       );
                     }}
@@ -257,15 +292,33 @@ export default function VehicleAnalyticsSection({ params }: VehicleAnalyticsSect
                   className="[&_.recharts-cartesian-axis-tick-value]:fill-gray-500"
                 >
                   <defs>
-                    <linearGradient id="utilizationBarGreen" x1="0" y1="0" x2="1" y2="0">
+                    <linearGradient
+                      id="utilizationBarGreen"
+                      x1="0"
+                      y1="0"
+                      x2="1"
+                      y2="0"
+                    >
                       <stop offset="0%" stopColor="#34D399" />
                       <stop offset="100%" stopColor="#10B981" />
                     </linearGradient>
-                    <linearGradient id="utilizationBarAmber" x1="0" y1="0" x2="1" y2="0">
+                    <linearGradient
+                      id="utilizationBarAmber"
+                      x1="0"
+                      y1="0"
+                      x2="1"
+                      y2="0"
+                    >
                       <stop offset="0%" stopColor="#FCD34D" />
                       <stop offset="100%" stopColor="#F59E0B" />
                     </linearGradient>
-                    <linearGradient id="utilizationBarRed" x1="0" y1="0" x2="1" y2="0">
+                    <linearGradient
+                      id="utilizationBarRed"
+                      x1="0"
+                      y1="0"
+                      x2="1"
+                      y2="0"
+                    >
                       <stop offset="0%" stopColor="#FCA5A5" />
                       <stop offset="100%" stopColor="#EF4444" />
                     </linearGradient>
@@ -292,7 +345,9 @@ export default function VehicleAnalyticsSection({ params }: VehicleAnalyticsSect
                       return (
                         <div className="rounded-lg border border-gray-200 bg-gray-0 p-3 shadow-lg">
                           <p className="font-medium">{label}</p>
-                          <p className="text-sm text-gray-500">{(item.value as number).toFixed(1)}% utilization</p>
+                          <p className="text-sm text-gray-500">
+                            {(item.value as number).toFixed(1)}% utilization
+                          </p>
                         </div>
                       );
                     }}
@@ -309,8 +364,8 @@ export default function VehicleAnalyticsSection({ params }: VehicleAnalyticsSect
                           entry.utilization_percent >= 70
                             ? 'url(#utilizationBarGreen)'
                             : entry.utilization_percent >= 40
-                              ? 'url(#utilizationBarAmber)'
-                              : 'url(#utilizationBarRed)'
+                            ? 'url(#utilizationBarAmber)'
+                            : 'url(#utilizationBarRed)'
                         }
                       />
                     ))}
@@ -354,7 +409,9 @@ export default function VehicleAnalyticsSection({ params }: VehicleAnalyticsSect
                     <th className="px-4 py-3 text-center font-semibold text-gray-700">
                       {t('vehicles.usage.columns.utilization')}
                     </th>
-                    <th className="px-4 py-3 font-semibold text-gray-700">Progress</th>
+                    <th className="px-4 py-3 font-semibold text-gray-700">
+                      Progress
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -387,8 +444,8 @@ export default function VehicleAnalyticsSection({ params }: VehicleAnalyticsSect
                             vehicle.utilization_percent >= 70
                               ? 'bg-green-100 text-green-700'
                               : vehicle.utilization_percent >= 40
-                                ? 'bg-amber-100 text-amber-700'
-                                : 'bg-red-100 text-red-700'
+                              ? 'bg-amber-100 text-amber-700'
+                              : 'bg-red-100 text-red-700'
                           )}
                         >
                           {vehicle.utilization_percent.toFixed(1)}%
@@ -403,10 +460,15 @@ export default function VehicleAnalyticsSection({ params }: VehicleAnalyticsSect
                                 vehicle.utilization_percent >= 70
                                   ? 'bg-green-500'
                                   : vehicle.utilization_percent >= 40
-                                    ? 'bg-amber-500'
-                                    : 'bg-red-500'
+                                  ? 'bg-amber-500'
+                                  : 'bg-red-500'
                               )}
-                              style={{ width: `${Math.min(vehicle.utilization_percent, 100)}%` }}
+                              style={{
+                                width: `${Math.min(
+                                  vehicle.utilization_percent,
+                                  100
+                                )}%`,
+                              }}
                             />
                           </div>
                         </div>
@@ -415,7 +477,10 @@ export default function VehicleAnalyticsSection({ params }: VehicleAnalyticsSect
                   ))}
                   {data.vehicles.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
+                      <td
+                        colSpan={6}
+                        className="px-4 py-8 text-center text-gray-500"
+                      >
                         {t('empty.description')}
                       </td>
                     </tr>
@@ -432,7 +497,12 @@ export default function VehicleAnalyticsSection({ params }: VehicleAnalyticsSect
 
 function LoadingSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn('rounded-lg border border-gray-200 bg-gray-0 p-4', className)}>
+    <div
+      className={cn(
+        'rounded-lg border border-gray-200 bg-gray-0 p-4',
+        className
+      )}
+    >
       <Skeleton className="mb-4 h-5 w-32" />
       <Skeleton className="h-[200px] w-full" />
     </div>

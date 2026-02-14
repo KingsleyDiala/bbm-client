@@ -6,9 +6,9 @@ import { routes } from '@/config/routes';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
-import toast from 'react-hot-toast';
 import { useQuery } from '@tanstack/react-query';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import VehicleDetailsHeader from './components/header';
 import VehicleDetailsBody from './components/body';
 import Footer from './components/footer';
@@ -53,6 +53,7 @@ export function VehicleView(props: {
   onClose?: VoidFunction;
 }) {
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const hasShownErrorRef = useRef(false);
 
   // Fetch the vehicle from database
@@ -74,12 +75,12 @@ export function VehicleView(props: {
         error?.response?.data?.message ||
         error?.message ||
         t('toast.errors.loadVehicle');
-      toast.error(errorMessage);
+      showError(errorMessage, { title: t('error') });
     }
     if (!vehicleQuery.error) {
       hasShownErrorRef.current = false;
     }
-  }, [vehicleQuery.error, t]);
+  }, [vehicleQuery.error, t, showError]);
 
   // Only show loading spinner on initial fetch (when no cached data exists)
   // Background refetches keep showing existing data for better UX

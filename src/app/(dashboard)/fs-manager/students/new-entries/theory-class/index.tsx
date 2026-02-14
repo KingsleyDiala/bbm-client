@@ -8,8 +8,8 @@ import { format, parseISO } from 'date-fns';
 import { de } from 'date-fns/locale';
 import dynamic from 'next/dynamic';
 import React from 'react';
-import toast from 'react-hot-toast';
 import { PiWarningCircle } from 'react-icons/pi';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { useQuery } from '@tanstack/react-query';
 import { TStudent } from 'store/fs-manager/types';
 import SelectDropdown from '@/components/ui/select-dropdown';
@@ -27,6 +27,7 @@ interface AddToTheoryClassViewProps {
 const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
   const { t } = useCommonTranslation();
   const { t: tCredit } = useCreditTransactionsTranslation();
+  const { showError } = useFeedbackModal();
   const [selectedCourse, setSelectedCourse] = React.useState<
     TTrainingCourse | undefined
   >(
@@ -70,9 +71,9 @@ const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
   // Handle error (v5 pattern)
   React.useEffect(() => {
     if (CourseQuery.error) {
-      toast.error(t('studentEntries.errorLoadingCourse'));
+      showError(t('studentEntries.errorLoadingCourse'), { title: t('error') });
     }
-  }, [CourseQuery.error, t]);
+  }, [CourseQuery.error, t, showError]);
 
   // Memoize course options for dropdown
   const CourseOption: SelectOption[] = React.useMemo(() => {

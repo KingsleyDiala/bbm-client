@@ -54,7 +54,9 @@ export default function CustomerAddressStep() {
             color="primary"
             type="text"
             label={
-              <RequiredLabel>{`${t('customer.billingAddress')} 1`}</RequiredLabel>
+              <RequiredLabel>{`${t(
+                'customer.billingAddress'
+              )} 1`}</RequiredLabel>
             }
             placeholder="Musterstraße 123"
             labelClassName="text-sm font-medium text-gray-900"

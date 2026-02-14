@@ -49,7 +49,9 @@ export interface LocalEligibilityResult {
  * @param student - The student to check
  * @returns Eligibility result with issues
  */
-export function checkStudentEligibility(student: TStudent): LocalEligibilityResult {
+export function checkStudentEligibility(
+  student: TStudent
+): LocalEligibilityResult {
   const issues: LocalEligibilityIssue[] = [];
 
   // 1. Check if account is inactive (deleted or archived)
@@ -102,7 +104,10 @@ export function checkStudentEligibility(student: TStudent): LocalEligibilityResu
   // 6. Check instructor assignment (if driving_instructors is available)
   // Note: In instructor mode, the instructor is pre-selected, but we still check
   // if the student has any instructors assigned for completeness
-  if (student.driving_instructors !== undefined && student.driving_instructors.length === 0) {
+  if (
+    student.driving_instructors !== undefined &&
+    student.driving_instructors.length === 0
+  ) {
     issues.push({
       type: 'no_instructors',
       messageKey: 'eligibility.noInstructorsAssigned',

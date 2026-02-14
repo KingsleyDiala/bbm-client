@@ -146,6 +146,8 @@
 
   "view": {
     "title": "View Invoice",
+    "receiptTitle": "View Receipt",
+    "creditNoteTitle": "View Credit Note",
     "close": "Close",
     "print": "Print",
     "invoiceDetails": "Invoice Details",

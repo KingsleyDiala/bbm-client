@@ -55,7 +55,9 @@ export const quick: Transition = {
  * Slide animation for step transitions
  * @param direction - 'forward' (slide left) or 'backward' (slide right)
  */
-export const getStepVariants = (direction: 'forward' | 'backward'): Variants => ({
+export const getStepVariants = (
+  direction: 'forward' | 'backward'
+): Variants => ({
   initial: {
     opacity: 0,
     x: direction === 'forward' ? 30 : -30,

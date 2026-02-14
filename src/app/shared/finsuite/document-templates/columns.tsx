@@ -314,11 +314,16 @@ export const getColumns = ({
                   color: 'primary',
                 },
                 // Show bulk regenerate option only for ACTIVE templates
-                ...(row.status === TDocumentTemplateStatus.ACTIVE && props.onBulkRegenerate
+                ...(row.status === TDocumentTemplateStatus.ACTIVE &&
+                props.onBulkRegenerate
                   ? [
                       {
-                        title: t('table.documentTemplates.bulkRegenerate.action'),
-                        description: t('table.documentTemplates.bulkRegenerate.actionDesc'),
+                        title: t(
+                          'table.documentTemplates.bulkRegenerate.action'
+                        ),
+                        description: t(
+                          'table.documentTemplates.bulkRegenerate.actionDesc'
+                        ),
                         startContent: (
                           <PiUsersThreeBold className={cn(iconClasses)} />
                         ),

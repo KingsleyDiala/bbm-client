@@ -7,6 +7,7 @@ import { useColumn } from '@/hooks/use-column';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/invoice/invoice-list/columns';
 import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
+import { useTranslations } from 'next-intl';
 const FilterElement = dynamic(
   () => import('@/app/shared/invoice/invoice-list/filter-element'),
   { ssr: false }
@@ -30,6 +31,7 @@ export default function InvoiceTable({
   isLoading: boolean;
 }) {
   const [pageSize, setPageSize] = useState(10);
+  const t = useTranslations('common');
 
   const onHeaderCellClick = (value: string) => ({
     onClick: () => {
@@ -67,12 +69,13 @@ export default function InvoiceTable({
     () =>
       getColumns({
         data,
-        sortConfig,
+        sortConfig: sortConfig as { key: string; direction: 'asc' | 'desc' },
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
         onDeleteItem,
         onChecked: handleRowSelect,
         handleSelectAll,
+        t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -124,6 +127,7 @@ export default function InvoiceTable({
             filters={filters}
             updateFilter={updateFilter}
             handleReset={handleReset}
+            t={t}
           />
         }
         tableFooter={

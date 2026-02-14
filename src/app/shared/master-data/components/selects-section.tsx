@@ -6,6 +6,7 @@ import { useMutation } from '@tanstack/react-query';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import toast from 'react-hot-toast';
 import { TClass } from '@/data/api/helper/fahrschule/class';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const CATEGORY_MAP = [
   { label: 'Motorrad', key: 'motorrad' },
@@ -23,6 +24,7 @@ const CATEGORY_MAP = [
 const SelectsSection = () => {
   const store = useClassStore();
   const data = store.classes || [];
+  const { showError } = useFeedbackModal();
 
   const categorizedData = CATEGORY_MAP.map(({ label, key }) => ({
     label,
@@ -42,10 +44,11 @@ const SelectsSection = () => {
       });
       store.updateClass(res.data);
       toast.success('Klasse erfolgreich aktualisiert.');
-    } catch (error) {
-      toast.error(
-        'Fehler beim Aktualisieren der Klasse! Versuch es noch einmal.'
-      );
+    } catch (error: any) {
+      const errorMessage =
+        error?.response?.data?.message ||
+        'Fehler beim Aktualisieren der Klasse! Versuch es noch einmal.';
+      showError(errorMessage, { title: 'Fehler' });
     }
   };
 

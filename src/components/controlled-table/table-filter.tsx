@@ -171,6 +171,7 @@ export default function TableFilter({
       <div className="ms-4 flex flex-shrink-0 items-center">
         {showSearch && showSearchOnTheRight ? (
           <Input
+            color="primary"
             type="search"
             placeholder={t('forms.placeholders.searchGeneral')}
             value={searchTerm}

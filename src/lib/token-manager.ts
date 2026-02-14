@@ -73,7 +73,9 @@ class TokenManager {
         ) {
           const delay = RETRY_CONFIG.INITIAL_DELAY_MS * Math.pow(2, retryCount);
           console.log(
-            `[Token Manager] Race condition on refresh, retrying in ${delay}ms (attempt ${retryCount + 1}/${RETRY_CONFIG.MAX_RETRIES})`
+            `[Token Manager] Race condition on refresh, retrying in ${delay}ms (attempt ${
+              retryCount + 1
+            }/${RETRY_CONFIG.MAX_RETRIES})`
           );
           await sleep(delay);
           return this.performRefresh(retryCount + 1);
@@ -86,7 +88,9 @@ class TokenManager {
       if (retryCount < RETRY_CONFIG.MAX_RETRIES) {
         const delay = RETRY_CONFIG.INITIAL_DELAY_MS * Math.pow(2, retryCount);
         console.log(
-          `[Token Manager] Network error on refresh, retrying in ${delay}ms (attempt ${retryCount + 1}/${RETRY_CONFIG.MAX_RETRIES})`
+          `[Token Manager] Network error on refresh, retrying in ${delay}ms (attempt ${
+            retryCount + 1
+          }/${RETRY_CONFIG.MAX_RETRIES})`
         );
         await sleep(delay);
         return this.performRefresh(retryCount + 1);

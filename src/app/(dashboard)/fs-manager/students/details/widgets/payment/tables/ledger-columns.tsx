@@ -5,7 +5,10 @@ import { Text } from '@/components/ui/text';
 import DateCell from '@/components/ui/date-cell';
 import { parseISO } from 'date-fns';
 import { Badge } from 'rizzui';
-import type { FinancialLedgerEntry, LedgerEntryType } from '@/types/reconciliation';
+import type {
+  FinancialLedgerEntry,
+  LedgerEntryType,
+} from '@/types/reconciliation';
 import type { CommonKeys } from '@/types/i18n';
 
 interface Columns {
@@ -36,7 +39,9 @@ function getEntryTypeLabel(type: LedgerEntryType): string {
 /**
  * Get badge color for ledger entry type
  */
-function getEntryTypeBadgeColor(type: LedgerEntryType): 'primary' | 'success' | 'danger' | 'warning' | 'secondary' {
+function getEntryTypeBadgeColor(
+  type: LedgerEntryType
+): 'primary' | 'success' | 'danger' | 'warning' | 'secondary' {
   switch (type) {
     case 'PAYMENT_RECEIVED':
     case 'CREDIT_TOP_UP':
@@ -70,7 +75,7 @@ export const getLedgerColumns = ({
     key: 'description',
     width: 200,
     render: (value: string) => (
-      <Text className="font-medium text-gray-700 line-clamp-2">{value}</Text>
+      <Text className="line-clamp-2 font-medium text-gray-700">{value}</Text>
     ),
   },
   {
@@ -116,7 +121,11 @@ export const getLedgerColumns = ({
       ].includes(row.entry_type);
 
       return (
-        <Text className={`font-medium ${isCredit ? 'text-green-600' : 'text-red-600'}`}>
+        <Text
+          className={`font-medium ${
+            isCredit ? 'text-green-600' : 'text-red-600'
+          }`}
+        >
           {isCredit ? '-' : '+'} € {formatNumber(amount)}
         </Text>
       );
@@ -145,7 +154,15 @@ export const getLedgerColumns = ({
     render: (value: string) => {
       const balance = parseFloat(value);
       return (
-        <Text className={`font-medium ${balance < 0 ? 'text-green-600' : balance > 0 ? 'text-red-600' : 'text-gray-700'}`}>
+        <Text
+          className={`font-medium ${
+            balance < 0
+              ? 'text-green-600'
+              : balance > 0
+              ? 'text-red-600'
+              : 'text-gray-700'
+          }`}
+        >
           € {formatNumber(balance)}
         </Text>
       );

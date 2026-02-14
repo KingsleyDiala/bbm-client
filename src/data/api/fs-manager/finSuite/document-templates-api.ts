@@ -295,10 +295,13 @@ export const documentTemplatesApi = {
     status: TDocumentTemplateStatus
   ): Promise<{ success: boolean; message: string; updated: number }> => {
     try {
-      const response = await apiClient.patch('/documents/templates/bulk/status', {
-        ids,
-        status,
-      });
+      const response = await apiClient.patch(
+        '/documents/templates/bulk/status',
+        {
+          ids,
+          status,
+        }
+      );
       return {
         success: true,
         message: response.message,

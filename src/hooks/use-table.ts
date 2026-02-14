@@ -6,6 +6,11 @@ export interface IFilterCriteria {
 }
 export type FilterState = Partial<Record<string, IFilterCriteria>>;
 
+export interface SortConfig {
+  key: string | null;
+  direction: 'asc' | 'desc' | null;
+}
+
 interface AnyObject {
   [key: string]: any;
 }

@@ -28,6 +28,8 @@ import compareObjects from '@/utils/compare-objects';
 import { parseDateValue, parseDateWithFallback } from '@/utils/form-helpers';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import AlertComponent from '@/components/alert';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import useAuth from '@/hooks/use-auth';
 import StepPersonal from './steps/step-personal';
 import StepContact from './steps/step-contact';
 import StepAccess from './steps/step-access';
@@ -75,8 +77,12 @@ export default function UserRegistrationForm({
   const isEditMode = Boolean(user);
   const tForm = useTranslations('forms');
   const t = useTranslations('roles.userRegistration');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
   const { openModal, closeModal } = useStackedModal();
+  const { showError } = useFeedbackModal();
+  const { can } = useAuth();
+  const canManageRoles = can.manageRoles();
 
   // Fetch roles for the dropdown
   const { data: roles = [] } = useRoles();
@@ -105,10 +111,10 @@ export default function UserRegistrationForm({
         country: user?.country ?? '',
       },
       access: {
-        roles: user?.roles?.map((accountRole) => accountRole.role.id) ?? undefined,
+        roles:
+          user?.roles?.map((accountRole) => accountRole.role.id) ?? undefined,
         status: user?.status ?? '',
         active_since: parseDateWithFallback(user?.active_since),
-        temporary_password: isEditMode ? '' : undefined,
       },
     }),
     [user, isEditMode]
@@ -138,9 +144,16 @@ export default function UserRegistrationForm({
     },
     onError: (error: any) => {
       if (error?.response?.status === 409) {
-        toast.error(t('errors.emailTaken'));
+        showError(error?.response?.data?.message || t('errors.emailTaken'), {
+          title: tCommon('error'),
+        });
       } else {
-        toast.error(error?.response?.data?.message || t('errors.createFailed'));
+        showError(
+          error?.response?.data?.message ||
+            error?.message ||
+            t('errors.createFailed'),
+          { title: tCommon('error') }
+        );
       }
     },
   });
@@ -156,9 +169,16 @@ export default function UserRegistrationForm({
     },
     onError: (error: any) => {
       if (error?.response?.status === 409) {
-        toast.error(t('errors.emailTaken'));
+        showError(error?.response?.data?.message || t('errors.emailTaken'), {
+          title: tCommon('error'),
+        });
       } else {
-        toast.error(error?.response?.data?.message || t('errors.updateFailed'));
+        showError(
+          error?.response?.data?.message ||
+            error?.message ||
+            t('errors.updateFailed'),
+          { title: tCommon('error') }
+        );
       }
     },
   });
@@ -235,7 +255,6 @@ export default function UserRegistrationForm({
       roles: data.access.roles,
       status: data.access.status,
       active_since: data.access.active_since,
-      temporary_password: data.access.temporary_password,
     };
 
     const cleanedData = cleanObject(flatData);
@@ -257,7 +276,6 @@ export default function UserRegistrationForm({
         roles: originalRoleIds.length > 0 ? originalRoleIds : undefined,
         status: user.status ?? '',
         active_since: parseDateWithFallback(user.active_since),
-        temporary_password: '',
       };
       const changes = compareObjects(
         originalFlat,
@@ -309,7 +327,13 @@ export default function UserRegistrationForm({
       case UserRegistrationStep.Contact:
         return <StepContact />;
       case UserRegistrationStep.Access:
-        return <StepAccess isEditMode={isEditMode} roles={roles} />;
+        return (
+          <StepAccess
+            isEditMode={isEditMode}
+            roles={roles}
+            canManageRoles={canManageRoles}
+          />
+        );
       case UserRegistrationStep.Review:
         return (
           <StepReview

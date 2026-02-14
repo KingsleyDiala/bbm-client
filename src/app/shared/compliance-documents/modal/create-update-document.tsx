@@ -37,6 +37,7 @@ import { format } from 'date-fns';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { PiCheckCircle } from 'react-icons/pi';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface CreateUpdateComplianceDocumentProps {
   studentId: string;
@@ -58,6 +59,7 @@ export default function CreateUpdateComplianceDocument({
   const queryClient = useQueryClient();
   const { openModal: openStackedModal, closeModal: closeStackedModal } =
     useStackedModal();
+  const { showError } = useFeedbackModal();
 
   const isEdit = !!document;
 
@@ -202,7 +204,7 @@ export default function CreateUpdateComplianceDocument({
       const errorMessage =
         error?.response?.data?.message ||
         (isEdit ? t('modal.updateError') : t('modal.createError'));
-      toast.error(errorMessage);
+      showError(errorMessage, { title: tForms('error') });
     }
   };
 

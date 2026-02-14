@@ -87,3 +87,38 @@ export interface NotificationFilters {
   is_read?: boolean;
   is_archived?: boolean;
 }
+
+// Specific metadata types for different notification categories
+
+/**
+ * Metadata for account deletion request notifications
+ * Created when a user requests account deletion via the mobile app
+ */
+export interface DeletionRequestMetadata {
+  userName: string;
+  userEmail: string;
+  userType: 'student' | 'instructor';
+  requestDate: string;
+  reason: string | null;
+  requestType: 'ACCOUNT_DELETION';
+  /** Set when the request is resolved (approved/rejected) */
+  resolvedAction?: 'approved' | 'rejected';
+  /** ISO date string of when the request was resolved */
+  resolvedAt?: string;
+  /** Reason provided by admin when rejecting the request */
+  rejectionReason?: string;
+}
+
+/**
+ * Type guard to check if notification metadata is a deletion request
+ */
+export function isDeletionRequestMetadata(
+  metadata: Record<string, any> | undefined
+): metadata is DeletionRequestMetadata {
+  return (
+    metadata !== undefined &&
+    metadata.requestType === 'ACCOUNT_DELETION' &&
+    typeof metadata.userName === 'string' &&
+    typeof metadata.userEmail === 'string'
+  );
+}

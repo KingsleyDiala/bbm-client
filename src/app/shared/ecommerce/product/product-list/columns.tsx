@@ -90,7 +90,10 @@ function getStockStatus(status: number) {
 
 // get rating calculation
 function getRating(rating: number[]) {
-  const totalRating = rating.reduce((partialSum, value) => partialSum + value, 0);
+  const totalRating = rating.reduce(
+    (partialSum, value) => partialSum + value,
+    0
+  );
   const review = totalRating / rating?.length;
 
   return (
@@ -133,7 +136,11 @@ export const getColumns = ({
       <div className="ps-3.5">
         <CheckboxComponent
           label="Select All"
-          onChange={(checked: boolean) => handleSelectAll({ target: { checked } } as React.ChangeEvent<HTMLInputElement>)}
+          onChange={(checked: boolean) =>
+            handleSelectAll({
+              target: { checked },
+            } as React.ChangeEvent<HTMLInputElement>)
+          }
           checked={checkedItems.length === data.length}
           value={checkedItems.length === data.length}
           className="cursor-pointer"

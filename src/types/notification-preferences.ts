@@ -4,14 +4,14 @@
  */
 
 /** Notification channel type */
-export type NotificationChannel = "email" | "inapp";
+export type NotificationChannel = 'email' | 'inapp';
 
 /** Notification type keys */
 export type NotificationType =
-  | "upcomingLessons"
-  | "lessonConfirmations"
-  | "scheduleChanges"
-  | "platformUpdates";
+  | 'upcomingLessons'
+  | 'lessonConfirmations'
+  | 'scheduleChanges'
+  | 'platformUpdates';
 
 /** Per-channel notification preferences */
 export interface ChannelPreferences {

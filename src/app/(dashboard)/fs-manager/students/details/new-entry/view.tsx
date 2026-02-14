@@ -28,7 +28,8 @@ const AddToTheoryClassView = dynamic(
   { ssr: false }
 );
 const PaymentCollectionModal = dynamic(
-  () => import('@/app/shared/finsuite/payment-collection/payment-collection-modal'),
+  () =>
+    import('@/app/shared/finsuite/payment-collection/payment-collection-modal'),
   { ssr: false }
 );
 const StudentClassManagement = dynamic(
@@ -57,9 +58,12 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
   const { t: tCredit } = useCreditTransactionsTranslation();
 
   // Check booking eligibility for the student
-  const { data: canBookData, isLoading: isCheckingEligibility } = useCanBook(props.student?.id, {
-    enabled: !!props.student?.id,
-  });
+  const { data: canBookData, isLoading: isCheckingEligibility } = useCanBook(
+    props.student?.id,
+    {
+      enabled: !!props.student?.id,
+    }
+  );
 
   const isBookingRestricted = canBookData?.canBook === false;
   const restrictionReason = canBookData?.reason;
@@ -101,7 +105,10 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
 
   const openPayment = useCallback(() => {
     openModal(
-      <PaymentCollectionModal student={props.student} closeModal={closeModal} />,
+      <PaymentCollectionModal
+        student={props.student}
+        closeModal={closeModal}
+      />,
       {
         className: 'max-w-[1000px]',
         noPadding: true,
@@ -150,7 +157,13 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
         className: 'max-w-xl',
       }
     );
-  }, [closeModal, openModal, props.student, expiredApplications, reapplyMutation]);
+  }, [
+    closeModal,
+    openModal,
+    props.student,
+    expiredApplications,
+    reapplyMutation,
+  ]);
 
   // Button type definition
   interface EntryButton {

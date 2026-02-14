@@ -16,6 +16,8 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useConfirmationModal } from '@/hooks/use-confirmation-modal';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { useDisclosureState } from '@/hooks/use-disclosure-state';
 
 type VehicleData = {
   id: string;
@@ -38,14 +40,17 @@ const Vehicles: React.FC<IVehicles> = ({
   onRefresh,
 }) => {
   const { t } = useCommonTranslation();
+  const { isOpen, toggleDisclosure } = useDisclosureState('instructor-detail-view', 'vehicles', true);
   const store = useVehicleStore();
   const isMedium = useMedia('(max-width: 1200px)', false);
   const { closeModal } = useStackedModal();
   const confirmationModal = useConfirmationModal();
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   // RBAC: Check if user can update instructors (required for unassigning vehicles)
-  const { canUpdate: canUpdateInstructor } = useEntityPermissions('instructors');
+  const { canUpdate: canUpdateInstructor } =
+    useEntityPermissions('instructors');
 
   // Fetch vehicles
   const vehiclesQuery = useQuery({
@@ -63,9 +68,9 @@ const Vehicles: React.FC<IVehicles> = ({
 
   useEffect(() => {
     if (vehiclesQuery.error) {
-      toast.error(t('toast.errors.loadError'));
+      showError(t('toast.errors.loadError'), { title: t('error') });
     }
-  }, [vehiclesQuery.error, t]);
+  }, [vehiclesQuery.error, t, showError]);
 
   // Mutation for unassigning vehicle from instructor
   const unassignMutation = useMutation({
@@ -77,7 +82,9 @@ const Vehicles: React.FC<IVehicles> = ({
         response.data?.message || t('toast.success.vehicleUnassigned');
       toast.success(successMessage);
       // Refetch instructor data to update the vehicles list
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.INSTRUCTORS, instructorId] });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.INSTRUCTORS, instructorId],
+      });
       // Call onRefresh to update the instructor data in parent component
       onRefresh?.();
     },
@@ -87,7 +94,7 @@ const Vehicles: React.FC<IVehicles> = ({
         error?.response?.data?.message ||
         error?.message ||
         t('toast.errors.unassigningVehicle');
-      toast.error(errorMessage);
+      showError(errorMessage, { title: t('error') });
     },
   });
 
@@ -130,11 +137,11 @@ const Vehicles: React.FC<IVehicles> = ({
   });
 
   return (
-    <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-50 dark:text-gray-800">
-      <Disclosure defaultOpen={true}>
+    <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out">
+      <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
-            <Disclosure.Button className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-100 dark:text-gray-800">
+            <Disclosure.Button onClick={toggleDisclosure} className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring">
               <h2>{t('forms.labels.vehicle')}</h2>
               <PiCaretUpBold
                 className={`${

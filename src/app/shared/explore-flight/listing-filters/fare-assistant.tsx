@@ -113,25 +113,23 @@ export default function FareAssistant({
             setValues={setValues}
             className="space-y-3.5"
           >
-            {filteredData
-              ?.slice(0, 5)
-              .map((item: any) => (
-                <CheckboxComponent
-                  key={`${item.name}-key-${item.id}`}
-                  label={item.name}
-                  checked={values.includes(generateSlug(item.name))}
-                  value={values.includes(generateSlug(item.name))}
-                  onChange={(checked: boolean) => {
-                    const slug = generateSlug(item.name);
-                    if (checked) {
-                      setValues([...values, slug]);
-                    } else {
-                      setValues(values.filter((v) => v !== slug));
-                    }
-                    handleOnChange(checked);
-                  }}
-                />
-              ))}
+            {filteredData?.slice(0, 5).map((item: any) => (
+              <CheckboxComponent
+                key={`${item.name}-key-${item.id}`}
+                label={item.name}
+                checked={values.includes(generateSlug(item.name))}
+                value={values.includes(generateSlug(item.name))}
+                onChange={(checked: boolean) => {
+                  const slug = generateSlug(item.name);
+                  if (checked) {
+                    setValues([...values, slug]);
+                  } else {
+                    setValues(values.filter((v) => v !== slug));
+                  }
+                  handleOnChange(checked);
+                }}
+              />
+            ))}
           </CheckboxGroup>
 
           {filteredData!.length > 5 ? (
@@ -230,7 +228,6 @@ function FilterOptionSearch({
     </div>
   );
 }
-
 
 function CollapsibleFilterOptions({
   data,

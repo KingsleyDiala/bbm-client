@@ -6,9 +6,9 @@ import { routes } from '@/config/routes';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { TInstructor } from 'store/fs-manager/types';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
-import toast from 'react-hot-toast';
 import { useQuery } from '@tanstack/react-query';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import InstructorDetailsHeader from './components/header';
 import InstructorDetailsBody from './components/body';
 import Footer from './components/footer';
@@ -53,6 +53,7 @@ export function InstructorView(props: {
   onClose?: VoidFunction;
 }) {
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const hasShownErrorRef = useRef(false);
 
   // Fetch the instructor from database
@@ -78,12 +79,12 @@ export function InstructorView(props: {
         error?.response?.data?.message ||
         error?.message ||
         t('toast.errors.loadInstructor');
-      toast.error(errorMessage);
+      showError(errorMessage, { title: t('error') });
     }
     if (!instructorQuery.error) {
       hasShownErrorRef.current = false;
     }
-  }, [instructorQuery.error, t]);
+  }, [instructorQuery.error, t, showError]);
 
   // Only show loading spinner on initial fetch (when no cached data exists)
   // Background refetches keep showing existing data for better UX

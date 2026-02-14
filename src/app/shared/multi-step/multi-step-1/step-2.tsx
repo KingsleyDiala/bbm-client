@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import { useAtom } from 'jotai';
-import { toast } from 'react-hot-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { AdvancedRadio, RadioGroup } from '@/components/ui/advanced-radio';
@@ -27,6 +26,8 @@ import {
   PropertyTypeSchema,
   propertyTypeSchema,
 } from '@/utils/validators/multistep-form.schema';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const properties: { name: string; label: string; icon: React.ReactNode }[] = [
   { name: 'house', label: 'House', icon: <HouseIcon /> },
@@ -49,6 +50,8 @@ const properties: { name: string; label: string; icon: React.ReactNode }[] = [
 export default function StepTwo() {
   const { step, gotoNextStep } = useStepperOne();
   const [formData, setFormData] = useAtom(formDataAtom);
+  const { showError } = useFeedbackModal();
+  const { t } = useCommonTranslation();
 
   const {
     control,
@@ -63,9 +66,9 @@ export default function StepTwo() {
 
   useEffect(() => {
     if (errors.propertyType) {
-      toast.error(errors.propertyType.message as string);
+      showError(errors.propertyType.message as string, { title: t('error') });
     }
-  }, [errors]);
+  }, [errors, showError, t]);
 
   const onSubmit: SubmitHandler<PropertyTypeSchema> = (data) => {
     console.log('data', data);

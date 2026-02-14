@@ -179,14 +179,16 @@ export default function BookingWizard({
   return (
     <div
       className={cn(
-        'flex w-full min-h-[750px] flex-col overflow-hidden rounded-2xl bg-gray-0',
+        'flex min-h-[750px] w-full flex-col overflow-hidden rounded-2xl bg-gray-0',
         className
       )}
     >
       {/* Header row with title and close button */}
       <div className="flex flex-shrink-0 items-center justify-between border-b border-gray-100 px-6 py-4">
         <h2 className="text-lg font-semibold text-gray-900">
-          {t('wizardTitle', { name: `${student.first_name} ${student.last_name}` })}
+          {t('wizardTitle', {
+            name: `${student.first_name} ${student.last_name}`,
+          })}
         </h2>
         <Button
           variant="text"

@@ -7,11 +7,12 @@ import View from './components/container';
 import { useQuery } from '@tanstack/react-query';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
-import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const CreateEditVehicleModal: React.FC = () => {
   const { openModal } = useStackedModal();
+  const { showError } = useFeedbackModal();
   const [shouldOpenCreateModal, setShouldOpenCreateModal] = useState(false);
   const [shouldOpenEditModal, setShouldOpenEditModal] = useState(false);
   const [id, setId] = useState<string>('');
@@ -37,9 +38,9 @@ const CreateEditVehicleModal: React.FC = () => {
 
   useEffect(() => {
     if (vehiclesQuery.error) {
-      toast.error('Fehler beim Abrufen von Daten.');
+      showError('Fehler beim Abrufen von Daten.', { title: 'Fehler' });
     }
-  }, [vehiclesQuery.error]);
+  }, [vehiclesQuery.error, showError]);
 
   useEffect(() => {
     if (pathname === createUrl) {

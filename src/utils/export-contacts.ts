@@ -1,6 +1,9 @@
 import { format, parseISO } from 'date-fns';
 import { de } from 'date-fns/locale';
-import type { TContact, TContactListItem } from '@/data/api/helper/fahrschule/contact';
+import type {
+  TContact,
+  TContactListItem,
+} from '@/data/api/helper/fahrschule/contact';
 
 /**
  * German column headers for contact export
@@ -43,7 +46,11 @@ function escapeCSVField(value: string | null | undefined): string {
   if (value === null || value === undefined) return '';
   const stringValue = String(value);
   // If contains comma, quote, or newline, wrap in quotes and escape existing quotes
-  if (stringValue.includes(',') || stringValue.includes('"') || stringValue.includes('\n')) {
+  if (
+    stringValue.includes(',') ||
+    stringValue.includes('"') ||
+    stringValue.includes('\n')
+  ) {
     return `"${stringValue.replace(/"/g, '""')}"`;
   }
   return stringValue;
@@ -54,10 +61,16 @@ function escapeCSVField(value: string | null | undefined): string {
  */
 function contactToExportRow(contact: TContact | TContactListItem): string[] {
   // Get primary email
-  const primaryEmail = contact.emails?.find((e) => e.is_primary)?.email || contact.emails?.[0]?.email || '';
+  const primaryEmail =
+    contact.emails?.find((e) => e.is_primary)?.email ||
+    contact.emails?.[0]?.email ||
+    '';
 
   // Get primary phone
-  const primaryPhone = contact.phones?.find((p) => p.is_primary)?.phone || contact.phones?.[0]?.phone || '';
+  const primaryPhone =
+    contact.phones?.find((p) => p.is_primary)?.phone ||
+    contact.phones?.[0]?.phone ||
+    '';
 
   // Get all emails as comma-separated string
   const allEmails = contact.emails?.map((e) => e.email).join('; ') || '';
@@ -97,15 +110,21 @@ export function exportContactsToCSV(
 ): void {
   // Build CSV content
   const headerRow = COLUMN_HEADERS.join(',');
-  const dataRows = contacts.map((contact) => contactToExportRow(contact).join(','));
+  const dataRows = contacts.map((contact) =>
+    contactToExportRow(contact).join(',')
+  );
 
-  const csvContent = 'data:text/csv;charset=utf-8,' + headerRow + '\n' + dataRows.join('\n');
+  const csvContent =
+    'data:text/csv;charset=utf-8,' + headerRow + '\n' + dataRows.join('\n');
 
   // Create download link
   const encodedUri = encodeURI(csvContent);
   const link = document.createElement('a');
   link.setAttribute('href', encodedUri);
-  link.setAttribute('download', `${fileName}_${format(new Date(), 'yyyy-MM-dd')}.csv`);
+  link.setAttribute(
+    'download',
+    `${fileName}_${format(new Date(), 'yyyy-MM-dd')}.csv`
+  );
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

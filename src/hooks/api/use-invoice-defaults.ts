@@ -12,7 +12,8 @@ import {
 export const businessQueryKeys = {
   all: ['business'] as const,
   byId: (id: string) => [...businessQueryKeys.all, id] as const,
-  invoiceDefaults: (id: string) => [...businessQueryKeys.byId(id), 'invoice-defaults'] as const,
+  invoiceDefaults: (id: string) =>
+    [...businessQueryKeys.byId(id), 'invoice-defaults'] as const,
 };
 
 // ============================================================
@@ -80,7 +81,9 @@ export function useUpdateBusiness() {
       data,
     }: {
       businessId: string;
-      data: Partial<Omit<Business, 'id' | 'created_at' | 'updated_at' | 'invoice_sequence'>>;
+      data: Partial<
+        Omit<Business, 'id' | 'created_at' | 'updated_at' | 'invoice_sequence'>
+      >;
     }) => businessApiHelper.update(businessId, data),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({

@@ -5,7 +5,10 @@ import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { useFormsTranslation, useCommonTranslation } from '@/hooks/use-translation';
+import {
+  useFormsTranslation,
+  useCommonTranslation,
+} from '@/hooks/use-translation';
 import cn from '@/utils/class-names';
 import {
   PiUser,
@@ -126,12 +129,14 @@ function getEditDefaultValues(student: TStudent): FullRegistrationSchemaType {
       email: student.email || '',
       telephone: student.telephone || '',
       birthday: student.birthday ? new Date(student.birthday) : new Date(),
-      salutation: salutationMap[student.salutation || ''] || student.salutation || '',
+      salutation:
+        salutationMap[student.salutation || ''] || student.salutation || '',
       title: student.title || '',
       middle_name: student.middle_name || '',
       place_of_birth: student.place_of_birth || '',
       citizenship: student.citizenship || '',
-      language: languageMap[student.language || ''] || student.language || 'Deutsch',
+      language:
+        languageMap[student.language || ''] || student.language || 'Deutsch',
       visual_aid: student.visual_aid || false,
       extra_personal_info: student.extra_personal_info || '',
       // Guardian information (for minors)
@@ -153,7 +158,8 @@ function getEditDefaultValues(student: TStudent): FullRegistrationSchemaType {
       branch_id: student.branch_id || '',
       issue_type: student.issue_type || '',
       classes: student.classes?.map((c) => c.id) || [],
-      instructors: student.driving_instructors?.map((i: TInstructor) => i.id) || [],
+      instructors:
+        student.driving_instructors?.map((i: TInstructor) => i.id) || [],
       tuvs: student.tuvs?.map((t) => t.id) || [],
       courses: [], // Courses are not stored on student
       price_list_id: student.price_list_id || '',
@@ -441,7 +447,8 @@ export default function StudentEditForm({
         guardian_relationship: data.personal.guardian_relationship,
         second_guardian_name: data.personal.second_guardian_name,
         second_guardian_phone: data.personal.second_guardian_phone,
-        second_guardian_relationship: data.personal.second_guardian_relationship,
+        second_guardian_relationship:
+          data.personal.second_guardian_relationship,
         // Address
         address: data.address.address,
         postcode: data.address.postcode,
@@ -518,7 +525,10 @@ export default function StudentEditForm({
       };
 
       // Get only changed fields - cast to any to avoid complex type issues
-      const changes = compareObjects(originalPayload as any, currentPayload as any) as any;
+      const changes = compareObjects(
+        originalPayload as any,
+        currentPayload as any
+      ) as any;
 
       // Map salutation to gender if changed
       if (changes.salutation) {
@@ -527,13 +537,17 @@ export default function StudentEditForm({
 
       // Format dates
       if (changes.registration_date) {
-        changes.registration_date = (changes.registration_date as Date).toISOString();
+        changes.registration_date = (
+          changes.registration_date as Date
+        ).toISOString();
       }
       if (changes.birthday) {
         changes.birthday = (changes.birthday as Date).toISOString();
       }
       if (changes.application_date) {
-        changes.application_date = (changes.application_date as Date).toISOString();
+        changes.application_date = (
+          changes.application_date as Date
+        ).toISOString();
       }
 
       // CRITICAL: Remove classes from update payload
@@ -547,7 +561,9 @@ export default function StudentEditForm({
       toast.success(t('studentEdit.success.message' as any));
       studentStore.updateStudent(data);
       // Invalidate the student query to refresh the details view
-      await queryClient.invalidateQueries({ queryKey: ['student', student.id] });
+      await queryClient.invalidateQueries({
+        queryKey: ['student', student.id],
+      });
       onSuccess?.(data);
     },
     onError: (error: any) => {
@@ -825,7 +841,9 @@ export default function StudentEditForm({
                   onEligibilityChange={setEligibilityResult}
                   // Edit mode props
                   isEditMode={true}
-                  studentExistingLicenses={existingLicensesQuery.data?.data || []}
+                  studentExistingLicenses={
+                    existingLicensesQuery.data?.data || []
+                  }
                   onManageLicenses={handleManageLicenses}
                 />
               )}

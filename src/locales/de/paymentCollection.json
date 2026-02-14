@@ -87,7 +87,16 @@
     "overpayment": "Überzahlung",
     "overpaymentNote": "Dieser Betrag wird dem Guthaben des Zahlers gutgeschrieben.",
     "notes": "Anmerkungen",
-    "notesPlaceholder": "Optionale Anmerkungen zur Zahlung..."
+    "notesPlaceholder": "Optionale Anmerkungen zur Zahlung...",
+    "couponDiscount": "Gutscheinrabatt",
+    "applyCoupon": "Gutschein einlösen",
+    "couponCode": "Gutscheincode",
+    "couponPlaceholder": "Gutscheincode eingeben",
+    "couponApplied": "Gutschein angewendet",
+    "couponRemove": "Entfernen",
+    "couponSaving": "Sie sparen",
+    "couponNotAvailable": "Gutscheine sind nur für Schülerzahlungen verfügbar",
+    "couponValidating": "Wird überprüft..."
   },
 
   "calculation": {
@@ -107,6 +116,7 @@
     "payer": "Zahler",
     "invoicesAllocated": "Rechnungszuordnungen",
     "creditApplied": "Angerechnetes Guthaben",
+    "couponApplied": "Gutschein angewendet",
     "paymentMethods": "Zahlungsmethoden",
     "totalCollected": "Gesamtbetrag kassiert",
     "overpaymentCredited": "Überzahlung gutgeschrieben",

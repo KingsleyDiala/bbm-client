@@ -30,7 +30,11 @@ const SelectorComponent = () => {
   const processedDataRef = useRef<string | null>(null);
 
   // Fetch calendar form dependencies with permission-filtered data
-  const { data: formData, isLoading, error: formError } = useQuery({
+  const {
+    data: formData,
+    isLoading,
+    error: formError,
+  } = useQuery({
     queryKey: [QUERY_KEYS.CALENDAR_FORM_DEPENDENCIES],
     queryFn: async () => {
       const response = await calendarApi.getFormDependencies();
@@ -62,7 +66,10 @@ const SelectorComponent = () => {
     processedDataRef.current = dataKey;
 
     // Populate instructor store if user has permission
-    if (formData.permissions.canViewInstructors && formData.instructors.length > 0) {
+    if (
+      formData.permissions.canViewInstructors &&
+      formData.instructors.length > 0
+    ) {
       // Transform to match instructor store format
       const instructors = formData.instructors.map((i) => ({
         id: i.id,
@@ -91,10 +98,18 @@ const SelectorComponent = () => {
     const canViewVehicles = formData.permissions.canViewVehicles;
 
     // If current mode is not allowed, switch to an allowed mode
-    if (store.calendarMode === 'instructor' && !canViewInstructors && canViewVehicles) {
+    if (
+      store.calendarMode === 'instructor' &&
+      !canViewInstructors &&
+      canViewVehicles
+    ) {
       setCalendarMode('vehicle');
       store.setCalendarMode('vehicle');
-    } else if (store.calendarMode === 'vehicle' && !canViewVehicles && canViewInstructors) {
+    } else if (
+      store.calendarMode === 'vehicle' &&
+      !canViewVehicles &&
+      canViewInstructors
+    ) {
       setCalendarMode('instructor');
       store.setCalendarMode('instructor');
     }

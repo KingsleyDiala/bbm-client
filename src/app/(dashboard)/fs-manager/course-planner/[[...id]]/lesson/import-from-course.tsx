@@ -16,6 +16,7 @@ import lessonApi from '@/data/api/fs-manager/lesson-api';
 import toast from 'react-hot-toast';
 import useTrainingCourseStore from 'store/fs-manager/course-planner';
 import { LessonStatus } from '@/data/api/helper/fahrschule/lesson';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { differenceInDays, addDays, parseISO } from 'date-fns';
 import { Progressbar } from '@/components/ui/progressbar';
 import { useMutation } from '@tanstack/react-query';
@@ -40,6 +41,7 @@ const ImportModalContent: React.FC<ImportModalContentProps> = ({
   const courseStore = useTrainingCourseStore();
   const [searchTerm, setSearchTerm] = useState('');
   const [progress, setProgress] = useState(0);
+  const { showError } = useFeedbackModal();
 
   // Helper function to check if courses have matching classes
   const haveSameClasses = (
@@ -180,10 +182,13 @@ const ImportModalContent: React.FC<ImportModalContentProps> = ({
         );
       }
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       console.error('Import error:', error);
       setProgress(0);
-      toast.error(error?.message || (t('lessons.importError') as string));
+      const message = error instanceof Error ? error.message : undefined;
+      showError(message || (t('lessons.importError') as string), {
+        title: t('error'),
+      });
     },
   });
 

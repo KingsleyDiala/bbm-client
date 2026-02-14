@@ -37,8 +37,7 @@ export default function DeleteBankAccountModal({
     } catch (error) {
       let errorMessage: string;
       if (error instanceof AxiosError) {
-        errorMessage =
-          error.response?.data?.message || t('bankAccounts.error');
+        errorMessage = error.response?.data?.message || t('bankAccounts.error');
       } else if (error instanceof Error) {
         errorMessage = error.message;
       } else {

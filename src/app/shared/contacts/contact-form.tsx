@@ -80,18 +80,38 @@ type ContactFormData = z.infer<ReturnType<typeof createContactFormSchema>>;
 
 // Label options factory with translations
 const getEmailLabels = (t: (key: string) => string) => [
-  { value: 'PRIMARY', name: t('emailLabels.PRIMARY'), label: t('emailLabels.PRIMARY') },
+  {
+    value: 'PRIMARY',
+    name: t('emailLabels.PRIMARY'),
+    label: t('emailLabels.PRIMARY'),
+  },
   { value: 'WORK', name: t('emailLabels.WORK'), label: t('emailLabels.WORK') },
-  { value: 'PERSONAL', name: t('emailLabels.PERSONAL'), label: t('emailLabels.PERSONAL') },
-  { value: 'OTHER', name: t('emailLabels.OTHER'), label: t('emailLabels.OTHER') },
+  {
+    value: 'PERSONAL',
+    name: t('emailLabels.PERSONAL'),
+    label: t('emailLabels.PERSONAL'),
+  },
+  {
+    value: 'OTHER',
+    name: t('emailLabels.OTHER'),
+    label: t('emailLabels.OTHER'),
+  },
 ];
 
 const getPhoneLabels = (t: (key: string) => string) => [
-  { value: 'MOBILE', name: t('phoneLabels.MOBILE'), label: t('phoneLabels.MOBILE') },
+  {
+    value: 'MOBILE',
+    name: t('phoneLabels.MOBILE'),
+    label: t('phoneLabels.MOBILE'),
+  },
   { value: 'WORK', name: t('phoneLabels.WORK'), label: t('phoneLabels.WORK') },
   { value: 'HOME', name: t('phoneLabels.HOME'), label: t('phoneLabels.HOME') },
   { value: 'FAX', name: t('phoneLabels.FAX'), label: t('phoneLabels.FAX') },
-  { value: 'OTHER', name: t('phoneLabels.OTHER'), label: t('phoneLabels.OTHER') },
+  {
+    value: 'OTHER',
+    name: t('phoneLabels.OTHER'),
+    label: t('phoneLabels.OTHER'),
+  },
 ];
 
 interface ContactFormProps {
@@ -208,7 +228,9 @@ export default function ContactForm({
   useEffect(() => {
     if (selectedAddress) {
       if (selectedAddress.postcode) {
-        setValue('postal_code', selectedAddress.postcode, { shouldDirty: true });
+        setValue('postal_code', selectedAddress.postcode, {
+          shouldDirty: true,
+        });
       }
       if (selectedAddress.place) {
         setValue('city', selectedAddress.place, { shouldDirty: true });

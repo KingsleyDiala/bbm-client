@@ -38,7 +38,11 @@
       "instructors": "Fahrlehrer",
       "scheduling": "Termine & Buchungen",
       "invoicing": "Rechnungen & Zahlungen",
-      "settings": "Einstellungen",
+      "finsuite": "FinSuite & Finanzen",
+      "documents": "Dokumente",
+      "exams": "Prüfungen",
+      "vehicles": "Fahrzeuge",
+      "settings": "Einstellungen & Stammdaten",
       "account": "Konto & Sicherheit"
     }
   },
@@ -147,119 +151,395 @@
     "gettingStarted": [
       {
         "q": "Was ist BABM?",
-        "a": "BABM ist ein umfassendes Fahrschul-Management-System, das Ihnen hilft, Ihre Fahrschule effizient zu verwalten. Es bietet Funktionen für Schülerverwaltung, Terminplanung, Rechnungsstellung und vieles mehr."
+        "a": "BABM ist ein umfassendes Fahrschul-Management-System, das Ihnen hilft, Ihre Fahrschule effizient zu verwalten. Es bietet Funktionen für Schülerverwaltung, Terminplanung, Rechnungsstellung, Prüfungsplanung, Fahrzeugverwaltung und vieles mehr."
       },
       {
         "q": "Wie kann ich mein Passwort ändern?",
-        "a": "Gehen Sie zu Konto → Kontoeinstellungen → Passwort. Dort können Sie Ihr aktuelles Passwort eingeben und ein neues Passwort festlegen."
+        "a": "Gehen Sie zu Konto → Kontoeinstellungen → Passwort. Dort können Sie Ihr aktuelles Passwort eingeben und ein neues Passwort festlegen. Das Passwort muss mindestens 8 Zeichen lang sein und Groß-/Kleinbuchstaben sowie eine Zahl enthalten."
       },
       {
         "q": "Wie kann ich die Sprache ändern?",
-        "a": "Die Spracheinstellung finden Sie unter Einstellungen → Allgemein. Dort können Sie zwischen Deutsch und Englisch wählen."
+        "a": "Die Spracheinstellung finden Sie unter Einstellungen → Allgemein. Dort können Sie zwischen Deutsch und Englisch wählen. Die Änderung wird sofort wirksam."
+      },
+      {
+        "q": "Welche KPIs zeigt das Dashboard an?",
+        "a": "Das Dashboard zeigt wichtige Kennzahlen wie: Gesamtzahl der Schüler, aktive Schüler, Neuanmeldungen, geplante und abgeschlossene Fahrstunden, Stornierungsrate, Prüfungs-Bestehensquote, Umsatz und offene Salden. Sie können nach Filiale und Zeitraum filtern."
+      },
+      {
+        "q": "Kann ich das System von meinem Handy aus nutzen?",
+        "a": "Ja! Neben der responsiven Web-App gibt es eine native Mobile-App (BABM Mobile) für iOS und Android. Schüler und Fahrlehrer können dort Fahrstunden buchen, den Fortschritt verfolgen und vieles mehr."
       }
     ],
     "students": [
       {
         "q": "Wie erstelle ich einen neuen Fahrschüler?",
-        "a": "Navigieren Sie zu FS Manager → Fahrschüler und klicken Sie auf 'Neuer Fahrschüler'. Füllen Sie alle erforderlichen Felder aus und speichern Sie den Eintrag."
+        "a": "Navigieren Sie zu FS Manager → Fahrschüler und klicken Sie auf 'Neuer Fahrschüler'. Füllen Sie alle erforderlichen Felder aus (Name, E-Mail, Telefon, Geburtsdatum, Führerscheinklasse). Bei Minderjährigen müssen zusätzlich Erziehungsberechtigte angegeben werden."
       },
       {
         "q": "Was bedeutet der Status 'Buchung eingeschränkt'?",
-        "a": "Dieser Status zeigt an, dass für den Schüler derzeit keine Fahrstunden gebucht werden können. Dies kann verschiedene Gründe haben, z.B. fehlende Dokumente, offene Rechnungen oder Kreditlimit erreicht."
+        "a": "Dieser Status zeigt an, dass für den Schüler derzeit keine Fahrstunden gebucht werden können. Mögliche Gründe: 1) Fehlende oder nicht unterschriebene Dokumente, 2) Offene überfällige Rechnungen, 3) Kreditlimit erreicht, 4) Manuell vom Admin eingeschränkt, 5) Keine Klasse zugewiesen."
       },
       {
         "q": "Wie weise ich einem Schüler eine Klasse zu?",
-        "a": "Öffnen Sie das Schülerprofil, gehen Sie zum Tab 'Klassen' und klicken Sie auf 'Klasse hinzufügen'. Wählen Sie die gewünschte Führerscheinklasse aus der Liste."
+        "a": "Öffnen Sie das Schülerprofil, gehen Sie zum Tab 'Klassen' und klicken Sie auf 'Klasse hinzufügen'. Wählen Sie die gewünschte Führerscheinklasse aus der Liste. Jeder Schüler kann mehrere Klassen gleichzeitig haben."
+      },
+      {
+        "q": "Was ist der Ausbildungsnachweis?",
+        "a": "Der Ausbildungsnachweis ist ein offizielles deutsches Dokument, das alle praktischen Fahrstunden eines Schülers dokumentiert. Er enthält Datum, Dauer und Themen jeder Stunde und muss zur Prüfung vorgelegt werden. Das System generiert dieses Dokument automatisch."
+      },
+      {
+        "q": "Wie funktioniert das Guthaben-System für Schüler?",
+        "a": "Schüler haben ein Guthabenkonto mit Kreditlimit (Standard: 500€). Bei Buchungen wird das Guthaben belastet. Liegt das Guthaben unter dem Limit, können weitere Buchungen erfolgen. Wird das Limit überschritten, werden Buchungen gesperrt bis eine Zahlung eingeht."
+      },
+      {
+        "q": "Was passiert bei minderjährigen Schülern?",
+        "a": "Bei Schülern unter 18 Jahren müssen Erziehungsberechtigte (Name, Telefon, Beziehung) angegeben werden. Dokumente wie Datenschutzerklärung und Einwilligungserklärung müssen von allen Parteien (Schüler + beide Erziehungsberechtigte) unterschrieben werden."
       },
       {
         "q": "Wie kann ich Schülerdokumente hochladen?",
-        "a": "Im Schülerprofil finden Sie den Tab 'Dokumente'. Dort können Sie alle erforderlichen Dokumente wie Erste-Hilfe-Bescheinigung, Sehtest etc. hochladen und verwalten."
+        "a": "Im Schülerprofil finden Sie den Tab 'Dokumente'. Dort können Sie alle erforderlichen Dokumente wie Erste-Hilfe-Bescheinigung, Sehtest, biometrisches Passfoto etc. hochladen und verwalten. Der Status wird automatisch verfolgt (Ausstehend, Verifiziert, Abgelaufen)."
+      },
+      {
+        "q": "Kann ich einen Schüler archivieren statt löschen?",
+        "a": "Ja. Das System verwendet Soft-Deletes, um Daten zu erhalten. Archivierte Schüler erscheinen nicht mehr in der aktiven Liste, aber alle Daten (Rechnungen, Fahrstunden, Dokumente) bleiben für Compliance-Zwecke erhalten. Sie können archivierte Schüler bei Bedarf wiederherstellen."
+      },
+      {
+        "q": "Was ist ein Kostenvoranschlag?",
+        "a": "Ein Kostenvoranschlag zeigt dem Schüler die voraussichtlichen Gesamtkosten der Ausbildung vor der Anmeldung. Er wird automatisch basierend auf der Preisliste generiert und enthält alle Pflichtfahrten, Prüfungsgebühren und sonstigen Kosten."
+      },
+      {
+        "q": "Wie verwalte ich Kostenträger (Benefactors)?",
+        "a": "Kostenträger sind Dritte, die für einen Schüler zahlen (z.B. Arbeitgeber, Eltern). Im Schülerprofil können Sie Kostenträger zuweisen und deren Übernahmeanteil konfigurieren. Rechnungen werden dann entsprechend aufgeteilt."
+      },
+      {
+        "q": "Warum kann ich einen Fahrschüler nicht löschen?",
+        "a": "Ein Fahrschüler kann nicht gelöscht werden, wenn eine der folgenden Bedingungen besteht: 1) Unbezahlte Rechnungen (Status Versendet oder Überfällig), 2) Zukünftige geplante Termine, 3) Unterschriebene Anwesenheitsnachweise aus abgeschlossenen Fahrstunden, 4) Offene Buchungsanfragen. Sie müssen diese Punkte zuerst klären."
+      },
+      {
+        "q": "Warum kann ich einen Fahrschüler nicht archivieren?",
+        "a": "Ein Fahrschüler kann nicht archiviert werden, wenn: 1) Unbezahlte Rechnungen vorliegen (Status Versendet oder Überfällig), 2) Zukünftige geplante Termine existieren. Begleichen Sie alle offenen Rechnungen und stornieren oder beenden Sie zukünftige Termine vor der Archivierung."
       }
     ],
     "instructors": [
       {
         "q": "Wie verwalte ich die Verfügbarkeit eines Fahrlehrers?",
-        "a": "Gehen Sie zu FS Manager → Fahrlehrer, wählen Sie den Fahrlehrer aus und öffnen Sie den Tab 'Verfügbarkeit'. Dort können Sie Arbeitszeiten und gesperrte Tage festlegen."
+        "a": "Gehen Sie zu FS Manager → Fahrlehrer, wählen Sie den Fahrlehrer aus und öffnen Sie den Tab 'Verfügbarkeit'. Dort können Sie für jeden Wochentag Arbeitszeiten (Von-Bis) festlegen. Nur während dieser Zeiten können Schüler buchen."
       },
       {
-        "q": "Was sind 'gesperrte Tage'?",
-        "a": "Gesperrte Tage sind Zeiträume, in denen ein Fahrlehrer nicht verfügbar ist (z.B. Urlaub, Krankheit, Weiterbildung). An diesen Tagen können keine Fahrstunden gebucht werden."
+        "q": "Was sind 'gesperrte Tage' (Overrides)?",
+        "a": "Gesperrte Tage sind Ausnahmen von der regulären Verfügbarkeit. Gründe können sein: URLAUB, KRANKHEIT, WEITERBILDUNG, FEIERTAG oder SONSTIGES. An diesen Tagen können keine Fahrstunden gebucht werden. Sie können auch Zusatzverfügbarkeit außerhalb der Regelzeiten hinzufügen."
       },
       {
         "q": "Wie weise ich einem Fahrlehrer ein Fahrzeug zu?",
-        "a": "Öffnen Sie das Fahrlehrerprofil und gehen Sie zum Tab 'Fahrzeuge'. Dort können Sie eines oder mehrere Fahrzeuge zuweisen."
+        "a": "Öffnen Sie das Fahrlehrerprofil und gehen Sie zum Tab 'Fahrzeuge'. Dort können Sie eines oder mehrere Fahrzeuge zuweisen. Der Fahrlehrer kann dann nur mit zugewiesenen Fahrzeugen Stunden geben."
+      },
+      {
+        "q": "Kann ein Fahrlehrer mehreren Filialen zugewiesen werden?",
+        "a": "Ja. Fahrlehrer können mehreren Filialen zugewiesen werden und unterschiedliche Verfügbarkeiten pro Filiale haben. Dies ist nützlich für Fahrschulen mit mehreren Standorten."
+      },
+      {
+        "q": "Welche Führerscheinklassen kann ein Fahrlehrer unterrichten?",
+        "a": "Im Fahrlehrerprofil unter 'Qualifikationen' können Sie die Führerscheinklassen festlegen, für die der Fahrlehrer zugelassen ist (z.B. B, A, C, D). Nur passende Klassen werden bei der Buchung angezeigt."
+      },
+      {
+        "q": "Wie sehe ich die Auslastung eines Fahrlehrers?",
+        "a": "Im Kalender können Sie einzelne Fahrlehrer filtern, um deren Termine zu sehen. In der Fahrlehrerliste sehen Sie Kennzahlen wie Anzahl aktiver Schüler, wöchentliche Stunden und geplante Termine."
+      },
+      {
+        "q": "Warum kann ich einen Fahrlehrer nicht löschen?",
+        "a": "Ein Fahrlehrer kann nicht gelöscht werden, wenn eine der folgenden Bedingungen besteht: 1) Aktive Fahrschüler sind noch zugewiesen, 2) Zukünftige geplante Termine, 3) Offene Buchungsanfragen, 4) Offene Schülertransfer-Anfragen, 5) Zukünftige Fahrstunden, 6) Unterschriebene Anwesenheitsnachweise. Klären Sie alle Punkte vor dem Löschen."
+      },
+      {
+        "q": "Warum kann ich einen Fahrlehrer nicht archivieren?",
+        "a": "Ein Fahrlehrer kann nicht archiviert werden, wenn: 1) Zukünftige geplante Fahrstunden existieren, 2) Zukünftige Termine geplant sind, 3) Offene Buchungsanfragen vorliegen. Stornieren oder beenden Sie ausstehende Termine vor der Archivierung."
       }
     ],
     "scheduling": [
       {
         "q": "Wie buche ich eine Fahrstunde?",
-        "a": "Gehen Sie zum Kalender oder zum Schülerprofil und klicken Sie auf 'Fahrstunde buchen'. Der Buchungsassistent führt Sie durch alle erforderlichen Schritte."
+        "a": "Es gibt mehrere Wege: 1) Im Kalender auf einen freien Slot klicken, 2) Im Schülerprofil 'Fahrstunde buchen' wählen, 3) Den Buchungsassistenten im FS Manager nutzen. Wählen Sie Schüler, Fahrlehrer, Fahrzeug, Fahrstundentyp und bestätigen Sie."
       },
       {
         "q": "Warum kann ich für einen Schüler keine Stunde buchen?",
-        "a": "Stellen Sie sicher, dass: 1) Der Schüler einer Klasse zugewiesen ist, 2) Eine Preisliste vorhanden ist, 3) Ein Fahrlehrer zugewiesen ist, 4) Der Status nicht 'Buchung eingeschränkt' ist."
+        "a": "Häufige Gründe: 1) Keine Klasse zugewiesen, 2) Keine Preisliste zugewiesen, 3) Erforderliche Dokumente fehlen oder nicht unterschrieben, 4) Status 'Buchung eingeschränkt', 5) Kreditlimit überschritten, 6) Kein verfügbarer Fahrlehrer/Fahrzeug."
+      },
+      {
+        "q": "Was sind die verschiedenen Fahrstundentypen?",
+        "a": "Das System unterstützt: NORMAL (Übungsfahrt), AUTOBAHN (Autobahnfahrt), ÜBERLAND (Überlandfahrt), NACHT (Nachtfahrt), SONDERFAHRT (spezielle Fahrt), PRÜFUNG (Prüfungsvorbereitung), THEORIE (Theorieunterricht). Jeder Typ hat einen eigenen Preis."
+      },
+      {
+        "q": "Wie funktionieren Buchungsanfragen vs. Direktbuchungen?",
+        "a": "Bei Buchungsanfragen (vom Schüler) muss der Fahrlehrer zuerst genehmigen. Bei Admin-Buchungen kann gewählt werden, ob Genehmigung erforderlich ist. Fahrlehrer können auch direkt Angebote an Schüler senden, die diese annehmen oder ablehnen."
       },
       {
         "q": "Wie storniere ich eine gebuchte Stunde?",
-        "a": "Öffnen Sie die Stunde im Kalender oder im Schülerprofil und klicken Sie auf 'Stornieren'. Je nach Einstellung kann eine Stornogebühr anfallen."
+        "a": "Öffnen Sie die Stunde im Kalender und klicken Sie auf 'Stornieren'. Je nach Stornierungsrichtlinie kann eine Gebühr anfallen. Vergangene Stunden können nicht storniert werden. Der Schüler wird automatisch benachrichtigt."
+      },
+      {
+        "q": "Was sind Stornierungsrichtlinien?",
+        "a": "Unter Stammdaten können Sie Stornierungsstufen definieren (z.B. kostenfrei bis 24h vorher, 50% bis 12h vorher, 100% danach). Das System berechnet automatisch die anfallende Gebühr basierend auf dem Stornierungszeitpunkt."
+      },
+      {
+        "q": "Kann ich mehrere Stunden auf einmal planen?",
+        "a": "Ja. Nutzen Sie den Fahrlehrer-Buchungsassistenten, um verfügbare Slots eines Fahrlehrers zu füllen, oder den Fahrzeug-Buchungsassistenten für die Fahrzeugauslastung. Drag-and-Drop im Kalender ermöglicht schnelles Verschieben."
+      },
+      {
+        "q": "Was bedeuten die verschiedenen Terminstatus?",
+        "a": "GEPLANT: Bestätigter Termin, ABGESCHLOSSEN: Stunde wurde durchgeführt, STORNIERT: Termin abgesagt, NICHT ERSCHIENEN: Schüler kam nicht, AUSSTEHEND: Wartet auf Genehmigung."
       }
     ],
     "invoicing": [
       {
         "q": "Wie erstelle ich eine Rechnung?",
-        "a": "Gehen Sie zu Rechnungen → Erstellen. Wählen Sie den Kunden aus, fügen Sie die Positionen hinzu und klicken Sie auf 'Rechnung erstellen'."
+        "a": "Gehen Sie zu Rechnungen → Erstellen. Wählen Sie den Kunden (Schüler oder Kostenträger), fügen Sie Positionen aus der Preisliste hinzu oder manuell, setzen Sie Fälligkeitsdatum und Notizen, dann 'Rechnung erstellen'."
       },
       {
-        "q": "Was ist der Unterschied zwischen Rechnung und Gutschrift?",
-        "a": "Eine Rechnung fordert einen Betrag vom Kunden. Eine Gutschrift wird ausgestellt, um einen bereits bezahlten Betrag zu erstatten oder zu korrigieren."
+        "q": "Was ist der Unterschied zwischen Rechnung, Gutschrift und Quittung?",
+        "a": "RECHNUNG (RE-): Fordert Zahlung für erbrachte Leistungen. GUTSCHRIFT (GS-): Erstattet bereits gezahlte Beträge (bei Stornierung/Korrektur). QUITTUNG (QU-): Bestätigt eine eingegangene Zahlung (bei Guthabenaufladung)."
       },
       {
-        "q": "Kann ich eine Rechnung nach dem Versenden noch ändern?",
-        "a": "Nein, versendete Rechnungen können nicht mehr geändert werden. Sie können die Rechnung stornieren und eine neue erstellen."
+        "q": "Kann ich eine versendete Rechnung noch ändern?",
+        "a": "Teilweise. Bei versendeten Rechnungen können Sie Fälligkeitsdatum, Notizen und Zahlungsbedingungen ändern. Kunde und Rechnungspositionen sind gesperrt. Das PDF wird automatisch neu generiert. Für größere Änderungen: Rechnung stornieren und neue erstellen."
+      },
+      {
+        "q": "Warum kann ich Kunde/Positionen nicht mehr ändern?",
+        "a": "Sobald eine Rechnung versendet wurde, gilt sie als offizielles Geschäftsdokument. Um GoBD-konforme Buchführung zu gewährleisten, bleiben Kernfelder gesperrt. Bei Fehlern: Rechnung stornieren und korrekte Rechnung erstellen."
       },
       {
         "q": "Wie sende ich eine Rechnung per E-Mail?",
-        "a": "Öffnen Sie die Rechnung und klicken Sie auf 'Per E-Mail senden'. Die Rechnung wird als PDF an die hinterlegte E-Mail-Adresse des Kunden gesendet."
+        "a": "Öffnen Sie die Rechnung und klicken Sie auf 'Per E-Mail senden'. Die Rechnung wird als PDF an die hinterlegte E-Mail-Adresse gesendet. Der Versandstatus wird protokolliert."
+      },
+      {
+        "q": "Was ist der EPC-QR-Code auf Rechnungen?",
+        "a": "Der EPC-QR-Code ermöglicht SEPA-Überweisungen direkt per Banking-App. Kunden scannen den Code und die Überweisungsdaten (IBAN, Betrag, Verwendungszweck) werden automatisch ausgefüllt. Dies reduziert Fehler und beschleunigt Zahlungen."
       },
       {
         "q": "Wie erfasse ich eine Zahlung?",
-        "a": "Gehen Sie zu FinSuite → Zahlungen und klicken Sie auf 'Zahlung erfassen'. Wählen Sie den Schüler, den Betrag und die Zahlungsmethode."
+        "a": "Gehen Sie zu FinSuite → Zahlungen → 'Zahlung erfassen'. Wählen Sie Schüler/Kostenträger, Betrag, Zahlungsmethode und optional die zu begleichende Rechnung. Eine Quittung (QU-) wird automatisch erstellt."
       },
       {
         "q": "Was passiert mit Vorauszahlungen?",
-        "a": "Vorauszahlungen werden dem Guthaben des Schülers gutgeschrieben und können automatisch mit zukünftigen Rechnungen verrechnet werden."
+        "a": "Vorauszahlungen werden dem Guthaben des Schülers gutgeschrieben. Bei Buchungen wird automatisch vom Guthaben abgezogen. Der aktuelle Saldo ist jederzeit im Schülerprofil sichtbar."
       },
       {
         "q": "Wie funktioniert das Kreditlimit?",
-        "a": "Das Kreditlimit bestimmt, wie viel ein Schüler im Minus sein darf. Wird das Limit erreicht, können keine weiteren Buchungen erfolgen, bis der Saldo ausgeglichen ist."
+        "a": "Das Kreditlimit (Standard: 500€ für Schüler, 2000€ für Kostenträger) bestimmt, wie weit das Guthaben ins Minus gehen darf. Bei Überschreitung werden Buchungen gesperrt. Das Limit kann pro Schüler individuell angepasst werden."
+      },
+      {
+        "q": "Wie erstelle ich eine Gutschrift für eine Rückerstattung?",
+        "a": "Gehen Sie zur ursprünglichen Rechnung oder zu FinSuite → Gutschrift erstellen. Wählen Sie Teil- oder Vollerstattung, geben Sie den Betrag ein und speichern Sie. Der Betrag wird dem Schülerguthaben gutgeschrieben."
+      },
+      {
+        "q": "Warum kann ich einen Kostenträger nicht löschen?",
+        "a": "Ein Kostenträger kann nicht gelöscht werden, wenn: 1) Unbezahlte Rechnungen vorliegen (Status Versendet oder Überfällig), 2) Aktive Fahrschüler noch verknüpft sind, 3) Ein offener Saldo besteht. Begleichen Sie alle Finanzen und lösen Sie Schülerverknüpfungen vor dem Löschen."
+      },
+      {
+        "q": "Warum kann ich einen Kostenträger nicht archivieren?",
+        "a": "Ein Kostenträger kann nicht archiviert werden, wenn: 1) Unbezahlte Rechnungen vorliegen (Status Versendet oder Überfällig), 2) Ein offener Saldo besteht. Stellen Sie sicher, dass alle Finanzen beglichen sind, bevor Sie archivieren."
+      }
+    ],
+    "finsuite": [
+      {
+        "q": "Was ist die FinSuite?",
+        "a": "Die FinSuite ist das Finanzmodul des Systems mit: Preislisten, Rechnungsverwaltung, Zahlungserfassung, Kostenvoranschläge, Abstimmung (Reconciliation), Fahrstundenabrechnung und Finanzeinstellungen."
+      },
+      {
+        "q": "Wie erstelle ich eine Preisliste?",
+        "a": "Gehen Sie zu FinSuite → Preislisten → 'Neue Preisliste'. Legen Sie Preise für jeden Fahrstundentyp und jede Führerscheinklasse fest. Sie können mehrere Preislisten haben (z.B. pro Filiale oder für Sonderaktionen)."
+      },
+      {
+        "q": "Was ist die Abstimmung (Reconciliation)?",
+        "a": "Die Abstimmung prüft automatisch die Konsistenz aller Finanzdaten: Salden, Rechnungsbeträge, Zahlungen und Ledger-Einträge. Diskrepanzen werden markiert und können untersucht und behoben werden."
+      },
+      {
+        "q": "Was sind typische Diskrepanz-Typen?",
+        "a": "SALDEN_ABWEICHUNG: Gespeicherter Saldo stimmt nicht mit berechnetem überein. RECHNUNGS_ABWEICHUNG: Rechnungssumme stimmt nicht mit Zahlungen überein. LEDGER_KETTE_UNTERBROCHEN: Lücke in der Transaktionshistorie. VERWAISTE_EINTRÄGE: Nicht zugeordnete Buchungen."
+      },
+      {
+        "q": "Wie führe ich eine Abstimmung durch?",
+        "a": "Gehen Sie zu FinSuite → Abstimmung → 'Abstimmung starten'. Wählen Sie 'Vollständig' für komplette Prüfung oder 'Schnell' für Oberflächenprüfung. Das Ergebnis zeigt alle gefundenen Diskrepanzen zur Bearbeitung."
+      },
+      {
+        "q": "Was ist das Finanz-Ledger?",
+        "a": "Das Ledger ist ein unveränderliches Transaktionsprotokoll aller Finanzbewegungen: Rechnungen, Zahlungen, Erstattungen, Anpassungen. Es dient der Nachvollziehbarkeit und erfüllt GoBD-Anforderungen."
+      },
+      {
+        "q": "Wie konfiguriere ich Zahlungserinnerungen?",
+        "a": "Unter Finanzeinstellungen können Sie automatische Zahlungserinnerungen einrichten: Erste Mahnung nach X Tagen, zweite nach Y Tagen, dritte nach Z Tagen. Optional können bei Nichtzahlung Buchungen automatisch gesperrt werden."
+      },
+      {
+        "q": "Welche Zahlungsmethoden werden unterstützt?",
+        "a": "Das System unterstützt: Banküberweisung (SEPA), Barzahlung, Kreditkarte (mit Stripe-Integration), Lastschrift und sonstige. Jede Methode kann einzeln aktiviert/deaktiviert werden."
+      },
+      {
+        "q": "Wie integriere ich Stripe für Online-Zahlungen?",
+        "a": "Gehen Sie zu Stammdaten → Stripe-Einstellungen. Hinterlegen Sie Ihre Stripe API-Schlüssel (Test- und Live-Modus). Nach Aktivierung können Schüler direkt in der App bezahlen."
+      },
+      {
+        "q": "Wie exportiere ich Finanzdaten?",
+        "a": "In jedem FinSuite-Bereich gibt es einen 'Exportieren'-Button. Wählen Sie Datumsbereich und Format (CSV, Excel, PDF). Ideal für Steuerberater oder Buchhaltungssoftware."
+      },
+      {
+        "q": "Wie erstelle ich einen Gutschein?",
+        "a": "Gehen Sie zu FinSuite → Gutscheine → 'Neuer Gutschein'. Vergeben Sie einen eindeutigen Code, einen Namen und wählen Sie den Rabatttyp (Prozent oder Festbetrag). Sie können optional Start-/Enddatum, maximale Nutzungen und Mindestbestellwert festlegen."
+      },
+      {
+        "q": "Welche Gutscheintypen gibt es?",
+        "a": "Es gibt zwei Rabatttypen: PROZENT (z.B. 10% Rabatt auf den Rechnungsbetrag) und FESTBETRAG (z.B. 20€ Rabatt). Beide Typen können mit Gültigkeitszeiträumen, maximaler Nutzungsanzahl und Mindestbestellwerten kombiniert werden."
+      },
+      {
+        "q": "Wie funktionieren Gutscheine bei der Zahlungserfassung?",
+        "a": "Im Zahlungserfassungs-Assistenten können Sie bei Schülerzahlungen einen Gutscheincode eingeben. Der Rabatt wird als Guthaben (Credit) auf das Schülerkonto gebucht und reduziert den zu zahlenden Betrag. Der Gutschein wird automatisch als eingelöst markiert."
+      },
+      {
+        "q": "Können Schüler Gutscheine in der App einlösen?",
+        "a": "Ja. Schüler können beim Bezahlen ihrer Rechnungen in der mobilen App einen Gutscheincode eingeben. Der Rabatt wird sofort angezeigt und vom Rechnungsbetrag abgezogen. Die Einlösung wird in der Gutscheinverwaltung protokolliert."
+      }
+    ],
+    "documents": [
+      {
+        "q": "Welche Dokumente werden automatisch generiert?",
+        "a": "Bei Schüleranmeldung werden automatisch generiert: Datenschutzerklärung, Einwilligungserklärung, Kostenvoranschlag (falls aktiviert) und ggf. Anmelderechnung. Die Vorlagen können angepasst werden."
+      },
+      {
+        "q": "Wie funktioniert die digitale Unterschrift?",
+        "a": "Dokumente können digital unterschrieben werden. Der Schüler (und ggf. Erziehungsberechtigte) unterschreibt per Touch oder Maus. Die Unterschrift wird mit Zeitstempel und IP-Adresse gespeichert."
+      },
+      {
+        "q": "Welche Compliance-Dokumente sind erforderlich?",
+        "a": "Vor der Prüfungsanmeldung: ERSTE-HILFE-KURS (gültig 3 Jahre), SEHTEST (gültig 2 Jahre), BIOMETRISCHES PASSFOTO (aktuell). Der Status wird verfolgt und bei Ablauf wird gewarnt."
+      },
+      {
+        "q": "Kann ich Dokumentvorlagen anpassen?",
+        "a": "Ja. Unter Stammdaten → Dokumentvorlagen können Sie Layout, Firmenlogo, Texte und Felder anpassen. Änderungen erstellen neue Versionen, alte Dokumente behalten ihre ursprüngliche Version."
+      },
+      {
+        "q": "Was ist das Entschuldigungsschreiben?",
+        "a": "Ein offizielles Abwesenheitsschreiben, das für den Schüler generiert werden kann (z.B. für Arbeitgeber oder Schule). Es bestätigt die Teilnahme an Fahrstunden zu bestimmten Zeiten."
+      },
+      {
+        "q": "Wie verwalte ich Dokumentversionen?",
+        "a": "Jede Dokumentvorlage hat eine Versionsnummer. Bei Änderungen wird automatisch eine neue Version erstellt. Bereits generierte Dokumente referenzieren ihre Originalversion für Nachvollziehbarkeit."
+      }
+    ],
+    "exams": [
+      {
+        "q": "Wie plane ich eine Prüfung?",
+        "a": "Gehen Sie zu FS Manager → Prüfungsplaner → 'Prüfung anlegen'. Wählen Sie Prüfungstyp (Theorie/Praktisch), Datum, Prüfer, Schüler und Ort. Schüler werden automatisch benachrichtigt."
+      },
+      {
+        "q": "Welche Voraussetzungen müssen für die Prüfung erfüllt sein?",
+        "a": "Für die Prüfungszulassung: 1) Mindestalter für die Klasse erreicht, 2) Vorgeschriebene Pflichtstunden (Theorie + Praxis) absolviert, 3) Compliance-Dokumente verifiziert (Erste-Hilfe, Sehtest, Foto), 4) Alle erforderlichen Unterschriften vorhanden."
+      },
+      {
+        "q": "Wie integriere ich TÜV/DEKRA?",
+        "a": "Unter Stammdaten → TÜV-Einstellungen können Sie externe Prüforganisationen konfigurieren. Je nach Integration können Prüfungstermine synchronisiert und Ergebnisse automatisch übernommen werden."
+      },
+      {
+        "q": "Wie erfasse ich Prüfungsergebnisse?",
+        "a": "Nach der Prüfung: Öffnen Sie den Prüfungseintrag, markieren Sie als abgeschlossen und tragen Sie für jeden Schüler das Ergebnis ein (Bestanden/Nicht bestanden, optional Punkte/Anmerkungen). Der Schülerstatus wird automatisch aktualisiert."
+      },
+      {
+        "q": "Kann ein Schüler die Prüfung wiederholen?",
+        "a": "Ja. Bei Nichtbestehen kann eine neue Prüfung geplant werden. Das System protokolliert alle Versuche. Ggf. konfigurierte Wartezeiten zwischen Versuchen werden beachtet."
+      },
+      {
+        "q": "Was sind Kreditregeln bei Führerscheinklassen?",
+        "a": "Bei Erweiterungen (z.B. B auf C) können Pflichtstunden reduziert werden (Kreditregeln). Diese werden unter Stammdaten → Kreditregeln konfiguriert und automatisch bei der Prüfungszulassungsprüfung angewendet."
+      }
+    ],
+    "vehicles": [
+      {
+        "q": "Wie registriere ich ein neues Fahrzeug?",
+        "a": "Gehen Sie zu FS Manager → Fahrzeuge → 'Neues Fahrzeug'. Geben Sie Kennzeichen, Marke/Modell, Baujahr, Fahrzeugkategorie und ggf. FIN ein. Weisen Sie es einer Filiale zu."
+      },
+      {
+        "q": "Wie setze ich die Fahrzeugverfügbarkeit?",
+        "a": "Ähnlich wie bei Fahrlehrern können Sie Verfügbarkeitszeiten pro Wochentag festlegen und Ausnahmen (Wartung, TÜV, Reparatur) hinzufügen. Gesperrte Zeiten erscheinen nicht bei der Buchung."
+      },
+      {
+        "q": "Wie verwalte ich Wartungstermine?",
+        "a": "Unter Fahrzeugdetails können Sie Wartungszeiträume eintragen. Das Fahrzeug ist dann für Buchungen gesperrt. Optionale Notizen dokumentieren die durchgeführten Arbeiten."
+      },
+      {
+        "q": "Kann ich die Fahrzeugauslastung sehen?",
+        "a": "Ja. In der Fahrzeugübersicht sehen Sie Auslastungskennzahlen: Anzahl Buchungen, belegte Stunden, Leerlaufzeiten. Ideal zur Flottenoptimierung."
+      },
+      {
+        "q": "Wie deaktiviere ich ein Fahrzeug?",
+        "a": "Archivieren oder löschen Sie das Fahrzeug über die Fahrzeugdetails. Archivierte Fahrzeuge erscheinen nicht mehr bei Buchungen, aber historische Daten bleiben erhalten."
+      },
+      {
+        "q": "Warum kann ich ein Fahrzeug nicht löschen?",
+        "a": "Ein Fahrzeug kann nicht gelöscht werden, wenn: 1) Zukünftige Termine mit diesem Fahrzeug geplant sind, 2) Offene Buchungsanfragen dieses Fahrzeug referenzieren. Stornieren oder weisen Sie diese einem anderen Fahrzeug zu."
+      },
+      {
+        "q": "Warum kann ich ein Fahrzeug nicht archivieren?",
+        "a": "Ein Fahrzeug kann nicht archiviert werden, wenn zukünftige geplante Termine existieren. Stornieren oder weisen Sie die Termine einem anderen Fahrzeug zu, bevor Sie archivieren."
       }
     ],
     "settings": [
       {
         "q": "Wie ändere ich meine Firmendaten?",
-        "a": "Gehen Sie zu FS Manager → Stammdaten → Unternehmen. Dort können Sie alle Firmendaten wie Name, Adresse, Steuernummer etc. bearbeiten."
+        "a": "Gehen Sie zu FS Manager → Stammdaten → Unternehmen. Dort können Sie alle Firmendaten bearbeiten: Name, Adresse, Steuernummer, USt-ID, Logo, Bankverbindung, Kontaktdaten."
       },
       {
-        "q": "Wie richte ich Zahlungsmethoden ein?",
-        "a": "Unter FS Manager → Stammdaten → Zahlungsarten können Sie die akzeptierten Zahlungsmethoden verwalten."
+        "q": "Wie verwalte ich Filialen?",
+        "a": "Unter Stammdaten → Filialen können Sie Standorte anlegen/bearbeiten. Jede Filiale hat eigene Adresse, Kontaktdaten und Öffnungszeiten. Fahrlehrer und Fahrzeuge werden Filialen zugewiesen."
+      },
+      {
+        "q": "Wie erstelle ich eine neue Führerscheinklasse?",
+        "a": "Unter Stammdaten → Klassen → 'Neue Klasse'. Definieren Sie Klassencode (z.B. B, A, C), Mindestalter, erforderliche Theorie- und Praxisstunden und ggf. Voraussetzungsklassen."
+      },
+      {
+        "q": "Was sind Fahrstundenvorlagen?",
+        "a": "Vorlagen für standardisierte Fahrstundentypen mit vordefinierten Einstellungen (Name, Dauer, Kategorie). Erleichtert die einheitliche Buchung und Abrechnung. Unter Stammdaten → Fahrstundenvorlagen."
       },
       {
         "q": "Was ist die Datenaufbewahrung?",
-        "a": "Die Datenaufbewahrungseinstellungen bestimmen, wie lange gelöschte Daten aufbewahrt werden, bevor sie endgültig entfernt werden. Dies ist wichtig für die DSGVO-Konformität."
+        "a": "Die Datenaufbewahrungseinstellungen (unter Einstellungen → Datenaufbewahrung) bestimmen, wie lange gelöschte Daten aufbewahrt werden, bevor sie endgültig entfernt werden. Wichtig für DSGVO-Konformität."
+      },
+      {
+        "q": "Kann ich verschiedene Preislisten pro Filiale haben?",
+        "a": "Ja. Erstellen Sie separate Preislisten für jede Filiale. Schüler bekommen die Preisliste ihrer zugewiesenen Filiale. So können unterschiedliche Preise pro Standort gelten."
       }
     ],
     "account": [
       {
         "q": "Wie füge ich einen neuen Benutzer hinzu?",
-        "a": "Gehen Sie zu Konto → Kontoeinstellungen → Benutzer und klicken Sie auf 'Benutzer hinzufügen'. Vergeben Sie die entsprechenden Berechtigungen."
+        "a": "Gehen Sie zu Konto → Kontoeinstellungen → Benutzer → 'Benutzer hinzufügen'. Geben Sie E-Mail und Name ein, weisen Sie eine Rolle zu. Der Benutzer erhält eine Einladung per E-Mail zum Passwort-Setup."
       },
       {
         "q": "Wie verwalte ich Rollen und Berechtigungen?",
-        "a": "Unter Konto → Rollen & Berechtigungen können Sie Rollen erstellen und bearbeiten sowie festlegen, welche Aktionen jede Rolle ausführen darf."
+        "a": "Unter Rollen & Berechtigungen können Sie Rollen erstellen (z.B. Manager, Buchhalter, Rezeption) und einzelne Berechtigungen zuweisen (Schüler anlegen, Rechnungen erstellen, Einstellungen ändern etc.)."
       },
       {
-        "q": "Kann ich meine E-Mail-Adresse ändern?",
-        "a": "Ja, gehen Sie zu Konto → Kontoeinstellungen → Persönliche Informationen. Dort können Sie Ihre E-Mail-Adresse aktualisieren."
+        "q": "Welche Standardrollen gibt es?",
+        "a": "Admin (voller Zugriff), Manager (operative Verwaltung), Fahrlehrer (eigene Schüler sehen, Termine), Rezeption (Schüler anlegen, buchen), Buchhalter (Finanzen), Viewer (nur Lesen). Benutzerdefinierte Rollen können erstellt werden."
+      },
+      {
+        "q": "Kann ein Benutzer mehrere Rollen haben?",
+        "a": "Ja. Ein Benutzer kann mehrere Rollen haben, deren Berechtigungen kombiniert werden. So kann z.B. jemand Manager und Buchhalter sein."
+      },
+      {
+        "q": "Wie kann ich meine E-Mail-Adresse ändern?",
+        "a": "Gehen Sie zu Konto → Kontoeinstellungen → Persönliche Informationen. Dort können Sie Ihre E-Mail-Adresse aktualisieren. Eine Bestätigung wird an die neue Adresse gesendet."
+      },
+      {
+        "q": "Wie aktiviere ich Zwei-Faktor-Authentifizierung?",
+        "a": "Unter Konto → Sicherheit → Zwei-Faktor-Authentifizierung. Wählen Sie die Methode (Authenticator-App empfohlen), scannen Sie den QR-Code und speichern Sie die Backup-Codes sicher."
+      },
+      {
+        "q": "Wie sehe ich alle angemeldeten Geräte?",
+        "a": "Unter Konto → Angemeldete Geräte sehen Sie alle aktiven Sitzungen mit Gerätetyp, Ort und letzter Aktivität. Sie können einzelne Sitzungen oder alle anderen Sitzungen abmelden."
+      },
+      {
+        "q": "Wie deaktiviere ich einen Benutzer?",
+        "a": "In der Benutzerliste den Benutzer auswählen und Status auf 'Inaktiv' setzen. Inaktive Benutzer können sich nicht anmelden, können aber später reaktiviert werden."
+      },
+      {
+        "q": "Wie setze ich das Passwort eines Benutzers zurück?",
+        "a": "Als Admin: Benutzer auswählen → 'Passwort zurücksetzen'. Eine E-Mail mit Reset-Link wird an den Benutzer gesendet."
       }
     ]
   },

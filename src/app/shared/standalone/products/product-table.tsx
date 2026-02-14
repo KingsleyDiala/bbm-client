@@ -570,9 +570,7 @@ export default function ProductTable({ businessId }: ProductTableProps) {
         key: 'category',
         width: 150,
         render: (_: unknown, row: ProductWithStats) => (
-          <Text className="text-gray-700">
-            {row.category?.name || '-'}
-          </Text>
+          <Text className="text-gray-700">{row.category?.name || '-'}</Text>
         ),
       },
       {

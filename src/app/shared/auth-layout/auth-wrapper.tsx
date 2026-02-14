@@ -55,7 +55,14 @@ export default function AuthWrapperFour({
 }: {
   children: React.ReactNode;
   title?: React.ReactNode;
-  pageType?: 'signIn' | 'signUp' | 'forgotPassword' | 'resetPassword' | 'otp' | 'verifyEmail' | 'setPassword';
+  pageType?:
+    | 'signIn'
+    | 'signUp'
+    | 'forgotPassword'
+    | 'resetPassword'
+    | 'otp'
+    | 'verifyEmail'
+    | 'setPassword';
   isSocialLoginActive?: boolean;
   isSignIn?: boolean;
   className?: string;

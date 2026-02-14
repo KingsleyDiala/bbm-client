@@ -50,7 +50,8 @@ export const routes = {
       trainingHours: {
         index: '/fs-manager/finsuite/training-hours',
         create: '/fs-manager/finsuite/training-hours/create',
-        update: (id: string) => `/fs-manager/finsuite/training-hours/${id}/edit`,
+        update: (id: string) =>
+          `/fs-manager/finsuite/training-hours/${id}/edit`,
       },
       documents: {
         index: '/fs-manager/finsuite/documents',
@@ -60,10 +61,12 @@ export const routes = {
       documentConfig: {
         index: '/fs-manager/finsuite/document-config',
         create: '/fs-manager/finsuite/document-config/create',
-        update: (id: string) => `/fs-manager/finsuite/document-config/${id}/edit`,
+        update: (id: string) =>
+          `/fs-manager/finsuite/document-config/${id}/edit`,
       },
       overdueInvoices: '/fs-manager/finsuite/overdue-invoices',
       invoices: '/fs-manager/finsuite/invoices',
+      coupons: '/fs-manager/finsuite/coupons',
       settings: '/fs-manager/finsuite/settings',
       reconciliation: {
         index: '/fs-manager/finsuite/reconciliation',
@@ -111,6 +114,9 @@ export const routes = {
       companySettings: {
         index: '/fs-manager/master-data/company',
       },
+    },
+    deletionRequests: {
+      index: '/fs-manager/deletion-requests',
     },
   },
   contacts: {
@@ -200,6 +206,29 @@ export const routes = {
     settingsBranding: '/invoice/settings/branding',
     settingsPayments: '/invoice/settings/payments',
   },
+  email: {
+    home: '/email',
+    inbox: '/email',
+    marked: '/email/marked',
+    starred: '/email/starred',
+    drafts: '/email/drafts',
+    sent: '/email/sent',
+    important: '/email/important',
+    spam: '/email/spam',
+    archive: '/email/archive',
+    trash: '/email/trash',
+    deleted: '/email/deleted',
+    scheduled: '/email/scheduled',
+    label: (id: string) => `/email/label/${id}`,
+    detail: (id: string) => `/email/${id}`,
+    compose: '/email/compose',
+    attachments: '/email/attachments',
+    templates: '/email/templates',
+    templateDetail: (id: string) => `/email/templates/${id}`,
+    settings: '/email/settings',
+    settingsAccounts: '/email/settings/accounts',
+    settingsLabels: '/email/settings/labels',
+  },
   widgets: {
     cards: '/widgets/cards',
     icons: '/widgets/icons',
@@ -228,10 +257,13 @@ export const routes = {
     personalInformation: '/account/profile-settings/personal-information',
     password: '/account/profile-settings/password',
     users: '/account/profile-settings/users',
+    security: '/account/profile-settings/security',
+    activityLog: '/account/activity-log',
     rolePermission: '/roles-permissions',
   },
   settings: {
     index: '/settings',
+    security: '/settings/security',
     dataRetention: '/settings/data-retention',
     layout: '/settings/layout',
     colors: '/settings/colors',
@@ -258,6 +290,9 @@ export const routes = {
     forgotPassword: '/auth/forgot-password',
     // OTP
     otp: '/auth/otp',
+    // Two-Factor Authentication
+    twoFactor: '/auth/two-factor',
+    twoFactorSetup: '/auth/two-factor-setup',
   },
   signIn: '/auth/sign-in',
 };

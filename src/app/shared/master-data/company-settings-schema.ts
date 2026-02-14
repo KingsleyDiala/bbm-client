@@ -24,9 +24,10 @@ export const isValidUrl = (val: string): boolean => {
   if (!val || val === '') return true;
   try {
     // If no protocol, try adding https://
-    const urlToTest = val.startsWith('http://') || val.startsWith('https://')
-      ? val
-      : `https://${val}`;
+    const urlToTest =
+      val.startsWith('http://') || val.startsWith('https://')
+        ? val
+        : `https://${val}`;
     new URL(urlToTest);
     return true;
   } catch {
@@ -103,6 +104,25 @@ export const createCompanySettingsSchema = (t: TranslationFn) =>
     registration_number: z.string().max(100).optional().or(z.literal('')),
     registration_court: z.string().max(200).optional().or(z.literal('')),
     managing_directors: z.string().max(500).optional().or(z.literal('')),
+    // Legal Document URLs (for App Store/Google Play compliance)
+    privacy_policy_url: z
+      .string()
+      .max(500)
+      .refine(isValidUrl, { message: t('validation.invalidUrl') })
+      .optional()
+      .or(z.literal('')),
+    terms_of_service_url: z
+      .string()
+      .max(500)
+      .refine(isValidUrl, { message: t('validation.invalidUrl') })
+      .optional()
+      .or(z.literal('')),
+    imprint_url: z
+      .string()
+      .max(500)
+      .refine(isValidUrl, { message: t('validation.invalidUrl') })
+      .optional()
+      .or(z.literal('')),
     facebook_url: z
       .string()
       .max(300)
@@ -250,6 +270,10 @@ export const companySettingsDefaultValues: CompanySettingsFormData = {
   registration_number: '',
   registration_court: '',
   managing_directors: '',
+  // Legal Document URLs
+  privacy_policy_url: '',
+  terms_of_service_url: '',
+  imprint_url: '',
   facebook_url: '',
   instagram_url: '',
   twitter_url: '',

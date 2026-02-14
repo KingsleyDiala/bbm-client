@@ -26,7 +26,9 @@ interface InstructorUtilizationSectionProps {
   params: AnalyticsQueryParams;
 }
 
-export default function InstructorUtilizationSection({ params }: InstructorUtilizationSectionProps) {
+export default function InstructorUtilizationSection({
+  params,
+}: InstructorUtilizationSectionProps) {
   const t = useTranslations('analytics');
   const { data, isLoading, error } = useInstructorUtilizationAnalytics(params);
 
@@ -49,18 +51,23 @@ export default function InstructorUtilizationSection({ params }: InstructorUtili
   }
 
   // Calculate averages for metric cards
-  const avgUtilization = data.instructors?.length > 0
-    ? data.instructors.reduce((sum, i) => sum + i.utilization_rate, 0) / data.instructors.length
-    : 0;
+  const avgUtilization =
+    data.instructors?.length > 0
+      ? data.instructors.reduce((sum, i) => sum + i.utilization_rate, 0) /
+        data.instructors.length
+      : 0;
 
-  const totalScheduledHours = data.instructors?.reduce((sum, i) => sum + i.scheduled_hours, 0) || 0;
-  const totalCompletedHours = data.instructors?.reduce((sum, i) => sum + i.completed_hours, 0) || 0;
+  const totalScheduledHours =
+    data.instructors?.reduce((sum, i) => sum + i.scheduled_hours, 0) || 0;
+  const totalCompletedHours =
+    data.instructors?.reduce((sum, i) => sum + i.completed_hours, 0) || 0;
 
   // Prepare mini chart data
-  const miniChartData = data.instructors?.slice(0, 7).map((i) => ({
-    name: i.name,
-    value: i.utilization_rate,
-  })) || [];
+  const miniChartData =
+    data.instructors?.slice(0, 7).map((i) => ({
+      name: i.name,
+      value: i.utilization_rate,
+    })) || [];
 
   return (
     <div className="@container">
@@ -91,7 +98,7 @@ export default function InstructorUtilizationSection({ params }: InstructorUtili
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -100,8 +107,11 @@ export default function InstructorUtilizationSection({ params }: InstructorUtili
             rounded="lg"
             metricClassName={cn(
               'text-2xl mt-1',
-              avgUtilization >= 70 ? 'text-green-600' :
-              avgUtilization >= 50 ? 'text-amber-600' : 'text-red-600'
+              avgUtilization >= 70
+                ? 'text-green-600'
+                : avgUtilization >= 50
+                ? 'text-amber-600'
+                : 'text-red-600'
             )}
             info={
               <Text className="mt-4 max-w-[150px] text-sm text-gray-500">
@@ -122,7 +132,7 @@ export default function InstructorUtilizationSection({ params }: InstructorUtili
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -149,7 +159,7 @@ export default function InstructorUtilizationSection({ params }: InstructorUtili
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
 
           <MetricCard
@@ -176,32 +186,40 @@ export default function InstructorUtilizationSection({ params }: InstructorUtili
               </div>
             }
             chartClassName="flex flex-col w-auto h-auto text-center"
-            className="@container @7xl:text-[15px] [&>div]:items-end bg-gray-50"
+            className="bg-gray-50 @container @7xl:text-[15px] [&>div]:items-end"
           />
         </div>
 
         {/* Period Summary */}
         <div className="grid grid-cols-2 gap-5 @xl:grid-cols-4 3xl:gap-8">
           <div className="rounded-lg bg-blue-50 p-4 text-center">
-            <Text className="text-sm text-blue-600">{t('utilization.summary.periodDays')}</Text>
+            <Text className="text-sm text-blue-600">
+              {t('utilization.summary.periodDays')}
+            </Text>
             <Text className="text-2xl font-semibold text-blue-700">
               {data.summary.period_days}
             </Text>
           </div>
           <div className="rounded-lg bg-green-50 p-4 text-center">
-            <Text className="text-sm text-green-600">{t('utilization.summary.workDays')}</Text>
+            <Text className="text-sm text-green-600">
+              {t('utilization.summary.workDays')}
+            </Text>
             <Text className="text-2xl font-semibold text-green-700">
               {data.summary.work_days}
             </Text>
           </div>
           <div className="rounded-lg bg-amber-50 p-4 text-center">
-            <Text className="text-sm text-amber-600">{t('utilization.summary.maxHoursPerInstructor')}</Text>
+            <Text className="text-sm text-amber-600">
+              {t('utilization.summary.maxHoursPerInstructor')}
+            </Text>
             <Text className="text-2xl font-semibold text-amber-700">
               {data.summary.max_hours_per_instructor}h
             </Text>
           </div>
           <div className="rounded-lg bg-purple-50 p-4 text-center">
-            <Text className="text-sm text-purple-600">{t('utilization.summary.totalInstructors')}</Text>
+            <Text className="text-sm text-purple-600">
+              {t('utilization.summary.totalInstructors')}
+            </Text>
             <Text className="text-2xl font-semibold text-purple-700">
               {data.summary.total_instructors}
             </Text>
@@ -226,7 +244,12 @@ export default function InstructorUtilizationSection({ params }: InstructorUtili
                   margin={{ left: 10 }}
                   className="[&_.recharts-cartesian-axis-tick-value]:fill-gray-500"
                 >
-                  <XAxis type="number" axisLine={false} tickLine={false} domain={[0, 100]} />
+                  <XAxis
+                    type="number"
+                    axisLine={false}
+                    tickLine={false}
+                    domain={[0, 100]}
+                  />
                   <YAxis
                     dataKey="name"
                     type="category"
@@ -253,8 +276,10 @@ export default function InstructorUtilizationSection({ params }: InstructorUtili
             title={t('utilization.weeklyPattern.title')}
             description={
               <>
-                <Badge renderAsDot className="me-0.5 bg-[#3872FA]" /> {t('utilization.weeklyPattern.avgHours')}
-                <Badge renderAsDot className="me-0.5 ms-4 bg-[#10B981]" /> {t('utilization.weeklyPattern.appointments')}
+                <Badge renderAsDot className="me-0.5 bg-[#3872FA]" />{' '}
+                {t('utilization.weeklyPattern.avgHours')}
+                <Badge renderAsDot className="me-0.5 ms-4 bg-[#10B981]" />{' '}
+                {t('utilization.weeklyPattern.appointments')}
               </>
             }
             descriptionClassName="text-gray-500 mt-1.5"
@@ -269,7 +294,12 @@ export default function InstructorUtilizationSection({ params }: InstructorUtili
                 >
                   <XAxis dataKey="day" axisLine={false} tickLine={false} />
                   <YAxis yAxisId="left" axisLine={false} tickLine={false} />
-                  <YAxis yAxisId="right" orientation="right" axisLine={false} tickLine={false} />
+                  <YAxis
+                    yAxisId="right"
+                    orientation="right"
+                    axisLine={false}
+                    tickLine={false}
+                  />
                   <Tooltip content={<CustomTooltip />} />
                   <Bar
                     yAxisId="left"
@@ -305,28 +335,53 @@ export default function InstructorUtilizationSection({ params }: InstructorUtili
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-200">
-                  <th className="pb-3 font-medium">{t('utilization.instructorTable.name')}</th>
-                  <th className="pb-3 text-right font-medium">{t('utilization.instructorTable.scheduledHours')}</th>
-                  <th className="pb-3 text-right font-medium">{t('utilization.instructorTable.completedHours')}</th>
-                  <th className="pb-3 text-right font-medium">{t('utilization.instructorTable.cancelledHours')}</th>
-                  <th className="pb-3 text-right font-medium">{t('utilization.instructorTable.blockedDays')}</th>
-                  <th className="pb-3 text-right font-medium">{t('utilization.instructorTable.utilization')}</th>
+                  <th className="pb-3 font-medium">
+                    {t('utilization.instructorTable.name')}
+                  </th>
+                  <th className="pb-3 text-right font-medium">
+                    {t('utilization.instructorTable.scheduledHours')}
+                  </th>
+                  <th className="pb-3 text-right font-medium">
+                    {t('utilization.instructorTable.completedHours')}
+                  </th>
+                  <th className="pb-3 text-right font-medium">
+                    {t('utilization.instructorTable.cancelledHours')}
+                  </th>
+                  <th className="pb-3 text-right font-medium">
+                    {t('utilization.instructorTable.blockedDays')}
+                  </th>
+                  <th className="pb-3 text-right font-medium">
+                    {t('utilization.instructorTable.utilization')}
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {data.instructors?.map((instructor) => (
-                  <tr key={instructor.instructor_id} className="border-b border-gray-100">
+                  <tr
+                    key={instructor.instructor_id}
+                    className="border-b border-gray-100"
+                  >
                     <td className="py-3">{instructor.name}</td>
-                    <td className="py-3 text-right">{instructor.scheduled_hours.toFixed(1)}h</td>
-                    <td className="py-3 text-right text-green-600">{instructor.completed_hours.toFixed(1)}h</td>
-                    <td className="py-3 text-right text-red-600">{instructor.cancelled_hours.toFixed(1)}h</td>
-                    <td className="py-3 text-right">{instructor.blocked_days}</td>
+                    <td className="py-3 text-right">
+                      {instructor.scheduled_hours.toFixed(1)}h
+                    </td>
+                    <td className="py-3 text-right text-green-600">
+                      {instructor.completed_hours.toFixed(1)}h
+                    </td>
+                    <td className="py-3 text-right text-red-600">
+                      {instructor.cancelled_hours.toFixed(1)}h
+                    </td>
+                    <td className="py-3 text-right">
+                      {instructor.blocked_days}
+                    </td>
                     <td className="py-3 text-right">
                       <Badge
                         className={cn(
-                          instructor.utilization_rate >= 70 ? 'bg-green-100 text-green-700' :
-                          instructor.utilization_rate >= 50 ? 'bg-amber-100 text-amber-700' :
-                          'bg-red-100 text-red-700'
+                          instructor.utilization_rate >= 70
+                            ? 'bg-green-100 text-green-700'
+                            : instructor.utilization_rate >= 50
+                            ? 'bg-amber-100 text-amber-700'
+                            : 'bg-red-100 text-red-700'
                         )}
                       >
                         {instructor.utilization_rate.toFixed(1)}%
@@ -345,7 +400,12 @@ export default function InstructorUtilizationSection({ params }: InstructorUtili
 
 function LoadingSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn('rounded-lg border border-gray-200 bg-gray-0 p-4', className)}>
+    <div
+      className={cn(
+        'rounded-lg border border-gray-200 bg-gray-0 p-4',
+        className
+      )}
+    >
       <Skeleton className="mb-4 h-5 w-32" />
       <Skeleton className="h-[200px] w-full" />
     </div>

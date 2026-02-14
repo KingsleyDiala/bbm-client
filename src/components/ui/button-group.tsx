@@ -120,7 +120,10 @@ export default function ButtonGroupComponent(props: IButtonGroupComponent) {
                   <DropdownItem
                     key={button.label}
                     description={button.description}
-                    className={cn('rounded-md py-2', button.disabled && 'opacity-50')}
+                    className={cn(
+                      'rounded-md py-2',
+                      button.disabled && 'opacity-50'
+                    )}
                     startContent={button.startContent}
                     color={button.color}
                     variant={button.variant}

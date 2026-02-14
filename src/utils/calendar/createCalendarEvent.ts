@@ -73,15 +73,16 @@ export function createPendingRequestEvent(
     ? `${request.student.first_name} ${request.student.last_name}`
     : 'Unbekannter Fahrschüler';
 
-  const lessonType = request.product?.name || request.lesson_type || 'Fahrstunde';
+  const lessonType =
+    request.product?.name || request.lesson_type || 'Fahrstunde';
 
   // Determine initiative source label
   const initiatorLabel =
     request.initiated_by === 'STUDENT'
       ? 'Anfrage vom Schüler'
       : request.initiated_by === 'ADMIN'
-        ? 'Anfrage vom Admin'
-        : 'Angebot';
+      ? 'Anfrage vom Admin'
+      : 'Angebot';
 
   return {
     id: `pending-${request.id}`,

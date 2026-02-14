@@ -14,7 +14,12 @@ import { useTranslations } from 'next-intl';
 import { AxiosError } from 'axios';
 import { TStudent } from 'store/fs-manager/types';
 import { accountApi } from '@/utils/api-core';
-import { bookingQueryKeys, BookingEligibility, EligibilityIssue, EligibilityIssueType } from '@/store/booking';
+import {
+  bookingQueryKeys,
+  BookingEligibility,
+  EligibilityIssue,
+  EligibilityIssueType,
+} from '@/store/booking';
 import { creditTransactionApiHelper } from '@/data/api/helper/fahrschule/credit-transaction-data';
 
 /**
@@ -137,7 +142,10 @@ export function useBookingEligibility(
           // Determine the issue type based on the reason
           let issueType: EligibilityIssueType = 'booking_restricted';
 
-          if (!bookingInfo.documents_signed && bookingInfo.missing_documents?.length) {
+          if (
+            !bookingInfo.documents_signed &&
+            bookingInfo.missing_documents?.length
+          ) {
             issueType = 'documents_unsigned';
           } else if (bookingInfo.booking_restricted) {
             issueType = 'booking_restricted';
@@ -149,7 +157,9 @@ export function useBookingEligibility(
 
           issues.push({
             type: issueType,
-            message: bookingInfo.cannot_book_reason || t('eligibility.bookingRestricted'),
+            message:
+              bookingInfo.cannot_book_reason ||
+              t('eligibility.bookingRestricted'),
             // Add action URL for document issues
             ...(issueType === 'documents_unsigned' && {
               actionUrl: `/fs-manager/fahrschueler/details/${studentId}?tab=documents`,
@@ -169,12 +179,16 @@ export function useBookingEligibility(
         }
       } catch (error) {
         // If API fails, log but don't block (graceful degradation)
-        console.error('Error checking booking eligibility:', getErrorMessage(error, 'Unknown error'));
+        console.error(
+          'Error checking booking eligibility:',
+          getErrorMessage(error, 'Unknown error')
+        );
       }
 
       // Check credit limit via the payments/can-book endpoint
       try {
-        const canBookResponse = await creditTransactionApiHelper.canBook(studentId);
+        const canBookResponse =
+          await creditTransactionApiHelper.canBook(studentId);
         const canBookData = canBookResponse.data.data;
 
         if (!canBookData.canBook) {
@@ -187,13 +201,19 @@ export function useBookingEligibility(
         }
       } catch (error) {
         // If credit check fails, log but don't block
-        console.error('Error checking credit limit:', getErrorMessage(error, 'Unknown error'));
+        console.error(
+          'Error checking credit limit:',
+          getErrorMessage(error, 'Unknown error')
+        );
       }
 
       // Additional checks from student data (instructor assignment)
       if (student) {
         // Check instructor assignment (not checked by backend endpoint)
-        if (!student.driving_instructors || student.driving_instructors.length === 0) {
+        if (
+          !student.driving_instructors ||
+          student.driving_instructors.length === 0
+        ) {
           issues.push({
             type: 'no_instructors' as EligibilityIssueType,
             message: t('eligibility.noInstructorsAssigned'),
@@ -243,13 +263,13 @@ export function useHasEligibilityIssue(
   const { issues } = useBookingEligibility(studentId, student);
 
   return {
-    hasDocumentsIssue: issues.some(i => i.type === 'documents_unsigned'),
-    hasBalanceIssue: issues.some(i => i.type === 'balance_exceeded'),
-    hasRestrictionIssue: issues.some(i => i.type === 'booking_restricted'),
-    hasClassIssue: issues.some(i => i.type === 'no_class_assigned'),
-    hasPriceListIssue: issues.some(i => i.type === 'no_price_list'),
-    hasInstructorIssue: issues.some(i => i.type === 'no_instructors'),
-    hasAccountIssue: issues.some(i => i.type === 'account_inactive'),
+    hasDocumentsIssue: issues.some((i) => i.type === 'documents_unsigned'),
+    hasBalanceIssue: issues.some((i) => i.type === 'balance_exceeded'),
+    hasRestrictionIssue: issues.some((i) => i.type === 'booking_restricted'),
+    hasClassIssue: issues.some((i) => i.type === 'no_class_assigned'),
+    hasPriceListIssue: issues.some((i) => i.type === 'no_price_list'),
+    hasInstructorIssue: issues.some((i) => i.type === 'no_instructors'),
+    hasAccountIssue: issues.some((i) => i.type === 'account_inactive'),
   };
 }
 

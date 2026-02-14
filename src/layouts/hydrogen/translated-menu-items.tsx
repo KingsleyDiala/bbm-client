@@ -10,8 +10,10 @@ import {
   PiAddressBookDuotone,
   PiCurrencyDollarDuotone,
   PiLifebuoyDuotone,
+  PiEnvelopeDuotone,
 } from 'react-icons/pi';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
+import { useMemo } from 'react';
 import { useNavigationTranslation } from '@/hooks/use-translation';
 
 export interface MenuItem {
@@ -30,7 +32,7 @@ export interface MenuItem {
 export function useTranslatedMenuItems(): MenuItem[] {
   const { t } = useNavigationTranslation();
 
-  return [
+  return useMemo(() => [
     // Overview section
     {
       name: t('sectionLabels.overview'),
@@ -96,6 +98,11 @@ export function useTranslatedMenuItems(): MenuItem[] {
           href: routes.fsManager.masterData.index,
           badge: '',
         },
+        {
+          name: t('fsManager.deletionRequests'),
+          href: routes.fsManager.deletionRequests.index,
+          badge: '',
+        },
       ],
     },
     {
@@ -123,14 +130,52 @@ export function useTranslatedMenuItems(): MenuItem[] {
           href: routes.invoice.products,
           badge: '',
         },
-        {
-          name: t('invoices.recurring'),
-          href: routes.invoice.recurring,
-          badge: '',
-        },
+        // NOTE: Recurring invoices feature temporarily disabled - will be re-enabled later
+        // {
+        //   name: t('invoices.recurring'),
+        //   href: routes.invoice.recurring,
+        //   badge: '',
+        // },
         {
           name: t('invoices.settings'),
           href: routes.invoice.settings,
+          badge: '',
+        },
+      ],
+    },
+    {
+      name: t('menu.email'),
+      href: '#',
+      icon: <PiEnvelopeDuotone />,
+      dropdownItems: [
+        {
+          name: t('email.inbox'),
+          href: routes.email.inbox,
+          badge: '',
+        },
+        {
+          name: t('email.compose'),
+          href: routes.email.compose,
+          badge: '',
+        },
+        {
+          name: t('email.sent'),
+          href: routes.email.sent,
+          badge: '',
+        },
+        {
+          name: t('email.drafts'),
+          href: routes.email.drafts,
+          badge: '',
+        },
+        {
+          name: t('email.templates'),
+          href: routes.email.templates,
+          badge: '',
+        },
+        {
+          name: t('email.settings'),
+          href: routes.email.settings,
           badge: '',
         },
       ],
@@ -225,5 +270,5 @@ export function useTranslatedMenuItems(): MenuItem[] {
         },
       ],
     },
-  ];
+  ], [t]);
 }

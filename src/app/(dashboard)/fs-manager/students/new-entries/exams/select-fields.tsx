@@ -11,8 +11,8 @@ import { TStudent, TInstructor } from 'store/fs-manager/types';
 import { useQuery } from '@tanstack/react-query';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import useInstructorStore from 'store/fs-manager/instructors';
-import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/config/query-config';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useLocale } from 'next-intl';
 import { Language } from '@/lib/i18n-constants';
@@ -27,6 +27,7 @@ const SelectDropdown = dynamic(
 
 export default function SelectFields(props: { student?: TStudent }) {
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const locale = useLocale() as Language;
   const {
     control,
@@ -63,12 +64,12 @@ export default function SelectFields(props: { student?: TStudent }) {
   useEffect(() => {
     if (instructorQuery.error && !hasShownErrorRef.current) {
       hasShownErrorRef.current = true;
-      toast.error(t('toast.errors.loadInstructors'));
+      showError(t('toast.errors.loadInstructors'), { title: t('error') });
     }
     if (!instructorQuery.error) {
       hasShownErrorRef.current = false;
     }
-  }, [instructorQuery.error, t]);
+  }, [instructorQuery.error, t, showError]);
 
   const availableVehicles = React.useMemo(() => {
     const instructor = instructorStore.getInstructor(selectedInstructorId);

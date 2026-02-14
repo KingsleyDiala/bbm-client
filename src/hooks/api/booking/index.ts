@@ -35,10 +35,7 @@ export {
 } from './use-instructor-availability';
 
 // Booking submission
-export {
-  useBookingRequest,
-  useBookingSubmit,
-} from './use-booking-request';
+export { useBookingRequest, useBookingSubmit } from './use-booking-request';
 
 // Available lesson types
 export {

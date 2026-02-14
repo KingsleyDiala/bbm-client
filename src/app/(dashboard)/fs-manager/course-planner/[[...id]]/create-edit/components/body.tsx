@@ -42,8 +42,8 @@ import { registerLocale } from 'react-datepicker';
 import { addCourseInput } from '@/utils/validators/kursplanner-schema';
 import { useQuery } from '@tanstack/react-query';
 import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
-import toast from 'react-hot-toast';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { getSelectOptions } from '@/utils/format-select-options';
 import QuantityInput from '@/components/ui/quantity-input';
 import useBranchStore from 'store/fs-manager/master-data/branch-store';
@@ -98,6 +98,7 @@ const Body: React.FC<BodyProps> = ({
   getValues,
 }) => {
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   // Implement your component logic here
   const [startDate, setStartDate] = React.useState<Date>();
   const [endDate, setEndDate] = React.useState<Date>();
@@ -144,12 +145,12 @@ const Body: React.FC<BodyProps> = ({
   useEffect(() => {
     if (apiRequest.error && !hasShownErrorRef.current) {
       hasShownErrorRef.current = true;
-      toast.error(t('courses.form.loadingError'));
+      showError(t('courses.form.loadingError'), { title: t('error') });
     }
     if (!apiRequest.error) {
       hasShownErrorRef.current = false;
     }
-  }, [apiRequest.error, t]);
+  }, [apiRequest.error, t, showError]);
 
   useEffect(() => {
     if (endDate && startDate && startDate > endDate) {
@@ -164,7 +165,7 @@ const Body: React.FC<BodyProps> = ({
     } else {
       clearErrors('end_date');
     }
-  }, [endDate, t]);
+  }, [endDate, startDate, t]);
 
   const studentOptions = React.useMemo(() => {
     if (selectedClasses && selectedClasses.length) {
@@ -236,202 +237,205 @@ const Body: React.FC<BodyProps> = ({
     <div className="min-h-0 flex-1 overflow-hidden">
       <SimpleBar className="h-full w-full pb-8 pt-7">
         <div className="grid grid-cols-2 gap-6 text-gray-700">
-        <Input
-          maxLength={50}
-          color="primary"
-          autoComplete="off"
-          type="text"
-          label={t('courses.form.nameRequired')}
-          labelClassName="text-sm font-medium text-gray-900"
-          placeholder={t('courses.form.namePlaceholder')}
-          {...register('name')}
-          error={errors?.name?.message}
-          className="col-span-full"
-        />
-        {
+          <Input
+            maxLength={50}
+            color="primary"
+            autoComplete="off"
+            type="text"
+            label={t('courses.form.nameRequired')}
+            labelClassName="text-sm font-medium text-gray-900"
+            placeholder={t('courses.form.namePlaceholder')}
+            {...register('name')}
+            error={errors?.name?.message}
+            className="col-span-full"
+          />
+          {
+            <Controller
+              control={control}
+              name="branch_id"
+              render={({ field: { onChange, value, onBlur } }) => (
+                <SelectDropdown
+                  name="branch_id"
+                  label={t('courses.form.branchRequired')}
+                  placeholder={t('courses.form.branchPlaceholder')}
+                  returnType="string"
+                  options={branchOptions}
+                  selectedKeys={value}
+                  isLoading={apiRequest.isLoading}
+                  value={value}
+                  onBlur={onBlur}
+                  onChange={onChange}
+                  errorMessage={errors?.branch_id?.message}
+                  withSection
+                />
+              )}
+            />
+          }
+
+          {
+            <Controller
+              control={control}
+              name="classes"
+              render={({ field: { onChange, value, onBlur } }) => (
+                <MultiSelect
+                  label={t('courses.form.classesRequired')}
+                  placeholder={t('courses.form.classesPlaceholder')}
+                  options={classOptions}
+                  value={value || []}
+                  isLoading={apiRequest.isLoading}
+                  multiple
+                  withCheckbox
+                  withChips
+                  searchable
+                  onBlur={onBlur}
+                  onChange={onChange}
+                  error={errors?.classes?.message}
+                  withSection
+                />
+              )}
+            />
+          }
+
           <Controller
+            name="start_date"
             control={control}
-            name="branch_id"
-            render={({ field: { onChange, value, onBlur } }) => (
-              <SelectDropdown
-                name="branch_id"
-                label={t('courses.form.branchRequired')}
-                placeholder={t('courses.form.branchPlaceholder')}
-                returnType="string"
-                options={branchOptions}
-                selectedKeys={value}
-                isLoading={apiRequest.isLoading}
-                value={value}
+            render={({ field: { onBlur, value, onChange } }) => (
+              <DatePicker
+                autoComplete="off"
+                name="start_date"
+                selected={value}
+                onChange={(date: Date) => {
+                  setStartDate(date);
+                  onChange(date);
+                }}
                 onBlur={onBlur}
-                onChange={onChange}
-                errorMessage={errors?.branch_id?.message}
-                withSection
+                dateFormat="d MMMM yyyy"
+                placeholderText={t('courses.form.datePlaceholder')}
+                inputProps={{
+                  label: t('courses.form.startDateRequired'),
+                  error: errors?.start_date?.message,
+                }}
+                locale={'de'}
+                maxDate={endDate}
+                error={errors?.start_date?.message}
+                value={value}
               />
             )}
           />
-        }
-
-        {
           <Controller
+            name="end_date"
             control={control}
-            name="classes"
-            render={({ field: { onChange, value, onBlur } }) => (
-              <MultiSelect
-                label={t('courses.form.classesRequired')}
-                placeholder={t('courses.form.classesPlaceholder')}
-                options={classOptions}
-                value={value || []}
-                isLoading={apiRequest.isLoading}
-                multiple
-                withCheckbox
-                withChips
-                searchable
+            render={({ field: { value, onChange, onBlur } }) => (
+              <DatePicker
+                autoComplete="off"
+                locale={'de'}
                 onBlur={onBlur}
-                onChange={onChange}
-                error={errors?.classes?.message}
-                withSection
+                name="end_date"
+                selected={value}
+                onChange={(date: Date) => {
+                  setEndDate(date);
+                  onChange(date);
+                }}
+                disabled={!watch('start_date')}
+                dateFormat="d MMMM yyyy"
+                placeholderText={t('courses.form.datePlaceholder')}
+                inputProps={{
+                  label: t('courses.form.endDateRequired'),
+                  error: errors?.end_date?.message,
+                }}
+                minDate={startDate}
+                value={value}
               />
             )}
           />
-        }
+          <Controller
+            name="max_participants"
+            control={control}
+            render={({ field: { value, onBlur, onChange } }) => {
+              return (
+                <QuantityInput
+                  defaultValue={value}
+                  onBlur={onBlur}
+                  onChange={onChange}
+                  name="max_participants"
+                  label={t('courses.form.maxParticipantsRequired')}
+                  error={errors?.max_participants?.message}
+                />
+              );
+            }}
+          />
 
-        <Controller
-          name="start_date"
-          control={control}
-          render={({ field: { onBlur, value, onChange } }) => (
-            <DatePicker
-              autoComplete="off"
-              name="start_date"
-              selected={value}
-              onChange={(date: Date) => {
-                setStartDate(date);
-                onChange(date);
-              }}
-              onBlur={onBlur}
-              dateFormat="d MMMM yyyy"
-              placeholderText={t('courses.form.datePlaceholder')}
-              inputProps={{
-                label: t('courses.form.startDateRequired'),
-                error: errors?.start_date?.message,
-              }}
-              locale={'de'}
-              maxDate={endDate}
-              error={errors?.start_date?.message}
-              value={value}
-            />
-          )}
-        />
-        <Controller
-          name="end_date"
-          control={control}
-          render={({ field: { value, onChange, onBlur } }) => (
-            <DatePicker
-              autoComplete="off"
-              locale={'de'}
-              onBlur={onBlur}
-              name="end_date"
-              selected={value}
-              onChange={(date: Date) => {
-                setEndDate(date);
-                onChange(date);
-              }}
-              disabled={!watch('start_date')}
-              dateFormat="d MMMM yyyy"
-              placeholderText={t('courses.form.datePlaceholder')}
-              inputProps={{
-                label: t('courses.form.endDateRequired'),
-                error: errors?.end_date?.message,
-              }}
-              minDate={startDate}
-              value={value}
-            />
-          )}
-        />
-        <Controller
-          name="max_participants"
-          control={control}
-          render={({ field: { value, onBlur, onChange } }) => {
-            return (
-              <QuantityInput
-                defaultValue={value}
-                onBlur={onBlur}
-                onChange={onChange}
-                name="max_participants"
-                label={t('courses.form.maxParticipantsRequired')}
-                error={errors?.max_participants?.message}
-              />
-            );
-          }}
-        />
+          <Controller
+            name="students"
+            control={control}
+            render={({ field: { value, onChange, onBlur } }) => {
+              return (
+                <MultiSelect
+                  label={t('courses.form.participantsOptional')}
+                  placeholder={t('courses.form.participantsPlaceholder')}
+                  helperText={t('courses.form.participantsHelperText')}
+                  emptyMessage={t('courses.form.noStudentFound')}
+                  options={studentOptions}
+                  value={value || []}
+                  onChange={onChange}
+                  onBlur={onBlur}
+                  multiple
+                  searchable
+                  withCheckbox
+                  withChips
+                  isLoading={apiRequest.isLoading}
+                  error={errors.students?.message}
+                />
+              );
+            }}
+          />
 
-        <Controller
-          name="students"
-          control={control}
-          render={({ field: { value, onChange, onBlur } }) => {
-            return (
-              <MultiSelect
-                label={t('courses.form.participantsOptional')}
-                placeholder={t('courses.form.participantsPlaceholder')}
-                helperText={t('courses.form.participantsHelperText')}
-                emptyMessage={t('courses.form.noStudentFound')}
-                options={studentOptions}
-                value={value || []}
-                onChange={onChange}
-                onBlur={onBlur}
-                multiple
-                searchable
-                withCheckbox
-                withChips
-                isLoading={apiRequest.isLoading}
-                error={errors.students?.message}
-              />
-            );
-          }}
-        />
+          <Controller
+            name="description"
+            control={control}
+            render={({ field: { value, onChange, onBlur } }) => {
+              return (
+                <TextEditor
+                  label={t('courses.form.noteOptional')}
+                  onChange={onChange}
+                  value={value}
+                  onBlur={onBlur}
+                  error={errors?.description?.message}
+                  className="col-span-full [&_.ql-editor]:min-h-[100px]"
+                  labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"
+                />
+              );
+            }}
+          />
 
-        <Controller
-          name="description"
-          control={control}
-          render={({ field: { value, onChange, onBlur } }) => {
-            return (
-              <TextEditor
-                label={t('courses.form.noteOptional')}
-                onChange={onChange}
+          <Controller
+            name="overbooking"
+            control={control}
+            render={({ field: { value, onChange } }) => (
+              <CheckboxComponent
                 value={value}
-                onBlur={onBlur}
-                error={errors?.description?.message}
-                className="col-span-full [&_.ql-editor]:min-h-[100px]"
-                labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"
+                className="ml-2"
+                checked={value}
+                onChange={onChange}
+                label={t('courses.form.allowOverbooking')}
+                visibleLabel={t('courses.form.allowOverbooking')}
               />
-            );
-          }}
-        />
+            )}
+          />
 
-        <Controller
-          name="overbooking"
-          control={control}
-          render={({ field: { value, onChange } }) => (
-            <CheckboxComponent
-              value={value}
-              checked={value}
-              onChange={onChange}
-              label={t('courses.form.allowOverbooking')}
-            />
-          )}
-        />
-
-        <Controller
-          name="bookable_online"
-          control={control}
-          render={({ field: { value, onChange } }) => (
-            <CheckboxComponent
-              value={value}
-              checked={value}
-              onChange={onChange}
-              label={t('courses.form.bookableOnlineRegistration')}
-            />
-          )}
-        />
+          <Controller
+            name="bookable_online"
+            control={control}
+            render={({ field: { value, onChange } }) => (
+              <CheckboxComponent
+                value={value}
+                checked={value}
+                onChange={onChange}
+                label={t('courses.form.bookableOnlineRegistration')}
+                visibleLabel={t('courses.form.bookableOnlineRegistration')}
+              />
+            )}
+          />
         </div>
       </SimpleBar>
     </div>

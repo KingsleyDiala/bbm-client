@@ -18,6 +18,11 @@ import DocumentSignatureModal from '@/components/student-documents/document-sign
 import DocumentList from '@/components/student-documents/document-list';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import toast from 'react-hot-toast';
+import { DocumentSignQRModalContent } from '@/components/student-documents/document-sign-qr-modal';
+import { Button } from 'rizzui';
+import { QrCode } from 'lucide-react';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface StudentDocumentsWidgetProps {
   student?: TStudent;
@@ -27,6 +32,8 @@ const StudentDocumentsWidget: React.FC<StudentDocumentsWidgetProps> = ({
   student,
 }) => {
   const t = useTranslations('forms');
+  const { t: commonT } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const { openModal, closeModal } = useStackedModal();
 
   const disclosureName = 'student-documents';
@@ -60,12 +67,14 @@ const StudentDocumentsWidget: React.FC<StudentDocumentsWidgetProps> = ({
   useEffect(() => {
     if (error && !hasShownErrorRef.current) {
       hasShownErrorRef.current = true;
-      toast.error(t('studentDocuments.failedToLoadDocuments'));
+      showError(t('studentDocuments.failedToLoadDocuments'), {
+        title: commonT('error'),
+      });
     }
     if (!error) {
       hasShownErrorRef.current = false;
     }
-  }, [error, t]);
+  }, [error, t, showError, commonT]);
 
   // Extract documents from enhanced response
   // The API response has a double-nested structure: documentsResponse.data.data
@@ -109,13 +118,26 @@ const StudentDocumentsWidget: React.FC<StudentDocumentsWidgetProps> = ({
   }, [documents]);
 
   // Calculate document counts (excluding archived documents from signature count)
+  // Uses API-provided signature counts which correctly account for:
+  // - Template placeholders (student, guardian1, guardian2)
+  // - Whether student has guardians (guardian signatures not required if no guardians)
+  // - drivingSchool signatures are NOT counted (auto-embedded)
   const documentCounts = useMemo(() => {
     const total = documents.length;
     const signed = documents.filter((d) => d.status === 'SIGNED').length;
-    // Only count non-archived documents that need signature
-    const needsSignature = documents.filter(
-      (d) => d.signature_required && d.status !== 'SIGNED' && !d.archived_at
-    ).length;
+    // Only count non-archived documents that actually need user signatures
+    // A document needs signature if required_signatures_count > completed_signatures_count
+    const needsSignature = documents.filter((d) => {
+      // Check if document is archived - either by archived_at timestamp OR by ARCHIVED status
+      if (d.archived_at || d.status === 'ARCHIVED') return false;
+      // Use API-provided counts (fallback to old logic for backward compatibility)
+      const requiredCount =
+        d.required_signatures_count ?? (d.signature_required ? 1 : 0);
+      const completedCount =
+        d.completed_signatures_count ??
+        (d.status === 'SIGNED' ? requiredCount : 0);
+      return requiredCount > 0 && completedCount < requiredCount;
+    }).length;
     return { total, signed, needsSignature };
   }, [documents]);
 
@@ -147,7 +169,9 @@ const StudentDocumentsWidget: React.FC<StudentDocumentsWidgetProps> = ({
 
   const handleViewDocument = async (document: TStudentDocument) => {
     if (!document.pdf_file_id) {
-      toast.error(t('studentDocuments.noFileForViewing'));
+      showError(t('studentDocuments.noFileForViewing'), {
+        title: commonT('error'),
+      });
       return;
     }
 
@@ -157,9 +181,21 @@ const StudentDocumentsWidget: React.FC<StudentDocumentsWidgetProps> = ({
       // Store the currently viewed document
       currentViewedDocumentRef.current = document;
 
-      // Determine if document can be signed
+      // Determine if document can be signed using signature counts
+      // A document can be signed if required_signatures_count > completed_signatures_count
+      // Archived documents can NEVER be signed
+      // Check if document is archived - either by archived_at timestamp OR by ARCHIVED status
+      const isArchived =
+        Boolean(document.archived_at) || document.status === 'ARCHIVED';
+      const requiredCount = isArchived
+        ? 0
+        : document.required_signatures_count ??
+          (document.signature_required ? 1 : 0);
+      const completedCount =
+        document.completed_signatures_count ??
+        (document.status === 'SIGNED' ? requiredCount : 0);
       const canBeSigned =
-        document.signature_required && document.status !== 'SIGNED';
+        !isArchived && requiredCount > 0 && completedCount < requiredCount;
 
       // Callback to refresh document URL (called after signing)
       const onRefreshDocument = async (): Promise<string | null> => {
@@ -184,8 +220,8 @@ const StudentDocumentsWidget: React.FC<StudentDocumentsWidgetProps> = ({
             Array.isArray(actualData.documents)
               ? (actualData.documents as TStudentDocument[])
               : Array.isArray(refreshedData)
-                ? (refreshedData as TStudentDocument[])
-                : [];
+              ? (refreshedData as TStudentDocument[])
+              : [];
 
           // Find the updated document
           const updatedDoc = refreshedDocuments.find(
@@ -241,15 +277,20 @@ const StudentDocumentsWidget: React.FC<StudentDocumentsWidgetProps> = ({
         err?.response?.data?.message ||
         err?.message ||
         t('studentDocuments.failedToOpenDocument');
-      toast.error(
-        `${t('studentDocuments.failedToOpenDocument')}: ${errorMessage}`
+      showError(
+        `${t('studentDocuments.failedToOpenDocument')}: ${errorMessage}`,
+        {
+          title: commonT('error'),
+        }
       );
     }
   };
 
   const handleDownloadDocument = async (document: TStudentDocument) => {
     if (!document.pdf_file_id) {
-      toast.error(t('studentDocuments.noFileForDownload'));
+      showError(t('studentDocuments.noFileForDownload'), {
+        title: commonT('error'),
+      });
       return;
     }
 
@@ -266,8 +307,11 @@ const StudentDocumentsWidget: React.FC<StudentDocumentsWidgetProps> = ({
         err?.response?.data?.message ||
         err?.message ||
         t('studentDocuments.failedToDownloadDocument');
-      toast.error(
-        `${t('studentDocuments.failedToDownloadDocument')}: ${errorMessage}`
+      showError(
+        `${t('studentDocuments.failedToDownloadDocument')}: ${errorMessage}`,
+        {
+          title: commonT('error'),
+        }
       );
     }
   };
@@ -323,11 +367,11 @@ const StudentDocumentsWidget: React.FC<StudentDocumentsWidgetProps> = ({
       <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
-            <Disclosure.Button
-              onClick={toggleDisclosure}
-              className="flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring dark:bg-gray-100 dark:text-gray-800"
-            >
-              <div className="flex items-center gap-3">
+            <div className="flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 dark:bg-gray-100 dark:text-gray-800">
+              <Disclosure.Button
+                onClick={toggleDisclosure}
+                className="flex flex-1 items-center gap-3 text-left text-sm font-medium focus:outline-none focus-visible:ring"
+              >
                 <h2>{t('studentDocuments.widgetTitle')}</h2>
                 {documentCounts.total > 0 && (
                   <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
@@ -340,13 +384,54 @@ const StudentDocumentsWidget: React.FC<StudentDocumentsWidgetProps> = ({
                     {t('studentDocuments.needsSignature')}
                   </span>
                 )}
+              </Disclosure.Button>
+              <div className="flex items-center gap-3">
+                {documentCounts.needsSignature > 0 && student?.id && (
+                  <Button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openModal(
+                        <DocumentSignQRModalContent
+                          onClose={closeModal}
+                          studentId={student.id}
+                          studentName={`${student.first_name} ${student.last_name}`}
+                          documentIds={documents
+                            .filter((d) => {
+                              // Check if document is archived - either by archived_at timestamp OR by ARCHIVED status
+                              if (d.archived_at || d.status === 'ARCHIVED')
+                                return false;
+                              // Use signature counts to determine if document needs signing
+                              const requiredCount =
+                                d.required_signatures_count ??
+                                (d.signature_required ? 1 : 0);
+                              const completedCount =
+                                d.completed_signatures_count ??
+                                (d.status === 'SIGNED' ? requiredCount : 0);
+                              return (
+                                requiredCount > 0 &&
+                                completedCount < requiredCount
+                              );
+                            })
+                            .map((d) => d.id)}
+                        />,
+                        { size: 'xl' }
+                      );
+                    }}
+                    variant="outline"
+                    size="sm"
+                    className="gap-2"
+                  >
+                    <QrCode className="h-4 w-4" />
+                    Sign Documents
+                  </Button>
+                )}
+                <PiCaretUpBold
+                  className={`${
+                    open ? 'rotate-180 transform' : ''
+                  } h-5 w-5 text-gray-700`}
+                />
               </div>
-              <PiCaretUpBold
-                className={`${
-                  open ? 'rotate-180 transform' : ''
-                } h-5 w-5 text-gray-700`}
-              />
-            </Disclosure.Button>
+            </div>
             <AnimatePresence>
               {open && (
                 <motion.div

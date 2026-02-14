@@ -116,8 +116,8 @@ const BenefactorConfigForm = ({
       editConfig?.coverage_type === 'FULL'
         ? 100
         : editConfig?.coverage_type === 'PERCENTAGE'
-          ? editConfig?.coverage_percentage || 0
-          : 0;
+        ? editConfig?.coverage_percentage || 0
+        : 0;
 
     return Math.max(0, existingCoverageTotal - editingPercentage);
   }, [existingCoverageTotal, editConfig, isEdit]);
@@ -193,8 +193,8 @@ const BenefactorConfigForm = ({
           formData.coverage_type === CoverageType.PERCENTAGE
             ? formData.coverage_percentage ?? undefined
             : formData.coverage_type === CoverageType.FULL
-              ? 100
-              : undefined;
+            ? 100
+            : undefined;
       }
 
       if (dirtyFields.fixed_amount) {
@@ -558,8 +558,8 @@ const BenefactorConfigForm = ({
             {isLoading
               ? t('benefactorCoverage.saving')
               : editConfig
-                ? t('benefactorCoverage.save')
-                : t('benefactorCoverage.addConfig')}
+              ? t('benefactorCoverage.save')
+              : t('benefactorCoverage.addConfig')}
           </Button>
         </div>
       </form>

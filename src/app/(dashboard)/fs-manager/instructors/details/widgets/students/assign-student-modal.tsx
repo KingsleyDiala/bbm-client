@@ -15,6 +15,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import { PiShieldWarning } from 'react-icons/pi';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 const MultiSelect = dynamic(() => import('@/components/ui/multi-select'), {
   ssr: false,
@@ -37,6 +38,7 @@ const AssignStudentModal: React.FC<AssignStudentModalProps> = ({
   onSuccess,
 }) => {
   const { t } = useCommonTranslation();
+  const { showError } = useFeedbackModal();
   const studentStore = useStudentStore();
   const instructorStore = useInstructorStore();
 
@@ -68,9 +70,9 @@ const AssignStudentModal: React.FC<AssignStudentModalProps> = ({
         error?.response?.data?.message ||
         error?.message ||
         t('toast.errors.fetchingError', { item: 'students' });
-      toast.error(errorMessage);
+      showError(errorMessage, { title: t('error') });
     }
-  }, [studentsQuery.error, t]);
+  }, [studentsQuery.error, t, showError]);
 
   // Mutation for assigning students to instructor
   const assignMutation = useMutation({
@@ -93,7 +95,7 @@ const AssignStudentModal: React.FC<AssignStudentModalProps> = ({
         error?.response?.data?.message ||
         error?.message ||
         t('toast.errors.assigningStudents');
-      toast.error(errorMessage);
+      showError(errorMessage, { title: t('error') });
     },
   });
 
@@ -141,10 +143,11 @@ const AssignStudentModal: React.FC<AssignStudentModalProps> = ({
 
   const onSubmit = async (data: FormData) => {
     if (!data.students || data.students.length === 0) {
-      toast.error(
+      showError(
         t('forms.validation.selectAtLeastOne', {
           field: t('forms.labels.student'),
-        })
+        }),
+        { title: t('error') }
       );
       return;
     }
@@ -193,12 +196,12 @@ const AssignStudentModal: React.FC<AssignStudentModalProps> = ({
         </p>
       </div>
 
-      {/* Body - scrollable */}
+      {/* Body */}
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-1 flex-col overflow-hidden"
+        className="flex flex-1 flex-col"
       >
-        <div className="flex-1 overflow-y-auto py-5">
+        <div className="relative flex-1 py-5">
           <Controller
             name="students"
             control={control}

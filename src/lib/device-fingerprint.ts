@@ -3,7 +3,7 @@
  * Generates a consistent browser fingerprint for device identification
  */
 
-const DEVICE_ID_KEY = "x-device-fingerprint";
+const DEVICE_ID_KEY = 'x-device-fingerprint';
 
 /**
  * Simple hash function for fingerprint generation
@@ -15,7 +15,7 @@ function hashString(str: string): string {
     hash = (hash << 5) - hash + char;
     hash = hash & hash; // Convert to 32bit integer
   }
-  return Math.abs(hash).toString(16).padStart(8, "0");
+  return Math.abs(hash).toString(16).padStart(8, '0');
 }
 
 /**
@@ -23,8 +23,8 @@ function hashString(str: string): string {
  * This is a lightweight fingerprint that balances uniqueness with stability
  */
 function generateFingerprint(): string {
-  if (typeof window === "undefined") {
-    return "ssr";
+  if (typeof window === 'undefined') {
+    return 'ssr';
   }
 
   try {
@@ -35,14 +35,14 @@ function generateFingerprint(): string {
       screen.colorDepth.toString(),
       new Date().getTimezoneOffset().toString(),
       (navigator.hardwareConcurrency || 0).toString(),
-      navigator.platform || "unknown",
+      navigator.platform || 'unknown',
     ];
 
-    const fingerprint = components.join("|");
+    const fingerprint = components.join('|');
     return hashString(fingerprint).substring(0, 32);
   } catch {
     // Fallback if fingerprinting fails
-    return hashString(navigator.userAgent || "unknown").substring(0, 32);
+    return hashString(navigator.userAgent || 'unknown').substring(0, 32);
   }
 }
 
@@ -51,8 +51,8 @@ function generateFingerprint(): string {
  * Cached in localStorage for consistency across sessions
  */
 export function getDeviceFingerprint(): string {
-  if (typeof window === "undefined") {
-    return "ssr";
+  if (typeof window === 'undefined') {
+    return 'ssr';
   }
 
   // Try to get cached fingerprint
@@ -72,8 +72,8 @@ export function getDeviceFingerprint(): string {
  * Useful if the browser environment has changed significantly
  */
 export function regenerateDeviceFingerprint(): string {
-  if (typeof window === "undefined") {
-    return "ssr";
+  if (typeof window === 'undefined') {
+    return 'ssr';
   }
 
   const fingerprint = generateFingerprint();
@@ -85,7 +85,7 @@ export function regenerateDeviceFingerprint(): string {
  * Clear the cached device fingerprint
  */
 export function clearDeviceFingerprint(): void {
-  if (typeof window !== "undefined") {
+  if (typeof window !== 'undefined') {
     localStorage.removeItem(DEVICE_ID_KEY);
   }
 }

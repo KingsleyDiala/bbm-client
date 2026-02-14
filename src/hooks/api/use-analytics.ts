@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { QUERY_KEYS } from "@/config/query-config";
-import AnalyticsApiHelper from "@/data/api/helper/fahrschule/analytics";
+import { useQuery } from '@tanstack/react-query';
+import { QUERY_KEYS } from '@/config/query-config';
+import AnalyticsApiHelper from '@/data/api/helper/fahrschule/analytics';
 import type {
   AnalyticsQueryParams,
   OverviewAnalyticsResponse,
@@ -17,7 +17,7 @@ import type {
   InstructorUtilizationAnalyticsResponse,
   TestCenterAnalyticsResponse,
   DocumentComplianceAnalyticsResponse,
-} from "@/types/analytics";
+} from '@/types/analytics';
 
 /**
  * Common query options for analytics hooks
@@ -43,7 +43,7 @@ export const useAnalyticsOverview = (
   return useQuery<OverviewAnalyticsResponse, Error>({
     queryKey: [QUERY_KEYS.ANALYTICS_OVERVIEW, params],
     queryFn: async () => {
-      if (!params) throw new Error("Query params required");
+      if (!params) throw new Error('Query params required');
       const response = await AnalyticsApiHelper.getOverview(params);
       return response.data.data;
     },
@@ -67,7 +67,7 @@ export const useStudentAnalytics = (
   return useQuery<StudentAnalyticsResponse, Error>({
     queryKey: [QUERY_KEYS.ANALYTICS_STUDENTS, params],
     queryFn: async () => {
-      if (!params) throw new Error("Query params required");
+      if (!params) throw new Error('Query params required');
       const response = await AnalyticsApiHelper.getStudentAnalytics(params);
       return response.data.data;
     },
@@ -91,7 +91,7 @@ export const useLessonAnalytics = (
   return useQuery<LessonAnalyticsResponse, Error>({
     queryKey: [QUERY_KEYS.ANALYTICS_LESSONS, params],
     queryFn: async () => {
-      if (!params) throw new Error("Query params required");
+      if (!params) throw new Error('Query params required');
       const response = await AnalyticsApiHelper.getLessonAnalytics(params);
       return response.data.data;
     },
@@ -115,7 +115,7 @@ export const useInstructorAnalytics = (
   return useQuery<InstructorAnalyticsResponse, Error>({
     queryKey: [QUERY_KEYS.ANALYTICS_INSTRUCTORS, params],
     queryFn: async () => {
-      if (!params) throw new Error("Query params required");
+      if (!params) throw new Error('Query params required');
       const response = await AnalyticsApiHelper.getInstructorAnalytics(params);
       return response.data.data;
     },
@@ -136,8 +136,8 @@ export const useInstructorOwnAnalytics = (
   return useQuery<InstructorOwnAnalyticsResponse, Error>({
     queryKey: [QUERY_KEYS.ANALYTICS_INSTRUCTOR_OWN, instructorId, params],
     queryFn: async () => {
-      if (!instructorId) throw new Error("Instructor ID required");
-      if (!params) throw new Error("Query params required");
+      if (!instructorId) throw new Error('Instructor ID required');
+      if (!params) throw new Error('Query params required');
       const response = await AnalyticsApiHelper.getInstructorOwnAnalytics(
         instructorId,
         params
@@ -164,7 +164,7 @@ export const useExamAnalytics = (
   return useQuery<ExamAnalyticsResponse, Error>({
     queryKey: [QUERY_KEYS.ANALYTICS_EXAMS, params],
     queryFn: async () => {
-      if (!params) throw new Error("Query params required");
+      if (!params) throw new Error('Query params required');
       const response = await AnalyticsApiHelper.getExamAnalytics(params);
       return response.data.data;
     },
@@ -188,7 +188,7 @@ export const useFinancialAnalytics = (
   return useQuery<FinancialAnalyticsResponse, Error>({
     queryKey: [QUERY_KEYS.ANALYTICS_FINANCIAL, params],
     queryFn: async () => {
-      if (!params) throw new Error("Query params required");
+      if (!params) throw new Error('Query params required');
       const response = await AnalyticsApiHelper.getFinancialAnalytics(params);
       return response.data.data;
     },
@@ -212,7 +212,7 @@ export const useVehicleAnalytics = (
   return useQuery<VehicleAnalyticsResponse, Error>({
     queryKey: [QUERY_KEYS.ANALYTICS_VEHICLES, params],
     queryFn: async () => {
-      if (!params) throw new Error("Query params required");
+      if (!params) throw new Error('Query params required');
       const response = await AnalyticsApiHelper.getVehicleAnalytics(params);
       return response.data.data;
     },
@@ -236,8 +236,9 @@ export const useBookingConversionAnalytics = (
   return useQuery<BookingConversionAnalyticsResponse, Error>({
     queryKey: [QUERY_KEYS.ANALYTICS_BOOKING_CONVERSION, params],
     queryFn: async () => {
-      if (!params) throw new Error("Query params required");
-      const response = await AnalyticsApiHelper.getBookingConversionAnalytics(params);
+      if (!params) throw new Error('Query params required');
+      const response =
+        await AnalyticsApiHelper.getBookingConversionAnalytics(params);
       return response.data.data;
     },
     ...ANALYTICS_QUERY_OPTIONS,
@@ -260,8 +261,9 @@ export const useCancellationAnalytics = (
   return useQuery<CancellationAnalyticsResponse, Error>({
     queryKey: [QUERY_KEYS.ANALYTICS_CANCELLATIONS, params],
     queryFn: async () => {
-      if (!params) throw new Error("Query params required");
-      const response = await AnalyticsApiHelper.getCancellationAnalytics(params);
+      if (!params) throw new Error('Query params required');
+      const response =
+        await AnalyticsApiHelper.getCancellationAnalytics(params);
       return response.data.data;
     },
     ...ANALYTICS_QUERY_OPTIONS,
@@ -284,8 +286,9 @@ export const useStudentRetentionAnalytics = (
   return useQuery<StudentRetentionAnalyticsResponse, Error>({
     queryKey: [QUERY_KEYS.ANALYTICS_RETENTION, params],
     queryFn: async () => {
-      if (!params) throw new Error("Query params required");
-      const response = await AnalyticsApiHelper.getStudentRetentionAnalytics(params);
+      if (!params) throw new Error('Query params required');
+      const response =
+        await AnalyticsApiHelper.getStudentRetentionAnalytics(params);
       return response.data.data;
     },
     ...ANALYTICS_QUERY_OPTIONS,
@@ -308,8 +311,9 @@ export const useInstructorUtilizationAnalytics = (
   return useQuery<InstructorUtilizationAnalyticsResponse, Error>({
     queryKey: [QUERY_KEYS.ANALYTICS_UTILIZATION, params],
     queryFn: async () => {
-      if (!params) throw new Error("Query params required");
-      const response = await AnalyticsApiHelper.getInstructorUtilizationAnalytics(params);
+      if (!params) throw new Error('Query params required');
+      const response =
+        await AnalyticsApiHelper.getInstructorUtilizationAnalytics(params);
       return response.data.data;
     },
     ...ANALYTICS_QUERY_OPTIONS,
@@ -332,7 +336,7 @@ export const useTestCenterAnalytics = (
   return useQuery<TestCenterAnalyticsResponse, Error>({
     queryKey: [QUERY_KEYS.ANALYTICS_TEST_CENTERS, params],
     queryFn: async () => {
-      if (!params) throw new Error("Query params required");
+      if (!params) throw new Error('Query params required');
       const response = await AnalyticsApiHelper.getTestCenterAnalytics(params);
       return response.data.data;
     },
@@ -356,8 +360,9 @@ export const useDocumentComplianceAnalytics = (
   return useQuery<DocumentComplianceAnalyticsResponse, Error>({
     queryKey: [QUERY_KEYS.ANALYTICS_COMPLIANCE, params],
     queryFn: async () => {
-      if (!params) throw new Error("Query params required");
-      const response = await AnalyticsApiHelper.getDocumentComplianceAnalytics(params);
+      if (!params) throw new Error('Query params required');
+      const response =
+        await AnalyticsApiHelper.getDocumentComplianceAnalytics(params);
       return response.data.data;
     },
     ...ANALYTICS_QUERY_OPTIONS,
@@ -373,22 +378,26 @@ export const useDocumentComplianceAnalytics = (
  * Hook to create analytics query params with date range
  * Provides a convenient way to create params with presets
  */
-export const useAnalyticsParams = (initialParams?: Partial<AnalyticsQueryParams>) => {
+export const useAnalyticsParams = (
+  initialParams?: Partial<AnalyticsQueryParams>
+) => {
   const today = new Date();
 
   // Helper to format date as ISO string (YYYY-MM-DD)
   const formatDate = (date: Date): string => {
-    return date.toISOString().split("T")[0];
+    return date.toISOString().split('T')[0];
   };
 
   // Create default params for last 30 days
   const defaultParams: AnalyticsQueryParams = {
     start_date:
       initialParams?.start_date ||
-      formatDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 30)),
+      formatDate(
+        new Date(today.getFullYear(), today.getMonth(), today.getDate() - 30)
+      ),
     end_date: initialParams?.end_date || formatDate(today),
     branch_id: initialParams?.branch_id,
-    granularity: initialParams?.granularity || "daily",
+    granularity: initialParams?.granularity || 'daily',
   };
 
   return defaultParams;
@@ -398,16 +407,17 @@ export const useAnalyticsParams = (initialParams?: Partial<AnalyticsQueryParams>
  * Date range preset options for analytics filters
  */
 export const DATE_RANGE_PRESETS = {
-  LAST_7_DAYS: "last_7_days",
-  LAST_30_DAYS: "last_30_days",
-  THIS_MONTH: "this_month",
-  LAST_MONTH: "last_month",
-  LAST_3_MONTHS: "last_3_months",
-  THIS_YEAR: "this_year",
-  CUSTOM: "custom",
+  LAST_7_DAYS: 'last_7_days',
+  LAST_30_DAYS: 'last_30_days',
+  THIS_MONTH: 'this_month',
+  LAST_MONTH: 'last_month',
+  LAST_3_MONTHS: 'last_3_months',
+  THIS_YEAR: 'this_year',
+  CUSTOM: 'custom',
 } as const;
 
-export type DateRangePreset = (typeof DATE_RANGE_PRESETS)[keyof typeof DATE_RANGE_PRESETS];
+export type DateRangePreset =
+  (typeof DATE_RANGE_PRESETS)[keyof typeof DATE_RANGE_PRESETS];
 
 /**
  * Get date range from preset
@@ -416,7 +426,7 @@ export const getDateRangeFromPreset = (
   preset: DateRangePreset
 ): { start_date: string; end_date: string } => {
   const today = new Date();
-  const formatDate = (date: Date): string => date.toISOString().split("T")[0];
+  const formatDate = (date: Date): string => date.toISOString().split('T')[0];
 
   switch (preset) {
     case DATE_RANGE_PRESETS.LAST_7_DAYS:
@@ -437,13 +447,19 @@ export const getDateRangeFromPreset = (
 
     case DATE_RANGE_PRESETS.THIS_MONTH:
       return {
-        start_date: formatDate(new Date(today.getFullYear(), today.getMonth(), 1)),
+        start_date: formatDate(
+          new Date(today.getFullYear(), today.getMonth(), 1)
+        ),
         end_date: formatDate(today),
       };
 
     case DATE_RANGE_PRESETS.LAST_MONTH: {
       const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-      const lastDayOfLastMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+      const lastDayOfLastMonth = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        0
+      );
       return {
         start_date: formatDate(lastMonth),
         end_date: formatDate(lastDayOfLastMonth),

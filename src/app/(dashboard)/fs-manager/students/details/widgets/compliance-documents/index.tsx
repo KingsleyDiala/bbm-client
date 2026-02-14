@@ -18,6 +18,7 @@ import CreateUpdateComplianceDocument from '@/app/shared/compliance-documents/mo
 import ComplianceDocumentsTable from './table';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import toast from 'react-hot-toast';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface ComplianceDocumentsProps {
   student?: TStudent;
@@ -29,6 +30,7 @@ const ComplianceDocuments: React.FC<ComplianceDocumentsProps> = ({
   const t = useTranslations('compliance');
   const { openModal, closeModal } = useStackedModal();
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   const disclosureName = 'compliance-documents';
   const localStorageKey = 'student-detail-view';
@@ -51,12 +53,12 @@ const ComplianceDocuments: React.FC<ComplianceDocumentsProps> = ({
   useEffect(() => {
     if (documentsQuery.error && !hasShownErrorRef.current) {
       hasShownErrorRef.current = true;
-      toast.error(t('errors.loadFailed'));
+      showError(t('errors.loadFailed'), { title: t('error') });
     }
     if (!documentsQuery.error) {
       hasShownErrorRef.current = false;
     }
-  }, [documentsQuery.error, t]);
+  }, [documentsQuery.error, t, showError]);
 
   const documents = useMemo(() => {
     return documentsQuery.data?.data?.data || [];
@@ -82,7 +84,7 @@ const ComplianceDocuments: React.FC<ComplianceDocumentsProps> = ({
     onError: (error: any) => {
       const errorMessage =
         error?.response?.data?.message || t('modal.deleteError');
-      toast.error(errorMessage);
+      showError(errorMessage, { title: t('error') });
     },
   });
 
@@ -101,7 +103,7 @@ const ComplianceDocuments: React.FC<ComplianceDocumentsProps> = ({
     onError: (error: any) => {
       const errorMessage =
         error?.response?.data?.message || t('modal.verifyError');
-      toast.error(errorMessage);
+      showError(errorMessage, { title: t('error') });
     },
   });
 

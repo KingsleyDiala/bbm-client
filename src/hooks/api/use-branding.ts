@@ -10,6 +10,7 @@ import {
   GetBrandingResponse,
   GetPaymentSettingsResponse,
 } from '@/data/api/helper/standalone/branding-data';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 // ============================================================================
 // HELPERS
@@ -143,7 +144,9 @@ export const useRemoveLogo = () => {
  */
 export const useUpdatePaymentSettings = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async (data: UpdatePaymentSettingsRequest) => {
@@ -161,11 +164,8 @@ export const useUpdatePaymentSettings = () => {
       });
     },
     onError: (error) => {
-      const message = getErrorMessage(
-        error,
-        t('payments.errors.updateFailed')
-      );
-      toast.error(message);
+      const message = getErrorMessage(error, t('payments.errors.updateFailed'));
+      showError(message, { title: tCommon('error') });
     },
   });
 };
@@ -175,6 +175,8 @@ export const useUpdatePaymentSettings = () => {
  */
 export const useTestStripeConnection = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async (businessId: string) => {
@@ -186,7 +188,9 @@ export const useTestStripeConnection = () => {
       if (connected) {
         toast.success(t('payments.success.stripeConnected'));
       } else {
-        toast.error(t('payments.errors.stripeNotConnected'));
+        showError(t('payments.errors.stripeNotConnected'), {
+          title: tCommon('error'),
+        });
       }
     },
     onError: (error) => {
@@ -194,7 +198,7 @@ export const useTestStripeConnection = () => {
         error,
         t('payments.errors.stripeTestFailed')
       );
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 };
@@ -204,6 +208,8 @@ export const useTestStripeConnection = () => {
  */
 export const useTestPayPalConnection = () => {
   const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
+  const { showError } = useFeedbackModal();
 
   return useMutation({
     mutationFn: async (businessId: string) => {
@@ -215,7 +221,9 @@ export const useTestPayPalConnection = () => {
       if (connected) {
         toast.success(t('payments.success.paypalConnected'));
       } else {
-        toast.error(t('payments.errors.paypalNotConnected'));
+        showError(t('payments.errors.paypalNotConnected'), {
+          title: tCommon('error'),
+        });
       }
     },
     onError: (error) => {
@@ -223,7 +231,7 @@ export const useTestPayPalConnection = () => {
         error,
         t('payments.errors.paypalTestFailed')
       );
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
     },
   });
 };

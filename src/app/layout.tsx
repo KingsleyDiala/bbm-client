@@ -16,6 +16,7 @@ import {
   ModalStackProvider,
   ModalStackContainer,
 } from '@/app/shared/modal-views/modal-stack';
+import { BlockedTransactionProvider } from '@/hooks/use-blocked-transaction';
 
 const NextProgress = nextDynamic(() => import('@/components/next-progress'), {
   ssr: false,
@@ -64,13 +65,15 @@ export default async function RootLayout({
                 <SonnerToaster richColors={true} />
                 <NextProgress />
                 <ModalStackProvider>
-                  <LogoutNotificationManager />
-                  {children}
-                  <ModalStackContainer />
-                  <Toaster />
-                  <GlobalDrawer />
-                  <GlobalModal />
-                  <CustomGlobalModal />
+                  <BlockedTransactionProvider>
+                    <LogoutNotificationManager />
+                    {children}
+                    <ModalStackContainer />
+                    <Toaster />
+                    <GlobalDrawer />
+                    <GlobalModal />
+                    <CustomGlobalModal />
+                  </BlockedTransactionProvider>
                 </ModalStackProvider>
               </ThemeProvider>
             </AppProviders>

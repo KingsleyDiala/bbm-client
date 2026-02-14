@@ -4,7 +4,7 @@ import React, { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
-// import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/instructors/instructor-list/columns';
 import useInstructorStore from 'store/fs-manager/instructors';
@@ -14,10 +14,8 @@ import instructorApi from '@/data/api/fs-manager/instructor-api';
 import toast from 'react-hot-toast';
 import { getLocalTimeZone } from '@internationalized/date';
 import ActionConfirmationBody from '../../action-confirmation-body';
-import { IoArchiveOutline } from 'react-icons/io5';
 import ActionConfirmationFooter from '../../action-confirmation-footer';
 import { LuArchiveRestore } from 'react-icons/lu';
-import { BsTrash3 } from 'react-icons/bs';
 import { useDisclosure } from '@heroui/react';
 import UpdateAvailability from '../availability';
 import { useQuery } from '@tanstack/react-query';
@@ -29,6 +27,11 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import { isAxiosError } from 'axios';
 import AlertComponent from '@/components/alert';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
+import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import InstructorExportModal from './export-modal';
+import { PiArrowLineUpBold } from 'react-icons/pi';
 
 // Dynamic imports
 const FilterElement = dynamic(
@@ -111,7 +114,7 @@ export interface IFilterState {
 
 const filterState: IFilterState = {
   createdAt: { type: 'date', value: [null, null] },
-  status: { type: 'array', value: ['ACTIVE', 'DRAFT', 'INACTIVE'] },
+  status: { type: 'array', value: ['ACTIVE', 'DRAFT'] },
   class: { type: 'array', value: [] },
 };
 
@@ -129,6 +132,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
   const { openModal, closeModal } = useStackedModal();
   const { isOpen, onClose, onOpen, onOpenChange } = useDisclosure();
   const { canRead, canUpdate, canDelete } = useEntityPermissions('instructors');
+  const { showError } = useFeedbackModal();
 
   const [pageSize, setPageSize] = useState<number>(25);
   const [instructor, setInstructor] = useState<TInstructor>();
@@ -248,82 +252,78 @@ const InstructorsList: React.FC<IInstructorsList> = ({
         closeModal();
         toast.success(t('toast.success.archived'));
       } catch (error) {
-        toast.error(t('toast.errors.archiveFailed'));
+        showError(t('toast.errors.archiveFailed'), { title: t('error') });
       }
     },
-    [t, closeModal, store]
+    [t, closeModal, store, showError]
   );
 
-  const onRestoreItem = useCallback(async (id: string) => {
-    try {
-      const response = await instructorApi.update(id, {
-        archived_at: null as unknown as Date,
-        status: 'Aktiv',
-      });
-      store.updateInstructor(response.data);
-      // Remove the instructor from the list
-      tableData.filter((instructor) => instructor.id !== id);
-      closeModal();
-      toast.success(t('toast.success.restored'));
-    } catch (error) {
-      toast.error(t('toast.errors.restoreFailed'));
-    }
-  }, []);
-
-  const onDeleteItem = useCallback(async (id: string) => {
-    try {
-      await instructorApi.deleteInstructor(id);
-      store.removeInstructor(id);
-      handleDelete(id);
-      closeModal();
-      toast.success(t('toast.success.deleted'));
-    } catch (error) {
-      closeModal();
-      if (isAxiosError(error) && error.response?.data?.message) {
-        // Show backend error message in an alert modal
-        openModal(
-          <AlertComponent
-            title={t('dialogs.titles.cannotDeleteInstructor')}
-            description={error.response.data.message}
-            cancelButton={{
-              onClick: () => closeModal(),
-              label: t('dialogs.buttons.ok'),
-              variant: 'solid',
-              color: 'primary',
-            }}
-          />,
-          { size: 'lg' }
-        );
-      } else {
-        toast.error(t('toast.errors.deleteFailed'));
+  const onRestoreItem = useCallback(
+    async (id: string) => {
+      try {
+        const response = await instructorApi.update(id, {
+          archived_at: null as unknown as Date,
+          status: 'Aktiv',
+        });
+        store.updateInstructor(response.data);
+        // Remove the instructor from the list
+        tableData.filter((instructor) => instructor.id !== id);
+        closeModal();
+        toast.success(t('toast.success.restored'));
+      } catch (error) {
+        showError(t('toast.errors.restoreFailed'), { title: t('error') });
       }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    },
+    [showError, t, closeModal, store]
+  );
+
+  const onDeleteItem = useCallback(
+    async (id: string) => {
+      try {
+        await instructorApi.deleteInstructor(id);
+        store.removeInstructor(id);
+        handleDelete(id);
+        closeModal();
+        toast.success(t('toast.success.deleted'));
+      } catch (error) {
+        closeModal();
+        if (isAxiosError(error) && error.response?.data?.message) {
+          // Show backend error message in an alert modal
+          openModal(
+            <AlertComponent
+              title={t('dialogs.titles.cannotDeleteInstructor')}
+              description={error.response.data.message}
+              cancelButton={{
+                onClick: () => closeModal(),
+                label: t('dialogs.buttons.ok'),
+                variant: 'solid',
+                color: 'primary',
+              }}
+            />,
+            { size: 'lg' }
+          );
+        } else {
+          showError(t('toast.errors.deleteFailed'), { title: t('error') });
+        }
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    [showError, t, closeModal, openModal]
+  );
 
   const handleConfirmArchive = (id: string) => {
     if (id) {
       openModal(
-        <ActionConfirmationBody
-          heading="Fahrlehrer archiveiern"
-          description={`Bist du sicher, dass du mit dieser Aktion fortfahren möchtest?<br />Der Fahrlehrer mit der ID ${id} wird archiviert.`}
-          icon={<IoArchiveOutline size={'70px'} className="text-warning" />}
-          className="bg-warning-50 bg-opacity-50 p-5"
+        <ArchiveConfirmationModal
+          title={t('dialogs.titles.archive')}
+          description={t('dialogs.confirmations.archiveWithId', { id })}
+          itemName={`ID: ${id}`}
+          onConfirm={async () => await onArchiveItem(id)}
+          onClose={closeModal}
         />,
         {
-          noPadding: true,
+          size: 'md',
           isDismissible: true,
-          isOpen: true,
-          header: <></>,
-          footer: (
-            <ActionConfirmationFooter
-              acceptTitle={t('table.actions.archive')}
-              rejectTitle={t('dialogs.buttons.cancel')}
-              onAccept={() => onArchiveItem(id)}
-              onReject={() => closeModal()}
-              color="warning"
-            />
-          ),
         }
       );
     }
@@ -363,29 +363,20 @@ const InstructorsList: React.FC<IInstructorsList> = ({
   const handleConfirmDelete = (id: string) => {
     if (id) {
       openModal(
-        <ActionConfirmationBody
-          heading={t('dialogs.buttons.delete')}
+        <DeleteConfirmationModal
+          title={t('dialogs.buttons.delete')}
           description={`${t('dialogs.confirmations.actionCannotBeUndone')}\n${t(
             'dialogs.confirmations.deletePermanentWithId',
             { id }
           )}`}
-          className={'bg-red-50 px-5 py-5 dark:bg-red-950 dark:bg-opacity-30'}
-          icon={<BsTrash3 size={'70px'} className="mt-3 text-red" />}
+          itemName={`ID: ${id}`}
+          onConfirm={() => onDeleteItem(id)}
+          onClose={closeModal}
         />,
         {
-          noPadding: true,
+          size: 'md',
           isDismissible: true,
           isOpen: true,
-          header: <></>,
-          footer: (
-            <ActionConfirmationFooter
-              acceptTitle={t('dialogs.buttons.delete')}
-              rejectTitle={t('dialogs.buttons.cancel')}
-              onAccept={() => onDeleteItem(id)}
-              onReject={() => closeModal()}
-              color="danger"
-            />
-          ),
         }
       );
     }
@@ -419,6 +410,16 @@ const InstructorsList: React.FC<IInstructorsList> = ({
     },
     [store.instructors]
   );
+
+  const handleExport = () => {
+    const selectedInstructors = instructors.filter((i) =>
+      selectedRowKeys.includes(i.id)
+    );
+    openModal(
+      <InstructorExportModal instructors={selectedInstructors} onClose={closeModal} />,
+      { size: 'xl' }
+    );
+  };
 
   const columns = React.useMemo(
     () =>
@@ -523,7 +524,12 @@ const InstructorsList: React.FC<IInstructorsList> = ({
               setSelectedRowKeys([]);
               handleDelete(ids);
             }}
-          ></TableFooter>
+          >
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
+              {t('instructorExport.button')}
+            </Button>
+          </TableFooter>
         }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"
       />

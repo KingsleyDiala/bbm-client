@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
+import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import {
   couponApiHelper,
   TCoupon,
@@ -113,7 +114,9 @@ export const useValidateCoupon = () => {
  */
 export const useRedeemCoupon = () => {
   const t = useTranslations('creditTransactions');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<any, Error, RedeemCouponRequest>({
     mutationFn: async (data) => {
@@ -129,7 +132,7 @@ export const useRedeemCoupon = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.fetchFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
       console.error('Error redeeming coupon:', message);
     },
   });
@@ -140,7 +143,9 @@ export const useRedeemCoupon = () => {
  */
 export const useCreateCoupon = () => {
   const t = useTranslations('creditTransactions');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<TCoupon, Error, CreateCouponRequest>({
     mutationFn: async (data) => {
@@ -150,7 +155,7 @@ export const useCreateCoupon = () => {
     onSuccess: (response) => {
       const message = getSuccessMessage(
         response as any,
-        t('success.transactionCreated')
+        t('coupons.success.created')
       );
       toast.success(message);
 
@@ -158,7 +163,7 @@ export const useCreateCoupon = () => {
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.fetchFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
       console.error('Error creating coupon:', message);
     },
   });
@@ -169,29 +174,33 @@ export const useCreateCoupon = () => {
  */
 export const useUpdateCoupon = () => {
   const t = useTranslations('creditTransactions');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
-  return useMutation<TCoupon, Error, { id: string; data: UpdateCouponRequest }>({
-    mutationFn: async ({ id, data }) => {
-      const response = await couponApiHelper.update(id, data);
-      return response.data.data || response.data;
-    },
-    onSuccess: (response, { id }) => {
-      const message = getSuccessMessage(
-        response as any,
-        t('success.balanceUpdated')
-      );
-      toast.success(message);
+  return useMutation<TCoupon, Error, { id: string; data: UpdateCouponRequest }>(
+    {
+      mutationFn: async ({ id, data }) => {
+        const response = await couponApiHelper.update(id, data);
+        return response.data.data || response.data;
+      },
+      onSuccess: (response, { id }) => {
+        const message = getSuccessMessage(
+          response as any,
+          t('coupons.success.updated')
+        );
+        toast.success(message);
 
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COUPONS] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COUPONS, id] });
-    },
-    onError: (error) => {
-      const message = getErrorMessage(error, t('errors.fetchFailed'));
-      toast.error(message);
-      console.error('Error updating coupon:', message);
-    },
-  });
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COUPONS] });
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COUPONS, id] });
+      },
+      onError: (error) => {
+        const message = getErrorMessage(error, t('errors.fetchFailed'));
+        showError(message, { title: tCommon('error') });
+        console.error('Error updating coupon:', message);
+      },
+    }
+  );
 };
 
 /**
@@ -199,20 +208,22 @@ export const useUpdateCoupon = () => {
  */
 export const useDeleteCoupon = () => {
   const t = useTranslations('creditTransactions');
+  const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
 
   return useMutation<void, Error, string>({
     mutationFn: async (id) => {
       await couponApiHelper.delete(id);
     },
     onSuccess: () => {
-      toast.success(t('success.transactionCreated'));
+      toast.success(t('coupons.success.deleted'));
 
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.COUPONS] });
     },
     onError: (error) => {
       const message = getErrorMessage(error, t('errors.fetchFailed'));
-      toast.error(message);
+      showError(message, { title: tCommon('error') });
       console.error('Error deleting coupon:', message);
     },
   });

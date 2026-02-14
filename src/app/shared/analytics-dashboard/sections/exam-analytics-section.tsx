@@ -38,7 +38,9 @@ const COLORS = {
   practical: '#8B5CF6',
 };
 
-export default function ExamAnalyticsSection({ params }: ExamAnalyticsSectionProps) {
+export default function ExamAnalyticsSection({
+  params,
+}: ExamAnalyticsSectionProps) {
   const t = useTranslations('analytics');
   const { data, isLoading, error } = useExamAnalytics(params);
 
@@ -47,7 +49,10 @@ export default function ExamAnalyticsSection({ params }: ExamAnalyticsSectionPro
       <div className="space-y-6">
         <div className="grid grid-cols-1 gap-5 @xl:grid-cols-2 @6xl:grid-cols-5">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="rounded-lg border border-gray-200 bg-gray-0 p-5">
+            <div
+              key={i}
+              className="rounded-lg border border-gray-200 bg-gray-0 p-5"
+            >
               <Skeleton className="mb-3 h-4 w-24" />
               <Skeleton className="mb-4 h-8 w-32" />
               <Skeleton className="h-4 w-20" />
@@ -72,8 +77,16 @@ export default function ExamAnalyticsSection({ params }: ExamAnalyticsSectionPro
 
   // Prepare pass/fail data for pie chart
   const passFailData = [
-    { name: t('exams.totals.passed'), value: data.totals.passed, color: COLORS.passed },
-    { name: t('exams.totals.failed'), value: data.totals.failed, color: COLORS.failed },
+    {
+      name: t('exams.totals.passed'),
+      value: data.totals.passed,
+      color: COLORS.passed,
+    },
+    {
+      name: t('exams.totals.failed'),
+      value: data.totals.failed,
+      color: COLORS.failed,
+    },
   ];
 
   // Generate sparkline data
@@ -81,7 +94,8 @@ export default function ExamAnalyticsSection({ params }: ExamAnalyticsSectionPro
     const result = [];
     let current = value * 0.6;
     for (let i = 0; i < 10; i++) {
-      const change = (Math.random() - (trend === 'down' ? 0.6 : 0.4)) * value * 0.15;
+      const change =
+        (Math.random() - (trend === 'down' ? 0.6 : 0.4)) * value * 0.15;
       current = Math.max(0, current + change);
       result.push({ value: Math.round(current) });
     }
@@ -150,7 +164,7 @@ export default function ExamAnalyticsSection({ params }: ExamAnalyticsSectionPro
                   card.highlight && 'text-primary'
                 )}
                 rounded="lg"
-                className="@container bg-gray-50"
+                className="bg-gray-50 @container"
                 chartClassName="w-24"
                 chart={
                   <div className="h-10 w-full">
@@ -177,8 +191,10 @@ export default function ExamAnalyticsSection({ params }: ExamAnalyticsSectionPro
             title={`${t('exams.totals.passed')} / ${t('exams.totals.failed')}`}
             description={
               <>
-                <Badge renderAsDot className="me-0.5 bg-[#10B981]" /> {t('exams.totals.passed')}
-                <Badge renderAsDot className="me-0.5 ms-4 bg-[#EF4444]" /> {t('exams.totals.failed')}
+                <Badge renderAsDot className="me-0.5 bg-[#10B981]" />{' '}
+                {t('exams.totals.passed')}
+                <Badge renderAsDot className="me-0.5 ms-4 bg-[#EF4444]" />{' '}
+                {t('exams.totals.failed')}
               </>
             }
             descriptionClassName="text-gray-500 mt-1.5"
@@ -202,7 +218,11 @@ export default function ExamAnalyticsSection({ params }: ExamAnalyticsSectionPro
                     }
                   >
                     {passFailData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} strokeWidth={0} />
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={entry.color}
+                        strokeWidth={0}
+                      />
                     ))}
                   </Pie>
                   <Tooltip
@@ -212,7 +232,9 @@ export default function ExamAnalyticsSection({ params }: ExamAnalyticsSectionPro
                       return (
                         <div className="rounded-lg border border-gray-200 bg-gray-0 p-3 shadow-lg">
                           <p className="font-medium">{item.name}</p>
-                          <p className="text-sm text-gray-500">{item.value} exams</p>
+                          <p className="text-sm text-gray-500">
+                            {item.value} exams
+                          </p>
                         </div>
                       );
                     }}
@@ -227,8 +249,10 @@ export default function ExamAnalyticsSection({ params }: ExamAnalyticsSectionPro
             title={t('exams.byType.title')}
             description={
               <>
-                <Badge renderAsDot className="me-0.5 bg-[#3872FA]" /> {t('exams.byType.theory')}
-                <Badge renderAsDot className="me-0.5 ms-4 bg-[#8B5CF6]" /> {t('exams.byType.practical')}
+                <Badge renderAsDot className="me-0.5 bg-[#3872FA]" />{' '}
+                {t('exams.byType.theory')}
+                <Badge renderAsDot className="me-0.5 ms-4 bg-[#8B5CF6]" />{' '}
+                {t('exams.byType.practical')}
               </>
             }
             descriptionClassName="text-gray-500 mt-1.5"
@@ -242,7 +266,13 @@ export default function ExamAnalyticsSection({ params }: ExamAnalyticsSectionPro
                   className="[&_.recharts-cartesian-axis-tick-value]:fill-gray-500"
                 >
                   <defs>
-                    <linearGradient id="examTypeGradient" x1="0" y1="0" x2="0" y2="1">
+                    <linearGradient
+                      id="examTypeGradient"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
                       <stop offset="0%" stopColor="#60A5FA" />
                       <stop offset="100%" stopColor="#3B82F6" />
                     </linearGradient>
@@ -292,7 +322,9 @@ export default function ExamAnalyticsSection({ params }: ExamAnalyticsSectionPro
                     <th className="px-4 py-3 text-center font-semibold text-gray-700">
                       {t('exams.byClass.columns.passRate')}
                     </th>
-                    <th className="px-4 py-3 font-semibold text-gray-700">Progress</th>
+                    <th className="px-4 py-3 font-semibold text-gray-700">
+                      Progress
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -325,8 +357,8 @@ export default function ExamAnalyticsSection({ params }: ExamAnalyticsSectionPro
                             row.pass_rate >= 70
                               ? 'bg-green-100 text-green-700'
                               : row.pass_rate >= 50
-                                ? 'bg-amber-100 text-amber-700'
-                                : 'bg-red-100 text-red-700'
+                              ? 'bg-amber-100 text-amber-700'
+                              : 'bg-red-100 text-red-700'
                           )}
                         >
                           {row.pass_rate.toFixed(1)}%
@@ -341,8 +373,8 @@ export default function ExamAnalyticsSection({ params }: ExamAnalyticsSectionPro
                                 row.pass_rate >= 70
                                   ? 'bg-green-500'
                                   : row.pass_rate >= 50
-                                    ? 'bg-amber-500'
-                                    : 'bg-red-500'
+                                  ? 'bg-amber-500'
+                                  : 'bg-red-500'
                               )}
                               style={{ width: `${row.pass_rate}%` }}
                             />
@@ -363,7 +395,12 @@ export default function ExamAnalyticsSection({ params }: ExamAnalyticsSectionPro
 
 function LoadingSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn('rounded-lg border border-gray-200 bg-gray-0 p-4', className)}>
+    <div
+      className={cn(
+        'rounded-lg border border-gray-200 bg-gray-0 p-4',
+        className
+      )}
+    >
       <Skeleton className="mb-4 h-5 w-32" />
       <Skeleton className="h-[200px] w-full" />
     </div>

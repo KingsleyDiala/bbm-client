@@ -19,7 +19,7 @@ export default function Footer(props: {
   const { t } = useCommonTranslation();
 
   return (
-    <div className="flex pt-3 items-center justify-end overflow-hidden border-t border-gray-200 text-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0">
+    <div className="flex items-center justify-end overflow-hidden border-t border-gray-200 pt-3 text-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0">
       <div className="flex items-center gap-3">
         <Button
           variant="flat"

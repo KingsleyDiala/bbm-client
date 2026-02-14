@@ -52,7 +52,10 @@ export default function DateRangePicker({
         selectorIcon={<MdOutlineCalendarMonth />}
         granularity={granularity}
         label={label}
-        aria-label={ariaLabel || (typeof label === 'string' ? label : 'Start Date End Date Calendar')}
+        aria-label={
+          ariaLabel ||
+          (typeof label === 'string' ? label : 'Start Date End Date Calendar')
+        }
         className={`m-0 border-none bg-opacity-0 p-0 outline-none ${className}`}
         classNames={{
           base: `text-gray-600  ${classNames?.base}`,
