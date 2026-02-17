@@ -268,7 +268,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
             instructorId: appointment.instructor_id,
             student: appointment.student,
             ...(appointment.instructor && {
-              instructor: `${appointment.instructor?.first_name} ${appointment.instructor?.middle_name} ${appointment.instructor?.last_name}`,
+              instructor: [appointment.instructor?.first_name, appointment.instructor?.middle_name, appointment.instructor?.last_name].filter(Boolean).join(' '),
             }),
             email_invoice: appointment.email_invoice,
             ...(appointment.vehicle_id && {
@@ -405,7 +405,7 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
             instructorId: appointment.instructor_id,
             student: appointment.student,
             ...(appointment.instructor && {
-              instructor: `${appointment.instructor?.first_name} ${appointment.instructor?.middle_name} ${appointment.instructor?.last_name}`,
+              instructor: [appointment.instructor?.first_name, appointment.instructor?.middle_name, appointment.instructor?.last_name].filter(Boolean).join(' '),
             }),
             email_invoice: appointment.email_invoice,
             ...(appointment.vehicle_id && {

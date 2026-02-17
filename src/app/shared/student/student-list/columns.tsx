@@ -141,10 +141,7 @@ function GetStatusBadge(status: string, newText: string) {
           color="success"
           variant="outline"
           size="sm"
-          className={cn(
-            'ml-2 border border-green bg-green/40 px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider text-green-900 backdrop-blur',
-            'group-hover:bg-green/100 group-hover:text-green-900'
-          )}
+          className="ml-2 border border-green bg-transparent px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider text-green"
         >
           {newText}
         </Badge>

@@ -13,6 +13,7 @@ export enum NotificationType {
   SUCCESS = 'SUCCESS',
   ERROR = 'ERROR',
   INFO = 'INFO',
+  SECURITY_ALERT = 'SECURITY_ALERT',
 }
 
 export enum NotificationPriority {

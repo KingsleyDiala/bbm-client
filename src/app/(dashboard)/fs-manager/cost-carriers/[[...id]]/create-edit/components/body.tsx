@@ -100,7 +100,7 @@ const Body: React.FC<BodyProps> = ({
   return (
     <div className="min-h-0 flex-1 overflow-hidden">
       <SimpleBar className="h-full w-full pb-8 pt-7">
-        <div className="grid grid-cols-1 gap-x-4 gap-y-6 text-gray-700 md:grid-cols-2 ">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-6 text-gray-700 md:grid-cols-2">
           <Controller
             control={control}
             name="branch_id"
@@ -148,6 +148,7 @@ const Body: React.FC<BodyProps> = ({
             {...register('name')}
             error={errors?.name?.message}
             onBlur={() => trigger('name')}
+            color="primary"
           />
 
           <Input
@@ -159,6 +160,7 @@ const Body: React.FC<BodyProps> = ({
             onBlur={() => trigger('email')}
             error={errors.email?.message as string}
             className="col-span-full"
+            color="primary"
           />
 
           <Controller
@@ -166,6 +168,7 @@ const Body: React.FC<BodyProps> = ({
             control={control}
             render={({ field: { value, onChange } }) => (
               <PhoneNumber
+                color="primary"
                 label={t('forms.labels.phone')}
                 country="de"
                 value={value}
@@ -182,6 +185,7 @@ const Body: React.FC<BodyProps> = ({
             control={control}
             render={({ field: { value, onChange } }) => (
               <PhoneNumber
+                color="primary"
                 label="Tel. Beruflich (optional)"
                 country="de"
                 value={value}
@@ -201,6 +205,7 @@ const Body: React.FC<BodyProps> = ({
             {...register('address')}
             onBlur={() => trigger('address')}
             error={errors.address?.message as string}
+            color="primary"
           />
 
           <Input
@@ -211,6 +216,7 @@ const Body: React.FC<BodyProps> = ({
             {...register('additional_address')}
             onBlur={() => trigger('additional_address')}
             error={errors.additional_address?.message as string}
+            color="primary"
           />
 
           <Input
@@ -221,6 +227,7 @@ const Body: React.FC<BodyProps> = ({
             onBlur={() => trigger('postcode')}
             type="number"
             error={errors.postcode?.message as string}
+            color="primary"
           />
 
           <Input
@@ -231,6 +238,7 @@ const Body: React.FC<BodyProps> = ({
             {...register('city')}
             onBlur={() => trigger('city')}
             error={errors.city?.message as string}
+            color="primary"
           />
 
           <Controller
@@ -247,6 +255,7 @@ const Body: React.FC<BodyProps> = ({
                 className="col-span-full [&>.ql-container_.ql-editor]:min-h-[100px]"
                 labelClassName="font-medium text-gray-700 dark:text-gray-700 mb-1.5"
                 error={errors?.info?.message as string}
+                color="primary"
               />
             )}
           />

@@ -233,7 +233,7 @@ export default function ComprehensiveProfileView() {
       <form className="@container" onSubmit={methods.handleSubmit(onSubmit)}>
         <ProfileHeader
           title={
-            `${user?.first_name || ''} ${user?.middle_name ?? ''} ${user?.last_name || ''}`.trim() ||
+            [user?.first_name, user?.middle_name, user?.last_name].filter(Boolean).join(' ') ||
             t('account.settings.profileSettings.guest')
           }
           description={user?.email}

@@ -20,7 +20,7 @@ export const getColumns = ({ t }: Columns) => {
       key: 'day',
       width: 40,
       render: (value: string, row: TAvailability) => {
-        const dayLabel = (t as (key: string) => string)(`dayNames.${value}`);
+        const dayLabel = (t as (key: string) => string)(`dayNamesShort.${value}`);
         return (
           <Text
             className={`font-medium text-gray-700 ${
@@ -33,7 +33,7 @@ export const getColumns = ({ t }: Columns) => {
       },
     },
     {
-      title: <HeaderCell title={t('forms.labels.timeFrom')} />,
+      title: <HeaderCell title={t('from')} />,
       dataIndex: 'from_time',
       key: 'from_time',
       width: 30,
@@ -48,7 +48,7 @@ export const getColumns = ({ t }: Columns) => {
       ),
     },
     {
-      title: <HeaderCell title={t('forms.labels.timeTo')} />,
+      title: <HeaderCell title={t('to')} />,
       dataIndex: 'till_time',
       key: 'till_time',
       width: 30,

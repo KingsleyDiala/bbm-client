@@ -46,8 +46,8 @@ const InstructorDetailsBody = (props: {
   return (
     <div className="flex h-full w-full gap-5">
       {/* Left sidebar - scrollable when needed */}
-      <div className="relative hidden w-[350px] flex-shrink-0 xl:block">
-        <div className="absolute inset-0">
+      <div className="relative hidden h-full w-[350px] flex-shrink-0 xl:block">
+        <div className="absolute inset-0 overflow-hidden">
           <SimpleBar className="h-full">
             <div className="flex flex-col items-center gap-5">
               <ProfileCard instructor={instructor} />
@@ -57,8 +57,8 @@ const InstructorDetailsBody = (props: {
         </div>
       </div>
       {/* Right content - scrollable */}
-      <div className="relative min-h-0 w-full flex-1 xl:w-auto">
-        <div className="absolute inset-0">
+      <div className="relative h-full min-h-0 w-full flex-1 xl:w-auto">
+        <div className="absolute inset-0 overflow-hidden">
           <SimpleBar className="h-full">
             {/* Mobile view - profile and availability inline */}
             <div className="mb-5 mt-5 flex h-fit w-full flex-col items-start gap-5 md:flex-row xl:mb-0 xl:hidden">

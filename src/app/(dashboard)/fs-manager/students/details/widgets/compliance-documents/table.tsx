@@ -349,6 +349,11 @@ export default function ComplianceDocumentsTable({
     ]
   );
 
+  const columnMinWidth = columns.reduce(
+    (acc: number, col: any) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <div className="table-wrapper max-w-full flex-grow">
       <ControlledTable
@@ -356,7 +361,7 @@ export default function ComplianceDocumentsTable({
         data={documents}
         // @ts-ignore - Column type generic mismatch with DefaultRecordType
         columns={columns}
-        scroll={{ x: 800 }}
+        scroll={{ x: columnMinWidth }}
         variant="classic"
         className="text-sm"
         rowKey={(record) => record.id}

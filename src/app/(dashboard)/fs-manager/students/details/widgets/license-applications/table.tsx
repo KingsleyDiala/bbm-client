@@ -86,6 +86,11 @@ export default function LicenseApplicationTable({
 
   const { visibleColumns } = useColumn(columns);
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <div
       className={cn(
@@ -97,7 +102,7 @@ export default function LicenseApplicationTable({
         isLoading={isLoading || externalLoading}
         data={tableData}
         columns={visibleColumns}
-        scroll={scroll}
+        scroll={{ x: columnMinWidth }}
         sticky={sticky}
         variant={variant}
       />

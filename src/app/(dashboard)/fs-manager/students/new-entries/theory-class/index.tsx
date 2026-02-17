@@ -154,7 +154,7 @@ const AddToTheoryClassView: React.FC<AddToTheoryClassViewProps> = (props) => {
             value={selectedCourse?.id}
             className="max-w-[400px]"
             description={t('studentEntries.assignedCoursesOnly', {
-              studentName: `${props.student?.first_name} ${props.student?.middle_name} ${props.student?.last_name}`,
+              studentName: [props.student?.first_name, props.student?.middle_name, props.student?.last_name].filter(Boolean).join(' '),
             })}
             returnType="string"
             onChange={(v) => {

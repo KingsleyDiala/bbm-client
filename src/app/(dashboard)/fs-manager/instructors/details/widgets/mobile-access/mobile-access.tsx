@@ -164,7 +164,7 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
                   static
                   as={motion.div}
                   initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
+                  animate={{ height: 500, opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
                   transition={{ duration: 0.3, delay: 0.1 }}
                   className="overflow-hidden"

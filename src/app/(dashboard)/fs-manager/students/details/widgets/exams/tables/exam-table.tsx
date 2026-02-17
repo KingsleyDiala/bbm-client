@@ -137,6 +137,11 @@ export default function ExamsTable({
 
   const { visibleColumns } = useColumn(columns);
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <div
       className={cn(
@@ -148,7 +153,7 @@ export default function ExamsTable({
         isLoading={isLoading}
         data={tableData}
         columns={visibleColumns}
-        scroll={scroll}
+        scroll={{ x: columnMinWidth }}
         sticky={sticky}
         variant={variant}
       />
