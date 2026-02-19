@@ -61,7 +61,7 @@ export default function StudentExamTable({
   onEditItem,
   onDeleteItem,
   onViewItem,
-  scroll = { x: 800 },
+  scroll: _scroll = { x: 800 },
   canEditItem = true,
   canDeleteItem = true,
 }: StudentExamTableProps) {

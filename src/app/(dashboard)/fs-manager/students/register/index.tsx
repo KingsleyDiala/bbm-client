@@ -241,7 +241,7 @@ export default function StudentRegistrationForm({
       },
       training: {
         branch_id: '',
-        issue_type: '',
+        issue_type: undefined,
         classes: [],
         instructors: [],
         tuvs: [],

@@ -1,0 +1,64 @@
+{
+  "wizard": {
+    "welcome": {
+      "title": "Willkommen bei BA Business Manager!",
+      "greeting": "Hallo, {name}!",
+      "description": "Ihre All-in-One-Plattform für die effiziente Verwaltung Ihrer Fahrschule. Lassen Sie uns die wichtigsten Funktionen gemeinsam durchgehen.",
+      "cta": "Los geht's"
+    },
+    "features": {
+      "title": "Das können Sie tun",
+      "subtitle": "Verfügbare Funktionen für Sie",
+      "students": {
+        "title": "Fahrschülerverwaltung",
+        "description": "Anmeldungen, Fortschritt und Dokumente Ihrer Fahrschüler verwalten"
+      },
+      "instructors": {
+        "title": "Fahrlehrerverwaltung",
+        "description": "Fahrlehrer, Verfügbarkeiten und Zuweisungen verwalten"
+      },
+      "scheduling": {
+        "title": "Terminplanung",
+        "description": "Fahrstunden, Kurse und Prüfungen mit dem Kalender planen"
+      },
+      "billing": {
+        "title": "Abrechnung & Rechnungen",
+        "description": "Zahlungen verfolgen, Rechnungen erstellen und Preise verwalten"
+      },
+      "masterData": {
+        "title": "Stammdaten",
+        "description": "Filialen, Klassen und Zahlungsmethoden konfigurieren"
+      },
+      "reports": {
+        "title": "Analysen & Berichte",
+        "description": "Leistung mit detaillierten Analyse-Dashboards verfolgen"
+      },
+      "calendar": {
+        "title": "Kalender",
+        "description": "Ihren Terminplan einsehen und Fahrstunden verwalten"
+      },
+      "lessons": {
+        "title": "Fahrstunden",
+        "description": "Ihre zugewiesenen Fahrschüler und Fortschritt verfolgen"
+      },
+      "continue": "Weiter"
+    },
+    "getStarted": {
+      "title": "Alles bereit!",
+      "description": "Sie finden die Erste-Schritte-Checkliste auf Ihrem Dashboard, um Ihre Fahrschule einzurichten.",
+      "cta": "Starten",
+      "skip": "Überspringen"
+    }
+  },
+  "checklist": {
+    "title": "Erste Schritte",
+    "subtitle": "{completed} von {total} erledigt",
+    "dismiss": "Ausblenden",
+    "companySettings": "Firmendaten einrichten",
+    "createBranch": "Filiale erstellen",
+    "addInstructor": "Fahrlehrer hinzufügen",
+    "addStudent": "Fahrschüler hinzufügen",
+    "addVehicle": "Fahrzeug hinzufügen",
+    "setupClass": "Klasse einrichten"
+  }
+}

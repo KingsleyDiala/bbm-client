@@ -24,7 +24,7 @@ interface InvoiceExportModalProps {
   invoices: TrainingInvoiceWithRelations[];
 }
 
-function getInvoiceExportColumns(t: (key: string) => string): ExportColumn[] {
+function getInvoiceExportColumns(t: (key: any) => string): ExportColumn[] {
   return [
     {
       key: 'invoice_number_formatted',
@@ -98,8 +98,8 @@ function getInvoiceExportColumns(t: (key: string) => string): ExportColumn[] {
 
 const formatOptions: {
   value: ExportFormat;
-  labelKey: string;
-  descKey: string;
+  labelKey: any;
+  descKey: any;
   icon: React.ReactNode;
 }[] = [
   {

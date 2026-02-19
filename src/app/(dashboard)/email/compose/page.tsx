@@ -144,10 +144,10 @@ export default function EmailComposePage() {
           scheduledEmail.attachments.map((att) => ({
             id: att.id,
             // Create a dummy File object for display purposes
-            file: new File([], att.filename, { type: att.content_type }),
+            file: new File([], att.filename, { type: att.mime_type }),
             name: att.filename,
             size: att.size,
-            type: att.content_type,
+            type: att.mime_type,
             // No preview URL for existing attachments
           }));
         setAttachments(existingAttachments);

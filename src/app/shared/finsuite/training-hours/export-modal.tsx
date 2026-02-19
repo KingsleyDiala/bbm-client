@@ -25,7 +25,7 @@ interface TrainingHoursExportModalProps {
 }
 
 function getTrainingHoursExportColumns(
-  t: (key: string) => string
+  t: (key: any) => string
 ): ExportColumn[] {
   return [
     {
@@ -58,8 +58,8 @@ function getTrainingHoursExportColumns(
 
 const formatOptions: {
   value: ExportFormat;
-  labelKey: string;
-  descKey: string;
+  labelKey: any;
+  descKey: any;
   icon: React.ReactNode;
 }[] = [
   {

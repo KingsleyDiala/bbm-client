@@ -6,10 +6,12 @@ import { Button } from '@/components/ui/button';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
 import QuillLoader from '@/components/loader/quill-loader';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useFormsTranslation } from '@/hooks/use-translation';
 import type { FormsTranslationFn } from '@/types/i18n';
 import cn from '@/utils/class-names';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import AlertComponent from '@/components/alert';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   PiPlus,
@@ -25,7 +27,16 @@ import type {
   FullRegistrationSchemaType,
   ExistingLicenseInput,
   ValidateEligibilityResponse,
+  IssueType,
 } from '../types';
+import {
+  ReissuanceFields,
+  SchoolTransferFields,
+  ClassUpgradeFields,
+  KeyNumberFields,
+  RenewalFields,
+  ProfessionalQualificationFields,
+} from './issue-type-fields';
 import type { TClass } from '@/data/api/helper/fahrschule/class';
 import type { TBranch } from '@/data/api/helper/fahrschule/branch';
 import type { TInstructor } from 'store/fs-manager/types';
@@ -63,24 +74,57 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   loading: () => <QuillLoader className="col-span-full h-[143px]" />,
 });
 
-// Issue type options - localized via translation
+// Issue type options - enum values mapped through translation system (never shown raw)
 const getIssueTypeOptions = (t: FormsTranslationFn) => [
   {
-    value: 'Erstausfertigung',
+    value: 'FIRST_ISSUE',
     name: t('studentRegistration.options.issueType.firstIssue'),
     label: t('studentRegistration.options.issueType.firstIssue'),
   },
   {
-    value: 'Erweiterung',
+    value: 'EXTENSION',
     name: t('studentRegistration.options.issueType.extension'),
     label: t('studentRegistration.options.issueType.extension'),
   },
   {
-    value: 'Umschreibung',
+    value: 'CONVERSION',
     name: t('studentRegistration.options.issueType.conversion'),
     label: t('studentRegistration.options.issueType.conversion'),
   },
+  {
+    value: 'REISSUANCE',
+    name: t('studentRegistration.options.issueType.reissuance'),
+    label: t('studentRegistration.options.issueType.reissuance'),
+  },
+  {
+    value: 'SCHOOL_TRANSFER',
+    name: t('studentRegistration.options.issueType.schoolTransfer'),
+    label: t('studentRegistration.options.issueType.schoolTransfer'),
+  },
+  {
+    value: 'CLASS_UPGRADE',
+    name: t('studentRegistration.options.issueType.classUpgrade'),
+    label: t('studentRegistration.options.issueType.classUpgrade'),
+  },
+  {
+    value: 'KEY_NUMBER',
+    name: t('studentRegistration.options.issueType.keyNumber'),
+    label: t('studentRegistration.options.issueType.keyNumber'),
+  },
+  {
+    value: 'RENEWAL',
+    name: t('studentRegistration.options.issueType.renewal'),
+    label: t('studentRegistration.options.issueType.renewal'),
+  },
+  {
+    value: 'PROFESSIONAL_QUALIFICATION',
+    name: t('studentRegistration.options.issueType.professionalQualification'),
+    label: t('studentRegistration.options.issueType.professionalQualification'),
+  },
 ];
+
+// Types that don't require class selection
+const TYPES_WITHOUT_CLASSES = ['KEY_NUMBER', 'RENEWAL', 'PROFESSIONAL_QUALIFICATION'];
 
 interface StepTrainingProps {
   className?: string;
@@ -115,6 +159,7 @@ export default function StepTraining({
   onManageLicenses,
 }: StepTrainingProps) {
   const { t } = useFormsTranslation();
+  const { openModal, closeModal } = useStackedModal();
   const [showOptionalSection, setShowOptionalSection] = useState(false);
   // In edit mode, open existing licenses accordion by default if licenses exist
   const [showExistingLicenses, setShowExistingLicenses] = useState(
@@ -141,6 +186,10 @@ export default function StepTraining({
   const selectedClasses = watch('training.classes') || [];
   const birthday = watch('personal.birthday');
   const existingLicenses = watch('training.existing_licenses') || [];
+  const selectedIssueType = watch('training.issue_type') as IssueType | undefined;
+
+  // Whether the selected type requires class selection
+  const requiresClasses = !selectedIssueType || !TYPES_WITHOUT_CLASSES.includes(selectedIssueType);
 
   // Eligibility validation mutation
   const eligibilityMutation = useMutation({
@@ -240,7 +289,9 @@ export default function StepTraining({
     key: tuv.id,
   }));
 
-  const courseOptions = courses.map((course) => ({
+  const courseOptions = courses
+    .filter((course) => !course.deleted_at && !course.archived_at && course.status !== 'ARCHIVED')
+    .map((course) => ({
     value: course.id,
     name: course.name,
     label: course.name,
@@ -271,6 +322,35 @@ export default function StepTraining({
       is_bf17: false,
     });
   };
+
+  // Confirmation dialog when changing price list in edit mode
+  const handlePriceListChange = useCallback(
+    (newValue: string, onChange: (value: string) => void) => {
+      openModal(
+        <AlertComponent
+          title={t('studentEdit.priceListChange.title' as any)}
+          description={t('studentEdit.priceListChange.description' as any)}
+          cancelButton={{
+            onClick: () => closeModal(),
+            label: t('buttons.cancel' as any),
+            variant: 'outline',
+            color: 'primary',
+          }}
+          actionButton={{
+            onClick: () => {
+              onChange(newValue);
+              closeModal();
+            },
+            label: t('studentEdit.priceListChange.confirm' as any),
+            variant: 'solid',
+            color: 'warning',
+          }}
+        />,
+        { size: 'md' }
+      );
+    },
+    [openModal, closeModal, t]
+  );
 
   const hasBf17Eligible =
     eligibilityResult?.classes.some((c) => c.bf17Eligible) ?? false;
@@ -371,6 +451,86 @@ export default function StepTraining({
           />
         )}
 
+        {/* === Conditional fields based on issue type === */}
+        <AnimatePresence mode="wait">
+          {selectedIssueType === 'REISSUANCE' && (
+            <motion.div
+              key="reissuance"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3 }}
+              className="col-span-full"
+            >
+              <ReissuanceFields t={t} />
+            </motion.div>
+          )}
+          {selectedIssueType === 'SCHOOL_TRANSFER' && (
+            <motion.div
+              key="school-transfer"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3 }}
+              className="col-span-full"
+            >
+              <SchoolTransferFields
+                t={t}
+                selectedClasses={selectedClasses}
+                availableClasses={classes}
+              />
+            </motion.div>
+          )}
+          {selectedIssueType === 'CLASS_UPGRADE' && (
+            <motion.div
+              key="class-upgrade"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3 }}
+              className="col-span-full"
+            >
+              <ClassUpgradeFields t={t} availableClasses={classes} />
+            </motion.div>
+          )}
+          {selectedIssueType === 'KEY_NUMBER' && (
+            <motion.div
+              key="key-number"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3 }}
+              className="col-span-full"
+            >
+              <KeyNumberFields t={t} />
+            </motion.div>
+          )}
+          {selectedIssueType === 'RENEWAL' && (
+            <motion.div
+              key="renewal"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3 }}
+              className="col-span-full"
+            >
+              <RenewalFields t={t} />
+            </motion.div>
+          )}
+          {selectedIssueType === 'PROFESSIONAL_QUALIFICATION' && (
+            <motion.div
+              key="prof-qual"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3 }}
+              className="col-span-full"
+            >
+              <ProfessionalQualificationFields t={t} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Courses - OPTIONAL */}
         <Controller
           name="training.courses"
@@ -393,37 +553,32 @@ export default function StepTraining({
           )}
         />
 
-        {/* Price List - REQUIRED (read-only in edit mode) */}
-        {isEditMode ? (
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-900">
-              {t('studentRegistration.labels.priceList')}
-            </label>
-            <div className="flex h-10 items-center rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm text-gray-700">
-              {priceLists.find((p) => p.id === watch('training.price_list_id'))
-                ?.name || '-'}
-            </div>
-          </div>
-        ) : (
-          <Controller
-            name="training.price_list_id"
-            control={control}
-            render={({ field: { onChange, value } }) => (
-              <MultiSelect
-                options={priceListOptions}
-                label={`${t('studentRegistration.labels.priceList')} *`}
-                value={value ? [value] : []}
-                onChange={(selected) => onChange(selected[0] || '')}
-                searchable
-                clearable
-                placeholder={t(
-                  'studentRegistration.placeholders.selectPriceList'
-                )}
-                error={errors.training?.price_list_id?.message}
-              />
-            )}
-          />
-        )}
+        {/* Price List - REQUIRED (editable with confirmation in edit mode) */}
+        <Controller
+          name="training.price_list_id"
+          control={control}
+          render={({ field: { onChange, value } }) => (
+            <MultiSelect
+              options={priceListOptions}
+              label={`${t('studentRegistration.labels.priceList')} *`}
+              value={value ? [value] : []}
+              onChange={(selected) => {
+                const newValue = String(selected[0] || '');
+                if (isEditMode && newValue && newValue !== value) {
+                  handlePriceListChange(newValue, onChange);
+                } else {
+                  onChange(newValue);
+                }
+              }}
+              searchable
+              clearable
+              placeholder={t(
+                'studentRegistration.placeholders.selectPriceList'
+              )}
+              error={errors.training?.price_list_id?.message}
+            />
+          )}
+        />
 
         {/* Payment Methods - REQUIRED */}
         <Controller
@@ -448,8 +603,8 @@ export default function StepTraining({
           )}
         />
 
-        {/* Classes Selection - REQUIRED (hidden in edit mode - managed via dedicated endpoints) */}
-        {!isEditMode && (
+        {/* Classes Selection - REQUIRED (hidden in edit mode and for types that don't need classes) */}
+        {!isEditMode && requiresClasses && (
           <div className="sm:col-span-2">
             <Controller
               name="training.classes"
@@ -476,8 +631,8 @@ export default function StepTraining({
           </div>
         )}
 
-        {/* Eligibility Validation Results (hidden in edit mode - class selection not available) */}
-        {!isEditMode && (
+        {/* Eligibility Validation Results (hidden in edit mode and for types without classes) */}
+        {!isEditMode && requiresClasses && (
           <>
             <AnimatePresence mode="wait">
               {eligibilityMutation.isPending && (

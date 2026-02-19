@@ -34,7 +34,7 @@ export default function LicenseApplicationTable({
   noGutter,
   sticky,
   onEditItem,
-  scroll = { x: 800 },
+  scroll: _scroll = { x: 800 },
   isLoading: externalLoading,
 }: LicenseApplicationTableProps) {
   const t = useTranslations('licenseApplications');

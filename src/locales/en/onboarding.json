@@ -1,0 +1,64 @@
+{
+  "wizard": {
+    "welcome": {
+      "title": "Welcome to BA Business Manager!",
+      "greeting": "Hello, {name}!",
+      "description": "Your all-in-one platform for managing your driving school efficiently. Let us guide you through the key features.",
+      "cta": "Let's Get Started"
+    },
+    "features": {
+      "title": "Here's what you can do",
+      "subtitle": "Key features available to you",
+      "students": {
+        "title": "Student Management",
+        "description": "Manage student registrations, progress, and documents"
+      },
+      "instructors": {
+        "title": "Instructor Management",
+        "description": "Manage instructors, availability, and assignments"
+      },
+      "scheduling": {
+        "title": "Scheduling",
+        "description": "Plan lessons, courses, and exams with the calendar"
+      },
+      "billing": {
+        "title": "Billing & Invoicing",
+        "description": "Track payments, create invoices, and manage pricing"
+      },
+      "masterData": {
+        "title": "Master Data",
+        "description": "Configure branches, classes, and payment methods"
+      },
+      "reports": {
+        "title": "Analytics & Reports",
+        "description": "Track performance with detailed analytics dashboards"
+      },
+      "calendar": {
+        "title": "Calendar",
+        "description": "View your schedule and manage your lessons"
+      },
+      "lessons": {
+        "title": "Lessons",
+        "description": "Track your assigned students and lesson progress"
+      },
+      "continue": "Continue"
+    },
+    "getStarted": {
+      "title": "You're all set!",
+      "description": "You can find the getting started checklist on your dashboard to help you set up your driving school.",
+      "cta": "Get Started",
+      "skip": "Skip"
+    }
+  },
+  "checklist": {
+    "title": "Getting Started",
+    "subtitle": "{completed} of {total} completed",
+    "dismiss": "Dismiss",
+    "companySettings": "Set up company settings",
+    "createBranch": "Create a branch",
+    "addInstructor": "Add an instructor",
+    "addStudent": "Add a student",
+    "addVehicle": "Add a vehicle",
+    "setupClass": "Set up a class"
+  }
+}

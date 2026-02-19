@@ -88,7 +88,7 @@ export default function StepAccess({
               options={roleOptions}
               value={value}
               onBlur={onBlur}
-              onChange={canManageRoles ? onChange : undefined}
+              onChange={canManageRoles ? onChange : (() => {})}
               name={name}
               label={t('access.role')}
               className="col-span-full"

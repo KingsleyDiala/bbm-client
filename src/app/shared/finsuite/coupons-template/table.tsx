@@ -13,7 +13,6 @@ import { useTranslations } from 'next-intl';
 import { useCoupons, useDeleteCoupon } from '@/hooks/api/use-coupons';
 import {
   TCoupon,
-  DiscountType,
   CoverageCategory,
 } from '@/data/api/helper/fahrschule/credit-transaction-data';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';

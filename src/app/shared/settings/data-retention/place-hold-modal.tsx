@@ -23,6 +23,7 @@ export default function PlaceHoldModal() {
   const entityOptions = configs
     ? configs.map((c) => ({
         value: c.entity_name,
+        name: t(`entities.${c.entity_name}`) || c.display_name,
         label: t(`entities.${c.entity_name}`) || c.display_name,
       }))
     : [];

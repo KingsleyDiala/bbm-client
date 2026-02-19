@@ -63,7 +63,7 @@ export default function ExamsTable({
   paginatorClassName: _paginatorClassName,
   noGutter,
   sticky,
-  scroll = { x: 520 },
+  scroll: _scroll = { x: 520 },
 }: BasicTableWidgetProps) {
   const { t } = useCommonTranslation();
   const locale = useLocale() as Language;

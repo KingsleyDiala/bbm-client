@@ -33,6 +33,7 @@ export default getRequestConfig(async () => {
     invoice,
     licenseApplications,
     navigation,
+    onboarding,
     pages,
     retention,
     roles,
@@ -90,6 +91,9 @@ export default getRequestConfig(async () => {
     import(`../locales/${validLocale}/navigation.json`).then(
       (module) => module.default
     ),
+    import(`../locales/${validLocale}/onboarding.json`).then(
+      (module) => module.default
+    ),
     import(`../locales/${validLocale}/pages.json`).then(
       (module) => module.default
     ),
@@ -127,6 +131,7 @@ export default getRequestConfig(async () => {
       invoice,
       licenseApplications,
       navigation,
+      onboarding,
       pages,
       retention,
       roles,

@@ -24,7 +24,7 @@ interface ExamExportModalProps {
   exams: TTestPlan[];
 }
 
-function getExamExportColumns(t: (key: string) => string): ExportColumn[] {
+function getExamExportColumns(t: (key: any) => string): ExportColumn[] {
   return [
     {
       key: 'test_center',
@@ -89,8 +89,8 @@ function getExamExportColumns(t: (key: string) => string): ExportColumn[] {
 
 const formatOptions: {
   value: ExportFormat;
-  labelKey: string;
-  descKey: string;
+  labelKey: any;
+  descKey: any;
   icon: React.ReactNode;
 }[] = [
   {

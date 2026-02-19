@@ -25,7 +25,7 @@ interface StandaloneInvoiceExportModalProps {
 }
 
 function getStandaloneInvoiceExportColumns(
-  t: (key: string) => string
+  t: (key: any) => string
 ): ExportColumn[] {
   return [
     {
@@ -89,8 +89,8 @@ function getStandaloneInvoiceExportColumns(
 
 const formatOptions: {
   value: ExportFormat;
-  labelKey: string;
-  descKey: string;
+  labelKey: any;
+  descKey: any;
   icon: React.ReactNode;
 }[] = [
   {

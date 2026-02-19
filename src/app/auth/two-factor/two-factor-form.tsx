@@ -19,6 +19,12 @@ import {
 
 type VerificationMethod = 'totp' | 'email' | 'backup';
 
+interface TwoFactorApiResponse {
+  data?: Record<string, unknown>;
+  message?: string;
+  error?: string;
+}
+
 interface PendingData {
   partialToken: string;
   expiresAt: string;
@@ -97,7 +103,7 @@ export default function TwoFactorForm() {
         credentials: 'include',
       });
 
-      const result = await response.json();
+      const result = (await response.json()) as TwoFactorApiResponse;
 
       if (response.ok && result.data) {
         // Clear pending data
@@ -138,7 +144,7 @@ export default function TwoFactorForm() {
         credentials: 'include',
       });
 
-      const result = await response.json();
+      const result = (await response.json()) as TwoFactorApiResponse;
 
       if (response.ok) {
         setEmailSent(true);

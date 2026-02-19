@@ -24,7 +24,7 @@ interface VehicleExportModalProps {
   vehicles: TVehicle[];
 }
 
-function getVehicleExportColumns(t: (key: string) => string): ExportColumn[] {
+function getVehicleExportColumns(t: (key: any) => string): ExportColumn[] {
   return [
     { key: 'name', header: t('vehicleExport.columns.name') },
     { key: 'brand', header: t('vehicleExport.columns.brand') },
@@ -63,8 +63,8 @@ function getVehicleExportColumns(t: (key: string) => string): ExportColumn[] {
 
 const formatOptions: {
   value: ExportFormat;
-  labelKey: string;
-  descKey: string;
+  labelKey: any;
+  descKey: any;
   icon: React.ReactNode;
 }[] = [
   {

@@ -57,23 +57,23 @@ const BASE = '/fahrschule/instructors';
 
 const instructorMobileSettingsApi = {
   getSettings: (instructorId: string) =>
-    accountApi.get<{ success: boolean; data: MobileSettingsResponse }>(
+    accountApi.get(
       `${BASE}/${instructorId}/mobile-settings`
     ),
 
   updateSettings: (instructorId: string, data: InstructorMobileSettingsUpdate) =>
-    accountApi.patch<{ success: boolean; message: string; data: InstructorMobileSettings }>(
+    accountApi.patch(
       `${BASE}/${instructorId}/mobile-settings`,
       data
     ),
 
   revokeAllSessions: (instructorId: string) =>
-    accountApi.post<{ success: boolean; message: string; data: { revoked_count: number } }>(
+    accountApi.post(
       `${BASE}/${instructorId}/mobile-settings/revoke-all-sessions`
     ),
 
   revokeSession: (instructorId: string, sessionId: string) =>
-    accountApi.delete<{ success: boolean; message: string }>(
+    accountApi.delete(
       `${BASE}/${instructorId}/mobile-settings/sessions/${sessionId}`
     ),
 };
