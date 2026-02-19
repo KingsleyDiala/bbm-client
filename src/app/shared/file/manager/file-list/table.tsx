@@ -373,6 +373,11 @@ export default function FileListTable({
 
   const { visibleColumns } = useColumn(columns);
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   // Bulk download handler
   const handleBulkDownload = async () => {
     if (!selectedRowKeys.length) return;
@@ -490,7 +495,7 @@ export default function FileListTable({
         data={tableData}
         // @ts-ignore
         columns={visibleColumns}
-        scroll={{ x: 1300 }}
+        scroll={{ x: columnMinWidth }}
         variant="modern"
         tableLayout="fixed"
         rowKey={(record) => record.id}
