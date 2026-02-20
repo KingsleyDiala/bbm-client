@@ -20,6 +20,17 @@ import { downloadBackupCodes } from '@/utils/download-helpers';
 
 type SetupStep = 'scan' | 'verify' | 'backup';
 
+interface TwoFactorApiResponse {
+  data?: {
+    qrCodeDataUrl?: string;
+    manualEntryKey?: string;
+    backupCodes?: string[];
+    [key: string]: unknown;
+  };
+  message?: string;
+  error?: string;
+}
+
 interface PendingData {
   partialToken: string;
   expiresAt: string;
@@ -58,11 +69,11 @@ export default function TwoFactorSetupForm() {
           credentials: 'include',
         });
 
-        const result = await response.json();
+        const result = (await response.json()) as TwoFactorApiResponse;
 
         if (response.ok && result.data) {
-          setQrCodeDataUrl(result.data.qrCodeDataUrl);
-          setManualEntryKey(result.data.manualEntryKey);
+          setQrCodeDataUrl(result.data.qrCodeDataUrl ?? '');
+          setManualEntryKey(result.data.manualEntryKey ?? '');
         } else {
           setError(result.message || t('errors.initFailed'));
         }
@@ -113,7 +124,7 @@ export default function TwoFactorSetupForm() {
         credentials: 'include',
       });
 
-      const result = await response.json();
+      const result = (await response.json()) as TwoFactorApiResponse;
 
       if (response.ok && result.data?.backupCodes) {
         setBackupCodes(result.data.backupCodes);
@@ -146,7 +157,7 @@ export default function TwoFactorSetupForm() {
         credentials: 'include',
       });
 
-      const result = await response.json();
+      const result = (await response.json()) as TwoFactorApiResponse;
 
       if (response.ok && result.data) {
         sessionStorage.removeItem('2fa_setup_pending');

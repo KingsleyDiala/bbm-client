@@ -44,6 +44,7 @@ export async function getServerSideMessages(locale: Language) {
       invoice,
       licenseApplications,
       navigation,
+      onboarding,
       pages,
       paymentCollection,
       reconciliation,
@@ -104,6 +105,9 @@ export async function getServerSideMessages(locale: Language) {
       import(`../locales/${locale}/navigation.json`).then(
         (module) => module.default
       ),
+      import(`../locales/${locale}/onboarding.json`).then(
+        (module) => module.default
+      ),
       import(`../locales/${locale}/pages.json`).then(
         (module) => module.default
       ),
@@ -146,6 +150,7 @@ export async function getServerSideMessages(locale: Language) {
       invoice,
       licenseApplications,
       navigation,
+      onboarding,
       pages,
       paymentCollection,
       reconciliation,
@@ -182,6 +187,7 @@ export async function getServerSideMessages(locale: Language) {
       invoice: {},
       licenseApplications: {},
       navigation: {},
+      onboarding: {},
       pages: {},
       paymentCollection: {},
       reconciliation: {},

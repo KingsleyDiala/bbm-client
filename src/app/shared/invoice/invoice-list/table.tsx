@@ -215,6 +215,11 @@ export default function InvoiceTable({
     'standalone-invoice'
   );
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <>
       <ControlledTable
@@ -224,6 +229,7 @@ export default function InvoiceTable({
         showLoadingText={true}
         // @ts-ignore
         columns={visibleColumns}
+        scroll={{ x: columnMinWidth }}
         paginatorOptions={{
           pageSize,
           setPageSize,

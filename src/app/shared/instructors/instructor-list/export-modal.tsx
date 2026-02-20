@@ -25,7 +25,7 @@ interface InstructorExportModalProps {
 }
 
 function getInstructorExportColumns(
-  t: (key: string) => string
+  t: (key: any) => string
 ): ExportColumn[] {
   return [
     { key: 'first_name', header: t('instructorExport.columns.firstName') },
@@ -72,8 +72,8 @@ function getInstructorExportColumns(
 
 const formatOptions: {
   value: ExportFormat;
-  labelKey: string;
-  descKey: string;
+  labelKey: any;
+  descKey: any;
   icon: React.ReactNode;
 }[] = [
   {

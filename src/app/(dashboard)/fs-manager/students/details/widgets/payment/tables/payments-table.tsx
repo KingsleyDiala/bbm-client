@@ -262,6 +262,11 @@ export default function PaymentTable({
 
   const { visibleColumns } = useColumn(columns);
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <div
       className={cn(
@@ -274,7 +279,7 @@ export default function PaymentTable({
         data={tableData}
         // @ts-ignore
         columns={visibleColumns}
-        scroll={scroll}
+        scroll={{ x: columnMinWidth, y: scroll?.y }}
         sticky={sticky}
         variant={variant}
         {...(enablePagination && {

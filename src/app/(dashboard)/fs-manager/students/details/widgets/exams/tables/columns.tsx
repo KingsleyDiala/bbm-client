@@ -201,7 +201,7 @@ export const getColumns = ({
   {
     title: <HeaderCell title={t('table.exams.status')} />,
     dataIndex: 'status',
-    key: 'id',
+    key: 'status',
     width: 70,
     render: (value: string) => getStatusBadge(value, t),
   },

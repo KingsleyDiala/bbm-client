@@ -173,9 +173,7 @@ export default function PasswordSettingsView() {
                 url={user.data?.data.data.image?.url ?? ''}
                 title={
                   user.data?.data.data.first_name &&
-                  `${user.data?.data.data.first_name} ${
-                    user.data?.data.data.middle_name ?? ''
-                  } ${user.data?.data.data.last_name}`
+                  [user.data?.data.data.first_name, user.data?.data.data.middle_name, user.data?.data.data.last_name].filter(Boolean).join(' ')
                 }
               />
 

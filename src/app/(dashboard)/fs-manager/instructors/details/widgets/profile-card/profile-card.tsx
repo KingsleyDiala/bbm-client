@@ -2,6 +2,7 @@ import React from 'react';
 import { Tooltip } from '@/components/ui/tooltip';
 import { Avatar } from '@/components/ui/avatar';
 import { IoMail, IoCall } from 'react-icons/io5';
+import { IoIosPerson } from 'react-icons/io';
 import type { TInstructor } from 'store/fs-manager/types';
 import Link from 'next/link';
 import ModalButton from '@/app/shared/modal-button';
@@ -20,13 +21,16 @@ const ProfileCard = ({
   const { t } = useCommonTranslation();
   return (
     <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-50 dark:text-gray-800">
-      <Avatar
-        // @ts-ignore
-        src={instructor?.image?.url}
-        name={t('forms.labels.photo')}
-        customSize={130}
-        className="h-[70px] w-[70px]"
-      />
+      {instructor?.image?.url ? (
+        <Avatar
+          src={instructor?.image?.url}
+          name={instructor?.first_name + ' ' + instructor?.last_name}
+          customSize={130}
+          className="h-[70px] w-[70px]"
+        />
+      ) : (
+        <IoIosPerson className="h-[130px] w-[130px]" />
+      )}
       <div className="flex flex-col gap-2 text-center">
         <h3 className="text-2xl font-bold">
           {instructor?.first_name + ' ' + instructor?.last_name}

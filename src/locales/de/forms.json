@@ -561,7 +561,38 @@
       "secondGuardian": "Zweiter Erziehungsberechtigter",
       "secondGuardianName": "Name des zweiten Erziehungsberechtigten",
       "secondGuardianPhone": "Telefon des zweiten Erziehungsberechtigten",
-      "secondGuardianRelationship": "Verwandtschaftsverhältnis (zweiter)"
+      "secondGuardianRelationship": "Verwandtschaftsverhältnis (zweiter)",
+      "reissuanceSubType": "Art der Neuerteilung",
+      "sperrfristEnd": "Sperrfrist-Ende",
+      "mpuRequired": "MPU erforderlich",
+      "mpuCompletedAt": "MPU abgeschlossen am",
+      "revocationDate": "Datum des Entzugs/Verzichts",
+      "revocationAuthority": "Entzugsbehörde",
+      "previousSchoolName": "Name der bisherigen Fahrschule",
+      "previousSchoolCity": "Ort der bisherigen Fahrschule",
+      "transferCertificateDate": "Datum der Ausbildungsbescheinigung",
+      "previousApplicationRef": "Aktenzeichen bei der Fahrerlaubnisbehörde",
+      "transferTrainingHours": "Übernommene Ausbildungsstunden",
+      "upgradeFromClass": "Ausgangsklasse",
+      "upgradeHoldingSince": "Im Besitz seit",
+      "keyNumberType": "Schlüsselzahl-Typ",
+      "renewalExpiryDate": "Ablaufdatum des aktuellen Führerscheins",
+      "profQualType": "BKrFQG-Typ",
+      "trainingType": "Ausbildungsart",
+      "hoursCompleted": "Absolvierte Stunden"
+    },
+    "info": {
+      "sperrfristWarning": "Die Sperrfrist läuft erst am {date} ab",
+      "sperrfristPassed": "Sperrfrist abgelaufen — Anmeldung möglich",
+      "upgradeShortExam": "Seit 2+ Jahren im Besitz der Klasse {className} — nur verkürzte praktische Prüfung erforderlich",
+      "upgradeFullTraining": "Weniger als 2 Jahre im Besitz — reduzierte Ausbildung + beide Prüfungen",
+      "keyNumberNoExam": "Für {keyType} ist keine Prüfung erforderlich",
+      "b196Info": "4 Theorieeinheiten + 5 Praxiseinheiten (je 90 Min.), keine Prüfung erforderlich. Voraussetzung: Mindestalter 25 Jahre, Klasse B seit mindestens 5 Jahren.",
+      "b96Info": "Tageskurs (Theorie + Praxis + Fahren im Straßenverkehr), keine Prüfung erforderlich.",
+      "renewalNoTraining": "Für die Verlängerung ist keine Fahrschulausbildung erforderlich — nur ärztliches Gutachten und Sehtest",
+      "renewalExpiryWarning": "Führerschein läuft in {days} Tagen ab — Antrag rechtzeitig stellen!",
+      "profQualIhkExam": "Die Prüfung wird bei der IHK abgelegt, nicht bei TÜV/DEKRA",
+      "transferHoursInfo": "Geben Sie die bereits absolvierten Ausbildungsstunden aus der Ausbildungsbescheinigung ein"
     },
     "placeholders": {
       "selectSalutation": "Anrede auswählen",
@@ -661,7 +692,15 @@
       "trainingInfo": "Ausbildungsinformationen",
       "paymentInfo": "Zahlungsinformationen",
       "confirmSubmit": "Bitte überprüfen Sie alle Informationen vor dem Absenden.",
-      "editSection": "Diesen Abschnitt bearbeiten"
+      "editSection": "Diesen Abschnitt bearbeiten",
+      "yes": "Ja",
+      "no": "Nein",
+      "reissuanceDetails": "Neuerteilung – Details",
+      "schoolTransferDetails": "Fahrschulwechsel – Details",
+      "classUpgradeDetails": "Aufstieg – Details",
+      "keyNumberDetails": "Schlüsselzahl – Details",
+      "renewalDetails": "Verlängerung – Details",
+      "professionalQualificationDetails": "BKrFQG – Details"
     },
     "success": {
       "title": "Anmeldung erfolgreich",
@@ -692,7 +731,26 @@
       "issueType": {
         "firstIssue": "Erstausfertigung",
         "extension": "Erweiterung",
-        "conversion": "Umschreibung"
+        "conversion": "Umschreibung",
+        "reissuance": "Neuerteilung",
+        "schoolTransfer": "Fahrschulwechsel",
+        "classUpgrade": "Aufstieg / Stufenaufstieg",
+        "keyNumber": "Schlüsselzahl (B196/B96)",
+        "renewal": "Verlängerung",
+        "professionalQualification": "BKrFQG (Berufskraftfahrerqualifikation)"
+      },
+      "reissuanceSubType": {
+        "courtRevocation": "Nach gerichtlichem Entzug",
+        "administrativeRevocation": "Nach behördlichem Entzug",
+        "voluntarySurrender": "Nach freiwilligem Verzicht"
+      },
+      "keyNumberType": {
+        "b196": "B196 – 125ccm Leichtkrafträder",
+        "b96": "B96 – Schwere Anhänger"
+      },
+      "profQualType": {
+        "initial": "Grundqualifikation (140 Stunden)",
+        "refresher": "Weiterbildung (35 Stunden / 5 Module)"
       },
       "guardianRelationship": {
         "mother": "Mutter",
@@ -720,6 +778,11 @@
     "errors": {
       "title": "Aktualisierungsfehler",
       "updateFailed": "Aktualisierung fehlgeschlagen. Bitte versuchen Sie es erneut."
+    },
+    "priceListChange": {
+      "title": "Preisliste ändern?",
+      "description": "Durch das Ändern der Preisliste werden nur zukünftige Buchungen und Rechnungen beeinflusst. Bereits bestehende Buchungen und Rechnungen bleiben unverändert.",
+      "confirm": "Preisliste ändern"
     }
   },
   "creditRules": {

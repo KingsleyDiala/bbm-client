@@ -150,6 +150,11 @@ const LessonTemplateTable = ({
 
   const { visibleColumns } = useColumn(columns);
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   if (store.isTemplateLoading) {
     return (
       <div className="flex h-[400px] w-full items-center justify-center">
@@ -163,7 +168,7 @@ const LessonTemplateTable = ({
       <ControlledTable
         isLoading={isLoading || loading}
         data={tableData}
-        scroll={{ x: 500, y: 600 }}
+        scroll={{ x: columnMinWidth, y: 600 }}
         // @ts-ignore
         columns={visibleColumns}
         variant="modern"

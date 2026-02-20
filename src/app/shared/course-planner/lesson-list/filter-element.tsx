@@ -104,12 +104,12 @@ export default function FilterElement({
 }: FilterElementProps) {
   const { t } = useCommonTranslation();
 
-  // Set the date value
-  const defaultDate: RangeValue<DateValue> = useMemo(() => {
-    return {
-      start: filters['date'].value[0] as DateValue,
-      end: filters['date'].value[1] as DateValue,
-    };
+  // Set the date value — guard against null (initial filter state is [null, null])
+  const defaultDate: RangeValue<DateValue> | undefined = useMemo(() => {
+    const start = filters['date']?.value?.[0] as DateValue | null;
+    const end = filters['date']?.value?.[1] as DateValue | null;
+    if (!start || !end) return undefined;
+    return { start, end };
   }, [filters]);
 
   const studentOptions = React.useMemo(() => {

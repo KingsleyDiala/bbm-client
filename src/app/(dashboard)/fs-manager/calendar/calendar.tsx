@@ -297,7 +297,7 @@ export default function FSCalendar() {
   // Handle calendar events error silently (TanStack Query v5 pattern)
   React.useEffect(() => {
     if (calendarEvents.error) {
-      console.warn('Failed to load calendar appointments');
+      console.warn('Failed to load calendar appointments', calendarEvents.error);
     }
   }, [calendarEvents.error]);
 

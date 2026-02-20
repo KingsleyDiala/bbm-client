@@ -46,10 +46,19 @@ const DocumentTypeGroup: React.FC<DocumentTypeGroupProps> = ({
   // Sort documents: those requiring signature first
   const sortedDocuments = React.useMemo(() => {
     return [...documents].sort((a, b) => {
-      const aRequiresSignature =
-        a.signature_required && a.status === 'GENERATED' && !a.signed_at;
-      const bRequiresSignature =
-        b.signature_required && b.status === 'GENERATED' && !b.signed_at;
+      const aRequired =
+        a.required_signatures_count ?? (a.signature_required ? 1 : 0);
+      const aCompleted =
+        a.completed_signatures_count ??
+        (a.status === 'SIGNED' ? aRequired : 0);
+      const aRequiresSignature = aRequired > 0 && aCompleted < aRequired;
+
+      const bRequired =
+        b.required_signatures_count ?? (b.signature_required ? 1 : 0);
+      const bCompleted =
+        b.completed_signatures_count ??
+        (b.status === 'SIGNED' ? bRequired : 0);
+      const bRequiresSignature = bRequired > 0 && bCompleted < bRequired;
 
       // Documents requiring signature come first
       if (aRequiresSignature && !bRequiresSignature) return -1;

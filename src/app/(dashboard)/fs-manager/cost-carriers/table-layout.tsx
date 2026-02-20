@@ -23,6 +23,7 @@ export default function TableLayout({
             title={t('operations.benefactor.create')}
             label={t('operations.benefactor.create')}
             customSize="1000px"
+            noPadding={false}
             icon={<PiPlusBold className="me-1.5 " />}
             color="primary"
             view={<BenefactorContainerView onClose={closeModal} />}

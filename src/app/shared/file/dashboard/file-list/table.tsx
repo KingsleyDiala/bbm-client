@@ -46,6 +46,11 @@ export default function FileListTable({
 
   const { visibleColumns } = useColumn(columns);
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <div className={className}>
       <div className="mb-3 flex items-center justify-between 2xl:mb-5">
@@ -67,7 +72,7 @@ export default function FileListTable({
         data={tableData}
         // @ts-ignore
         columns={visibleColumns}
-        scroll={{ x: 1300 }}
+        scroll={{ x: columnMinWidth }}
         variant="modern"
         tableLayout="fixed"
         rowKey={(record) => record.id}

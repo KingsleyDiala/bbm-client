@@ -560,7 +560,38 @@
       "secondGuardian": "Second Guardian",
       "secondGuardianName": "Second Guardian Name",
       "secondGuardianPhone": "Second Guardian Phone",
-      "secondGuardianRelationship": "Second Guardian Relationship"
+      "secondGuardianRelationship": "Second Guardian Relationship",
+      "reissuanceSubType": "Reissuance Type",
+      "sperrfristEnd": "Suspension Period End",
+      "mpuRequired": "MPU Required",
+      "mpuCompletedAt": "MPU Completed On",
+      "revocationDate": "Revocation Date",
+      "revocationAuthority": "Revocation Authority",
+      "previousSchoolName": "Previous School Name",
+      "previousSchoolCity": "Previous School City",
+      "transferCertificateDate": "Transfer Certificate Date",
+      "previousApplicationRef": "Previous Application Reference",
+      "transferTrainingHours": "Transferred Training Hours",
+      "upgradeFromClass": "Source Class",
+      "upgradeHoldingSince": "Held Since",
+      "keyNumberType": "Key Number Type",
+      "renewalExpiryDate": "Current License Expiry Date",
+      "profQualType": "Qualification Type",
+      "trainingType": "Training Type",
+      "hoursCompleted": "Hours Completed"
+    },
+    "info": {
+      "sperrfristWarning": "The suspension period has not expired yet (until {date})",
+      "sperrfristPassed": "Suspension period expired — registration possible",
+      "upgradeShortExam": "Class {className} held for 2+ years — only shortened practical exam required",
+      "upgradeFullTraining": "Less than 2 years held — reduced training + both exams",
+      "keyNumberNoExam": "No exam required for {keyType}",
+      "b196Info": "4 theory sessions + 5 practical sessions (90 min each), no exam required. Requirements: Minimum age 25, class B held for at least 5 years.",
+      "b96Info": "One-day course (theory + practical + road driving), no exam required.",
+      "renewalNoTraining": "No driving school training required for renewal — only medical certificate and eye test",
+      "renewalExpiryWarning": "License expires in {days} days — submit application in time!",
+      "profQualIhkExam": "The exam is taken at the IHK (Chamber of Industry and Commerce), not at TÜV/DEKRA",
+      "transferHoursInfo": "Enter the training hours already completed as shown on the training certificate"
     },
     "placeholders": {
       "selectSalutation": "Select salutation",
@@ -660,7 +691,15 @@
       "trainingInfo": "Training Information",
       "paymentInfo": "Payment Information",
       "confirmSubmit": "Please review all information before submitting.",
-      "editSection": "Edit this section"
+      "editSection": "Edit this section",
+      "yes": "Yes",
+      "no": "No",
+      "reissuanceDetails": "Reissuance – Details",
+      "schoolTransferDetails": "School Transfer – Details",
+      "classUpgradeDetails": "Class Upgrade – Details",
+      "keyNumberDetails": "Key Number – Details",
+      "renewalDetails": "Renewal – Details",
+      "professionalQualificationDetails": "Professional Qualification – Details"
     },
     "success": {
       "title": "Registration Successful",
@@ -691,7 +730,26 @@
       "issueType": {
         "firstIssue": "First Issue",
         "extension": "Extension",
-        "conversion": "Conversion"
+        "conversion": "Conversion",
+        "reissuance": "Reissuance",
+        "schoolTransfer": "School Transfer",
+        "classUpgrade": "Class Upgrade (Stepped)",
+        "keyNumber": "Key Number (B196/B96)",
+        "renewal": "Renewal",
+        "professionalQualification": "BKrFQG (Professional Qualification)"
+      },
+      "reissuanceSubType": {
+        "courtRevocation": "After Court Revocation",
+        "administrativeRevocation": "After Administrative Revocation",
+        "voluntarySurrender": "After Voluntary Surrender"
+      },
+      "keyNumberType": {
+        "b196": "B196 – 125cc Light Motorcycles",
+        "b96": "B96 – Heavy Trailers"
+      },
+      "profQualType": {
+        "initial": "Initial Qualification (140 Hours)",
+        "refresher": "Refresher Training (35 Hours / 5 Modules)"
       },
       "guardianRelationship": {
         "mother": "Mother",
@@ -719,6 +777,11 @@
     "errors": {
       "title": "Update Error",
       "updateFailed": "Update failed. Please try again."
+    },
+    "priceListChange": {
+      "title": "Change Price List?",
+      "description": "Changing the price list will only affect future bookings and invoices. Existing bookings and invoices will remain unchanged.",
+      "confirm": "Change Price List"
     }
   },
   "creditRules": {

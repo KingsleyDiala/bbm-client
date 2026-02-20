@@ -24,7 +24,7 @@ interface CourseExportModalProps {
   courses: TTrainingCourse[];
 }
 
-function getCourseExportColumns(t: (key: string) => string): ExportColumn[] {
+function getCourseExportColumns(t: (key: any) => string): ExportColumn[] {
   return [
     { key: 'name', header: t('courseExport.columns.name') },
     {
@@ -82,8 +82,8 @@ function getCourseExportColumns(t: (key: string) => string): ExportColumn[] {
 
 const formatOptions: {
   value: ExportFormat;
-  labelKey: string;
-  descKey: string;
+  labelKey: any;
+  descKey: any;
   icon: React.ReactNode;
 }[] = [
   {

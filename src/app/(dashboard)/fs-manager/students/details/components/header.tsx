@@ -723,11 +723,7 @@ const StudentDetailHeader = (props: {
           <div className="hidden flex-col justify-center gap-1 sm:visible sm:flex">
             <div className="flex items-center gap-2">
               <h1>
-                {student.first_name +
-                  ' ' +
-                  student.middle_name +
-                  ' ' +
-                  student.last_name}
+                {[student.first_name, student.middle_name, student.last_name].filter(Boolean).join(' ')}
               </h1>
               {expiredApplications.length > 0 && (
                 <Tooltip

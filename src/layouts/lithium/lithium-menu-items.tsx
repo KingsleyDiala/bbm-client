@@ -7,7 +7,6 @@ import {
   PiFolderLockDuotone,
   PiFolderNotchDuotone,
   PiGearDuotone,
-  PiUserDuotone,
   PiUserGearDuotone,
   PiLifebuoyDuotone,
   PiEnvelopeDuotone,

@@ -24,7 +24,6 @@ import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-
 import { convertToDecimalPlaces } from '@/utils/convertToDecimalPlaces';
 import { format } from 'date-fns';
 import { de } from 'date-fns/locale';
-import Image from 'next/image';
 import { QRCodeSVG } from 'qrcode.react';
 
 // ============================================================================
@@ -348,13 +347,9 @@ const InvoiceHeader = ({
               className="h-[60px] w-auto max-w-[180px] object-contain"
             />
           ) : (
-            <Image
-              src="/logo-primary.svg"
-              alt="Firmenlogo"
-              width={180}
-              height={60}
-              className="h-auto w-[180px]"
-            />
+            <p className="text-xl font-semibold text-gray-1000">
+              {companySettings?.company_name || 'Firmenname'}
+            </p>
           )}
         </div>
 
@@ -1046,31 +1041,35 @@ const BankDetailsSection = ({
     <div className="mt-3 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
       {/* Compact horizontal layout */}
       <div className="flex flex-wrap items-start gap-x-6 gap-y-1 text-[12px]">
-        {/* Bank details - inline */}
-        <div className="flex items-center gap-1">
-          <span className="font-semibold text-gray-700">Bankverbindung:</span>
-          {companySettings?.bank_account_holder && (
-            <span className="text-gray-600">
-              {companySettings.bank_account_holder}
-            </span>
-          )}
-          {companySettings?.bank_name && (
-            <span className="text-gray-500">({companySettings.bank_name})</span>
-          )}
-        </div>
-        {companySettings?.bank_iban && (
-          <div className="flex items-center gap-1">
-            <span className="text-gray-500">IBAN:</span>
-            <span className="font-medium text-gray-700">
-              {companySettings.bank_iban}
-            </span>
-          </div>
-        )}
-        {companySettings?.bank_bic && (
-          <div className="flex items-center gap-1">
-            <span className="text-gray-500">BIC:</span>
-            <span className="text-gray-700">{companySettings.bank_bic}</span>
-          </div>
+        {/* Bank details - inline (only show if bank info is configured) */}
+        {(companySettings?.bank_account_holder || companySettings?.bank_iban || companySettings?.bank_name) && (
+          <>
+            <div className="flex items-center gap-1">
+              <span className="font-semibold text-gray-700">Bankverbindung:</span>
+              {companySettings?.bank_account_holder && (
+                <span className="text-gray-600">
+                  {companySettings.bank_account_holder}
+                </span>
+              )}
+              {companySettings?.bank_name && (
+                <span className="text-gray-500">({companySettings.bank_name})</span>
+              )}
+            </div>
+            {companySettings?.bank_iban && (
+              <div className="flex items-center gap-1">
+                <span className="text-gray-500">IBAN:</span>
+                <span className="font-medium text-gray-700">
+                  {companySettings.bank_iban}
+                </span>
+              </div>
+            )}
+            {companySettings?.bank_bic && (
+              <div className="flex items-center gap-1">
+                <span className="text-gray-500">BIC:</span>
+                <span className="text-gray-700">{companySettings.bank_bic}</span>
+              </div>
+            )}
+          </>
         )}
         <div className="flex items-center gap-1">
           <span className="text-gray-500">Verwendungszweck:</span>

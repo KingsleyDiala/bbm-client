@@ -13,22 +13,53 @@ function getStatusBadge(status: string, t: CommonTranslationFn) {
     switch (status?.toUpperCase()) {
       case 'ACTIVE':
       case 'AKTIV':
-        return { color: 'success' as const, textClass: 'text-green-dark', label: t('vehicleStatus.aktiv') };
+        return {
+          color: 'success' as const,
+          textClass: 'text-green-dark',
+          label: t('vehicleStatus.aktiv'),
+        };
       case 'IN_MAINTENANCE':
       case 'WERKSTADT':
       case 'WORKSHOP':
-        return { color: 'warning' as const, textClass: 'text-orange-dark', label: t('vehicleStatus.inWartung') };
+        return {
+          color: 'warning' as const,
+          textClass: 'text-orange-dark',
+          label: t('vehicleStatus.inWartung'),
+        };
       case 'INACTIVE':
       case 'INAKTIV':
-        return { color: undefined, className: 'bg-gray-400', textClass: 'text-gray-600', label: t('vehicleStatus.inaktiv') };
+        return {
+          color: undefined,
+          className: 'bg-gray-400',
+          textClass: 'text-gray-600',
+          label: t('vehicleStatus.inaktiv'),
+        };
       case 'DAMAGED':
-        return { color: 'danger' as const, textClass: 'text-red-dark', label: t('vehicleStatus.beschadigt') };
+        return {
+          color: 'danger' as const,
+          textClass: 'text-red-dark',
+          label: t('vehicleStatus.beschadigt'),
+        };
       case 'RESERVED':
-        return { color: 'info' as const, textClass: 'text-blue-dark', label: t('vehicleStatus.reserviert') };
+        return {
+          color: 'info' as const,
+          textClass: 'text-blue-dark',
+          label: t('vehicleStatus.reserviert'),
+        };
       case 'ARCHIVED':
-        return { color: undefined, className: 'bg-gray-400', textClass: 'text-gray-600', label: t('vehicleStatus.archived') };
+        return {
+          color: undefined,
+          className: 'bg-gray-400',
+          textClass: 'text-gray-600',
+          label: t('vehicleStatus.archived'),
+        };
       default:
-        return { color: undefined, className: 'bg-gray-400', textClass: 'text-gray-600', label: status };
+        return {
+          color: undefined,
+          className: 'bg-gray-400',
+          textClass: 'text-gray-600',
+          label: status,
+        };
     }
   };
 
@@ -37,7 +68,9 @@ function getStatusBadge(status: string, t: CommonTranslationFn) {
   return (
     <div className="flex items-center">
       <Badge renderAsDot color={config.color} className={config.className} />
-      <Text className={`ms-2 font-medium ${config.textClass}`}>{config.label}</Text>
+      <Text className={`ms-2 font-medium ${config.textClass}`}>
+        {config.label}
+      </Text>
     </div>
   );
 }
@@ -72,7 +105,7 @@ export const getColumns = ({
       onHeaderCell: () => onHeaderCellClick('name'),
       dataIndex: 'name',
       key: 'name',
-      width: 100,
+      width: 130,
       render: (value: string) => (
         <Text className="font-medium text-gray-700">{value}</Text>
       ),
@@ -81,7 +114,7 @@ export const getColumns = ({
       title: <HeaderCell title={t('forms.labels.licensePlate')} />,
       dataIndex: 'license_plate',
       key: 'license_plate',
-      width: 100,
+      width: 130,
       render: (value: string) => (
         <Text className="font-medium text-gray-700">{value}</Text>
       ),
@@ -100,15 +133,15 @@ export const getColumns = ({
       onHeaderCell: () => onHeaderCellClick('transmission'),
       dataIndex: 'transmission',
       key: 'transmission',
-      width: 70,
+      width: 150,
       render: (value: string) => {
         const lower = value?.toLowerCase();
         const translatedTransmission =
           lower === 'schaltung' || lower === 'manual'
             ? t('vehicleTransmissions.manual')
             : lower === 'automatik' || lower === 'automatic'
-              ? t('vehicleTransmissions.automatic')
-              : value;
+            ? t('vehicleTransmissions.automatic')
+            : value;
         return (
           <Text className="font-medium text-gray-700">
             {translatedTransmission}
@@ -120,7 +153,7 @@ export const getColumns = ({
       title: <HeaderCell title={t('forms.labels.currentMileage')} />,
       dataIndex: 'current_millage',
       key: 'current_millage',
-      width: 80,
+      width: 150,
       render: (value: number) => (
         <Text className="font-medium text-gray-700">
           {value ? `${value.toLocaleString()} km` : '-'}
@@ -131,7 +164,7 @@ export const getColumns = ({
       title: <HeaderCell title={t('forms.labels.class')} />,
       dataIndex: 'classes',
       key: 'classes',
-      width: 100,
+      width: 120,
       render: (classes: string[]) => {
         if (!classes || classes.length === 0) {
           return <Text className="font-medium text-gray-400">-</Text>;

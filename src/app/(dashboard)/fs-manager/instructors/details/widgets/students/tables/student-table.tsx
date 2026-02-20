@@ -235,6 +235,11 @@ export default function StudentsTable({
 
   const { visibleColumns } = useColumn(columns);
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <div className={cn('table-wrapper flex-grow', noGutter && 'w-[1000px]')}>
       <ControlledTable
@@ -242,7 +247,7 @@ export default function StudentsTable({
         data={tableData}
         columns={visibleColumns}
         variant={variant}
-        scroll={scroll}
+        scroll={{ x: columnMinWidth, y: scroll?.y }}
         sticky={sticky}
         {...(enablePagination && {
           paginatorOptions: {

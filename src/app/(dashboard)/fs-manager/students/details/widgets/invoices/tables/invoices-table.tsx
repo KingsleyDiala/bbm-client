@@ -111,6 +111,11 @@ export default function InvoicesTable({
 
   const { visibleColumns } = useColumn(columns);
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <div className={cn('table-wrapper max-w-full flex-grow', className)}>
       <ControlledTable
@@ -118,7 +123,7 @@ export default function InvoicesTable({
         data={tableData}
         // @ts-ignore
         columns={visibleColumns}
-        scroll={scroll}
+        scroll={{ x: columnMinWidth, y: scroll?.y }}
         variant={variant}
       />
     </div>

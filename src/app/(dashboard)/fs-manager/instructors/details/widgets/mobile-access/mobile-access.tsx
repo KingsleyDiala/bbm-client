@@ -164,7 +164,7 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
                   static
                   as={motion.div}
                   initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
+                  animate={{ height: 500, opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
                   transition={{ duration: 0.3, delay: 0.1 }}
                   className="overflow-hidden"
@@ -293,7 +293,7 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
                             </Text>
                           ) : (
                             <div className="space-y-2">
-                              {sessions.map((session) => (
+                              {sessions.map((session: MobileSession) => (
                                 <SessionRow
                                   key={session.id}
                                   session={session}
@@ -384,7 +384,7 @@ function SessionRow({
   session: MobileSession;
   onRevoke: (id: string) => void;
   isRevoking: boolean;
-  t: (key: string) => string;
+  t: (key: any) => string;
 }) {
   return (
     <div className="flex items-center justify-between rounded-lg bg-gray-0 p-3">

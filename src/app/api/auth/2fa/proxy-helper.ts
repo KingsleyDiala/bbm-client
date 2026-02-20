@@ -10,7 +10,9 @@ export async function proxy2FARequest(
   method: 'POST' | 'GET' = 'POST'
 ) {
   try {
-    const body = method === 'POST' ? await request.json() : undefined;
+    const body = method === 'POST'
+      ? (await request.json()) as Record<string, unknown>
+      : undefined;
 
     // Build headers - forward the partial token as Authorization header
     const headers: Record<string, string> = {

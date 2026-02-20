@@ -61,6 +61,11 @@ export default function BillingHistoryTable({
   );
   const { visibleColumns } = useColumn(columns);
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   const selectedData = data.filter((item) => selectedRowKeys.includes(item.id));
   function handleExportData() {
     exportToCSV(
@@ -77,7 +82,7 @@ export default function BillingHistoryTable({
         data={tableData}
         // @ts-ignore
         columns={visibleColumns}
-        scroll={{ x: 1300 }}
+        scroll={{ x: columnMinWidth }}
         variant="modern"
         rowKey={(record) => record.id}
         className="text-sm"

@@ -16,23 +16,62 @@ function getStatusBadge(status: string, t: TableTranslationFn) {
   const getConfig = () => {
     switch (status?.toUpperCase()) {
       case 'ACTIVE':
-        return { color: 'success' as const, textClass: 'text-green-dark', label: t('studentStatus.active') };
+        return {
+          color: 'success' as const,
+          textClass: 'text-green-dark',
+          label: t('studentStatus.active'),
+        };
       case 'INACTIVE':
-        return { color: undefined, className: 'bg-gray-400', textClass: 'text-gray-600', label: t('studentStatus.inactive') };
+        return {
+          color: undefined,
+          className: 'bg-gray-400',
+          textClass: 'text-gray-600',
+          label: t('studentStatus.inactive'),
+        };
       case 'QUIT':
-        return { color: 'danger' as const, textClass: 'text-red-dark', label: t('studentStatus.quit') };
+        return {
+          color: 'danger' as const,
+          textClass: 'text-red-dark',
+          label: t('studentStatus.quit'),
+        };
       case 'TRANSFERRED_OUT':
-        return { color: 'warning' as const, textClass: 'text-orange-dark', label: t('studentStatus.transferredOut') };
+        return {
+          color: 'warning' as const,
+          textClass: 'text-orange-dark',
+          label: t('studentStatus.transferredOut'),
+        };
       case 'TRANSFERRED_IN':
-        return { color: 'info' as const, textClass: 'text-blue-dark', label: t('studentStatus.transferredIn') };
+        return {
+          color: 'info' as const,
+          textClass: 'text-blue-dark',
+          label: t('studentStatus.transferredIn'),
+        };
       case 'COMPLETED':
-        return { color: 'success' as const, textClass: 'text-green-dark', label: t('studentStatus.completed') };
+        return {
+          color: 'success' as const,
+          textClass: 'text-green-dark',
+          label: t('studentStatus.completed'),
+        };
       case 'SUSPENDED':
-        return { color: 'danger' as const, textClass: 'text-red-dark', label: t('studentStatus.suspended') };
+        return {
+          color: 'danger' as const,
+          textClass: 'text-red-dark',
+          label: t('studentStatus.suspended'),
+        };
       case 'ARCHIVED':
-        return { color: undefined, className: 'bg-gray-400', textClass: 'text-gray-600', label: t('studentStatus.archived') };
+        return {
+          color: undefined,
+          className: 'bg-gray-400',
+          textClass: 'text-gray-600',
+          label: t('studentStatus.archived'),
+        };
       default:
-        return { color: undefined, className: 'bg-gray-400', textClass: 'text-gray-600', label: status };
+        return {
+          color: undefined,
+          className: 'bg-gray-400',
+          textClass: 'text-gray-600',
+          label: status,
+        };
     }
   };
 
@@ -41,7 +80,9 @@ function getStatusBadge(status: string, t: TableTranslationFn) {
   return (
     <div className="flex items-center">
       <Badge renderAsDot color={config.color} className={config.className} />
-      <Text className={`ms-2 font-medium ${config.textClass}`}>{config.label}</Text>
+      <Text className={`ms-2 font-medium ${config.textClass}`}>
+        {config.label}
+      </Text>
     </div>
   );
 }
@@ -84,7 +125,7 @@ export const getColumns = ({ translate, ...props }: Columns) => {
       ),
       dataIndex: 'student',
       key: 'student',
-      width: 270,
+      width: 300,
       onHeaderCell: () => props.onHeaderCellClick('first_name'),
       render: (_: string, row: TStudent) => (
         <AvatarCard
@@ -134,32 +175,24 @@ export const getColumns = ({ translate, ...props }: Columns) => {
       title: <HeaderCell title={translate('language')} />,
       dataIndex: 'language',
       key: 'language',
-      width: 100,
+      width: 120,
       render: (value: any) => {
-        return (
-          <Text className="font-medium text-gray-700">
-            {value}
-          </Text>
-        );
+        return <Text className="font-medium text-gray-700">{value}</Text>;
       },
     },
     {
       title: <HeaderCell title={translate('forms.labels.phone')} />,
       dataIndex: 'telephone',
       key: 'telephone',
-      width: 150,
+      width: 180,
       render: (value: any) => {
-        return (
-          <Text className="font-medium text-gray-800">
-            +{value}
-          </Text>
-        );
+        return <Text className="font-medium text-gray-800">+{value}</Text>;
       },
     },
     {
       title: <HeaderCell title={translate('status')} />,
       dataIndex: 'status',
-      key: 'id',
+      key: 'status',
       width: 80,
       render: (value: string) => getStatusBadge(value, translate),
     },

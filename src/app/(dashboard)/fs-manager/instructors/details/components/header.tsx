@@ -206,11 +206,7 @@ const InstructorDetailHeader = (props: {
       )}
       <div className="hidden flex-col justify-center gap-1 sm:visible sm:flex">
         <h1>
-          {instructor.first_name +
-            ' ' +
-            instructor.middle_name +
-            ' ' +
-            instructor.last_name}
+          {[instructor.first_name, instructor.middle_name, instructor.last_name].filter(Boolean).join(' ')}
         </h1>
         <p>ID: {instructor.id}</p>
       </div>

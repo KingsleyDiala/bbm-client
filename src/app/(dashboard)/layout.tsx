@@ -11,6 +11,7 @@ import { useAuth } from '@/lib/auth-context';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { RouteGuard } from '@/components/auth';
+import WelcomeWizardTrigger from '@/app/shared/onboarding/welcome-wizard-trigger';
 
 export default function DefaultLayout({
   children,
@@ -48,7 +49,12 @@ export default function DefaultLayout({
   }
 
   // Wrap children with RouteGuard for permission-based access control
-  const protectedChildren = <RouteGuard>{children}</RouteGuard>;
+  const protectedChildren = (
+    <RouteGuard>
+      <WelcomeWizardTrigger />
+      {children}
+    </RouteGuard>
+  );
 
   // Render appropriate layout based on user preferences
   // Use switch statement to ensure only one layout renders

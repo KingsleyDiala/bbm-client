@@ -25,7 +25,7 @@ interface PriceListExportModalProps {
 }
 
 function getPriceListExportColumns(
-  t: (key: string) => string
+  t: (key: any) => string
 ): ExportColumn[] {
   return [
     { key: 'name', header: t('priceListExport.columns.name') },
@@ -55,8 +55,8 @@ function getPriceListExportColumns(
 
 const formatOptions: {
   value: ExportFormat;
-  labelKey: string;
-  descKey: string;
+  labelKey: any;
+  descKey: any;
   icon: React.ReactNode;
 }[] = [
   {

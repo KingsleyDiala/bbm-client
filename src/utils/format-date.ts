@@ -1,4 +1,4 @@
-import { format, parseISO } from 'date-fns';
+import { format, parseISO, isValid } from 'date-fns';
 import { toZonedTime } from 'date-fns-tz';
 import { de } from 'date-fns/locale';
 
@@ -14,12 +14,15 @@ const TIMEZONE = 'Europe/Berlin';
  * - MMM = abbreviated month name
  */
 export function formatDate(
-  date?: Date | string,
+  date?: Date | string | null,
   formatStr: string = 'dd. MMMM yyyy'
 ): string {
   if (!date) return '';
 
   const parsedDate = typeof date === 'string' ? parseISO(date) : new Date(date);
+
+  if (!isValid(parsedDate)) return '';
+
   const zonedDate = toZonedTime(parsedDate, TIMEZONE);
 
   return format(zonedDate, formatStr, { locale: de });

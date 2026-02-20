@@ -194,6 +194,8 @@ export const QUERY_KEYS = {
   EMAIL_ATTACHMENT: 'email_attachment',
   // Activity Log
   MY_ACTIVITY_LOGS: 'my_activity_logs',
+  // Onboarding
+  ONBOARDING_CHECKLIST_COUNTS: 'onboarding_checklist_counts',
 };
 
 /**

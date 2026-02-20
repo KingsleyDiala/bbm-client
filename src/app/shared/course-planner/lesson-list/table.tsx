@@ -8,7 +8,7 @@ import ControlledTable from '@/components/controlled-table';
 import { getColumns } from '@/app/shared/course-planner/lesson-list/columns';
 import courseApi from '@/data/api/fs-manager/kursplanner-api';
 import toast from 'react-hot-toast';
-import { isAxiosError } from 'axios';
+
 import { IFilterState } from '@/app/(dashboard)/fs-manager/students/student-table';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';

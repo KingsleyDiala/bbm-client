@@ -110,7 +110,7 @@ export function InstructorView(props: {
         />
       </div>
       {/* Footer - fixed at bottom, flex-none prevents Safari shrinking */}
-      <div className="flex-none pb-2">
+      <div className="flex-none">
         <Footer
           instructor={instructorQuery.data?.data as TInstructor}
           onClose={props.onClose}
