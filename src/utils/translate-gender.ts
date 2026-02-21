@@ -1,4 +1,4 @@
-type TranslationFn = (key: string) => string;
+type TranslationFn = (key: any) => string;
 
 export function translateGender(value: string | null | undefined, t: TranslationFn): string {
   if (!value) return '-';

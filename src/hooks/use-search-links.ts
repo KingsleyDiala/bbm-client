@@ -159,6 +159,17 @@ export function useSearchLinks(): SearchLinkItem[] {
           'people',
         ],
       },
+      // Deletion Requests
+      {
+        translationKey: 'search.deletionRequests',
+        href: routes.fsManager.deletionRequests.index,
+        aliases: [
+          'löschungsanfragen',
+          'deletion requests',
+          'löschanfragen',
+          'delete requests',
+        ],
+      },
 
       // === FINSUITE SECTION ===
       {
@@ -200,6 +211,134 @@ export function useSearchLinks(): SearchLinkItem[] {
           'overdue invoices',
           'outstanding',
           'ausstehend',
+        ],
+      },
+      // Coupons
+      {
+        translationKey: 'search.coupons',
+        href: routes.fsManager.finSuite.coupons,
+        aliases: ['gutscheine', 'coupons', 'rabatt', 'discount'],
+      },
+      // Cost Estimates
+      {
+        translationKey: 'search.costEstimates',
+        href: routes.fsManager.finSuite.costEstimates.index,
+        aliases: [
+          'kostenvoranschläge',
+          'cost estimates',
+          'angebote',
+          'estimates',
+        ],
+      },
+      // Reconciliation
+      {
+        translationKey: 'search.reconciliation',
+        href: routes.fsManager.finSuite.reconciliation.index,
+        aliases: ['abgleich', 'reconciliation', 'abstimmung', 'matching'],
+      },
+      // Document Templates
+      {
+        translationKey: 'search.documentTemplates',
+        href: routes.fsManager.finSuite.documentConfig.index,
+        aliases: [
+          'dokumentvorlagen',
+          'document templates',
+          'vorlagen',
+          'document config',
+        ],
+      },
+      // FinSuite Settings
+      {
+        translationKey: 'search.finSuiteSettings',
+        href: routes.fsManager.finSuite.settings,
+        aliases: [
+          'finsuite-einstellungen',
+          'finsuite settings',
+          'finanzeinstellungen',
+          'finance settings',
+        ],
+      },
+
+      // === EMAIL SECTION ===
+      {
+        translationKey: 'search.email',
+        href: routes.email.home,
+        aliases: ['e-mail', 'email', 'posteingang', 'inbox', 'nachrichten'],
+      },
+      {
+        translationKey: 'search.emailCompose',
+        href: routes.email.compose,
+        aliases: [
+          'e-mail verfassen',
+          'compose email',
+          'neue e-mail',
+          'new email',
+        ],
+      },
+      {
+        translationKey: 'search.emailTemplates',
+        href: routes.email.templates,
+        aliases: [
+          'e-mail-vorlagen',
+          'email templates',
+          'vorlagen',
+          'templates',
+        ],
+      },
+      {
+        translationKey: 'search.emailSettings',
+        href: routes.email.settings,
+        aliases: [
+          'e-mail-einstellungen',
+          'email settings',
+          'e-mail konten',
+          'email accounts',
+        ],
+      },
+
+      // === INVOICE SECTION (Standalone) ===
+      {
+        translationKey: 'search.standaloneInvoices',
+        href: routes.invoice.home,
+        aliases: [
+          'rechnungen',
+          'invoices',
+          'rechnungsverwaltung',
+          'invoice management',
+        ],
+      },
+      {
+        translationKey: 'search.createInvoice',
+        href: routes.invoice.create,
+        aliases: [
+          'rechnung erstellen',
+          'create invoice',
+          'neue rechnung',
+          'new invoice',
+        ],
+      },
+      {
+        translationKey: 'search.invoiceCustomers',
+        href: routes.invoice.customers,
+        aliases: ['kunden', 'customers', 'auftraggeber', 'clients'],
+      },
+      {
+        translationKey: 'search.invoiceProducts',
+        href: routes.invoice.products,
+        aliases: ['produkte', 'products', 'leistungen', 'services'],
+      },
+
+      // === FILE MANAGER SECTION ===
+      {
+        translationKey: 'search.fileManager',
+        href: routes.file.manager,
+        aliases: [
+          'datei-manager',
+          'file manager',
+          'dateien',
+          'files',
+          'uploads',
+          'dokumente',
         ],
       },
 
@@ -313,6 +452,41 @@ export function useSearchLinks(): SearchLinkItem[] {
           'permissions',
         ],
       },
+      // Password
+      {
+        translationKey: 'search.password',
+        href: routes.account.password,
+        aliases: [
+          'passwort',
+          'password',
+          'kennwort',
+          'passwort ändern',
+          'change password',
+        ],
+      },
+      // Security
+      {
+        translationKey: 'search.security',
+        href: routes.account.security,
+        aliases: [
+          'sicherheit',
+          'security',
+          '2fa',
+          'zwei-faktor',
+          'two-factor',
+        ],
+      },
+      // Notification Preferences
+      {
+        translationKey: 'search.notifications',
+        href: routes.account.notificationPreference,
+        aliases: [
+          'benachrichtigungen',
+          'notifications',
+          'benachrichtigungseinstellungen',
+          'notification preferences',
+        ],
+      },
 
       // === SETTINGS SECTION ===
       {
@@ -342,6 +516,33 @@ export function useSearchLinks(): SearchLinkItem[] {
           'datenspeicherung',
           'gdpr',
         ],
+      },
+
+      // === HELP CENTER SECTION ===
+      {
+        translationKey: 'sectionLabels.helpCenter',
+        aliases: ['hilfe', 'help', 'hilfecenter', 'help center', 'support'],
+      },
+      {
+        translationKey: 'search.helpCenter',
+        href: routes.helpCenter.index,
+        aliases: ['hilfecenter', 'help center', 'hilfe', 'help'],
+      },
+      {
+        translationKey: 'search.faqs',
+        href: routes.helpCenter.faqs,
+        aliases: [
+          'häufige fragen',
+          'faqs',
+          'fragen',
+          'questions',
+          'faq',
+        ],
+      },
+      {
+        translationKey: 'search.guides',
+        href: routes.helpCenter.guides,
+        aliases: ['anleitungen', 'guides', 'tutorials', 'anleitung', 'guide'],
       },
     ];
 

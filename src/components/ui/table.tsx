@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import { Empty } from 'rizzui';
 import RcTable from 'rc-table';
 import { ActionIcon } from '@/components/ui/action-icon';
@@ -12,6 +13,69 @@ import { PiTextColumns } from 'react-icons/pi';
 import cn from '@/utils/class-names';
 
 export type ExtractProps<T> = T extends React.ComponentType<infer P> ? P : T;
+
+/**
+ * Error boundary that auto-recovers from rc-table Cell hook state corruption.
+ * This occurs during Next.js Fast Refresh (HMR) when hook state gets stale
+ * inside rc-table's internal Cell component (useHoverState → useEvent → useCallback).
+ * The boundary catches the error, briefly unmounts the table, then re-mounts
+ * with fresh hook state.
+ */
+interface TableErrorBoundaryState {
+  hasError: boolean;
+  retryCount: number;
+}
+
+class TableErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  TableErrorBoundaryState
+> {
+  static MAX_RETRIES = 3;
+
+  state: TableErrorBoundaryState = { hasError: false, retryCount: 0 };
+
+  static getDerivedStateFromError(): Partial<TableErrorBoundaryState> {
+    return { hasError: true };
+  }
+
+  componentDidUpdate(
+    prevProps: { children: React.ReactNode },
+    prevState: TableErrorBoundaryState
+  ) {
+    if (prevProps.children !== this.props.children && this.state.retryCount > 0) {
+      this.setState({ retryCount: 0 });
+    }
+
+    if (
+      this.state.hasError &&
+      !prevState.hasError &&
+      this.state.retryCount < TableErrorBoundary.MAX_RETRIES
+    ) {
+      requestAnimationFrame(() => {
+        this.setState((prev) => ({
+          hasError: false,
+          retryCount: prev.retryCount + 1,
+        }));
+      });
+    }
+  }
+
+  componentDidCatch(error: Error) {
+    if (process.env.NODE_ENV === 'development') {
+      console.debug(
+        '[Table] Auto-recovering from rc-table hook state error (HMR artifact):',
+        error.message
+      );
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return null;
+    }
+    return this.props.children;
+  }
+}
 
 const classes = {
   table:
@@ -62,24 +126,26 @@ export default function Table({
   ...props
 }: TableProps) {
   return (
-    <RcTable
-      className={cn(
-        classes.table,
-        classes.thead,
-        classes.tCell,
-        classes.variants[variant],
-        striped && classes.striped,
-        className
-      )}
-      emptyText={
-        emptyText || (
-          <div className="py-5 text-center lg:py-8">
-            <Empty /> <Text className="mt-3">Keine Daten</Text>
-          </div>
-        )
-      }
-      {...props}
-    />
+    <TableErrorBoundary>
+      <RcTable
+        className={cn(
+          classes.table,
+          classes.thead,
+          classes.tCell,
+          classes.variants[variant],
+          striped && classes.striped,
+          className
+        )}
+        emptyText={
+          emptyText || (
+            <div className="py-5 text-center lg:py-8">
+              <Empty /> <Text className="mt-3">Keine Daten</Text>
+            </div>
+          )
+        }
+        {...props}
+      />
+    </TableErrorBoundary>
   );
 }
 

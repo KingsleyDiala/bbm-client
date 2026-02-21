@@ -183,17 +183,19 @@ const StudentDocumentsModal: React.FC<StudentDocumentsModalProps> = ({
       // Store the currently viewed document
       currentViewedDocumentRef.current = document;
 
-      // Determine if document can be signed
-      // Show sign button if signature is required and document is not fully signed
-      // The backend keeps status as 'GENERATED' until all signatures are collected
+      // Determine if document can be signed using signature counts
       // Archived documents can NEVER be signed
-      // Check if document is archived - either by archived_at timestamp OR by ARCHIVED status
       const isArchived =
         Boolean(document.archived_at) || document.status === 'ARCHIVED';
+      const requiredCount = isArchived
+        ? 0
+        : document.required_signatures_count ??
+          (document.signature_required ? 1 : 0);
+      const completedCount =
+        document.completed_signatures_count ??
+        (document.status === 'SIGNED' ? requiredCount : 0);
       const canBeSigned =
-        !isArchived &&
-        document.signature_required &&
-        document.status !== 'SIGNED';
+        !isArchived && requiredCount > 0 && completedCount < requiredCount;
 
       // Callback to refresh document URL (called after signing)
       const onRefreshDocument = async (): Promise<string | null> => {

@@ -27,6 +27,7 @@ import {
   createFullRegistrationSchema,
   type FullRegistrationSchemaType,
   type ValidateEligibilityResponse,
+  type IssueType,
 } from '../register/types';
 import { isEmpty } from 'lodash';
 
@@ -156,7 +157,7 @@ function getEditDefaultValues(student: TStudent): FullRegistrationSchemaType {
     },
     training: {
       branch_id: student.branch_id || '',
-      issue_type: student.issue_type || '',
+      issue_type: (student.issue_type as IssueType) || undefined,
       classes: student.classes?.map((c) => c.id) || [],
       instructors:
         student.driving_instructors?.map((i: TInstructor) => i.id) || [],
@@ -725,7 +726,7 @@ export default function StudentEditForm({
               {t('studentEdit.title' as any)}
             </h2>
             <p className="mt-1 text-sm text-gray-500">
-              {student.first_name} {student.middle_name} {student.last_name}
+              {[student.first_name, student.middle_name, student.last_name].filter(Boolean).join(' ')}
             </p>
           </div>
           {onCancel && (

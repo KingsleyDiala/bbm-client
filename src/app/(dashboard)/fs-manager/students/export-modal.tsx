@@ -24,7 +24,7 @@ interface StudentExportModalProps {
   students: TStudent[];
 }
 
-function getStudentExportColumns(t: (key: string) => string): ExportColumn[] {
+function getStudentExportColumns(t: (key: any) => string): ExportColumn[] {
   return [
     { key: 'first_name', header: t('studentExport.columns.firstName') },
     { key: 'last_name', header: t('studentExport.columns.lastName') },
@@ -85,8 +85,8 @@ function getStudentExportColumns(t: (key: string) => string): ExportColumn[] {
 
 const formatOptions: {
   value: ExportFormat;
-  labelKey: string;
-  descKey: string;
+  labelKey: any;
+  descKey: any;
   icon: React.ReactNode;
 }[] = [
   {

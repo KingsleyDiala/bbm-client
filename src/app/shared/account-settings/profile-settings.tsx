@@ -120,9 +120,7 @@ export default function ProfileSettingsView() {
         <ProfileHeader
           isVerified={!!user.data?.data.data.email_verified}
           url={user.data?.data.data.image?.url ?? ''}
-          title={`${user.data?.data.data.first_name} ${
-            user.data?.data.data.middle_name ?? ''
-          } ${user.data?.data.data.last_name}`}
+          title={[user.data?.data.data.first_name, user.data?.data.data.middle_name, user.data?.data.data.last_name].filter(Boolean).join(' ')}
           description={t('description')}
         >
           <div className="w-full sm:w-auto md:ms-auto">

@@ -83,7 +83,15 @@
     "Analytics": "Analysen",
     "analytics": "Analysen",
     "Contacts": "Kontakte",
-    "contacts": "Kontakte"
+    "contacts": "Kontakte",
+    "Cost Estimates": "Kostenvoranschläge",
+    "cost_estimates": "Kostenvoranschläge",
+    "Email": "E-Mail",
+    "email": "E-Mail",
+    "Email Admin": "E-Mail-Verwaltung",
+    "email_admin": "E-Mail-Verwaltung",
+    "Email Templates": "E-Mail-Vorlagen",
+    "email_templates": "E-Mail-Vorlagen"
   },
   "permissionNames": {
     "CREATE_USERS": "Benutzer erstellen",
@@ -168,7 +176,19 @@
     "READ_CONTACTS": "Kontakte anzeigen",
     "UPDATE_CONTACTS": "Kontakte bearbeiten",
     "DELETE_CONTACTS": "Kontakte löschen",
-    "MANAGE_CONTACTS": "Kontakteinstellungen verwalten"
+    "MANAGE_CONTACTS": "Kontakteinstellungen verwalten",
+
+    "CREATE_COST_ESTIMATE": "Kostenvoranschläge erstellen",
+    "READ_COST_ESTIMATE": "Kostenvoranschläge anzeigen",
+    "UPDATE_COST_ESTIMATE": "Kostenvoranschläge bearbeiten",
+    "DELETE_COST_ESTIMATE": "Kostenvoranschläge löschen",
+
+    "ACCESS_EMAIL": "E-Mail-System nutzen",
+    "SEND_EMAIL": "E-Mails senden",
+    "MANAGE_EMAIL_ACCOUNTS": "E-Mail-Konten verwalten",
+    "MANAGE_EMAIL_TEMPLATES": "E-Mail-Vorlagen verwalten",
+
+    "MANAGE_INSTRUCTOR_MOBILE_ACCESS": "Fahrlehrer-Mobilzugang verwalten"
   },
   "permissionDescriptions": {
     "CREATE_USERS": "Neue Benutzerkonten erstellen",
@@ -253,7 +273,19 @@
     "READ_CONTACTS": "Kontaktdaten einsehen",
     "UPDATE_CONTACTS": "Bestehende Kontakte bearbeiten",
     "DELETE_CONTACTS": "Kontakte löschen",
-    "MANAGE_CONTACTS": "Kontakteinstellungen und automatische Erstellung verwalten"
+    "MANAGE_CONTACTS": "Kontakteinstellungen und automatische Erstellung verwalten",
+
+    "CREATE_COST_ESTIMATE": "Neue Kostenvoranschläge erstellen",
+    "READ_COST_ESTIMATE": "Kostenvoranschläge einsehen",
+    "UPDATE_COST_ESTIMATE": "Bestehende Kostenvoranschläge bearbeiten",
+    "DELETE_COST_ESTIMATE": "Kostenvoranschläge löschen",
+
+    "ACCESS_EMAIL": "Zugriff auf das E-Mail-System",
+    "SEND_EMAIL": "E-Mails über die Anwendung senden",
+    "MANAGE_EMAIL_ACCOUNTS": "E-Mail-Kontokonfigurationen verwalten",
+    "MANAGE_EMAIL_TEMPLATES": "E-Mail-Vorlagen verwalten",
+
+    "MANAGE_INSTRUCTOR_MOBILE_ACCESS": "Fahrlehrer-Zugang zur mobilen App steuern"
   },
   "confirmDelete": {
     "title": "Rolle löschen",

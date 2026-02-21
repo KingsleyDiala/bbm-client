@@ -11,6 +11,12 @@ import { EmailBody, type EmailSender } from './email-body';
 import { EmailAttachments, type Attachment } from './email-attachments';
 import { InlineReply } from './inline-reply';
 
+export interface EmailLabel {
+  id: string;
+  name?: string;
+  color?: string;
+}
+
 export interface Email {
   id: string;
   email_account_id?: string;
@@ -22,6 +28,7 @@ export interface Email {
   date: Date;
   htmlContent: string;
   attachments?: Attachment[];
+  labels?: EmailLabel[];
   isRead?: boolean;
   isStarred?: boolean;
   isFlagged?: boolean;

@@ -223,6 +223,27 @@
     "personalInformation": "Persönliche Informationen",
     "profileSettings": "Kontoeinstellungen",
     "rolesPermissions": "Benutzer & Berechtigungen",
-    "appSettings": "App-Einstellungen"
+    "appSettings": "App-Einstellungen",
+    "coupons": "Gutscheine",
+    "costEstimates": "Kostenvoranschläge",
+    "reconciliation": "Abgleich",
+    "documentTemplates": "Dokumentvorlagen",
+    "finSuiteSettings": "FinSuite-Einstellungen",
+    "deletionRequests": "Löschungsanfragen",
+    "email": "E-Mail",
+    "emailCompose": "E-Mail verfassen",
+    "emailTemplates": "E-Mail-Vorlagen",
+    "emailSettings": "E-Mail-Einstellungen",
+    "standaloneInvoices": "Rechnungen",
+    "createInvoice": "Rechnung erstellen",
+    "invoiceCustomers": "Kunden",
+    "invoiceProducts": "Produkte",
+    "fileManager": "Datei-Manager",
+    "password": "Passwort",
+    "security": "Sicherheit",
+    "notifications": "Benachrichtigungseinstellungen",
+    "helpCenter": "Hilfecenter",
+    "faqs": "Häufige Fragen",
+    "guides": "Anleitungen"
   }
 }

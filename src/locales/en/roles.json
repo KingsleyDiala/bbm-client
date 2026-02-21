@@ -83,7 +83,15 @@
     "Analytics": "Analytics",
     "analytics": "Analytics",
     "Contacts": "Contacts",
-    "contacts": "Contacts"
+    "contacts": "Contacts",
+    "Cost Estimates": "Cost Estimates",
+    "cost_estimates": "Cost Estimates",
+    "Email": "Email",
+    "email": "Email",
+    "Email Admin": "Email Admin",
+    "email_admin": "Email Admin",
+    "Email Templates": "Email Templates",
+    "email_templates": "Email Templates"
   },
   "permissionNames": {
     "CREATE_USERS": "Create Users",
@@ -168,7 +176,19 @@
     "READ_CONTACTS": "View Contacts",
     "UPDATE_CONTACTS": "Edit Contacts",
     "DELETE_CONTACTS": "Delete Contacts",
-    "MANAGE_CONTACTS": "Manage Contact Settings"
+    "MANAGE_CONTACTS": "Manage Contact Settings",
+
+    "CREATE_COST_ESTIMATE": "Create Cost Estimates",
+    "READ_COST_ESTIMATE": "View Cost Estimates",
+    "UPDATE_COST_ESTIMATE": "Edit Cost Estimates",
+    "DELETE_COST_ESTIMATE": "Delete Cost Estimates",
+
+    "ACCESS_EMAIL": "Access Email",
+    "SEND_EMAIL": "Send Email",
+    "MANAGE_EMAIL_ACCOUNTS": "Manage Email Accounts",
+    "MANAGE_EMAIL_TEMPLATES": "Manage Email Templates",
+
+    "MANAGE_INSTRUCTOR_MOBILE_ACCESS": "Manage Instructor Mobile Access"
   },
   "permissionDescriptions": {
     "CREATE_USERS": "Create new user accounts",
@@ -253,7 +273,19 @@
     "READ_CONTACTS": "View contact data",
     "UPDATE_CONTACTS": "Edit existing contacts",
     "DELETE_CONTACTS": "Delete contacts",
-    "MANAGE_CONTACTS": "Manage contact settings and auto-creation"
+    "MANAGE_CONTACTS": "Manage contact settings and auto-creation",
+
+    "CREATE_COST_ESTIMATE": "Create new cost estimates",
+    "READ_COST_ESTIMATE": "View cost estimates",
+    "UPDATE_COST_ESTIMATE": "Edit existing cost estimates",
+    "DELETE_COST_ESTIMATE": "Delete cost estimates",
+
+    "ACCESS_EMAIL": "Access the email system",
+    "SEND_EMAIL": "Send emails from the application",
+    "MANAGE_EMAIL_ACCOUNTS": "Manage email account configurations",
+    "MANAGE_EMAIL_TEMPLATES": "Manage email templates",
+
+    "MANAGE_INSTRUCTOR_MOBILE_ACCESS": "Control instructor access to the mobile app"
   },
   "confirmDelete": {
     "title": "Delete Role",

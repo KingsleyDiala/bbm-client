@@ -24,7 +24,7 @@ import { QUERY_KEYS } from '@/config/query-config';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import VehicleExportModal from './export-modal';
 import { PiArrowLineUpBold } from 'react-icons/pi';
-import Button from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 
 // Keep only FilterElement and TableFooter as dynamic imports
 const FilterElement = dynamic(

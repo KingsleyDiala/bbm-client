@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/text';
 import DateCell from '@/components/ui/date-cell';
 import { TTrainingAppointment } from 'store/fs-manager/types';
 import { translateAppointmentType } from '@/app/(dashboard)/fs-manager/calendar/utils/translate-appointment-type';
+import { convertToDecimalPlaces } from '@/utils/convertToDecimalPlaces';
 
 function getStatusBadge(status: string, t: (key: string) => string) {
   const getConfig = () => {
@@ -66,7 +67,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick, t }: Columns) => {
       key: 'start',
       width: 200,
       render: (_: Date, row: TTrainingAppointment) => {
-        return <DateCell date={new Date(row.start)} />;
+        return row.start ? <DateCell date={new Date(row.start)} /> : <Text>-</Text>;
       },
     },
     {
@@ -84,7 +85,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick, t }: Columns) => {
       key: 'end',
       width: 200,
       render: (_: Date, row: TTrainingAppointment) => {
-        return <DateCell date={new Date(row.end)} />;
+        return row.end ? <DateCell date={new Date(row.end)} /> : <Text>-</Text>;
       },
     },
     {
@@ -143,7 +144,7 @@ export const getColumns = ({ sortConfig, onHeaderCellClick, t }: Columns) => {
       width: 150,
       render: (value: string) => {
         return (
-          <Text className="font-medium text-gray-700">€ {value ?? '0,00'}</Text>
+          <Text className="font-medium text-gray-700">€ {convertToDecimalPlaces(value ?? 0)}</Text>
         );
       },
     },

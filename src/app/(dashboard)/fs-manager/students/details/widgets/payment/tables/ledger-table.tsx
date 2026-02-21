@@ -96,6 +96,11 @@ export default function LedgerTable({
 
   const { visibleColumns } = useColumn(columns);
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <div
       className={cn(
@@ -108,7 +113,7 @@ export default function LedgerTable({
         data={tableData}
         // @ts-ignore
         columns={visibleColumns}
-        scroll={scroll}
+        scroll={{ x: columnMinWidth, y: scroll?.y }}
         sticky={sticky}
         variant={variant}
         {...(enablePagination && {

@@ -224,7 +224,7 @@ export default function EmailScheduledPage() {
                         {t('compose.to')}:
                       </span>
                       <span className="truncate text-sm text-gray-600">
-                        {email.to?.map((r) => r.email).join(', ')}
+                        {email.to_addresses?.join(', ')}
                       </span>
                     </div>
 

@@ -127,6 +127,11 @@ export default function TrainingsTable({
 
   const { visibleColumns } = useColumn(columns);
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <div
       className={cn(
@@ -139,7 +144,7 @@ export default function TrainingsTable({
         data={tableData}
         columns={visibleColumns}
         variant={variant}
-        scroll={scroll}
+        scroll={{ x: columnMinWidth, y: scroll?.y }}
         sticky={sticky}
         className="mt-4"
         {...(enablePagination && {

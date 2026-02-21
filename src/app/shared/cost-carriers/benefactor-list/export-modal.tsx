@@ -25,7 +25,7 @@ interface BenefactorExportModalProps {
 }
 
 function getBenefactorExportColumns(
-  t: (key: string) => string
+  t: (key: any) => string
 ): ExportColumn[] {
   return [
     { key: 'name', header: t('benefactorExport.columns.name') },
@@ -74,8 +74,8 @@ function getBenefactorExportColumns(
 
 const formatOptions: {
   value: ExportFormat;
-  labelKey: string;
-  descKey: string;
+  labelKey: any;
+  descKey: any;
   icon: React.ReactNode;
 }[] = [
   {

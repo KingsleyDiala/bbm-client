@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/badge';
 import { Text } from '@/components/ui/text';
 import { TStudent } from 'store/fs-manager/types';
 import AvatarCard from '@/components/ui/avatar-card';
-import GetStatusBadge from '@/components/get-status-badge';
 import DateCell from '@/components/ui/date-cell';
 import { ActionIcon, Tooltip } from 'rizzui';
 import { IoEyeOutline } from 'react-icons/io5';
@@ -134,8 +133,16 @@ export const getColumns = (props: Columns) => [
         description={`${row.email}`}
         badge={
           new Date(row.created_at) >
-            new Date(Date.now() - 120 * 60 * 60 * 1000) &&
-          GetStatusBadge(props.t('table.columns.new'))
+            new Date(Date.now() - 120 * 60 * 60 * 1000) && (
+            <Badge
+              color="danger"
+              variant="flat"
+              size="sm"
+              className="border border-red bg-opacity-50 px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider"
+            >
+              {props.t('table.columns.new')}
+            </Badge>
+          )
         }
       />
     ),
@@ -193,7 +200,7 @@ export const getColumns = (props: Columns) => [
   {
     title: <HeaderCell title={props.t('forms.labels.status')} />,
     dataIndex: 'status',
-    key: 'id',
+    key: 'status',
     width: 80,
     render: (value: string) =>
       getStatusBadge(value, props.t as (key: string, values?: Record<string, string | number>) => string),

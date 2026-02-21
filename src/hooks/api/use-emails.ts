@@ -535,6 +535,7 @@ export const useSendEmail = () => {
     TEmail,
     Error,
     {
+      email_account_id: string;
       to: string[];
       cc?: string[];
       bcc?: string[];

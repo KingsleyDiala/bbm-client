@@ -282,8 +282,8 @@ export function ComposeForm({
   mode = 'new',
   originalEmail,
   suggestedContacts = [],
-  templates = [],
-  isLoadingTemplates = false,
+  templates: _templates = [],
+  isLoadingTemplates: _isLoadingTemplates = false,
   onSend,
   onSaveDraft,
   onDiscard,
@@ -500,19 +500,6 @@ export function ComposeForm({
     (emoji: string) => {
       if (editor) {
         editor.chain().focus().insertContent(emoji).run();
-      }
-    },
-    [editor]
-  );
-
-  // Handle template select
-  const handleTemplateSelect = useCallback(
-    (template: EmailTemplate) => {
-      if (template.subject) {
-        setSubject(template.subject);
-      }
-      if (editor && template.body) {
-        editor.commands.setContent(template.body);
       }
     },
     [editor]

@@ -2,7 +2,7 @@
 
 import { RefObject, useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { formatDistanceToNow, parseISO } from 'date-fns';
+import { formatDistanceToNow, parseISO, isValid } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { Popover } from '@/components/ui/popover';
 import { Title, Text } from '@/components/ui/text';
@@ -23,6 +23,7 @@ import {
   PiNotePencil,
   PiGear,
   PiInfo,
+  PiShieldWarning,
 } from 'react-icons/pi';
 import { EmptyBoxIcon, Loader } from 'rizzui';
 import { useCommonTranslation } from '@/hooks/use-translation';
@@ -45,6 +46,22 @@ import CheckboxComponent from '@/components/ui/checkbox-component';
 import { useQueryClient } from '@tanstack/react-query';
 
 const locales = { de, en: enUS };
+
+// Helper to resolve notification text that may be a translation key
+// Backend stores keys like "security.new_location_login_title" for translatable notifications
+function resolveNotificationText(
+  text: string,
+  metadata: Record<string, any> | undefined,
+  t: any
+): string {
+  // Check if text looks like a translation key (e.g., "security.some_key")
+  if (/^[a-z]+\.[a-z_]+$/i.test(text)) {
+    const translated = t(text, metadata ?? {});
+    // next-intl returns the key itself if not found — fall back to raw text
+    if (translated !== text) return translated;
+  }
+  return text;
+}
 
 // Helper function to get translated priority label
 function getPriorityLabel(priority: NotificationPriority, t: any): string {
@@ -90,6 +107,8 @@ function getNotificationIcon(type: NotificationType) {
       return <PiNotePencil className={cn(iconClasses, 'text-pink-600')} />;
     case NotificationType.SYSTEM:
       return <PiGear className={cn(iconClasses, 'text-gray-600')} />;
+    case NotificationType.SECURITY_ALERT:
+      return <PiShieldWarning className={cn(iconClasses, 'text-red-600')} />;
     case NotificationType.INFO:
     default:
       return <PiInfo className={cn(iconClasses, 'text-blue-500')} />;
@@ -340,20 +359,22 @@ function NotificationsList() {
                             as="h6"
                             className="truncate text-sm font-semibold leading-tight"
                           >
-                            {notification.title}
+                            {resolveNotificationText(notification.title, notification.metadata, t)}
                           </Title>
                         </div>
 
                         <Text className="mb-1 line-clamp-2 text-xs text-gray-600 dark:text-gray-400">
-                          {notification.message}
+                          {resolveNotificationText(notification.message, notification.metadata, t)}
                         </Text>
 
                         <div className="flex items-center gap-2">
                           <span className="text-xs text-gray-500">
-                            {formatDistanceToNow(
-                              parseISO(notification.created_at),
-                              { addSuffix: true, locale: dateFnsLocale }
-                            )}
+                            {notification.created_at && isValid(parseISO(notification.created_at))
+                              ? formatDistanceToNow(
+                                  parseISO(notification.created_at),
+                                  { addSuffix: true, locale: dateFnsLocale }
+                                )
+                              : '-'}
                           </span>
                           {notification.priority !==
                             NotificationPriority.NORMAL && (

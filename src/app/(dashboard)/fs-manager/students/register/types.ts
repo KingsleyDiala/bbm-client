@@ -24,6 +24,47 @@ export enum ComplianceDocumentType {
   OTHER = 'OTHER',
 }
 
+// ============ REGISTRATION TYPE ENUMS ============
+
+export const ISSUE_TYPES = [
+  'FIRST_ISSUE',
+  'EXTENSION',
+  'CONVERSION',
+  'REISSUANCE',
+  'SCHOOL_TRANSFER',
+  'CLASS_UPGRADE',
+  'KEY_NUMBER',
+  'RENEWAL',
+  'PROFESSIONAL_QUALIFICATION',
+] as const;
+
+export type IssueType = (typeof ISSUE_TYPES)[number];
+
+export const REISSUANCE_SUB_TYPES = [
+  'COURT_REVOCATION',
+  'ADMINISTRATIVE_REVOCATION',
+  'VOLUNTARY_SURRENDER',
+] as const;
+
+export type ReissuanceSubType = (typeof REISSUANCE_SUB_TYPES)[number];
+
+export const KEY_NUMBER_TYPES = ['B196', 'B96'] as const;
+export type KeyNumberType = (typeof KEY_NUMBER_TYPES)[number];
+
+export const PROF_QUAL_TYPES = [
+  'INITIAL_QUALIFICATION',
+  'REFRESHER',
+] as const;
+export type ProfessionalQualificationType =
+  (typeof PROF_QUAL_TYPES)[number];
+
+export interface TransferTrainingImportInput {
+  class_id: string;
+  training_type: string;
+  hours_completed: number;
+  notes?: string;
+}
+
 // ============ EXISTING LICENSE TYPES ============
 
 export interface ExistingLicenseInput {
@@ -116,7 +157,7 @@ export interface AddressData {
 export interface TrainingData {
   // Required fields
   branch_id: string;
-  issue_type: string;
+  issue_type: IssueType;
   price_list_id: string;
   payment_methods: string[];
   // Optional fields
@@ -133,6 +174,29 @@ export interface TrainingData {
   test_center?: string;
   visual_aid?: boolean;
   extra_training_info?: string;
+  // === Registration type-specific fields ===
+  // REISSUANCE
+  reissuance_sub_type?: ReissuanceSubType;
+  sperrfrist_end?: string;
+  mpu_required?: boolean;
+  mpu_completed_at?: string;
+  revocation_date?: string;
+  revocation_authority?: string;
+  // SCHOOL_TRANSFER
+  previous_school_name?: string;
+  previous_school_city?: string;
+  transfer_certificate_date?: string;
+  previous_application_ref?: string;
+  transfer_training_imports?: TransferTrainingImportInput[];
+  // CLASS_UPGRADE
+  upgrade_from_class_id?: string;
+  upgrade_holding_since?: string;
+  // KEY_NUMBER
+  key_number_type?: KeyNumberType;
+  // RENEWAL
+  renewal_expiry_date?: string;
+  // PROFESSIONAL_QUALIFICATION
+  prof_qual_type?: ProfessionalQualificationType;
 }
 
 export interface ReviewData {
@@ -338,50 +402,183 @@ export const existingLicenseSchema = z.object({
   is_bf17: z.boolean().optional(),
 });
 
+const transferTrainingImportSchema = z.object({
+  class_id: z.string().min(1),
+  training_type: z.string().min(1),
+  hours_completed: z.number().int().min(0),
+  notes: z.string().max(500).optional(),
+});
+
 export const createTrainingSchema = (
   t: (key: string, params?: any) => string
 ) =>
-  z.object({
-    // Required fields
-    branch_id: z
-      .string({ required_error: t('validation.required') })
-      .min(1, { message: t('validation.required') }),
-    issue_type: z
-      .string({ required_error: t('validation.required') })
-      .min(1, { message: t('validation.required') })
-      .max(30, { message: t('validation.maxLength', { maxLength: 30 }) }),
-    price_list_id: z
-      .string({ required_error: t('validation.required') })
-      .min(1, { message: t('validation.required') }),
-    payment_methods: z
-      .array(z.string({ required_error: t('validation.required') }))
-      .min(1, { message: t('validation.required') }),
-    classes: z
-      .array(z.string({ required_error: t('validation.required') }))
-      .min(1, { message: t('validation.required') }),
-    // Optional fields
-    instructors: z.array(z.string()).optional(),
-    courses: z.array(z.string()).optional(),
-    tuvs: z.array(z.string()).optional(),
-    benefactors: z.array(z.string()).optional(),
-    existing_licenses: z.array(existingLicenseSchema).optional(),
-    register_bf17: z.boolean().optional(),
-    registration_date: z.date().min(new Date('1900-01-01')).optional(),
-    application_date: z.date().min(new Date('1900-01-01')).optional(),
-    return_number: z
-      .string()
-      .max(20, { message: t('validation.maxLength', { maxLength: 20 }) })
-      .optional(),
-    test_center: z
-      .string()
-      .max(10, { message: t('validation.maxLength', { maxLength: 10 }) })
-      .optional(),
-    visual_aid: z.boolean().optional(),
-    extra_training_info: z
-      .string()
-      .max(500, { message: t('validation.maxLength', { maxLength: 500 }) })
-      .optional(),
-  });
+  z
+    .object({
+      // Required fields
+      branch_id: z
+        .string({ required_error: t('validation.required') })
+        .min(1, { message: t('validation.required') }),
+      issue_type: z.enum(ISSUE_TYPES, {
+        required_error: t('validation.required'),
+      }),
+      price_list_id: z
+        .string({ required_error: t('validation.required') })
+        .min(1, { message: t('validation.required') }),
+      payment_methods: z
+        .array(z.string({ required_error: t('validation.required') }))
+        .min(1, { message: t('validation.required') }),
+      classes: z
+        .array(z.string({ required_error: t('validation.required') }))
+        .optional(),
+      // Optional fields
+      instructors: z.array(z.string()).optional(),
+      courses: z.array(z.string()).optional(),
+      tuvs: z.array(z.string()).optional(),
+      benefactors: z.array(z.string()).optional(),
+      existing_licenses: z.array(existingLicenseSchema).optional(),
+      register_bf17: z.boolean().optional(),
+      registration_date: z.date().min(new Date('1900-01-01')).optional(),
+      application_date: z.date().min(new Date('1900-01-01')).optional(),
+      return_number: z
+        .string()
+        .max(20, { message: t('validation.maxLength', { maxLength: 20 }) })
+        .optional(),
+      test_center: z
+        .string()
+        .max(10, { message: t('validation.maxLength', { maxLength: 10 }) })
+        .optional(),
+      visual_aid: z.boolean().optional(),
+      extra_training_info: z
+        .string()
+        .max(500, { message: t('validation.maxLength', { maxLength: 500 }) })
+        .optional(),
+      // === REISSUANCE fields ===
+      reissuance_sub_type: z.enum(REISSUANCE_SUB_TYPES).optional(),
+      sperrfrist_end: z.string().optional(),
+      mpu_required: z.boolean().optional(),
+      mpu_completed_at: z.string().optional(),
+      revocation_date: z.string().optional(),
+      revocation_authority: z
+        .string()
+        .max(100, { message: t('validation.maxLength', { maxLength: 100 }) })
+        .optional(),
+      // === SCHOOL_TRANSFER fields ===
+      previous_school_name: z
+        .string()
+        .max(200, { message: t('validation.maxLength', { maxLength: 200 }) })
+        .optional(),
+      previous_school_city: z
+        .string()
+        .max(100, { message: t('validation.maxLength', { maxLength: 100 }) })
+        .optional(),
+      transfer_certificate_date: z.string().optional(),
+      previous_application_ref: z
+        .string()
+        .max(50, { message: t('validation.maxLength', { maxLength: 50 }) })
+        .optional(),
+      transfer_training_imports: z
+        .array(transferTrainingImportSchema)
+        .optional(),
+      // === CLASS_UPGRADE fields ===
+      upgrade_from_class_id: z.string().optional(),
+      upgrade_holding_since: z.string().optional(),
+      // === KEY_NUMBER fields ===
+      key_number_type: z.enum(KEY_NUMBER_TYPES).optional(),
+      // === RENEWAL fields ===
+      renewal_expiry_date: z.string().optional(),
+      // === PROFESSIONAL_QUALIFICATION fields ===
+      prof_qual_type: z.enum(PROF_QUAL_TYPES).optional(),
+    })
+    .superRefine((data, ctx) => {
+      const issueType = data.issue_type;
+
+      // Classes required for most types (not KEY_NUMBER, RENEWAL, PROFESSIONAL_QUALIFICATION)
+      const typesWithoutClasses = [
+        'KEY_NUMBER',
+        'RENEWAL',
+        'PROFESSIONAL_QUALIFICATION',
+      ];
+      if (
+        !typesWithoutClasses.includes(issueType) &&
+        (!data.classes || data.classes.length === 0)
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: t('validation.required'),
+          path: ['classes'],
+        });
+      }
+
+      // REISSUANCE requires sub_type
+      if (issueType === 'REISSUANCE' && !data.reissuance_sub_type) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: t('validation.required'),
+          path: ['reissuance_sub_type'],
+        });
+      }
+
+      // SCHOOL_TRANSFER requires previous school name
+      if (
+        issueType === 'SCHOOL_TRANSFER' &&
+        (!data.previous_school_name ||
+          data.previous_school_name.trim() === '')
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: t('validation.required'),
+          path: ['previous_school_name'],
+        });
+      }
+
+      // CLASS_UPGRADE requires source class and holding date
+      if (issueType === 'CLASS_UPGRADE') {
+        if (!data.upgrade_from_class_id) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t('validation.required'),
+            path: ['upgrade_from_class_id'],
+          });
+        }
+        if (!data.upgrade_holding_since) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t('validation.required'),
+            path: ['upgrade_holding_since'],
+          });
+        }
+      }
+
+      // KEY_NUMBER requires type
+      if (issueType === 'KEY_NUMBER' && !data.key_number_type) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: t('validation.required'),
+          path: ['key_number_type'],
+        });
+      }
+
+      // RENEWAL requires expiry date
+      if (issueType === 'RENEWAL' && !data.renewal_expiry_date) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: t('validation.required'),
+          path: ['renewal_expiry_date'],
+        });
+      }
+
+      // PROFESSIONAL_QUALIFICATION requires qualification type
+      if (
+        issueType === 'PROFESSIONAL_QUALIFICATION' &&
+        !data.prof_qual_type
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: t('validation.required'),
+          path: ['prof_qual_type'],
+        });
+      }
+    });
 
 export const createReviewSchema = (t: (key: string, params?: any) => string) =>
   z.object({

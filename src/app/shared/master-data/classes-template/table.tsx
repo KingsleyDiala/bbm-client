@@ -155,6 +155,11 @@ const ClassTable = ({
   );
   const { visibleColumns } = useColumn(columns);
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc, col) => acc + (col.width || 0),
+    0
+  );
+
   // const selectedData = data.filter((item) => selectedRowKeys.includes(item.id));
   // function handleExportData() {
   //   exportToCSV(
@@ -177,7 +182,7 @@ const ClassTable = ({
       <ControlledTable
         isLoading={isLoading || loading}
         data={tableData}
-        scroll={{ x: 500, y: 600 }}
+        scroll={{ x: columnMinWidth, y: 600 }}
         // @ts-ignore
         columns={visibleColumns}
         variant="modern"

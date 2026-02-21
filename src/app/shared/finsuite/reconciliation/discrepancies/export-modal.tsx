@@ -25,7 +25,7 @@ interface DiscrepancyExportModalProps {
 }
 
 function getDiscrepancyExportColumns(
-  t: (key: string) => string
+  t: (key: any) => string
 ): ExportColumn[] {
   return [
     {
@@ -70,8 +70,8 @@ function getDiscrepancyExportColumns(
 
 const formatOptions: {
   value: ExportFormat;
-  labelKey: string;
-  descKey: string;
+  labelKey: any;
+  descKey: any;
   icon: React.ReactNode;
 }[] = [
   {

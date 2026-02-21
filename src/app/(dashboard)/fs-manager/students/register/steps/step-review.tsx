@@ -137,6 +137,54 @@ export default function StepReview({
   const getPaymentMethodName = (id: string) =>
     paymentMethods.find((pm) => pm.id === id)?.name || id;
 
+  // Map issue type enum to translated label (never show raw enum)
+  const getIssueTypeLabel = (issueType: string | undefined): string => {
+    if (!issueType) return '-';
+    const labelMap: Record<string, string> = {
+      FIRST_ISSUE: t('studentRegistration.options.issueType.firstIssue'),
+      EXTENSION: t('studentRegistration.options.issueType.extension'),
+      CONVERSION: t('studentRegistration.options.issueType.conversion'),
+      REISSUANCE: t('studentRegistration.options.issueType.reissuance'),
+      SCHOOL_TRANSFER: t('studentRegistration.options.issueType.schoolTransfer'),
+      CLASS_UPGRADE: t('studentRegistration.options.issueType.classUpgrade'),
+      KEY_NUMBER: t('studentRegistration.options.issueType.keyNumber'),
+      RENEWAL: t('studentRegistration.options.issueType.renewal'),
+      PROFESSIONAL_QUALIFICATION: t('studentRegistration.options.issueType.professionalQualification'),
+    };
+    return labelMap[issueType] || issueType;
+  };
+
+  // Map reissuance sub-type enum to translated label
+  const getReissuanceSubTypeLabel = (subType: string | undefined): string => {
+    if (!subType) return '-';
+    const labelMap: Record<string, string> = {
+      COURT_REVOCATION: t('studentRegistration.options.reissuanceSubType.courtRevocation'),
+      ADMINISTRATIVE_REVOCATION: t('studentRegistration.options.reissuanceSubType.administrativeRevocation'),
+      VOLUNTARY_SURRENDER: t('studentRegistration.options.reissuanceSubType.voluntarySurrender'),
+    };
+    return labelMap[subType] || subType;
+  };
+
+  // Map key number type enum to translated label
+  const getKeyNumberTypeLabel = (type: string | undefined): string => {
+    if (!type) return '-';
+    const labelMap: Record<string, string> = {
+      B196: t('studentRegistration.options.keyNumberType.b196'),
+      B96: t('studentRegistration.options.keyNumberType.b96'),
+    };
+    return labelMap[type] || type;
+  };
+
+  // Map professional qualification type enum to translated label
+  const getProfQualTypeLabel = (type: string | undefined): string => {
+    if (!type) return '-';
+    const labelMap: Record<string, string> = {
+      INITIAL_QUALIFICATION: t('studentRegistration.options.profQualType.initial'),
+      REFRESHER: t('studentRegistration.options.profQualType.refresher'),
+    };
+    return labelMap[type] || type;
+  };
+
   // Handle profile photo upload
   const handleProfilePhotoChange = (
     event: React.ChangeEvent<HTMLInputElement>
@@ -411,7 +459,7 @@ export default function StepReview({
             />
             <SummaryItem
               label={t('studentRegistration.labels.issueType')}
-              value={formData.training?.issue_type || '-'}
+              value={getIssueTypeLabel(formData.training?.issue_type)}
             />
             <SummaryItem
               label={t('studentRegistration.labels.classes')}
@@ -487,6 +535,162 @@ export default function StepReview({
                 </div>
               </div>
             )}
+
+          {/* Type-Specific Details: REISSUANCE */}
+          {formData.training?.issue_type === 'REISSUANCE' && (
+            <div className="mt-4 border-t border-gray-100 pt-4">
+              <h5 className="mb-2 text-sm font-medium text-gray-700">
+                {t('studentRegistration.review.reissuanceDetails')}
+              </h5>
+              <SummaryGrid>
+                <SummaryItem
+                  label={t('studentRegistration.labels.reissuanceSubType')}
+                  value={getReissuanceSubTypeLabel(formData.training.reissuance_sub_type)}
+                />
+                <SummaryItem
+                  label={t('studentRegistration.labels.sperrfristEnd')}
+                  value={formatDisplayDate(formData.training.sperrfrist_end)}
+                />
+                <SummaryItem
+                  label={t('studentRegistration.labels.mpuRequired')}
+                  value={formData.training.mpu_required
+                    ? t('studentRegistration.review.yes')
+                    : t('studentRegistration.review.no')}
+                />
+                {formData.training.revocation_date && (
+                  <SummaryItem
+                    label={t('studentRegistration.labels.revocationDate')}
+                    value={formatDisplayDate(formData.training.revocation_date)}
+                  />
+                )}
+                {formData.training.revocation_authority && (
+                  <SummaryItem
+                    label={t('studentRegistration.labels.revocationAuthority')}
+                    value={formData.training.revocation_authority}
+                  />
+                )}
+              </SummaryGrid>
+            </div>
+          )}
+
+          {/* Type-Specific Details: SCHOOL_TRANSFER */}
+          {formData.training?.issue_type === 'SCHOOL_TRANSFER' && (
+            <div className="mt-4 border-t border-gray-100 pt-4">
+              <h5 className="mb-2 text-sm font-medium text-gray-700">
+                {t('studentRegistration.review.schoolTransferDetails')}
+              </h5>
+              <SummaryGrid>
+                <SummaryItem
+                  label={t('studentRegistration.labels.previousSchoolName')}
+                  value={formData.training.previous_school_name || '-'}
+                />
+                <SummaryItem
+                  label={t('studentRegistration.labels.previousSchoolCity')}
+                  value={formData.training.previous_school_city || '-'}
+                />
+                {formData.training.transfer_certificate_date && (
+                  <SummaryItem
+                    label={t('studentRegistration.labels.transferCertificateDate')}
+                    value={formatDisplayDate(formData.training.transfer_certificate_date)}
+                  />
+                )}
+                {formData.training.previous_application_ref && (
+                  <SummaryItem
+                    label={t('studentRegistration.labels.previousApplicationRef')}
+                    value={formData.training.previous_application_ref}
+                  />
+                )}
+              </SummaryGrid>
+              {formData.training.transfer_training_imports &&
+                formData.training.transfer_training_imports.length > 0 && (
+                  <div className="mt-3">
+                    <h6 className="mb-2 text-xs font-medium uppercase tracking-wide text-gray-500">
+                      {t('studentRegistration.labels.transferTrainingHours')}
+                    </h6>
+                    <div className="space-y-1">
+                      {formData.training.transfer_training_imports.map((imp, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-center gap-2 text-sm text-gray-600"
+                        >
+                          <span>{imp.class_id ? getClassName(imp.class_id) : '-'}</span>
+                          <span className="text-gray-400">•</span>
+                          <span>{imp.training_type}</span>
+                          <span className="text-gray-400">•</span>
+                          <span className="font-medium">{imp.hours_completed}h</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+            </div>
+          )}
+
+          {/* Type-Specific Details: CLASS_UPGRADE */}
+          {formData.training?.issue_type === 'CLASS_UPGRADE' && (
+            <div className="mt-4 border-t border-gray-100 pt-4">
+              <h5 className="mb-2 text-sm font-medium text-gray-700">
+                {t('studentRegistration.review.classUpgradeDetails')}
+              </h5>
+              <SummaryGrid>
+                <SummaryItem
+                  label={t('studentRegistration.labels.upgradeFromClass')}
+                  value={formData.training.upgrade_from_class_id
+                    ? getClassName(formData.training.upgrade_from_class_id)
+                    : '-'}
+                />
+                <SummaryItem
+                  label={t('studentRegistration.labels.upgradeHoldingSince')}
+                  value={formatDisplayDate(formData.training.upgrade_holding_since)}
+                />
+              </SummaryGrid>
+            </div>
+          )}
+
+          {/* Type-Specific Details: KEY_NUMBER */}
+          {formData.training?.issue_type === 'KEY_NUMBER' && (
+            <div className="mt-4 border-t border-gray-100 pt-4">
+              <h5 className="mb-2 text-sm font-medium text-gray-700">
+                {t('studentRegistration.review.keyNumberDetails')}
+              </h5>
+              <SummaryGrid>
+                <SummaryItem
+                  label={t('studentRegistration.labels.keyNumberType')}
+                  value={getKeyNumberTypeLabel(formData.training.key_number_type)}
+                />
+              </SummaryGrid>
+            </div>
+          )}
+
+          {/* Type-Specific Details: RENEWAL */}
+          {formData.training?.issue_type === 'RENEWAL' && (
+            <div className="mt-4 border-t border-gray-100 pt-4">
+              <h5 className="mb-2 text-sm font-medium text-gray-700">
+                {t('studentRegistration.review.renewalDetails')}
+              </h5>
+              <SummaryGrid>
+                <SummaryItem
+                  label={t('studentRegistration.labels.renewalExpiryDate')}
+                  value={formatDisplayDate(formData.training.renewal_expiry_date)}
+                />
+              </SummaryGrid>
+            </div>
+          )}
+
+          {/* Type-Specific Details: PROFESSIONAL_QUALIFICATION */}
+          {formData.training?.issue_type === 'PROFESSIONAL_QUALIFICATION' && (
+            <div className="mt-4 border-t border-gray-100 pt-4">
+              <h5 className="mb-2 text-sm font-medium text-gray-700">
+                {t('studentRegistration.review.professionalQualificationDetails')}
+              </h5>
+              <SummaryGrid>
+                <SummaryItem
+                  label={t('studentRegistration.labels.profQualType')}
+                  value={getProfQualTypeLabel(formData.training.prof_qual_type)}
+                />
+              </SummaryGrid>
+            </div>
+          )}
         </SummaryCard>
       </div>
 

@@ -25,7 +25,7 @@ interface CostEstimateExportModalProps {
 }
 
 function getCostEstimateExportColumns(
-  t: (key: string) => string
+  t: (key: any) => string
 ): ExportColumn[] {
   return [
     {
@@ -81,8 +81,8 @@ function getCostEstimateExportColumns(
 
 const formatOptions: {
   value: ExportFormat;
-  labelKey: string;
-  descKey: string;
+  labelKey: any;
+  descKey: any;
   icon: React.ReactNode;
 }[] = [
   {

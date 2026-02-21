@@ -38,7 +38,7 @@ const SelectDropdown = dynamic(
     ssr: false,
     loading: () => (
       <div className="grid h-10 place-content-center">
-        <Loader variant="spinner" />
+        <Loader />
       </div>
     ),
   }
@@ -48,7 +48,7 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   ssr: false,
   loading: () => (
     <div className="grid h-10 place-content-center">
-      <Loader variant="spinner" />
+      <Loader />
     </div>
   ),
 });
@@ -166,7 +166,7 @@ export default function ComprehensiveProfileView() {
   // Update form values when user data changes
   React.useEffect(() => {
     if (user) {
-      methods.reset(defaultComprehensiveProfileValues(user));
+      methods.reset(defaultComprehensiveProfileValues(user as unknown as Record<string, unknown>));
     }
   }, [user, methods]);
 
@@ -179,7 +179,7 @@ export default function ComprehensiveProfileView() {
       const userId = user?.id as string;
 
       // Compare objects to only send changed fields
-      const defaults = defaultComprehensiveProfileValues(user);
+      const defaults = defaultComprehensiveProfileValues(user as unknown as Record<string, unknown>);
       const comparedObj: any = compareObjects(defaults, data);
 
       // Remove read-only fields that shouldn't be sent to the API
@@ -195,7 +195,7 @@ export default function ComprehensiveProfileView() {
       await queryClient.invalidateQueries({ queryKey: ['user', userId] });
 
       toast.success(
-        response?.data?.message ||
+        (response?.data as any)?.message ||
           t('account.settings.profileSettings.updateSuccess')
       );
     } catch (error: any) {
@@ -213,7 +213,7 @@ export default function ComprehensiveProfileView() {
   if (userQuery.isLoading) {
     return (
       <div className="flex h-96 items-center justify-center">
-        <Loader variant="spinner" size="xl" />
+        <Loader size="xl" />
       </div>
     );
   }
@@ -233,12 +233,12 @@ export default function ComprehensiveProfileView() {
       <form className="@container" onSubmit={methods.handleSubmit(onSubmit)}>
         <ProfileHeader
           title={
-            `${user?.first_name || ''} ${user?.middle_name ?? ''} ${user?.last_name || ''}`.trim() ||
+            [user?.first_name, user?.middle_name, user?.last_name].filter(Boolean).join(' ') ||
             t('account.settings.profileSettings.guest')
           }
-          description={user?.email}
+          description={user?.email ?? undefined}
           url={user?.image?.url}
-          isVerified={user?.email_verified}
+          isVerified={!!user?.email_verified}
         />
 
         <div className="mx-auto mb-10 grid w-full max-w-screen-2xl gap-7 divide-y divide-dashed divide-gray-200 @2xl:gap-9 @3xl:gap-11">
@@ -288,10 +288,10 @@ export default function ComprehensiveProfileView() {
               name="salutation"
               value={methods.watch('salutation')}
               returnType="string"
-              onChange={(value: string) =>
-                methods.setValue('salutation', value, { shouldDirty: true })
+              onChange={(value) =>
+                methods.setValue('salutation', String(value ?? ''), { shouldDirty: true })
               }
-              error={methods.formState.errors?.salutation?.message}
+              errorMessage={methods.formState.errors?.salutation?.message}
             />
             <Input
               color="primary"
@@ -508,7 +508,7 @@ export default function ComprehensiveProfileView() {
           altBtnText={t('account.settings.profileSettings.buttons.cancel')}
           submitBtnText={t('account.settings.profileSettings.buttons.save')}
           handleAltBtn={() =>
-            methods.reset(defaultComprehensiveProfileValues(user))
+            methods.reset(defaultComprehensiveProfileValues(user as unknown as Record<string, unknown>))
           }
         />
       </form>

@@ -552,7 +552,7 @@ function DetailsEvents({
               <AiOutlineUser className="h-5 w-5" />
               <span>{t('appointments.student')}</span>
               <span className="font-medium text-gray-1000">
-                {`${event.student.first_name} ${event.student.middle_name} ${event.student.last_name}`}
+                {[event.student.first_name, event.student.middle_name, event.student.last_name].filter(Boolean).join(' ')}
               </span>
             </li>
           )}
