@@ -3498,6 +3498,14 @@
       "lessonType": "Lesson type:",
       "manageHint": "To approve or decline this request, go to Requests & Offers."
     },
+    "selector": {
+      "selectInstructor": "Select instructor",
+      "selectVehicle": "Select vehicle",
+      "instructorTab": "Instructor",
+      "vehicleTab": "Vehicle",
+      "noInstructors": "No instructors available",
+      "noVehicles": "No vehicles available"
+    },
     "settings": {
       "title": "Calendar Settings",
       "description": "Manage your calendar display preferences.",

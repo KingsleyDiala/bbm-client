@@ -3513,6 +3513,14 @@
       "lessonType": "Fahrstundenart:",
       "manageHint": "Um diese Anfrage zu genehmigen oder abzulehnen, gehen Sie zu Anfragen & Angebote."
     },
+    "selector": {
+      "selectInstructor": "Fahrlehrer auswählen",
+      "selectVehicle": "Fahrzeug auswählen",
+      "instructorTab": "Fahrlehrer",
+      "vehicleTab": "Fahrzeug",
+      "noInstructors": "Keine Fahrlehrer verfügbar",
+      "noVehicles": "Keine Fahrzeuge verfügbar"
+    },
     "settings": {
       "title": "Kalendereinstellungen",
       "description": "Verwalten Sie Ihre Kalender-Anzeigeeinstellungen.",

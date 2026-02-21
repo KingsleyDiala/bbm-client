@@ -25,6 +25,7 @@ import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import ExamExportModal from './export-modal';
 import { Button } from '@/components/ui/button';
 import { PiArrowLineUpBold } from 'react-icons/pi';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/exams/test-list/filter-element'),
@@ -55,6 +56,7 @@ const filterState: IFilterState = {
 export default function TestsPlansTable() {
   const { t } = useCommonTranslation();
   const { showError } = useFeedbackModal();
+  const { canUpdate, canDelete } = useEntityPermissions('exams');
   const [pageSize, setPageSize] = useState(10);
   const store = useTestsPlanStore();
   const tests = useTestsPlanStore((state) => state.tests);
@@ -302,14 +304,14 @@ export default function TestsPlansTable() {
       getColumns({
         data: store.tests,
         sortConfig,
-        onUpdate,
+        onUpdate: canUpdate ? onUpdate : undefined,
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
-        onDeleteItem: handleConfirmDelete,
+        onDeleteItem: canDelete ? handleConfirmDelete : undefined,
         onChecked: handleRowSelect,
         handleSelectAll,
-        onArchiveItem: handleConfirmArchive,
-        onRestoreItem: handleConfirmRestore,
+        onArchiveItem: canUpdate ? handleConfirmArchive : undefined,
+        onRestoreItem: canUpdate ? handleConfirmRestore : undefined,
         t: t as (key: string, values?: Record<string, string | number>) => string,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -324,6 +326,8 @@ export default function TestsPlansTable() {
       onArchiveItem,
       onRestoreItem,
       handleConfirmArchive,
+      canUpdate,
+      canDelete,
     ]
   );
 

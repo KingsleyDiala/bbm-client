@@ -265,6 +265,58 @@ export const routePermissions: RoutePermissionConfig[] = [
   },
 
   // ============================================
+  // FINSUITE - Coupons
+  // ============================================
+  {
+    pattern: '/fs-manager/finsuite/coupons/**',
+    requirement: { type: 'permission', value: PERMISSIONS.MANAGE_PAYMENTS },
+  },
+  {
+    pattern: '/fs-manager/finsuite/coupons',
+    requirement: { type: 'permission', value: PERMISSIONS.MANAGE_PAYMENTS },
+  },
+
+  // ============================================
+  // FINSUITE - Reconciliation
+  // ============================================
+  {
+    pattern: '/fs-manager/finsuite/reconciliation/discrepancies',
+    requirement: {
+      type: 'permission',
+      value: PERMISSIONS.READ_FINANCIAL_REPORTS,
+    },
+  },
+  {
+    pattern: '/fs-manager/finsuite/reconciliation/runs',
+    requirement: {
+      type: 'permission',
+      value: PERMISSIONS.READ_FINANCIAL_REPORTS,
+    },
+  },
+  {
+    pattern: '/fs-manager/finsuite/reconciliation/**',
+    requirement: {
+      type: 'permission',
+      value: PERMISSIONS.READ_FINANCIAL_REPORTS,
+    },
+  },
+  {
+    pattern: '/fs-manager/finsuite/reconciliation',
+    requirement: {
+      type: 'permission',
+      value: PERMISSIONS.READ_FINANCIAL_REPORTS,
+    },
+  },
+
+  // ============================================
+  // FINSUITE - Settings
+  // ============================================
+  {
+    pattern: '/fs-manager/finsuite/settings',
+    requirement: { type: 'permission', value: PERMISSIONS.MANAGE_FAHRSCHULE },
+  },
+
+  // ============================================
   // FINSUITE - Cost Estimates
   // ============================================
   {
@@ -415,6 +467,18 @@ export const routePermissions: RoutePermissionConfig[] = [
   },
 
   // ============================================
+  // DELETION REQUESTS (Admin-only)
+  // ============================================
+  {
+    pattern: '/fs-manager/deletion-requests',
+    requirement: {
+      type: 'roles',
+      values: [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.OWNER],
+      mode: 'OR',
+    },
+  },
+
+  // ============================================
   // DRIVING SCHOOL DASHBOARD (Main Landing Page)
   // ============================================
   {
@@ -455,6 +519,90 @@ export const routePermissions: RoutePermissionConfig[] = [
   },
 
   // ============================================
+  // STANDALONE INVOICE APP
+  // ============================================
+  {
+    pattern: '/invoice/create',
+    requirement: { type: 'permission', value: PERMISSIONS.CREATE_INVOICES },
+  },
+  {
+    pattern: '/invoice/recurring/create',
+    requirement: { type: 'permission', value: PERMISSIONS.CREATE_INVOICES },
+  },
+  {
+    pattern: '/invoice/recurring/*/edit',
+    requirement: { type: 'permission', value: PERMISSIONS.UPDATE_INVOICES },
+  },
+  {
+    pattern: '/invoice/recurring',
+    requirement: { type: 'permission', value: PERMISSIONS.READ_INVOICES },
+  },
+  {
+    pattern: '/invoice/*/edit',
+    requirement: { type: 'permission', value: PERMISSIONS.UPDATE_INVOICES },
+  },
+  {
+    pattern: '/invoice/customers',
+    requirement: { type: 'permission', value: PERMISSIONS.READ_INVOICES },
+  },
+  {
+    pattern: '/invoice/products',
+    requirement: { type: 'permission', value: PERMISSIONS.READ_INVOICES },
+  },
+  {
+    pattern: '/invoice/settings/**',
+    requirement: { type: 'permission', value: PERMISSIONS.MANAGE_PAYMENTS },
+  },
+  {
+    pattern: '/invoice/settings',
+    requirement: { type: 'permission', value: PERMISSIONS.MANAGE_PAYMENTS },
+  },
+  {
+    pattern: '/invoice/*',
+    requirement: { type: 'permission', value: PERMISSIONS.READ_INVOICES },
+  },
+  {
+    pattern: '/invoice',
+    requirement: { type: 'permission', value: PERMISSIONS.READ_INVOICES },
+  },
+
+  // ============================================
+  // EMAIL APP
+  // ============================================
+  {
+    pattern: '/email/compose',
+    requirement: { type: 'authenticated' },
+  },
+  {
+    pattern: '/email/settings/**',
+    requirement: { type: 'authenticated' },
+  },
+  {
+    pattern: '/email/settings',
+    requirement: { type: 'authenticated' },
+  },
+  {
+    pattern: '/email/**',
+    requirement: { type: 'authenticated' },
+  },
+  {
+    pattern: '/email',
+    requirement: { type: 'authenticated' },
+  },
+
+  // ============================================
+  // HELP CENTER
+  // ============================================
+  {
+    pattern: '/help-center/**',
+    requirement: { type: 'authenticated' },
+  },
+  {
+    pattern: '/help-center',
+    requirement: { type: 'authenticated' },
+  },
+
+  // ============================================
   // EXECUTIVE DASHBOARD (Admin-only)
   // ============================================
   {
@@ -490,12 +638,16 @@ export const routePermissions: RoutePermissionConfig[] = [
     requirement: { type: 'authenticated' },
   },
   {
+    pattern: '/settings/security',
+    requirement: { type: 'permission', value: PERMISSIONS.MANAGE_SYSTEM },
+  },
+  {
     pattern: '/settings',
-    requirement: { type: 'authenticated' },
+    requirement: { type: 'permission', value: PERMISSIONS.MANAGE_SYSTEM },
   },
   {
     pattern: '/settings/**',
-    requirement: { type: 'authenticated' },
+    requirement: { type: 'permission', value: PERMISSIONS.MANAGE_SYSTEM },
   },
   {
     pattern: '/profile',

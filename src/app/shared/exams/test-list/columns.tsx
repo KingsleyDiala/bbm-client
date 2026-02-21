@@ -127,12 +127,12 @@ type Columns = {
   sortConfig?: any;
   handleSelectAll: any;
   checkedItems: string[];
-  onDeleteItem: (id: string) => void;
-  onArchiveItem: (id: string) => void;
-  onRestoreItem: (id: string) => void;
+  onDeleteItem?: (id: string) => void;
+  onArchiveItem?: (id: string) => void;
+  onRestoreItem?: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
-  onUpdate: (benefactor: TTestPlan) => void;
+  onUpdate?: (benefactor: TTestPlan) => void;
   t?: (key: string, values?: Record<string, string | number>) => string;
 };
 
@@ -341,7 +341,7 @@ export const getColumns = ({
     fixed: 'right',
     render: (_: string, row: TTestPlan) => (
       <div className="flex items-center justify-end gap-3 pe-3">
-        {!row.archived_at && (
+        {!row.archived_at && props.onUpdate && (
           <Tooltip
             size="sm"
             content={() =>
@@ -351,7 +351,7 @@ export const getColumns = ({
             color="invert"
           >
             <ActionIcon
-              onClick={() => props.onUpdate(row)}
+              onClick={() => props.onUpdate?.(row)}
               tag="span"
               size="sm"
               variant="outline"
@@ -361,53 +361,57 @@ export const getColumns = ({
             </ActionIcon>
           </Tooltip>
         )}
-        <Tooltip
-          size="sm"
-          content={() =>
-            !row.archived_at
-              ? t?.('examPlannerTable.actions.archive') ?? 'Archive exam'
-              : t?.('examPlannerTable.actions.restore') ?? 'Restore exam'
-          }
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            onClick={
+        {(onArchiveItem || onRestoreItem) && (
+          <Tooltip
+            size="sm"
+            content={() =>
               !row.archived_at
-                ? () => onArchiveItem(row.id)
-                : () => onRestoreItem(row.id)
+                ? t?.('examPlannerTable.actions.archive') ?? 'Archive exam'
+                : t?.('examPlannerTable.actions.restore') ?? 'Restore exam'
             }
-            tag="span"
-            size="sm"
-            variant="outline"
-            className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+            placement="top"
+            color="invert"
           >
-            {row.archived_at ? (
-              <MdSettingsBackupRestore className="h-4 w-4" />
-            ) : (
-              <PiArchiveBoxLight className="h-4 w-4" />
-            )}
-          </ActionIcon>
-        </Tooltip>
+            <ActionIcon
+              onClick={
+                !row.archived_at
+                  ? () => onArchiveItem?.(row.id)
+                  : () => onRestoreItem?.(row.id)
+              }
+              tag="span"
+              size="sm"
+              variant="outline"
+              className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+            >
+              {row.archived_at ? (
+                <MdSettingsBackupRestore className="h-4 w-4" />
+              ) : (
+                <PiArchiveBoxLight className="h-4 w-4" />
+              )}
+            </ActionIcon>
+          </Tooltip>
+        )}
 
-        <Tooltip
-          size="sm"
-          content={() =>
-            t?.('examPlannerTable.actions.delete') ?? 'Delete exam'
-          }
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
-            onClick={() => onDeleteItem(row.id)}
-            tag="span"
+        {onDeleteItem && (
+          <Tooltip
             size="sm"
-            variant="outline"
-            className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+            content={() =>
+              t?.('examPlannerTable.actions.delete') ?? 'Delete exam'
+            }
+            placement="top"
+            color="invert"
           >
-            <TrashIcon className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
+            <ActionIcon
+              onClick={() => onDeleteItem?.(row.id)}
+              tag="span"
+              size="sm"
+              variant="outline"
+              className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
+            >
+              <TrashIcon className="h-4 w-4" />
+            </ActionIcon>
+          </Tooltip>
+        )}
       </div>
     ),
   },

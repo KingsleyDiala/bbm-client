@@ -30,6 +30,7 @@ interface UserSelectorComponentProps {
   isLoading?: boolean;
   classname?: string;
   isReadonly?: boolean;
+  emptyContent?: React.ReactNode;
 }
 const UserSelectorComponent: React.FC<UserSelectorComponentProps> = (props) => {
   const { t } = useCommonTranslation();
@@ -125,6 +126,7 @@ const UserSelectorComponent: React.FC<UserSelectorComponentProps> = (props) => {
       aria-label={props.label ?? props.placeholder ?? t('select')}
       placeholder={props.placeholder || t('select')}
       listboxProps={{
+        emptyContent: props.emptyContent ?? t('noData'),
         itemClasses: {
           base: [
             'rounded-md',

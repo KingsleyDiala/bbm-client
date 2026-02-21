@@ -15,6 +15,7 @@ import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-
 import DeleteInvoiceModal from './delete-invoice-modal';
 import StandaloneInvoiceExportModal from './export-modal';
 import { PiArrowLineUpBold } from 'react-icons/pi';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/invoice/invoice-list/filter-element'),
@@ -46,6 +47,7 @@ export default function InvoiceTable({
 }: InvoiceTableProps) {
   const t = useTranslations('standalone-invoice');
   const { openModal, closeModal } = useStackedModal();
+  const { canDelete } = useEntityPermissions('invoices');
   const [pageSize, setPageSize] = useState(10);
 
   // Filter function for invoices
@@ -192,7 +194,7 @@ export default function InvoiceTable({
         sortConfig: sortConfig as { key: string; direction: 'asc' | 'desc' },
         checkedItems: selectedRowKeys,
         onHeaderCellClick,
-        onDeleteItem,
+        onDeleteItem: canDelete ? onDeleteItem : undefined,
         onChecked: handleRowSelect,
         handleSelectAll,
         t,
@@ -207,6 +209,7 @@ export default function InvoiceTable({
       handleRowSelect,
       handleSelectAll,
       t,
+      canDelete,
     ]
   );
 
