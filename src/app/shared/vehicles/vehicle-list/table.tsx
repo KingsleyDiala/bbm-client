@@ -18,13 +18,19 @@ import VehicleContainerView from '@/app/(dashboard)/fs-manager/vehicles/create-e
 import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
 import RestoreConfirmationModal from '@/components/ui/restore-confirmation-modal';
-import { useCommonTranslation } from '@/hooks/use-translation';
-import { useQuery } from '@tanstack/react-query';
+import { useCommonTranslation, CommonTranslationFn } from '@/hooks/use-translation';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import VehicleExportModal from './export-modal';
 import { PiArrowLineUpBold } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
+import {
+  MdCheckCircle,
+  MdBuild,
+  MdOutlineWarning,
+  MdBlock,
+} from 'react-icons/md';
 
 // Keep only FilterElement and TableFooter as dynamic imports
 const FilterElement = dynamic(
@@ -34,6 +40,58 @@ const FilterElement = dynamic(
 const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
+const DropdownMenuComponent = dynamic(
+  () => import('@/components/ui/dropdown-menu'),
+  { ssr: false }
+);
+
+function BulkStatusConfirmation({
+  count,
+  statusLabel,
+  t,
+  onConfirm,
+  onClose,
+}: {
+  count: number;
+  statusLabel: string;
+  t: CommonTranslationFn;
+  onConfirm: () => Promise<void>;
+  onClose: () => void;
+}) {
+  const [isLoading, setIsLoading] = useState(false);
+  return (
+    <div className="p-6">
+      <h3 className="mb-2 text-lg font-semibold text-gray-900">
+        {t('vehicleBulk.confirmStatusChange')}
+      </h3>
+      <p className="mb-6 text-sm text-gray-500">
+        {t('vehicleBulk.confirmStatusChangeDescription', {
+          count,
+          status: statusLabel,
+        })}
+      </p>
+      <div className="flex justify-end gap-3">
+        <Button variant="outline" size="sm" onClick={onClose}>
+          {t('cancel')}
+        </Button>
+        <Button
+          size="sm"
+          isLoading={isLoading}
+          onClick={async () => {
+            setIsLoading(true);
+            try {
+              await onConfirm();
+            } finally {
+              setIsLoading(false);
+            }
+          }}
+        >
+          {t('vehicleBulk.changeStatus')}
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 const filterState: IFilterState = {
   status: {
@@ -397,6 +455,109 @@ export default function VehiclesTable() {
     );
   };
 
+  const queryClient = useQueryClient();
+
+  const handleBulkStatusChange = useCallback(
+    async (status: string, statusLabel: string) => {
+      const count = selectedRowKeys.length;
+      if (count === 0) return;
+
+      openModal(
+        <BulkStatusConfirmation
+          count={count}
+          statusLabel={statusLabel}
+          t={t}
+          onConfirm={async () => {
+            try {
+              const result = await vehicleApi.bulkUpdate(selectedRowKeys, {
+                status,
+              });
+              const updated = result.data.updated;
+              const failed = result.data.failed;
+              if (updated > 0) {
+                toast.success(
+                  result.data.message ||
+                    t('vehicleBulk.statusChangeSuccess', { count: updated })
+                );
+              }
+              if (failed.length > 0) {
+                showError(t('vehicleBulk.statusChangeFailed'), {
+                  title: t('error'),
+                });
+              }
+              queryClient.invalidateQueries({
+                queryKey: [QUERY_KEYS.VEHICLES],
+              });
+              setSelectedRowKeys([]);
+              closeModal();
+            } catch (error: unknown) {
+              closeModal();
+              const err = error as {
+                response?: { data?: { message?: string } };
+                message?: string;
+              };
+              showError(
+                err?.response?.data?.message ||
+                  err?.message ||
+                  t('vehicleBulk.statusChangeFailed'),
+                { title: t('error') }
+              );
+            }
+          }}
+          onClose={closeModal}
+        />,
+        { size: 'md', isDismissible: true }
+      );
+    },
+    [selectedRowKeys, t, openModal, closeModal, showError, queryClient]
+  );
+
+  const bulkStatusOptions = React.useMemo(
+    () => [
+      {
+        title: t('vehicleBulk.setToActive'),
+        status: 'ACTIVE',
+        startContent: (
+          <MdCheckCircle className="h-5 w-5 flex-shrink-0 text-success" />
+        ),
+        color: 'success' as const,
+      },
+      {
+        title: t('vehicleBulk.setToInMaintenance'),
+        status: 'IN_MAINTENANCE',
+        startContent: (
+          <MdBuild className="h-5 w-5 flex-shrink-0 text-warning" />
+        ),
+        color: 'warning' as const,
+      },
+      {
+        title: t('vehicleBulk.setToDamaged'),
+        status: 'DAMAGED',
+        startContent: (
+          <MdOutlineWarning className="h-5 w-5 flex-shrink-0 text-danger" />
+        ),
+        color: 'danger' as const,
+      },
+      {
+        title: t('vehicleBulk.setToInactive'),
+        status: 'INACTIVE',
+        startContent: (
+          <MdBlock className="h-5 w-5 flex-shrink-0 text-default-500" />
+        ),
+        color: 'default' as const,
+      },
+      {
+        title: t('vehicleBulk.setToReserved'),
+        status: 'RESERVED',
+        startContent: (
+          <MdCheckCircle className="h-5 w-5 flex-shrink-0 text-primary" />
+        ),
+        color: 'primary' as const,
+      },
+    ],
+    [t]
+  );
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -489,6 +650,26 @@ export default function VehiclesTable() {
               handleDelete(ids);
             }}
           >
+            {canUpdate && (
+              <DropdownMenuComponent
+                button={
+                  <Button variant="outline" size="sm">
+                    {t('vehicleBulk.changeStatus')}
+                  </Button>
+                }
+                section={[
+                  {
+                    dropdownItems: bulkStatusOptions.map((opt) => ({
+                      title: opt.title,
+                      startContent: opt.startContent,
+                      color: opt.color,
+                      onClick: () =>
+                        handleBulkStatusChange(opt.status, opt.title),
+                    })),
+                  },
+                ]}
+              />
+            )}
             <Button variant="outline" size="sm" onClick={handleExport}>
               <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
               {t('vehicleExport.button')}

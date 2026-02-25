@@ -15,13 +15,14 @@ import Image from 'next/image';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
+import { TBranch } from '@/data/api/helper/fahrschule/branch';
 
 interface StepReviewProps {
   className?: string;
   classes: TClass[];
   vehicles: TVehicle[];
+  branches?: TBranch[];
   onGoToStep: (step: InstructorRegistrationStep) => void;
-  isSubmitting?: boolean;
   selectedAvatar?: TFile;
   uploadedImage?: File;
 }
@@ -80,8 +81,8 @@ export default function StepReview({
   className,
   classes,
   vehicles,
+  branches = [],
   onGoToStep,
-  isSubmitting,
   selectedAvatar,
   uploadedImage,
 }: StepReviewProps) {
@@ -222,6 +223,13 @@ export default function StepReview({
             label={t('fields.birthday')}
             value={formatDate(formData.personal?.birthday)}
           />
+          <ReviewField
+            label={t('fields.branch')}
+            value={
+              branches.find((b) => b.id === formData.personal?.branch_id)
+                ?.name || undefined
+            }
+          />
         </ReviewSection>
 
         {/* Training */}
@@ -256,12 +264,6 @@ export default function StepReview({
         </ReviewSection>
       </div>
 
-      {isSubmitting && (
-        <div className="flex items-center justify-center py-4">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-          <span className="ml-2 text-sm text-gray-500">{t('saving')}</span>
-        </div>
-      )}
     </div>
   );
 }

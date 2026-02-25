@@ -69,6 +69,8 @@ export type TInstructor = {
   additional_info?: string;
   image?: TFile;
   availability: TAvailability[];
+  branch?: TBranch;
+  branch_id?: string;
 };
 
 export type TStudent = {

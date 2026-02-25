@@ -13,6 +13,7 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import useClassStore from 'store/fs-manager/master-data/class-store';
 import useTrainingCourseStore from 'store/fs-manager/course-planner';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
+import useBranchStore from 'store/fs-manager/master-data/branch-store';
 import { TInstructor } from 'store/fs-manager/types';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useCommonTranslation } from '@/hooks/use-translation';
@@ -24,6 +25,7 @@ const CreateInstructorBody = (props: { instructor?: TInstructor }) => {
   const classStore = useClassStore();
   const trainingCourseStore = useTrainingCourseStore();
   const vehicleStore = useVehicleStore();
+  const branchStore = useBranchStore();
 
   // Fetch data
   const { data, isLoading, error, refetch } = useQuery({
@@ -37,6 +39,7 @@ const CreateInstructorBody = (props: { instructor?: TInstructor }) => {
         countries,
         classes,
         vehicles,
+        branches: branchStore.branches,
       };
     },
   });
@@ -68,11 +71,13 @@ const CreateInstructorBody = (props: { instructor?: TInstructor }) => {
           <PersonalInfoSection
             className="pt-9"
             countries={data?.countries?.data}
+            branches={data?.branches}
           />
           <TrainingInfoSection
             vehicles={data?.vehicles}
             classes={data?.classes}
             className="pt-9"
+            instructorId={props.instructor?.id}
           />
         </div>
       </div>

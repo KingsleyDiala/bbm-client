@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { getColumns } from './columns';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
@@ -35,11 +35,6 @@ const TuvTable = ({
   const t = useTranslations('common');
   const tForms = useTranslations('forms');
   const { showError } = useFeedbackModal();
-  const onHeaderCellClick = (value: string) => ({
-    onClick: () => {
-      handleSort(value);
-    },
-  });
 
   const { openModal, closeModal } = useStackedModal();
 
@@ -67,40 +62,43 @@ const TuvTable = ({
     },
   });
 
-  const onDeleteItem = (id: string | string[]) => {
-    const itemName =
-      typeof id === 'string' ? id : `${id.length} ${t('branches')}`;
+  const onDeleteItem = useCallback(
+    (id: string | string[]) => {
+      const itemName =
+        typeof id === 'string' ? id : `${id.length} ${t('branches')}`;
 
-    openModal(
-      <DeleteConfirmationModal
-        title={tForms('branches.delete.title')}
-        description={tForms('branches.delete.description')}
-        itemName={itemName}
-        onConfirm={async () => {
-          try {
-            await mutate.mutateAsync(id);
-            typeof id === 'string'
-              ? store.removeBranch([id])
-              : store.removeBranch(id);
-            toast.success(tForms('branches.delete.success'));
-            closeModal();
-          } catch (error) {
-            showError(tForms('branches.delete.error'), {
-              title: tForms('error'),
-            });
-          }
-        }}
-        onClose={closeModal}
-      />,
-      {
-        size: 'md',
-        isDismissible: true,
-        isOpen: true,
-      }
-    );
-  };
+      openModal(
+        <DeleteConfirmationModal
+          title={tForms('branches.delete.title')}
+          description={tForms('branches.delete.description')}
+          itemName={itemName}
+          onConfirm={async () => {
+            try {
+              await mutate.mutateAsync(id);
+              typeof id === 'string'
+                ? store.removeBranch([id])
+                : store.removeBranch(id);
+              toast.success(tForms('branches.delete.success'));
+              closeModal();
+            } catch (error) {
+              showError(tForms('branches.delete.error'), {
+                title: tForms('error'),
+              });
+            }
+          }}
+          onClose={closeModal}
+        />,
+        {
+          size: 'md',
+          isDismissible: true,
+          isOpen: true,
+        }
+      );
+    },
+    [openModal, closeModal, mutate, store, t, tForms, showError]
+  );
 
-  const onEditItem = React.useCallback(
+  const onEditItem = useCallback(
     (branch: TBranch) => {
       openModal(
         <CreateUpdateBranchForm branch={branch} onClose={closeModal} />,
@@ -110,7 +108,7 @@ const TuvTable = ({
         }
       );
     },
-    [store.branches]
+    [openModal, closeModal]
   );
 
   // Filter function
@@ -148,6 +146,15 @@ const TuvTable = ({
     handleSelectAll,
     handleDelete,
   } = useTable(data, pageSize, applyFilters);
+
+  const onHeaderCellClick = useCallback(
+    (value: string) => ({
+      onClick: () => {
+        handleSort(value);
+      },
+    }),
+    [handleSort]
+  );
 
   const columns = useMemo(
     () =>

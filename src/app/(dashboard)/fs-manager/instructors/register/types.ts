@@ -95,6 +95,7 @@ export const createPersonalSchema = (
     birthday: z
       .date({ required_error: t('validation.required') })
       .min(new Date('1900-01-01T23:00:00.000Z')),
+    branch_id: z.string().optional(),
   });
 
 export const createTrainingSchema = (

@@ -105,6 +105,14 @@ export type TCompanySettings = {
   sunday_is_open?: boolean;
   sunday_open_time?: string | null;
   sunday_close_time?: string | null;
+  // Scheduling Defaults
+  scheduling_slot_increment_minutes?: number;
+  scheduling_lesson_duration_minutes?: number;
+  scheduling_default_start_time?: string;
+  scheduling_default_end_time?: string;
+  scheduling_booking_request_expiry_hours?: number;
+  scheduling_booking_window_days?: number;
+  scheduling_minimum_notice_hours?: number;
   // Security Settings
   two_factor_enforcement?: 'OPTIONAL' | 'REQUIRED_ALL' | null;
   // Timestamps

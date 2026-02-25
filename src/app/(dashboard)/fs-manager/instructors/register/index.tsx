@@ -39,9 +39,11 @@ import StepReview from './steps/step-review';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
+import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import useInstructorStore from 'store/fs-manager/instructors';
 import useClassStore from 'store/fs-manager/master-data/class-store';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
+import useBranchStore from 'store/fs-manager/master-data/branch-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import ApiError from '@/components/ui/api-error';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -89,6 +91,7 @@ export default function InstructorRegistrationForm({
   const instructorStore = useInstructorStore();
   const classStore = useClassStore();
   const vehicleStore = useVehicleStore();
+  const branchStore = useBranchStore();
 
   const isEditMode = !!instructor;
 
@@ -117,13 +120,16 @@ export default function InstructorRegistrationForm({
   } = useQuery({
     queryKey: ['INSTRUCTOR_DEPENDENCIES'],
     queryFn: async () => {
-      const [classResponse, vehicleResponse] = await Promise.all([
-        classApi.getAll(),
-        vehicleApi.getAll(),
-      ]);
+      const [classResponse, vehicleResponse, branchResponse] =
+        await Promise.all([
+          classApi.getAll(),
+          vehicleApi.getAll(),
+          branchApi.getAll(),
+        ]);
       return {
         classes: classResponse.data,
         vehicles: vehicleResponse.data,
+        branches: branchResponse.data,
       };
     },
     staleTime: 5 * 60 * 1000,
@@ -136,6 +142,7 @@ export default function InstructorRegistrationForm({
     if (dependenciesData) {
       classStore.setClasses(dependenciesData.classes);
       vehicleStore.setVehicles(dependenciesData.vehicles);
+      branchStore.setBranches(dependenciesData.branches);
     }
   }, [dependenciesData]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -173,6 +180,7 @@ export default function InstructorRegistrationForm({
             defaults.birthday instanceof Date
               ? defaults.birthday
               : new Date(defaults.birthday),
+          branch_id: defaults.branch_id ?? '',
         },
         training: {
           classes: defaults.classes,
@@ -199,6 +207,7 @@ export default function InstructorRegistrationForm({
         city: '',
         country: '',
         birthday: new Date(2000, 0, 1),
+        branch_id: '',
       },
       training: {
         classes: [],
@@ -317,6 +326,7 @@ export default function InstructorRegistrationForm({
         city: data.personal.city,
         country: data.personal.country,
         birthday: data.personal.birthday,
+        branch_id: data.personal.branch_id || undefined,
         classes: data.training.classes,
         vehicles: data.training.vehicles,
         additional_info: data.training.additional_info,
@@ -485,7 +495,7 @@ export default function InstructorRegistrationForm({
     <FormProvider {...methods}>
       <form onSubmit={onSubmit} className="flex h-full min-h-0 flex-col">
         {/* Header with Close Button */}
-        <div className="flex flex-shrink-0 items-center justify-end px-6 py-4">
+        <div className="flex flex-shrink-0 items-center justify-end pb-4">
           {onCancel && (
             <button
               type="button"
@@ -582,26 +592,30 @@ export default function InstructorRegistrationForm({
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, ease: 'easeInOut' }}
-              className=" px-6 py-4"
+              className=" py-4"
             >
               {currentStep === InstructorRegistrationStep.Photo && (
                 <StepPhoto existingImage={instructor?.image} />
               )}
               {currentStep === InstructorRegistrationStep.Personal && (
-                <StepPersonal countries={countriesQuery.data} />
+                <StepPersonal
+                  countries={countriesQuery.data}
+                  branches={branchStore.branches}
+                />
               )}
               {currentStep === InstructorRegistrationStep.Training && (
                 <StepTraining
                   classes={classStore.classes}
                   vehicles={vehicleStore.vehicles}
+                  instructorId={instructor?.id}
                 />
               )}
               {currentStep === InstructorRegistrationStep.Review && (
                 <StepReview
                   classes={classStore.classes}
                   vehicles={vehicleStore.vehicles}
+                  branches={branchStore.branches}
                   onGoToStep={goToStep}
-                  isSubmitting={submitMutation.isPending}
                   selectedAvatar={selectedAvatar}
                   uploadedImage={formValues.photo?.new_image}
                 />
@@ -611,7 +625,7 @@ export default function InstructorRegistrationForm({
         </div>
 
         {/* Footer - Fixed at bottom */}
-        <div className="flex flex-shrink-0 items-center justify-between border-t border-gray-200 px-6 py-4">
+        <div className="flex flex-shrink-0 items-center justify-between border-t border-gray-200 pt-4">
           <div>
             {onCancel && currentStep === InstructorRegistrationStep.Photo && (
               <Button
@@ -657,7 +671,11 @@ export default function InstructorRegistrationForm({
                 color="primary"
                 type="button"
                 onClick={onSubmit}
-                disabled={submitMutation.isPending || isSubmitting}
+                disabled={
+                  submitMutation.isPending ||
+                  isSubmitting ||
+                  (isEditMode && !isDirty)
+                }
               >
                 {submitMutation.isPending ? (
                   <>

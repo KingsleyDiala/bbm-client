@@ -27,6 +27,7 @@ export interface CreateTestPlannerBody {
   notes?: string; // Optional
   status?: DrivingTestPlanStatus;
   classes: string[];
+  branches?: string[];
 }
 
 export enum DrivingTestPlanStatus {
@@ -67,5 +68,6 @@ export function TestPlanDefaultValues(
     notes: testPlan?.notes || '',
     status: testPlan?.status || DrivingTestPlanStatus.Scheduled,
     classes: testPlan?.classes.map((x) => x.id) ?? [],
+    branches: testPlan?.branches?.map((x: any) => x.id) ?? [],
   };
 }

@@ -1,6 +1,7 @@
 import { accountApi } from '@/utils/api-core';
 import type { AxiosResponse } from 'axios';
 import type { TClass } from './class';
+import type { TBranch } from './branch';
 import { TInstructor } from 'store/fs-manager/types';
 
 export const vehicleApiHelper = {
@@ -51,6 +52,108 @@ export const vehicleApiHelper = {
     return accountApi.get(`/fahrschule/vehicles/${id}/appointments`, params);
   },
 
+  // Availability Exceptions
+  getAvailabilityExceptions: (vehicleId: string) => {
+    return accountApi.get(
+      `/fahrschule/vehicles/${vehicleId}/availability-exceptions`
+    );
+  },
+  createAvailabilityException: (
+    vehicleId: string,
+    data: { start: string; end: string; reason: string }
+  ) => {
+    return accountApi.post(
+      `/fahrschule/vehicles/${vehicleId}/availability-exceptions`,
+      data
+    );
+  },
+  deleteAvailabilityException: (vehicleId: string, exceptionId: string) => {
+    return accountApi.delete(
+      `/fahrschule/vehicles/${vehicleId}/availability-exceptions/${exceptionId}`
+    );
+  },
+
+  // Maintenance Logs
+  getMaintenanceLogs: (vehicleId: string) => {
+    return accountApi.get(
+      `/fahrschule/vehicles/${vehicleId}/maintenance`
+    );
+  },
+  createMaintenanceLog: (vehicleId: string, data: Record<string, any>) => {
+    return accountApi.post(
+      `/fahrschule/vehicles/${vehicleId}/maintenance`,
+      data
+    );
+  },
+  updateMaintenanceLog: (
+    vehicleId: string,
+    logId: string,
+    data: Record<string, any>
+  ) => {
+    return accountApi.patch(
+      `/fahrschule/vehicles/${vehicleId}/maintenance/${logId}`,
+      data
+    );
+  },
+  deleteMaintenanceLog: (vehicleId: string, logId: string) => {
+    return accountApi.delete(
+      `/fahrschule/vehicles/${vehicleId}/maintenance/${logId}`
+    );
+  },
+
+  // Issue Reports
+  getIssueReports: (vehicleId: string) => {
+    return accountApi.get(
+      `/fahrschule/vehicles/${vehicleId}/issues`
+    );
+  },
+  createIssueReport: (vehicleId: string, data: Record<string, any>) => {
+    return accountApi.post(
+      `/fahrschule/vehicles/${vehicleId}/issues`,
+      data
+    );
+  },
+  resolveIssueReport: (
+    vehicleId: string,
+    issueId: string,
+    data: { resolution_notes?: string }
+  ) => {
+    return accountApi.post(
+      `/fahrschule/vehicles/${vehicleId}/issues/${issueId}/resolve`,
+      data
+    );
+  },
+  deleteIssueReport: (vehicleId: string, issueId: string) => {
+    return accountApi.delete(
+      `/fahrschule/vehicles/${vehicleId}/issues/${issueId}`
+    );
+  },
+
+  // Bulk update vehicles
+  bulkUpdate: async (
+    ids: string[],
+    updates: { status?: string }
+  ): Promise<
+    AxiosResponse<{
+      updated: number;
+      failed: string[];
+      errors: string[];
+      message: string;
+    }>
+  > => {
+    return accountApi.patch(`/fahrschule/vehicles/bulk`, { ids, updates });
+  },
+
+  // License plate duplicate check
+  checkLicensePlate: async (
+    plate: string,
+    excludeId?: string
+  ): Promise<AxiosResponse<{ exists: boolean; available: boolean }>> => {
+    const params: Record<string, string> = { plate };
+    if (excludeId) params.excludeId = excludeId;
+    return accountApi.get(`/fahrschule/vehicles/check-plate`, params);
+  },
+
   /**
    * Get form dependencies (instructors, classes) for vehicle create/edit forms.
    * This endpoint requires only vehicle management permissions (CREATE_VEHICLES or UPDATE_VEHICLES),
@@ -72,6 +175,7 @@ export const vehicleApiHelper = {
 export type VehicleFormDependencies = {
   instructors: Array<{ id: string; name: string }>;
   classes: Array<{ id: string; name: string; category?: string }>;
+  branches: Array<{ id: string; name: string }>;
 };
 
 export type TVehicle = {
@@ -104,6 +208,7 @@ export type TVehicle = {
   driving_instructors: TInstructor[];
   appointments: TrainingAppointment[];
   classes: TClass[];
+  branches?: TBranch[];
   // Timestamps
   created_at: Date;
   updated_at?: Date;
@@ -112,3 +217,73 @@ export type TVehicle = {
 };
 
 type TrainingAppointment = {};
+
+export type TVehicleAvailabilityException = {
+  id: string;
+  vehicle_id: string;
+  start: string;
+  end: string;
+  reason: string;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string;
+  creator?: {
+    id: string;
+    email: string;
+    entity_type: string;
+    entity_id: string;
+  };
+};
+
+export type TVehicleMaintenanceLog = {
+  id: string;
+  vehicle_id: string;
+  type: string;
+  description: string;
+  date: string;
+  cost?: string;
+  mileage_at_service?: string;
+  next_due_date?: string;
+  next_due_mileage?: string;
+  performed_by?: string;
+  notes?: string;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string;
+  creator?: {
+    id: string;
+    email: string;
+    entity_type: string;
+    entity_id: string;
+  };
+};
+
+export type TVehicleIssueReport = {
+  id: string;
+  vehicle_id: string;
+  reporter_id: string;
+  category: string;
+  description: string;
+  severity: string;
+  status: string;
+  resolved_at?: string;
+  resolved_by?: string;
+  resolution_notes?: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string;
+  reporter?: {
+    id: string;
+    email: string;
+    entity_type: string;
+    entity_id: string;
+  };
+  resolver?: {
+    id: string;
+    email: string;
+    entity_type: string;
+    entity_id: string;
+  };
+};

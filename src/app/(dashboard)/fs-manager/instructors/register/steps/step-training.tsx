@@ -1,33 +1,29 @@
 'use client';
 
-import { Controller, useFormContext } from 'react-hook-form';
+import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import cn from '@/utils/class-names';
 import dynamic from 'next/dynamic';
-import SelectLoader from '@/components/loader/select-loader';
 import QuillLoader from '@/components/loader/quill-loader';
+import MultiSelect from '@/components/ui/multi-select';
 import type { FullInstructorSchemaType } from '../types';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { TClass } from '@/data/api/helper/fahrschule/class';
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import toast from 'react-hot-toast';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack';
+import { Button } from 'rizzui';
 
 const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   ssr: false,
   loading: () => <QuillLoader className="col-span-full h-[143px]" />,
 });
 
-const SelectDropdown = dynamic(
-  () => import('@/components/ui/select-dropdown'),
-  {
-    ssr: false,
-    loading: () => <SelectLoader />,
-  }
-);
-
 interface StepTrainingProps {
   className?: string;
   vehicles?: TVehicle[];
   classes?: TClass[];
+  instructorId?: string;
 }
 
 interface SelectOption {
@@ -37,16 +33,65 @@ interface SelectOption {
   [key: string]: unknown;
 }
 
+// Warning modal content for vehicles already assigned to other instructors
+function VehicleAssignmentWarning({
+  vehicleNames,
+  instructorNames,
+  onConfirm,
+  onCancel,
+  tCommon,
+}: {
+  vehicleNames: string;
+  instructorNames: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+  tCommon: (key: string, values?: Record<string, string>) => string;
+}) {
+  return (
+    <div className="space-y-4">
+      <h3 className="text-lg font-semibold text-gray-900">
+        {tCommon('instructorVehicleAssignment.vehicleAlreadyAssigned')}
+      </h3>
+      <p className="text-sm text-gray-600">
+        {tCommon(
+          'instructorVehicleAssignment.vehicleAlreadyAssignedDescription',
+          { vehicle: vehicleNames, instructors: instructorNames }
+        )}
+      </p>
+      <div className="flex justify-end gap-3 pt-2">
+        <Button variant="outline" onClick={onCancel}>
+          {tCommon('instructorVehicleAssignment.cancelAssignment')}
+        </Button>
+        <Button color="primary" onClick={onConfirm}>
+          {tCommon('instructorVehicleAssignment.continueAssignment')}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export default function StepTraining({
   className,
   vehicles = [],
   classes = [],
+  instructorId,
 }: StepTrainingProps) {
   const t = useTranslations('common.instructorRegistration.steps.training');
+  const tCommon = useTranslations('common') as (
+    key: string,
+    values?: Record<string, string>
+  ) => string;
   const {
     control,
     formState: { errors },
+    setValue,
   } = useFormContext<FullInstructorSchemaType>();
+  const { openModal, closeModal } = useStackedModal();
+
+  // Watch selected classes to filter vehicles
+  const selectedClasses = useWatch({ control, name: 'training.classes' });
+  const selectedVehicles = useWatch({ control, name: 'training.vehicles' });
+  const prevSelectedClassesRef = useRef<string[]>(selectedClasses || []);
 
   // Convert data to select options
   const classOptions: SelectOption[] = useMemo(
@@ -59,13 +104,128 @@ export default function StepTraining({
     [classes]
   );
 
-  const vehicleOptions: SelectOption[] = useMemo(
-    () =>
-      vehicles.map((item) => ({
+  // Filter vehicles by selected classes
+  const vehicleOptions: SelectOption[] = useMemo(() => {
+    const selectedClassSet = new Set(selectedClasses || []);
+
+    return vehicles
+      .filter((v) => {
+        // If no classes selected, show all vehicles
+        if (selectedClassSet.size === 0) return true;
+        // If vehicle has no classes assigned, still show it
+        if (!v.classes || v.classes.length === 0) return true;
+        // Show only vehicles that share at least one class with instructor
+        return v.classes.some((c) => selectedClassSet.has(c.id));
+      })
+      .map((item) => ({
         value: item.id,
         name: item.name,
-      })),
-    [vehicles]
+      }));
+  }, [vehicles, selectedClasses]);
+
+  // Auto-deselect vehicles that no longer match when classes change
+  useEffect(() => {
+    const prevClasses = prevSelectedClassesRef.current;
+    const currentClasses = selectedClasses || [];
+    prevSelectedClassesRef.current = currentClasses;
+
+    // Only run when classes actually change (not on initial mount)
+    if (prevClasses.length === 0 && currentClasses.length === 0) return;
+    if (JSON.stringify(prevClasses) === JSON.stringify(currentClasses)) return;
+
+    if (!selectedVehicles || selectedVehicles.length === 0) return;
+
+    const selectedClassSet = new Set(currentClasses);
+    // If instructor cleared all classes, don't remove vehicles
+    if (selectedClassSet.size === 0) return;
+
+    const validVehicleIds = new Set(vehicleOptions.map((opt) => opt.value));
+    const removedVehicles = selectedVehicles.filter(
+      (id: string) => !validVehicleIds.has(id)
+    );
+
+    if (removedVehicles.length > 0) {
+      const remaining = selectedVehicles.filter((id: string) =>
+        validVehicleIds.has(id)
+      );
+      setValue('training.vehicles', remaining, { shouldValidate: true });
+
+      // Show toast for each removed vehicle
+      removedVehicles.forEach((id: string) => {
+        const vehicle = vehicles.find((v) => v.id === id);
+        if (vehicle) {
+          toast(
+            tCommon('instructorVehicleAssignment.vehicleRemovedClassMismatch', {
+              vehicle: vehicle.name,
+            }),
+            { icon: '⚠️' }
+          );
+        }
+      });
+    }
+  }, [
+    selectedClasses,
+    selectedVehicles,
+    vehicleOptions,
+    vehicles,
+    setValue,
+    tCommon,
+  ]);
+
+  // Handle vehicle change with instructor assignment warning
+  const handleVehicleChange = useCallback(
+    (newValue: string[], currentValue: string[]) => {
+      const addedIds = newValue.filter((id) => !currentValue?.includes(id));
+
+      // Check for vehicles with existing instructor assignments
+      const vehiclesWithInstructors = addedIds
+        .map((id) => vehicles.find((v) => v.id === id))
+        .filter((v): v is TVehicle => {
+          if (!v) return false;
+          const otherInstructors = v.driving_instructors?.filter(
+            (inst) => inst.id !== instructorId
+          );
+          return otherInstructors !== undefined && otherInstructors.length > 0;
+        });
+
+      if (vehiclesWithInstructors.length > 0) {
+        const vehicleNames = vehiclesWithInstructors
+          .map((v) => v.name)
+          .join(', ');
+        const instructorNames = Array.from(
+          new Set(
+            vehiclesWithInstructors.flatMap(
+              (v) =>
+                v.driving_instructors
+                  ?.filter((inst) => inst.id !== instructorId)
+                  .map((inst) => `${inst.first_name} ${inst.last_name}`) || []
+            )
+          )
+        ).join(', ');
+
+        openModal(
+          <VehicleAssignmentWarning
+            vehicleNames={vehicleNames}
+            instructorNames={instructorNames}
+            tCommon={tCommon}
+            onConfirm={() => {
+              setValue('training.vehicles', newValue, {
+                shouldValidate: true,
+              });
+              closeModal();
+            }}
+            onCancel={() => {
+              closeModal();
+            }}
+          />,
+          { size: 'sm' }
+        );
+        return false; // Don't update value yet — modal will handle it
+      }
+
+      return true; // Allow normal update
+    },
+    [vehicles, instructorId, openModal, closeModal, setValue, tCommon]
   );
 
   return (
@@ -82,44 +242,73 @@ export default function StepTraining({
         <Controller
           name="training.classes"
           control={control}
-          render={({ field: { onChange, value } }) => (
-            <SelectDropdown
-              options={classOptions}
-              label={`${t('fields.classes')} *`}
-              name="classes"
-              withCheckBox
-              withChips
-              value={value}
-              onChange={onChange}
-              selectedKeys={value}
-              errorMessage={errors?.training?.classes?.message}
-              withSection
-              returnType="array"
-              selectionMode="multiple"
-            />
-          )}
+          render={({ field: { onChange, value, onBlur } }) => {
+            const selectedValues: (string | number)[] = Array.isArray(value)
+              ? value.map((v: string) => String(v))
+              : [];
+
+            return (
+              <MultiSelect
+                onBlur={onBlur}
+                label={`${t('fields.classes')} *`}
+                placeholder={t('fields.classes')}
+                options={classOptions.map((opt) => ({
+                  name: opt.name,
+                  label: opt.name,
+                  value: opt.value,
+                  ...(opt.category && { category: opt.category }),
+                }))}
+                value={selectedValues}
+                onChange={onChange}
+                error={errors?.training?.classes?.message}
+                searchable
+                clearable
+                withCheckbox
+                withChips
+                withSection
+                multiple
+              />
+            );
+          }}
         />
 
         {/* Vehicles */}
         <Controller
           name="training.vehicles"
           control={control}
-          render={({ field: { onChange, value } }) => (
-            <SelectDropdown
-              options={vehicleOptions}
-              label={`${t('fields.vehicles')} *`}
-              name="vehicles"
-              withCheckBox
-              withChips
-              value={value}
-              onChange={onChange}
-              selectedKeys={value}
-              errorMessage={errors?.training?.vehicles?.message}
-              returnType="array"
-              multiple
-              selectionMode="multiple"
-            />
-          )}
+          render={({ field: { onChange, value, onBlur } }) => {
+            const selectedValues: (string | number)[] = Array.isArray(value)
+              ? value.map((v: string) => String(v))
+              : [];
+
+            return (
+              <MultiSelect
+                onBlur={onBlur}
+                label={`${t('fields.vehicles')} *`}
+                placeholder={t('fields.vehicles')}
+                options={vehicleOptions.map((opt) => ({
+                  name: opt.name,
+                  label: opt.name,
+                  value: opt.value,
+                }))}
+                value={selectedValues}
+                onChange={(newValue) => {
+                  const arr = newValue.map(String);
+                  const current = Array.isArray(value) ? value : [];
+                  const shouldUpdate = handleVehicleChange(arr, current);
+                  if (shouldUpdate) {
+                    onChange(newValue);
+                  }
+                }}
+                error={errors?.training?.vehicles?.message}
+                searchable
+                clearable
+                withCheckbox
+                withChips
+                multiple
+              />
+            );
+          }}
         />
 
         {/* Additional Info */}

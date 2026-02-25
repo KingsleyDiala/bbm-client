@@ -8,6 +8,7 @@
   "back": "Zurück",
   "ok": "OK",
   "understood": "Verstanden",
+  "branches": "Filialen",
   "delete": "Löschen",
   "deleteConfirmWord": "löschen",
   "deleteConfirmInstruction": "Geben Sie \"{word}\" ein, um das Löschen zu bestätigen",
@@ -314,6 +315,8 @@
   "export": "Exportieren",
   "yes": "Ja",
   "no": "Nein",
+  "from": "Von",
+  "to": "Bis",
   "select": "Auswählen",
   "upload": "Hochladen",
   "download": "Herunterladen",
@@ -553,6 +556,8 @@
       "year": "Jahr",
       "color": "Farbe",
       "currentMileage": "Kilometerstand",
+      "insuranceExpiry": "Versicherungsablauf",
+      "nextInspection": "Nächste HU/AU",
       "price": "Preis",
       "amount": "Betrag",
       "balance": "Saldo",
@@ -576,6 +581,7 @@
       "examType": "Prüfungsart",
       "testType": "Prüfungsart",
       "classes": "Klassen",
+      "branches": "Filialen",
       "drivingLicense": "Führerschein",
       "theoryLessons": "Theoriestunden",
       "practicalLessons": "Fahrstunden",
@@ -696,6 +702,7 @@
       "selectExamType": "Prüfungsart auswählen",
       "selectTestType": "Prüfungsart auswählen",
       "selectClasses": "Klassen auswählen",
+      "selectBranches": "Filialen auswählen",
       "searchAddress": "Adresse suchen...",
       "searchStudent": "Fahrschüler suchen...",
       "searchInstructor": "Fahrlehrer suchen...",
@@ -1372,23 +1379,6 @@
     }
   },
   "personalInformation": "Persönliche Informationen",
-  "security": {
-    "label": "Sicherheit",
-    "account_locked_title": "Konto gesperrt",
-    "account_locked_message": "Ihr Konto wurde nach zu vielen fehlgeschlagenen Anmeldeversuchen gesperrt. Es wird in {minutes} Minuten automatisch entsperrt.",
-    "new_device_login_title": "Neue Geräteanmeldung",
-    "new_device_login_message": "Wir haben eine Anmeldung von einem neuen Gerät ({device}) in {location} festgestellt. Falls Sie das nicht waren, ändern Sie bitte Ihr Passwort.",
-    "new_location_login_title": "Anmeldung von neuem Standort",
-    "new_location_login_message": "Wir haben eine Anmeldung von einem neuen Standort ({location}) festgestellt. Falls Sie das nicht waren, ändern Sie bitte Ihr Passwort.",
-    "suspicious_activity_title": "Verdächtige Aktivität erkannt",
-    "suspicious_activity_message": "Wir haben ungewöhnliche Aktivitäten in Ihrem Konto festgestellt. Bitte überprüfen Sie Ihre letzten Anmeldungen.",
-    "password_changed_title": "Passwort geändert",
-    "password_changed_message": "Ihr Passwort wurde erfolgreich geändert.",
-    "two_factor_enabled_title": "Zwei-Faktor-Authentifizierung aktiviert",
-    "two_factor_enabled_message": "Die Zwei-Faktor-Authentifizierung wurde für Ihr Konto aktiviert.",
-    "two_factor_disabled_title": "Zwei-Faktor-Authentifizierung deaktiviert",
-    "two_factor_disabled_message": "Die Zwei-Faktor-Authentifizierung wurde für Ihr Konto deaktiviert."
-  },
   "preferences": "Einstellungen",
   "signOut": "Abmelden",
   "signingOutTitle": "Ausloggen",
@@ -1414,6 +1404,16 @@
     "noBookingPermission": "Sie haben keine Berechtigung, Buchungen zu erstellen oder zu verwalten.",
     "noScheduleExamsPermission": "Sie haben keine Berechtigung, Prüfungen zu planen oder zu verwalten.",
     "noManageExamResultsPermission": "Sie haben keine Berechtigung, Prüfungsergebnisse zu erfassen."
+  },
+  "branchWarnings": {
+    "title": "Filial-Warnung",
+    "instructorStudentMismatch": "Fahrlehrer {instructorName} ({instructorBranch}) und Schüler {studentName} ({studentBranch}) gehören zu unterschiedlichen Filialen.",
+    "vehicleInstructorMismatch": "Fahrzeug \"{vehicleName}\" ({vehicleBranches}) ist nicht der Filiale des Fahrlehrers ({instructorBranch}) zugeordnet.",
+    "confirmProceed": "Möchten Sie trotzdem fortfahren?",
+    "proceedAnyway": "Trotzdem fortfahren",
+    "crossBranchAssignment": "Die folgenden Schüler gehören zu einer anderen Filiale als der Fahrlehrer:",
+    "crossBranchBooking": "Ihr ausgewählter Fahrlehrer gehört zu einer anderen Filiale ({instructorBranch}) als Ihre Filiale ({studentBranch}).",
+    "courseInstructorMismatch": "Der Fahrlehrer gehört zur Filiale \"{instructorBranch}\", aber der Kurs \"{courseName}\" ist der Filiale \"{courseBranch}\" zugeordnet."
   },
   "dialogs": {
     "buttons": {
@@ -1591,7 +1591,99 @@
   },
   "vehicleDetails": {
     "basicInformation": "Grundlegende Informationen",
-    "technicalDetails": "Technische Details"
+    "technicalDetails": "Technische Details",
+    "availabilityExceptions": "Gesperrte Zeiträume",
+    "addException": "Zeitraum sperren",
+    "addExceptionDescription": "Einen Zeitraum für dieses Fahrzeug sperren",
+    "noExceptions": "Keine gesperrten Zeiträume",
+    "exceptionReason": "Grund",
+    "deleteException": "Sperrung aufheben",
+    "exceptionStart": "Beginn",
+    "exceptionEnd": "Ende",
+    "confirmDeleteException": "Möchten Sie diese Sperrung wirklich aufheben?",
+    "maintenanceHistory": "Wartungshistorie",
+    "addMaintenanceLog": "Wartung eintragen",
+    "editMaintenanceLog": "Wartung bearbeiten",
+    "noMaintenanceLogs": "Keine Wartungseinträge",
+    "maintenanceType": "Art der Wartung",
+    "maintenanceCost": "Kosten",
+    "mileageAtService": "Kilometerstand bei Wartung",
+    "nextDueDate": "Nächste Fälligkeit",
+    "nextDueMileage": "Nächste Fälligkeit (km)",
+    "performedBy": "Durchgeführt von",
+    "maintenanceDate": "Wartungsdatum",
+    "maintenanceDescription": "Beschreibung",
+    "maintenanceNotes": "Anmerkungen",
+    "deleteMaintenanceLog": "Wartungseintrag löschen",
+    "confirmDeleteMaintenanceLog": "Möchten Sie diesen Wartungseintrag wirklich löschen?",
+    "maintenanceTypes": {
+      "oil_change": "Ölwechsel",
+      "tire_change": "Reifenwechsel",
+      "brake_service": "Bremsenwartung",
+      "inspection": "Inspektion",
+      "tuv": "TÜV",
+      "insurance_renewal": "Versicherungserneuerung",
+      "repair": "Reparatur",
+      "other": "Sonstiges"
+    },
+    "issueReports": "Problemmeldungen",
+    "reportIssue": "Problem melden",
+    "reportIssueDescription": "Ein Problem mit diesem Fahrzeug melden",
+    "noIssues": "Keine offenen Probleme",
+    "issueCategory": "Kategorie",
+    "issueSeverity": "Schweregrad",
+    "issueStatus": "Status",
+    "issueDescription": "Beschreibung",
+    "resolveIssue": "Als behoben markieren",
+    "resolutionNotes": "Lösungshinweise",
+    "confirmDeleteIssue": "Möchten Sie diese Problemmeldung wirklich löschen?",
+    "categories": {
+      "mechanical": "Mechanisch",
+      "electrical": "Elektrisch",
+      "body_damage": "Karosserieschaden",
+      "interior": "Innenraum",
+      "safety": "Sicherheit",
+      "cleanliness": "Sauberkeit",
+      "other": "Sonstiges"
+    },
+    "severities": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch",
+      "critical": "Kritisch"
+    },
+    "statuses": {
+      "open": "Offen",
+      "in_progress": "In Bearbeitung",
+      "resolved": "Behoben",
+      "dismissed": "Abgewiesen"
+    },
+    "auditTrail": "Änderungsverlauf",
+    "noAuditLogs": "Keine Änderungen aufgezeichnet",
+    "viewFullHistory": "Vollständigen Verlauf anzeigen"
+  },
+  "vehicleAlerts": {
+    "insuranceExpiring": "Versicherung läuft ab",
+    "inspectionDue": "TÜV/HU fällig",
+    "expiresInDays": "Läuft ab in {days} Tagen",
+    "expired": "Abgelaufen"
+  },
+  "vehicleValidation": {
+    "licensePlateInUse": "Ein Fahrzeug mit diesem Kennzeichen existiert bereits",
+    "checkingLicensePlate": "Kennzeichen wird geprüft..."
+  },
+  "vehicleBulk": {
+    "changeStatus": "Status ändern",
+    "confirmStatusChange": "Statusänderung bestätigen",
+    "confirmStatusChangeDescription": "{count} Fahrzeug(e) auf \"{status}\" setzen?",
+    "statusChangeSuccess": "{count} Fahrzeug(e) erfolgreich aktualisiert",
+    "statusChangeFailed": "Einige Fahrzeuge konnten nicht aktualisiert werden",
+    "noVehiclesSelected": "Keine Fahrzeuge ausgewählt",
+    "setToActive": "Aktiv setzen",
+    "setToInMaintenance": "In Wartung setzen",
+    "setToDamaged": "Beschädigt setzen",
+    "setToInactive": "Inaktiv setzen",
+    "setToReserved": "Reserviert setzen"
   },
   "excuseLetter": {
     "title": "Entschuldigungsschreiben",
@@ -1782,7 +1874,16 @@
       "guardianAdded": "Erziehungsberechtigten-Beziehung hinzugefügt",
       "guardianRemoved": "Erziehungsberechtigten-Beziehung entfernt",
       "predefinedTagsCreated": "Vordefinierte Tags erfolgreich erstellt",
-      "deletedCount": "{count} Element(e) erfolgreich gelöscht"
+      "deletedCount": "{count} Element(e) erfolgreich gelöscht",
+      "exceptionCreated": "Zeitraum gesperrt",
+      "exceptionDeleted": "Sperrung aufgehoben",
+      "maintenanceLogCreated": "Wartungseintrag erstellt",
+      "maintenanceLogUpdated": "Wartungseintrag aktualisiert",
+      "maintenanceLogDeleted": "Wartungseintrag gelöscht",
+      "issueReported": "Problemmeldung erstellt",
+      "issueResolved": "Problem als behoben markiert",
+      "issueUpdated": "Problemmeldung aktualisiert",
+      "issueDeleted": "Problemmeldung gelöscht"
     },
     "info": {
       "tagsAlreadyExist": "Vordefinierte Tags existieren bereits"
@@ -1885,6 +1986,12 @@
     "complianceDocument": "Nachweisdokument",
     "complianceDocuments": "Nachweisdokumente"
   },
+  "accountStatus": {
+    "active": "Konto aktiv",
+    "pendingVerification": "E-Mail nicht verifiziert",
+    "pendingPassword": "Passwort nicht gesetzt",
+    "noAccount": "Kein Konto"
+  },
   "instructorRegistration": {
     "stepLabels": {
       "photo": "Foto",
@@ -1954,7 +2061,8 @@
           "postcodePlaceholder": "PLZ eingeben",
           "city": "Stadt",
           "cityPlaceholder": "Stadt eingeben",
-          "country": "Land"
+          "country": "Land",
+          "branch": "Filiale"
         }
       },
       "training": {
@@ -1997,6 +2105,7 @@
           "city": "Stadt",
           "country": "Land",
           "birthday": "Geburtsdatum",
+          "branch": "Filiale",
           "classes": "Klassen",
           "vehicles": "Fahrzeuge"
         }
@@ -3631,6 +3740,21 @@
     "entschuldigungsschreiben": "Entschuldigungsschreiben"
   },
   "security": {
+    "label": "Sicherheit",
+    "account_locked_title": "Konto gesperrt",
+    "account_locked_message": "Ihr Konto wurde nach zu vielen fehlgeschlagenen Anmeldeversuchen gesperrt. Es wird in {minutes} Minuten automatisch entsperrt.",
+    "new_device_login_title": "Neue Geräteanmeldung",
+    "new_device_login_message": "Wir haben eine Anmeldung von einem neuen Gerät ({device}) in {location} festgestellt. Falls Sie das nicht waren, ändern Sie bitte Ihr Passwort.",
+    "new_location_login_title": "Anmeldung von neuem Standort",
+    "new_location_login_message": "Wir haben eine Anmeldung von einem neuen Standort ({location}) festgestellt. Falls Sie das nicht waren, ändern Sie bitte Ihr Passwort.",
+    "suspicious_activity_title": "Verdächtige Aktivität erkannt",
+    "suspicious_activity_message": "Wir haben ungewöhnliche Aktivitäten in Ihrem Konto festgestellt. Bitte überprüfen Sie Ihre letzten Anmeldungen.",
+    "password_changed_title": "Passwort geändert",
+    "password_changed_message": "Ihr Passwort wurde erfolgreich geändert.",
+    "two_factor_enabled_title": "Zwei-Faktor-Authentifizierung aktiviert",
+    "two_factor_enabled_message": "Die Zwei-Faktor-Authentifizierung wurde für Ihr Konto aktiviert.",
+    "two_factor_disabled_title": "Zwei-Faktor-Authentifizierung deaktiviert",
+    "two_factor_disabled_message": "Die Zwei-Faktor-Authentifizierung wurde für Ihr Konto deaktiviert.",
     "title": "Sicherheitseinstellungen",
     "twoFactor": {
       "title": "Zwei-Faktor-Authentifizierung",
@@ -4180,5 +4304,21 @@
       "detectedAt": "Erkannt am",
       "resolvedAt": "Gelöst am"
     }
+  },
+  "accessibility": {
+    "selectAllVehicles": "Alle Fahrzeuge auswählen",
+    "selectVehicle": "Fahrzeug {name} auswählen",
+    "viewVehicle": "Fahrzeug {name} anzeigen",
+    "editVehicle": "Fahrzeug {name} bearbeiten",
+    "vehicleActions": "Aktionen für Fahrzeug {name}",
+    "insuranceExpiryWarning": "Versicherungsablauf-Warnung",
+    "inspectionDueWarning": "TÜV-Warnung"
+  },
+  "instructorVehicleAssignment": {
+    "vehicleAlreadyAssigned": "Fahrzeug bereits zugewiesen",
+    "vehicleAlreadyAssignedDescription": "Fahrzeug \"{vehicle}\" ist derzeit zugewiesen an: {instructors}. Möchten Sie fortfahren?",
+    "vehicleRemovedClassMismatch": "Fahrzeug \"{vehicle}\" wurde entfernt, da es nicht mehr zu den ausgewählten Klassen passt",
+    "continueAssignment": "Fortfahren",
+    "cancelAssignment": "Abbrechen"
   }
 }

@@ -167,7 +167,7 @@ export default function ReportIssueModal({
       </h2>
       <p className="mb-6 text-sm text-gray-500">{t('support.subtitle')}</p>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
         {/* Subject */}
         <Input
           color="primary"

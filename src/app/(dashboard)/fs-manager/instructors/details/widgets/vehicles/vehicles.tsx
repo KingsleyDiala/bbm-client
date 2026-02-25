@@ -24,6 +24,7 @@ type VehicleData = {
   name: string;
   license_plate: string;
   transmission: string;
+  current_millage: string;
   classes: string[];
   status: string;
 }[];
@@ -131,6 +132,7 @@ const Vehicles: React.FC<IVehicles> = ({
       name: vehicle.name,
       license_plate: vehicle.license_plate,
       transmission: vehicle.transmission,
+      current_millage: vehicle.current_millage,
       classes: vehicle.classes.map((x) => x.name),
       status: vehicle.status,
     };

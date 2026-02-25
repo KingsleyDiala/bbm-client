@@ -56,6 +56,83 @@ const getFormDependencies = (): Promise<
   return vehicleApiHelper.getFormDependencies();
 };
 
+// License Plate Check
+const checkLicensePlate = (plate: string, excludeId?: string) => {
+  return vehicleApiHelper.checkLicensePlate(plate, excludeId);
+};
+
+// Bulk Update
+const bulkUpdate = (ids: string[], updates: { status?: string }) => {
+  return vehicleApiHelper.bulkUpdate(ids, updates);
+};
+
+// Availability Exceptions
+const getAvailabilityExceptions = (vehicleId: string) => {
+  return vehicleApiHelper.getAvailabilityExceptions(vehicleId);
+};
+
+const createAvailabilityException = (
+  vehicleId: string,
+  data: { start: string; end: string; reason: string }
+) => {
+  return vehicleApiHelper.createAvailabilityException(vehicleId, data);
+};
+
+const deleteAvailabilityException = (
+  vehicleId: string,
+  exceptionId: string
+) => {
+  return vehicleApiHelper.deleteAvailabilityException(vehicleId, exceptionId);
+};
+
+// Maintenance Logs
+const getMaintenanceLogs = (vehicleId: string) => {
+  return vehicleApiHelper.getMaintenanceLogs(vehicleId);
+};
+
+const createMaintenanceLog = (
+  vehicleId: string,
+  data: Record<string, any>
+) => {
+  return vehicleApiHelper.createMaintenanceLog(vehicleId, data);
+};
+
+const updateMaintenanceLog = (
+  vehicleId: string,
+  logId: string,
+  data: Record<string, any>
+) => {
+  return vehicleApiHelper.updateMaintenanceLog(vehicleId, logId, data);
+};
+
+const deleteMaintenanceLog = (vehicleId: string, logId: string) => {
+  return vehicleApiHelper.deleteMaintenanceLog(vehicleId, logId);
+};
+
+// Issue Reports
+const getIssueReports = (vehicleId: string) => {
+  return vehicleApiHelper.getIssueReports(vehicleId);
+};
+
+const createIssueReport = (
+  vehicleId: string,
+  data: Record<string, any>
+) => {
+  return vehicleApiHelper.createIssueReport(vehicleId, data);
+};
+
+const resolveIssueReport = (
+  vehicleId: string,
+  issueId: string,
+  data: { resolution_notes?: string }
+) => {
+  return vehicleApiHelper.resolveIssueReport(vehicleId, issueId, data);
+};
+
+const deleteIssueReport = (vehicleId: string, issueId: string) => {
+  return vehicleApiHelper.deleteIssueReport(vehicleId, issueId);
+};
+
 // Object of functions to communicate with the server
 const vehicleApi = {
   getAll,
@@ -64,8 +141,24 @@ const vehicleApi = {
   update,
   deleteVehicle,
   checkAvailability,
+  checkLicensePlate,
+  bulkUpdate,
   getAppointments,
   getFormDependencies,
+  // Availability Exceptions
+  getAvailabilityExceptions,
+  createAvailabilityException,
+  deleteAvailabilityException,
+  // Maintenance Logs
+  getMaintenanceLogs,
+  createMaintenanceLog,
+  updateMaintenanceLog,
+  deleteMaintenanceLog,
+  // Issue Reports
+  getIssueReports,
+  createIssueReport,
+  resolveIssueReport,
+  deleteIssueReport,
 };
 
 export default vehicleApi;

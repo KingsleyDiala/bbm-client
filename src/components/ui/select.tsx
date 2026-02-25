@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef } from 'react';
+import { forwardRef, useCallback } from 'react';
 import isEmpty from 'lodash/isEmpty';
 import isNumber from 'lodash/isNumber';
 import isString from 'lodash/isString';
@@ -324,18 +324,24 @@ const SelectBox = forwardRef<HTMLDivElement, SelectBoxProps<SelectOption>>(
     const variantStyle = selectClasses.variant[variant];
     const emptyValue = !isNumber(value) && isEmpty(value);
 
+    const setFloatingReference = refs.setReference;
+    const mergedRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        setFloatingReference(node);
+        if (typeof forwardedRef === 'function') {
+          forwardedRef(node);
+        } else if (forwardedRef && 'current' in forwardedRef) {
+          (
+            forwardedRef as React.MutableRefObject<HTMLDivElement | null>
+          ).current = node;
+        }
+      },
+      [setFloatingReference, forwardedRef]
+    );
+
     return (
       <div
-        ref={(node) => {
-          refs.setReference(node);
-          if (typeof forwardedRef === 'function') {
-            forwardedRef(node);
-          } else if (forwardedRef && 'current' in forwardedRef) {
-            (
-              forwardedRef as React.MutableRefObject<HTMLDivElement | null>
-            ).current = node;
-          }
-        }}
+        ref={mergedRef}
         className={cn('grid', className)}
       >
         <Listbox value={value} disabled={disabled} {...props}>

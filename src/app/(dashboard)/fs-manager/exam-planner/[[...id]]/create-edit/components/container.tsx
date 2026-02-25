@@ -28,7 +28,9 @@ import tuvApi from '@/data/api/fs-manager/stammdaten/tuv-api';
 import useTuvStore from 'store/fs-manager/master-data/tuv-store';
 import axios from 'axios';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
+import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import useClassStore from 'store/fs-manager/class-store';
+import useBranchStore from 'store/fs-manager/master-data/branch-store';
 import { useTranslations, useLocale } from 'next-intl';
 import { Language } from '@/lib/i18n-constants';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
@@ -48,6 +50,7 @@ interface FormUtils {
   statusOptions: SelectOption[];
   typeOptions: SelectOption[];
   classOptions: SelectOption[];
+  branchOptions: SelectOption[];
 }
 
 const ExamPlannerContainerView: React.FC<IContainer> = ({
@@ -79,6 +82,7 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
     statusOptions: getStatusOptions(),
     tuvOptions: [],
     classOptions: [],
+    branchOptions: [],
   });
 
   // Instantiate functions
@@ -86,6 +90,7 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
   const testPlanStore = useTestPlanStore();
   const tuvStore = useTuvStore();
   const classStore = useClassStore();
+  const branchStore = useBranchStore();
 
   // Onsubmit function
   const onSubmit: SubmitHandler<addTestPlanInput> = async (data) => {
@@ -117,6 +122,7 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
           deleted_at?: string;
           archived_at?: string;
           classes?: string[];
+          branches?: string[];
         } = compareObjects(defaultValue, data);
 
         updates = {
@@ -157,6 +163,7 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
       // API call
       const tuvResponse = await tuvApi.getAll();
       const classResponse = await classApi.getAll();
+      const branchResponse = await branchApi.getAll();
 
       // Convert response to option structure
       setFormUtils({
@@ -169,11 +176,13 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
           'id',
           'category'
         ),
+        branchOptions: getSelectOptions(branchResponse.data, 'name', 'id'),
       });
 
       // Store data respectively
       tuvStore.setTuvs(tuvResponse.data);
       classStore.setClasses(classResponse.data);
+      branchStore.setBranches(branchResponse.data);
     } catch (error) {
       setFormUtils(undefined);
     } finally {
@@ -197,6 +206,7 @@ const ExamPlannerContainerView: React.FC<IContainer> = ({
           'id',
           'category'
         ),
+        branchOptions: getSelectOptions(branchStore.branches, 'name', 'id'),
       });
     }
   }, []);

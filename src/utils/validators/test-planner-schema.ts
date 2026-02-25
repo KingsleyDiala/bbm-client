@@ -23,6 +23,7 @@ export const createAddTestPlanSchema = (
     seats_available: z.number().min(1, { message: t('validation.required') }),
     seats_booked: z.number().optional(),
     classes: z.array(z.string()).min(1, { message: t('validation.required') }),
+    branches: z.array(z.string()).optional(),
     notes: z.string().optional(),
   });
 

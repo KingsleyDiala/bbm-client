@@ -45,6 +45,7 @@ export default function TableLayout({
             color="primary"
             permission={PERMISSIONS.CREATE_VEHICLES}
             view={<VehicleContainerView onClose={closeModal} />}
+            noPadding={false}
           />
         </div>
       </PageHeader>

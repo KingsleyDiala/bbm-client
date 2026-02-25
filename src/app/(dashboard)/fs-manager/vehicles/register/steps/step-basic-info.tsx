@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
 import cn from '@/utils/class-names';
@@ -7,6 +8,9 @@ import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
 import type { FullVehicleSchemaType, VehicleFormUtils } from '../types';
 import MultiSelect from '@/components/ui/multi-select';
+import { useDebounce } from '@/hooks/use-debounce';
+import { useCommonTranslation } from '@/hooks/use-translation';
+import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -20,19 +24,62 @@ interface StepBasicInfoProps {
   className?: string;
   utils: VehicleFormUtils;
   isEditMode?: boolean;
+  excludeVehicleId?: string;
 }
 
 export default function StepBasicInfo({
   className,
   utils,
   isEditMode = false,
+  excludeVehicleId,
 }: StepBasicInfoProps) {
+  const { t } = useCommonTranslation();
   const {
     register,
     control,
     trigger,
+    watch,
     formState: { errors },
   } = useFormContext<FullVehicleSchemaType>();
+
+  // Debounced license plate duplicate check
+  const licensePlateValue = watch('basicInfo.license_plate');
+  const debouncedPlate = useDebounce(licensePlateValue, 500);
+  const [plateError, setPlateError] = useState('');
+  const [isCheckingPlate, setIsCheckingPlate] = useState(false);
+
+  useEffect(() => {
+    if (!debouncedPlate || debouncedPlate.length < 2) {
+      setPlateError('');
+      setIsCheckingPlate(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIsCheckingPlate(true);
+
+    vehicleApi
+      .checkLicensePlate(debouncedPlate, excludeVehicleId)
+      .then((res) => {
+        if (!cancelled) {
+          setPlateError(
+            res.data?.exists
+              ? t('vehicleValidation.licensePlateInUse')
+              : ''
+          );
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setPlateError('');
+      })
+      .finally(() => {
+        if (!cancelled) setIsCheckingPlate(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedPlate, excludeVehicleId, t]);
 
   // Vehicle type options
   const vehicleTypeOptions = [
@@ -99,7 +146,13 @@ export default function StepBasicInfo({
           className="col-span-full"
           {...register('basicInfo.license_plate')}
           onBlur={() => trigger('basicInfo.license_plate')}
-          error={errors?.basicInfo?.license_plate?.message}
+          error={
+            errors?.basicInfo?.license_plate?.message ||
+            plateError ||
+            (isCheckingPlate
+              ? t('vehicleValidation.checkingLicensePlate')
+              : undefined)
+          }
         />
 
         {/* Brand - Optional */}

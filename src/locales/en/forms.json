@@ -81,7 +81,9 @@
     "expiryDateRequired": "Expiry date is required for this document type",
     "expiryAfterIssue": "Expiry date must be after issue date",
     "rejectionReasonRequired": "Rejection reason is required",
-    "guardianRequiredForMinor": "Required for minor students"
+    "guardianRequiredForMinor": "Required for minor students",
+    "seatsRange": "Seats must be between 2 and 9",
+    "purchaseDateBeforeRegistration": "Purchase date must be on or before registration date"
   },
   "error": "Error",
   "warning": "Warning",
@@ -314,6 +316,14 @@
       "fetchingCountries": "Error fetching countries",
       "updateFailed": "Error updating branch! Try again",
       "loadingBranches": "Error loading branches!"
+    }
+  },
+  "branches": {
+    "delete": {
+      "title": "Delete Branch",
+      "description": "Are you sure you want to delete this branch? This action cannot be undone.",
+      "success": "Branch successfully deleted!",
+      "error": "Error deleting branch"
     }
   },
   "branchesView": {

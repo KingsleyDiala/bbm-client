@@ -106,6 +106,38 @@ export default function StepAssignment({
           }}
         />
 
+        {/* Branches - Optional */}
+        <Controller
+          control={control}
+          name="assignment.branches"
+          render={({ field: { onChange, value, onBlur } }) => {
+            const selectedValues: (string | number)[] = Array.isArray(value)
+              ? value.map((v: string) => String(v))
+              : [];
+
+            return (
+              <MultiSelect
+                onBlur={onBlur}
+                label="Filialen (optional)"
+                placeholder="Filiale auswählen"
+                options={utils.branchOptions.map((opt) => ({
+                  name: opt.name,
+                  label: opt.name,
+                  value: opt.value,
+                }))}
+                value={selectedValues}
+                onChange={onChange}
+                error={errors?.assignment?.branches?.message}
+                searchable
+                clearable
+                withCheckbox
+                withChips
+                multiple
+              />
+            );
+          }}
+        />
+
         {/* Maintenance Notes - Full Width */}
         <div className="col-span-full">
           <Controller

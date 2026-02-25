@@ -1,13 +1,39 @@
 'use client';
 
 import React from 'react';
-import { PiCaretUpBold } from 'react-icons/pi';
+import { PiCaretUpBold, PiWarningCircleBold } from 'react-icons/pi';
 import { Disclosure } from '@headlessui/react';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
 import { useTranslations } from 'next-intl';
+import { createSafeMarkup } from '@/utils/sanitize-html';
+import cn from '@/utils/class-names';
+
+function getExpiryWarning(
+  dateStr: string | null | undefined
+): { color: string; textColor: string } | null {
+  if (!dateStr) return null;
+  const date = new Date(dateStr);
+  const now = new Date();
+  const diffMs = date.getTime() - now.getTime();
+  const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffDays < 0) {
+    return { color: 'text-red-600', textColor: 'text-red-600' };
+  }
+  if (diffDays <= 7) {
+    return { color: 'text-red-500', textColor: 'text-red-500' };
+  }
+  if (diffDays <= 14) {
+    return { color: 'text-orange-500', textColor: 'text-orange-500' };
+  }
+  if (diffDays <= 30) {
+    return { color: 'text-yellow-600', textColor: 'text-yellow-600' };
+  }
+  return null;
+}
 
 interface TechnicalDetailsProps {
   vehicle: TVehicle | undefined;
@@ -100,25 +126,63 @@ const TechnicalDetails: React.FC<TechnicalDetailsProps> = ({ vehicle }) => {
                       <h5 className="h-fit w-[40%] text-sm font-bold">
                         {tForms('labels.nextInspection')}:
                       </h5>
-                      <p className="text-sm text-gray-700">
-                        {vehicle?.next_inspection_date
-                          ? new Date(
-                              vehicle.next_inspection_date
-                            ).toLocaleDateString('de-DE')
-                          : '------'}
-                      </p>
+                      {(() => {
+                        const warning = getExpiryWarning(
+                          vehicle?.next_inspection_date
+                        );
+                        return (
+                          <div className="flex items-center gap-1.5">
+                            <p
+                              className={cn(
+                                'text-sm text-gray-700',
+                                warning?.textColor
+                              )}
+                            >
+                              {vehicle?.next_inspection_date
+                                ? new Date(
+                                    vehicle.next_inspection_date
+                                  ).toLocaleDateString('de-DE')
+                                : '------'}
+                            </p>
+                            {warning && (
+                              <PiWarningCircleBold
+                                className={cn('h-4 w-4', warning.color)}
+                              />
+                            )}
+                          </div>
+                        );
+                      })()}
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
                         {tForms('labels.insuranceExpiry')}:
                       </h5>
-                      <p className="text-sm text-gray-700">
-                        {vehicle?.insurance_expiry
-                          ? new Date(
-                              vehicle.insurance_expiry
-                            ).toLocaleDateString('de-DE')
-                          : '------'}
-                      </p>
+                      {(() => {
+                        const warning = getExpiryWarning(
+                          vehicle?.insurance_expiry
+                        );
+                        return (
+                          <div className="flex items-center gap-1.5">
+                            <p
+                              className={cn(
+                                'text-sm text-gray-700',
+                                warning?.textColor
+                              )}
+                            >
+                              {vehicle?.insurance_expiry
+                                ? new Date(
+                                    vehicle.insurance_expiry
+                                  ).toLocaleDateString('de-DE')
+                                : '------'}
+                            </p>
+                            {warning && (
+                              <PiWarningCircleBold
+                                className={cn('h-4 w-4', warning.color)}
+                              />
+                            )}
+                          </div>
+                        );
+                      })()}
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
@@ -152,9 +216,12 @@ const TechnicalDetails: React.FC<TechnicalDetailsProps> = ({ vehicle }) => {
                         <h5 className="h-fit w-[20%] text-sm font-bold">
                           {tForms('labels.maintenanceNotes')}:
                         </h5>
-                        <p className="w-[80%] text-sm text-gray-700">
-                          {vehicle.maintenance_notes}
-                        </p>
+                        <div
+                          className="prose prose-sm w-[80%] max-w-none text-gray-700"
+                          dangerouslySetInnerHTML={createSafeMarkup(
+                            vehicle.maintenance_notes
+                          )}
+                        />
                       </div>
                     )}
                   </div>

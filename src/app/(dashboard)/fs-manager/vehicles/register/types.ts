@@ -116,26 +116,42 @@ export const createTechnicalSchema = (
     seats: z
       .string()
       .optional()
-      .refine((val) => !val || (!isNaN(Number(val)) && Number(val) > 0), {
-        message: t('validation.invalidNumber'),
-      }),
+      .refine(
+        (val) => !val || (!isNaN(Number(val)) && Number(val) >= 2 && Number(val) <= 9),
+        {
+          message: t('validation.seatsRange'),
+        }
+      ),
   });
 
 export const createDatesFinancialSchema = (
   t: (key: string, params?: any) => string
 ) =>
-  z.object({
-    registration_date: z.string().optional(),
-    next_inspection_date: z.string().optional(),
-    insurance_expiry: z.string().optional(),
-    purchase_date: z.string().optional(),
-    purchase_price: z
-      .string()
-      .optional()
-      .refine((val) => !val || !isNaN(Number(val)), {
-        message: t('validation.invalidNumber'),
-      }),
-  });
+  z
+    .object({
+      registration_date: z.string().optional(),
+      next_inspection_date: z.string().optional(),
+      insurance_expiry: z.string().optional(),
+      purchase_date: z.string().optional(),
+      purchase_price: z
+        .string()
+        .optional()
+        .refine((val) => !val || !isNaN(Number(val)), {
+          message: t('validation.invalidNumber'),
+        }),
+    })
+    .refine(
+      (data) => {
+        if (data.purchase_date && data.registration_date) {
+          return new Date(data.purchase_date) <= new Date(data.registration_date);
+        }
+        return true;
+      },
+      {
+        message: t('validation.purchaseDateBeforeRegistration'),
+        path: ['purchase_date'],
+      }
+    );
 
 export const createAssignmentSchema = (
   t: (key: string, params?: any) => string
@@ -143,6 +159,7 @@ export const createAssignmentSchema = (
   z.object({
     classes: z.array(z.string()).min(1, { message: t('validation.required') }),
     driving_instructors: z.array(z.string()).optional(),
+    branches: z.array(z.string()).optional(),
     maintenance_notes: z
       .string()
       .max(500, { message: t('validation.maxLength', { maxLength: 500 }) })
@@ -193,6 +210,7 @@ export interface SelectOption {
 export interface VehicleFormUtils {
   classOptions: SelectOption[];
   instructorOptions: SelectOption[];
+  branchOptions: SelectOption[];
   brandOptions: SelectOption[];
   statusOptions: SelectOption[];
   transmissionOptions: SelectOption[];
