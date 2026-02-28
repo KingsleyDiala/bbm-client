@@ -1,7 +1,7 @@
 'use client';
 import { useModalStack, ModalStackOptions } from './modal-stack-context';
 import { useTheme } from 'next-themes';
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
 
 // Default modal options mirroring use-custom-modal
 const defaultModalOptions = (theme: string | undefined): ModalStackOptions => ({
@@ -21,14 +21,21 @@ const defaultModalOptions = (theme: string | undefined): ModalStackOptions => ({
 // Helper hook for opening modals with custom content
 export function useStackedModal() {
   const { pushModal, popModal, closeAll } = useModalStack();
-  const theme = useTheme();
-  return {
-    openModal: (view: React.ReactNode, options: ModalStackOptions = {}) =>
+  const { resolvedTheme } = useTheme();
+
+  const defaults = useMemo(
+    () => defaultModalOptions(resolvedTheme),
+    [resolvedTheme]
+  );
+
+  const openModal = useCallback(
+    (view: React.ReactNode, options: ModalStackOptions = {}) =>
       pushModal({
         view,
-        options: { ...defaultModalOptions(theme.resolvedTheme), ...options },
+        options: { ...defaults, ...options },
       }),
-    closeModal: popModal,
-    closeAll,
-  };
+    [pushModal, defaults]
+  );
+
+  return { openModal, closeModal: popModal, closeAll };
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 
 export interface IFilterCriteria {
   type: 'range' | 'date' | 'array' | 'string' | 'boolean' | 'benefactors';
@@ -36,21 +36,19 @@ export function useTable<T extends AnyObject>(
     setLoading(false);
   }, []);
 
-  const handleRowSelect = (recordKey: string) => {
+  const handleRowSelect = useCallback((recordKey: string) => {
     setSelectedRowKeys((prev) =>
       prev.includes(recordKey)
         ? prev.filter((key) => key !== recordKey)
         : [...prev, recordKey]
     );
-  };
+  }, []);
 
-  const handleSelectAll = () => {
-    setSelectedRowKeys(
-      selectedRowKeys.length === data.length
-        ? []
-        : data.map((record) => record.id)
+  const handleSelectAll = useCallback(() => {
+    setSelectedRowKeys((prev) =>
+      prev.length === data.length ? [] : data.map((record) => record.id)
     );
-  };
+  }, [data]);
 
   function sortData(data: T[], sortKey: string, sortDirection: string) {
     return [...data].sort((a, b) => {
@@ -68,44 +66,51 @@ export function useTable<T extends AnyObject>(
       : data;
   }, [sortConfig, data]);
 
-  function handleSort(key: string) {
+  const handleSort = useCallback((key: string) => {
     setSortConfig((prev) => ({
       key,
       direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc',
     }));
-  }
+  }, []);
 
   function paginatedData(data: T[]) {
     const start = (currentPage - 1) * countPerPage;
     return data.slice(start, start + countPerPage);
   }
 
-  function handlePaginate(pageNumber: number) {
+  const handlePaginate = useCallback((pageNumber: number) => {
     setCurrentPage(pageNumber);
-  }
+  }, []);
 
-  function handleDelete(id: string | string[]) {
+  const handleDelete = useCallback((id: string | string[]) => {
     setData((prev) =>
       prev.filter((item) =>
         Array.isArray(id) ? !id.includes(item.id) : item.id !== id
       )
     );
-  }
+  }, []);
 
-  function updateFilter(
-    columnId: string,
-    filterValue: string | boolean | Date | any[],
-    filterType: IFilterCriteria['type']
-  ) {
-    setFilters((prev) => ({
-      ...prev,
-      [columnId]: { type: filterType, value: filterValue },
-    }));
-  }
+  const updateFilter = useCallback(
+    (
+      columnId: string,
+      filterValue: string | boolean | Date | any[],
+      filterType: IFilterCriteria['type']
+    ) => {
+      setFilters((prev) => ({
+        ...prev,
+        [columnId]: { type: filterType, value: filterValue },
+      }));
+    },
+    []
+  );
+
+  // Store applyFilters in a ref to avoid it as a useMemo dependency
+  const applyFiltersRef = useRef(applyFilters);
+  applyFiltersRef.current = applyFilters;
 
   const filteredAndSearchedData = useMemo(() => {
-    return applyFilters(sortedData, filters, searchTerm);
-  }, [sortedData, filters, searchTerm, applyFilters]);
+    return applyFiltersRef.current(sortedData, filters, searchTerm);
+  }, [sortedData, filters, searchTerm]);
 
   const isFiltered = useMemo(() => {
     if (!initialFilterState) return false;
@@ -195,11 +200,17 @@ export function useTable<T extends AnyObject>(
 
     prevFiltersRef.current = filters;
     prevSearchTermRef.current = searchTerm;
-  }, [filters, searchTerm]);
+  }, [filters, searchTerm, handlePaginate]);
 
   useEffect(() => {
     setData(initialData);
   }, [initialData]);
+
+  const handleReset = useCallback(() => {
+    setData(initialData);
+    setSearchTerm('');
+    setFilters(initialFilterState ?? {});
+  }, [initialData, initialFilterState]);
 
   return {
     isLoading,
@@ -219,10 +230,6 @@ export function useTable<T extends AnyObject>(
     filters,
     updateFilter,
     handleDelete,
-    handleReset: () => {
-      setData(initialData);
-      setSearchTerm('');
-      setFilters(initialFilterState ?? {});
-    },
+    handleReset,
   };
 }

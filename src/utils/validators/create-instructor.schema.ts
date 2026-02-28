@@ -50,6 +50,7 @@ export const createInstructorFormSchema = (
       .date()
       .min(new Date('1900-01-01T23:00:00.000Z'))
       .or(z.string().min(1, { message: t('validation.required') })),
+    branch_ids: z.array(z.string()).optional(),
 
     // Training Info
     classes: z.array(z.string()).min(1, { message: t('validation.required') }),

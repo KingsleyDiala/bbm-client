@@ -15,6 +15,7 @@
     "paymentReminders": "Mahnwesen",
     "cancellationPolicy": "Stornobedingungen",
     "payments": "Zahlungen",
+    "scheduling": "Terminplanung",
     "adminUtilities": "Admin-Werkzeuge"
   },
 
@@ -310,6 +311,18 @@
       "saved": "Stripe-Einstellungen gespeichert",
       "saveError": "Fehler beim Speichern der Stripe-Einstellungen",
       "loadError": "Fehler beim Laden der Stripe-Einstellungen"
+    }
+  },
+
+  "scheduling": {
+    "vehicleBuffer": {
+      "title": "Fahrzeug-Pufferzeit",
+      "description": "Wenn aktiviert, wird ein Mindestabstand zwischen aufeinanderfolgenden Fahrzeugbuchungen erzwungen. Dies verhindert direkte Anschlussbuchungen und ermöglicht Zeit für die Fahrzeugübergabe.",
+      "enabled": "Fahrzeug-Puffer aktivieren",
+      "enabledDesc": "Mindestabstand zwischen aufeinanderfolgenden Buchungen für dasselbe Fahrzeug.",
+      "minutes": "Pufferdauer",
+      "minutesSuffix": "Minuten",
+      "hint": "Die Pufferzeit wird vor und nach jeder Buchung angewendet. Zum Beispiel bedeutet ein 15-Minuten-Puffer, dass das Fahrzeug 15 Minuten vor und nach jeder bestehenden Buchung frei sein muss."
     }
   },
 

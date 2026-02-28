@@ -8,6 +8,7 @@
   "back": "Back",
   "ok": "OK",
   "understood": "Understood",
+  "branches": "Branches",
   "delete": "Delete",
   "deleteConfirmWord": "delete",
   "deleteConfirmInstruction": "Type \"{word}\" to confirm deletion",
@@ -313,6 +314,8 @@
   "export": "Export",
   "yes": "Yes",
   "no": "No",
+  "from": "From",
+  "to": "To",
   "select": "Select",
   "upload": "Upload",
   "download": "Download",
@@ -552,6 +555,8 @@
       "year": "Year",
       "color": "Color",
       "currentMileage": "Current Mileage",
+      "insuranceExpiry": "Insurance Expiry",
+      "nextInspection": "Next Inspection",
       "price": "Price",
       "amount": "Amount",
       "balance": "Balance",
@@ -575,6 +580,7 @@
       "examType": "Exam Type",
       "testType": "Test Type",
       "classes": "Classes",
+      "branches": "Branches",
       "drivingLicense": "Driving License",
       "theoryLessons": "Theory Lessons",
       "practicalLessons": "Practical Lessons",
@@ -624,6 +630,25 @@
       "createVehicle": "Create Vehicle",
       "sendInvoiceByEmail": "Send invoice by email",
       "personalInformation": "Personal Information",
+      "trainingInformation": "Training Information",
+      "activeSince": "Active Since",
+      "activeTill": "Active Till",
+      "secondaryLocation": "Also Active At",
+      "licenseClasses": "License Classes",
+      "noClassesAssigned": "No classes assigned",
+      "assignedInstructors": "Assigned Instructors",
+      "applicationDate": "Application Date",
+      "issueType": {
+        "firstIssue": "First Issue",
+        "extension": "Extension",
+        "conversion": "Conversion",
+        "reissuance": "Reissuance",
+        "schoolTransfer": "School Transfer",
+        "classUpgrade": "Class Upgrade",
+        "keyNumber": "Key Number (B196/B96)",
+        "renewal": "Renewal",
+        "professionalQualification": "Professional Driver Qualification"
+      },
       "birthday": "Birthday",
       "telephone": "Telephone",
       "registrationDate": "Registration Date",
@@ -633,6 +658,8 @@
       "examCenter": "Exam Center",
       "additionalInfo1": "Info 1",
       "additionalInfo2": "Info 2",
+      "additionalInfoTitle": "Additional Information",
+      "noAdditionalInfo": "No additional information available",
       "appointments": "Appointments",
       "payments": "Payments",
       "exams": "Exams",
@@ -695,6 +722,7 @@
       "selectExamType": "Select exam type",
       "selectTestType": "Select test type",
       "selectClasses": "Select classes",
+      "selectBranches": "Select branches",
       "searchAddress": "Search address...",
       "searchStudent": "Search student...",
       "searchInstructor": "Search instructor...",
@@ -1361,23 +1389,6 @@
     }
   },
   "personalInformation": "Personal Information",
-  "security": {
-    "label": "Security",
-    "account_locked_title": "Account Locked",
-    "account_locked_message": "Your account has been locked after too many failed login attempts. It will automatically unlock in {minutes} minutes.",
-    "new_device_login_title": "New Device Login",
-    "new_device_login_message": "We detected a login from a new device ({device}) in {location}. If this wasn't you, please change your password.",
-    "new_location_login_title": "Login from New Location",
-    "new_location_login_message": "We detected a login from a new location ({location}). If this wasn't you, please change your password.",
-    "suspicious_activity_title": "Suspicious Activity Detected",
-    "suspicious_activity_message": "We detected unusual activity on your account. Please review your recent login sessions.",
-    "password_changed_title": "Password Changed",
-    "password_changed_message": "Your password has been successfully changed.",
-    "two_factor_enabled_title": "Two-Factor Authentication Enabled",
-    "two_factor_enabled_message": "Two-factor authentication has been enabled on your account.",
-    "two_factor_disabled_title": "Two-Factor Authentication Disabled",
-    "two_factor_disabled_message": "Two-factor authentication has been disabled on your account."
-  },
   "preferences": "Preferences",
   "signOut": "Sign out",
   "signingOutTitle": "Signing out",
@@ -1403,6 +1414,16 @@
     "noBookingPermission": "You do not have permission to create or manage bookings.",
     "noScheduleExamsPermission": "You do not have permission to schedule or manage exams.",
     "noManageExamResultsPermission": "You do not have permission to record exam results."
+  },
+  "branchWarnings": {
+    "title": "Branch Warning",
+    "instructorStudentMismatch": "Instructor {instructorName} ({instructorBranch}) and student {studentName} ({studentBranch}) belong to different branches.",
+    "vehicleInstructorMismatch": "Vehicle \"{vehicleName}\" ({vehicleBranches}) is not assigned to the instructor's branch ({instructorBranch}).",
+    "confirmProceed": "Do you want to proceed anyway?",
+    "proceedAnyway": "Proceed anyway",
+    "crossBranchAssignment": "The following students belong to a different branch than the instructor:",
+    "crossBranchBooking": "Your selected instructor belongs to a different branch ({instructorBranch}) than your branch ({studentBranch}).",
+    "courseInstructorMismatch": "Instructor belongs to branch \"{instructorBranch}\" but the course \"{courseName}\" is assigned to branch \"{courseBranch}\"."
   },
   "dialogs": {
     "buttons": {
@@ -1523,6 +1544,15 @@
     "createVehicle": "Create Vehicle",
     "editVehicle": "Edit Vehicle"
   },
+  "vehicleRegistration": {
+    "steps": {
+      "basicInfo": "Basic Info",
+      "technical": "Technical",
+      "datesFinancial": "Dates & Finances",
+      "assignment": "Assignment",
+      "review": "Review"
+    }
+  },
   "vehicleStatus": {
     "aktiv": "Active",
     "inaktiv": "Inactive",
@@ -1580,7 +1610,122 @@
   },
   "vehicleDetails": {
     "basicInformation": "Basic Information",
-    "technicalDetails": "Technical Details"
+    "technicalDetails": "Technical Details",
+    "availabilityExceptions": "Blocked Periods",
+    "addException": "Block Period",
+    "addExceptionDescription": "Block a time period for this vehicle",
+    "noExceptions": "No blocked periods",
+    "exceptionReason": "Reason",
+    "deleteException": "Remove Block",
+    "exceptionStart": "Start",
+    "exceptionEnd": "End",
+    "confirmDeleteException": "Are you sure you want to remove this block?",
+    "maintenanceHistory": "Maintenance History",
+    "addMaintenanceLog": "Add Maintenance Log",
+    "editMaintenanceLog": "Edit Maintenance Log",
+    "noMaintenanceLogs": "No maintenance records",
+    "maintenanceType": "Maintenance Type",
+    "maintenanceCost": "Cost",
+    "mileageAtService": "Mileage at Service",
+    "nextDueDate": "Next Due Date",
+    "nextDueMileage": "Next Due Mileage",
+    "performedBy": "Performed By",
+    "maintenanceDate": "Maintenance Date",
+    "maintenanceDescription": "Description",
+    "maintenanceNotes": "Notes",
+    "deleteMaintenanceLog": "Delete Maintenance Log",
+    "confirmDeleteMaintenanceLog": "Are you sure you want to delete this maintenance log?",
+    "maintenanceTypes": {
+      "oil_change": "Oil Change",
+      "tire_change": "Tire Change",
+      "brake_service": "Brake Service",
+      "inspection": "Inspection",
+      "tuv": "TÜV",
+      "insurance_renewal": "Insurance Renewal",
+      "repair": "Repair",
+      "other": "Other"
+    },
+    "issueReports": "Issue Reports",
+    "reportIssue": "Report Issue",
+    "reportIssueDescription": "Report a problem with this vehicle",
+    "noIssues": "No open issues",
+    "issueCategory": "Category",
+    "issueSeverity": "Severity",
+    "issueStatus": "Status",
+    "issueDescription": "Description",
+    "resolveIssue": "Mark as Resolved",
+    "resolutionNotes": "Resolution Notes",
+    "confirmDeleteIssue": "Are you sure you want to delete this issue report?",
+    "categories": {
+      "mechanical": "Mechanical",
+      "electrical": "Electrical",
+      "body_damage": "Body Damage",
+      "interior": "Interior",
+      "safety": "Safety",
+      "cleanliness": "Cleanliness",
+      "other": "Other"
+    },
+    "severities": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "critical": "Critical"
+    },
+    "statuses": {
+      "open": "Open",
+      "in_progress": "In Progress",
+      "resolved": "Resolved",
+      "dismissed": "Dismissed"
+    },
+    "auditTrail": "Change History",
+    "noAuditLogs": "No changes recorded",
+    "viewFullHistory": "View Full History"
+  },
+  "vehicleAlerts": {
+    "insuranceExpiring": "Insurance expiring",
+    "inspectionDue": "Inspection due",
+    "expiresInDays": "Expires in {days} days",
+    "expired": "Expired"
+  },
+  "vehicleValidation": {
+    "licensePlateInUse": "A vehicle with this license plate already exists",
+    "checkingLicensePlate": "Checking license plate..."
+  },
+  "vehicleBulk": {
+    "changeStatus": "Change Status",
+    "confirmStatusChange": "Confirm Status Change",
+    "confirmStatusChangeDescription": "Set {count} vehicle(s) to \"{status}\"?",
+    "statusChangeSuccess": "{count} vehicle(s) updated successfully",
+    "statusChangeFailed": "Some vehicles could not be updated",
+    "noVehiclesSelected": "No vehicles selected",
+    "setToActive": "Set Active",
+    "setToInMaintenance": "Set In Maintenance",
+    "setToDamaged": "Set Damaged",
+    "setToInactive": "Set Inactive",
+    "setToReserved": "Set Reserved",
+    "assignClasses": "Assign Classes",
+    "assignInstructors": "Assign Instructors",
+    "assignClassesTitle": "Assign Classes to Vehicles",
+    "assignInstructorsTitle": "Assign Instructors to Vehicles",
+    "assignClassesDescription": "Select classes to assign to {count} selected vehicle(s).",
+    "assignInstructorsDescription": "Select instructors to assign to {count} selected vehicle(s).",
+    "modeAdd": "Add to existing",
+    "modeReplace": "Replace all",
+    "modeAddDesc": "Selected items will be added to existing assignments",
+    "modeReplaceDesc": "All existing assignments will be replaced with the selection",
+    "selectClasses": "Select classes",
+    "selectClassesPlaceholder": "Search and select classes...",
+    "selectInstructors": "Select instructors",
+    "selectInstructorsPlaceholder": "Search and select instructors...",
+    "assignSuccess": "{count} vehicle(s) updated successfully",
+    "assignFailed": "Some vehicles could not be updated",
+    "noClassesSelected": "Please select at least one class",
+    "noInstructorsSelected": "Please select at least one instructor",
+    "assigning": "Assigning...",
+    "selectStatus": "Select Status",
+    "assignClassesDesc": "Assign classes to selected vehicles",
+    "assignInstructorsDesc": "Assign instructors to selected vehicles",
+    "exportDesc": "Export selected vehicles"
   },
   "excuseLetter": {
     "title": "Excuse Letter",
@@ -1771,7 +1916,16 @@
       "guardianAdded": "Guardian relationship added",
       "guardianRemoved": "Guardian relationship removed",
       "predefinedTagsCreated": "Predefined tags created successfully",
-      "deletedCount": "{count} item(s) deleted successfully"
+      "deletedCount": "{count} item(s) deleted successfully",
+      "exceptionCreated": "Period blocked",
+      "exceptionDeleted": "Block removed",
+      "maintenanceLogCreated": "Maintenance log created",
+      "maintenanceLogUpdated": "Maintenance log updated",
+      "maintenanceLogDeleted": "Maintenance log deleted",
+      "issueReported": "Issue reported",
+      "issueResolved": "Issue marked as resolved",
+      "issueUpdated": "Issue report updated",
+      "issueDeleted": "Issue report deleted"
     },
     "info": {
       "tagsAlreadyExist": "Predefined tags already exist"
@@ -1875,6 +2029,12 @@
     "complianceDocument": "Compliance Document",
     "complianceDocuments": "Compliance Documents"
   },
+  "accountStatus": {
+    "active": "Account active",
+    "pendingVerification": "Email not verified",
+    "pendingPassword": "Password not set",
+    "noAccount": "No account"
+  },
   "instructorRegistration": {
     "stepLabels": {
       "photo": "Photo",
@@ -1957,6 +2117,7 @@
           "vehicles": "Vehicles",
           "vehiclesPlaceholder": "Select vehicles",
           "vehiclesDescription": "Select the vehicles this instructor is authorized to use",
+          "branch": "Branch",
           "additionalInfo": "Additional Information (optional)",
           "additionalInfoPlaceholder": "Enter additional information"
         }
@@ -1987,6 +2148,7 @@
           "city": "City",
           "country": "Country",
           "birthday": "Date of Birth",
+          "branch": "Branch",
           "classes": "Classes",
           "vehicles": "Vehicles"
         }
@@ -3498,6 +3660,14 @@
       "lessonType": "Lesson type:",
       "manageHint": "To approve or decline this request, go to Requests & Offers."
     },
+    "selector": {
+      "selectInstructor": "Select instructor",
+      "selectVehicle": "Select vehicle",
+      "instructorTab": "Instructor",
+      "vehicleTab": "Vehicle",
+      "noInstructors": "No instructors available",
+      "noVehicles": "No vehicles available"
+    },
     "settings": {
       "title": "Calendar Settings",
       "description": "Manage your calendar display preferences.",
@@ -3608,6 +3778,21 @@
     "entschuldigungsschreiben": "Excuse Letter"
   },
   "security": {
+    "label": "Security",
+    "account_locked_title": "Account Locked",
+    "account_locked_message": "Your account has been locked after too many failed login attempts. It will automatically unlock in {minutes} minutes.",
+    "new_device_login_title": "New Device Login",
+    "new_device_login_message": "We detected a login from a new device ({device}) in {location}. If this wasn't you, please change your password.",
+    "new_location_login_title": "Login from New Location",
+    "new_location_login_message": "We detected a login from a new location ({location}). If this wasn't you, please change your password.",
+    "suspicious_activity_title": "Suspicious Activity Detected",
+    "suspicious_activity_message": "We detected unusual activity on your account. Please review your recent login sessions.",
+    "password_changed_title": "Password Changed",
+    "password_changed_message": "Your password has been successfully changed.",
+    "two_factor_enabled_title": "Two-Factor Authentication Enabled",
+    "two_factor_enabled_message": "Two-factor authentication has been enabled on your account.",
+    "two_factor_disabled_title": "Two-Factor Authentication Disabled",
+    "two_factor_disabled_message": "Two-factor authentication has been disabled on your account.",
     "title": "Security Settings",
     "twoFactor": {
       "title": "Two-Factor Authentication",
@@ -4157,5 +4342,21 @@
       "detectedAt": "Detected At",
       "resolvedAt": "Resolved At"
     }
+  },
+  "accessibility": {
+    "selectAllVehicles": "Select all vehicles",
+    "selectVehicle": "Select vehicle {name}",
+    "viewVehicle": "View vehicle {name}",
+    "editVehicle": "Edit vehicle {name}",
+    "vehicleActions": "Actions for vehicle {name}",
+    "insuranceExpiryWarning": "Insurance expiry warning",
+    "inspectionDueWarning": "Inspection due warning"
+  },
+  "instructorVehicleAssignment": {
+    "vehicleAlreadyAssigned": "Vehicle Already Assigned",
+    "vehicleAlreadyAssignedDescription": "Vehicle \"{vehicle}\" is currently assigned to: {instructors}. Do you want to continue?",
+    "vehicleRemovedClassMismatch": "Vehicle \"{vehicle}\" was removed because it no longer matches the selected classes",
+    "continueAssignment": "Continue",
+    "cancelAssignment": "Cancel"
   }
 }

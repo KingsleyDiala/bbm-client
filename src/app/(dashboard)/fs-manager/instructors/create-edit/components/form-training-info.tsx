@@ -1,11 +1,11 @@
 'use client';
 
-import { Controller, useFormContext } from 'react-hook-form';
+import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import FormGroup from '@/app/shared/form-group';
 import cn from '@/utils/class-names';
 import dynamic from 'next/dynamic';
-import SelectLoader from '@/components/loader/select-loader';
 import QuillLoader from '@/components/loader/quill-loader';
+import MultiSelect from '@/components/ui/multi-select';
 import { useCommonTranslation } from '@/hooks/use-translation';
 
 // Translations
@@ -13,7 +13,11 @@ import { registerLocale } from 'react-datepicker';
 import { de, enUS } from 'date-fns/locale';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { TClass } from '@/data/api/helper/fahrschule/class';
-import { useEffect, useState } from 'react';
+import { TBranch } from '@/data/api/helper/fahrschule/branch';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import toast from 'react-hot-toast';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack';
+import { Button } from 'rizzui';
 
 registerLocale('de', de);
 registerLocale('en', enUS);
@@ -24,56 +28,227 @@ const QuillEditor = dynamic(() => import('@/components/ui/quill-editor'), {
   loading: () => <QuillLoader className="col-span-full h-[143px]" />,
 });
 
-const SelectDropdown = dynamic(
-  () => import('@/components/ui/select-dropdown'),
-  {
-    ssr: false,
-    loading: () => <SelectLoader />,
-  }
-);
-
 // Types
 interface Props {
   className?: string;
   vehicles?: TVehicle[];
   classes?: TClass[];
+  branches?: TBranch[];
+  instructorId?: string;
 }
 
 type SelectOption = {
   value: string;
   name: string;
+  category?: string;
 };
+
+// Warning modal content for vehicles already assigned to other instructors
+function VehicleAssignmentWarning({
+  vehicleNames,
+  instructorNames,
+  onConfirm,
+  onCancel,
+  t,
+}: {
+  vehicleNames: string;
+  instructorNames: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+  t: (key: string, values?: Record<string, string>) => string;
+}) {
+  return (
+    <div className="space-y-4">
+      <h3 className="text-lg font-semibold text-gray-900">
+        {t('instructorVehicleAssignment.vehicleAlreadyAssigned')}
+      </h3>
+      <p className="text-sm text-gray-600">
+        {t('instructorVehicleAssignment.vehicleAlreadyAssignedDescription', {
+          vehicle: vehicleNames,
+          instructors: instructorNames,
+        })}
+      </p>
+      <div className="flex justify-end gap-3 pt-2">
+        <Button variant="outline" onClick={onCancel}>
+          {t('instructorVehicleAssignment.cancelAssignment')}
+        </Button>
+        <Button color="primary" onClick={onConfirm}>
+          {t('instructorVehicleAssignment.continueAssignment')}
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 export default function TrainingInfoSection({
   className,
-  vehicles,
-  classes,
+  vehicles = [],
+  classes = [],
+  branches = [],
+  instructorId,
 }: Props) {
   const { t } = useCommonTranslation();
-  const [classOptions, setClassOptions] = useState<SelectOption[]>([]);
-  const [vehicleOptions, setVehicleOptions] = useState<SelectOption[]>([]);
+  const { openModal, closeModal } = useStackedModal();
 
   // Form context
   const {
     control,
     formState: { errors },
+    setValue,
   } = useFormContext();
 
-  // Convert data to select options
-  function getOptions(
-    data: Partial<{ name: string; id: string }[]>
-  ): SelectOption[] {
-    return data?.map((item: any) => ({
-      value: item.id,
-      name: item.name,
-      category: item.category,
-    }));
-  }
+  // Watch selected classes to filter vehicles
+  const selectedClasses = useWatch({ control, name: 'classes' });
+  const selectedVehicles = useWatch({ control, name: 'vehicles' });
+  const prevSelectedClassesRef = useRef<string[]>(selectedClasses || []);
 
+  // Convert branches to select options
+  const branchOptions = useMemo(
+    () =>
+      branches
+        .filter((b) => b.is_active)
+        .map((branch) => ({
+          value: branch.id,
+          name: branch.name,
+        })),
+    [branches]
+  );
+
+  // Convert classes to select options
+  const classOptions: SelectOption[] = useMemo(
+    () =>
+      classes.map((item) => ({
+        value: item.id,
+        name: item.name,
+        category: item.category,
+      })),
+    [classes]
+  );
+
+  // Filter vehicles by selected classes
+  const vehicleOptions: SelectOption[] = useMemo(() => {
+    const selectedClassSet = new Set(selectedClasses || []);
+
+    return vehicles
+      .filter((v) => {
+        // If no classes selected, show all vehicles
+        if (selectedClassSet.size === 0) return true;
+        // If vehicle has no classes assigned, still show it
+        if (!v.classes || v.classes.length === 0) return true;
+        // Show only vehicles that share at least one class with instructor
+        return v.classes.some((c) => selectedClassSet.has(c.id));
+      })
+      .map((item) => ({
+        value: item.id,
+        name: item.name,
+      }));
+  }, [vehicles, selectedClasses]);
+
+  // Auto-deselect vehicles that no longer match when classes change
   useEffect(() => {
-    classes && setClassOptions(getOptions(classes));
-    vehicles && setVehicleOptions(getOptions(vehicles));
-  }, [classes, vehicles]);
+    const prevClasses = prevSelectedClassesRef.current;
+    const currentClasses = selectedClasses || [];
+    prevSelectedClassesRef.current = currentClasses;
+
+    // Only run when classes actually change (not on initial mount)
+    if (prevClasses.length === 0 && currentClasses.length === 0) return;
+    if (
+      prevClasses.length === currentClasses.length &&
+      prevClasses.every((cls, i) => cls === currentClasses[i])
+    ) return;
+
+    if (!selectedVehicles || selectedVehicles.length === 0) return;
+
+    const selectedClassSet = new Set(currentClasses);
+    // If instructor cleared all classes, don't remove vehicles
+    if (selectedClassSet.size === 0) return;
+
+    const validVehicleIds = new Set(vehicleOptions.map((opt) => opt.value));
+    const removedVehicles = selectedVehicles.filter(
+      (id: string) => !validVehicleIds.has(id)
+    );
+
+    if (removedVehicles.length > 0) {
+      const remaining = selectedVehicles.filter((id: string) =>
+        validVehicleIds.has(id)
+      );
+      setValue('vehicles', remaining, { shouldValidate: true });
+
+      // Show toast for each removed vehicle
+      removedVehicles.forEach((id: string) => {
+        const vehicle = vehicles.find((v) => v.id === id);
+        if (vehicle) {
+          toast(
+            t('instructorVehicleAssignment.vehicleRemovedClassMismatch', {
+              vehicle: vehicle.name,
+            }),
+            { icon: '⚠️' }
+          );
+        }
+      });
+    }
+  }, [
+    selectedClasses,
+    selectedVehicles,
+    vehicleOptions,
+    vehicles,
+    setValue,
+    t,
+  ]);
+
+  // Handle vehicle change with instructor assignment warning
+  const handleVehicleChange = useCallback(
+    (newValue: string[], currentValue: string[]) => {
+      const addedIds = newValue.filter((id) => !currentValue?.includes(id));
+
+      // Check for vehicles with existing instructor assignments
+      const vehiclesWithInstructors = addedIds
+        .map((id) => vehicles.find((v) => v.id === id))
+        .filter((v): v is TVehicle => {
+          if (!v) return false;
+          const otherInstructors = v.driving_instructors?.filter(
+            (inst) => inst.id !== instructorId
+          );
+          return otherInstructors !== undefined && otherInstructors.length > 0;
+        });
+
+      if (vehiclesWithInstructors.length > 0) {
+        const vehicleNamesList = vehiclesWithInstructors
+          .map((v) => v.name)
+          .join(', ');
+        const instructorNamesList = Array.from(
+          new Set(
+            vehiclesWithInstructors.flatMap(
+              (v) =>
+                v.driving_instructors
+                  ?.filter((inst) => inst.id !== instructorId)
+                  .map((inst) => `${inst.first_name} ${inst.last_name}`) || []
+            )
+          )
+        ).join(', ');
+
+        openModal(
+          <VehicleAssignmentWarning
+            vehicleNames={vehicleNamesList}
+            instructorNames={instructorNamesList}
+            t={t as (key: string, values?: Record<string, string>) => string}
+            onConfirm={() => {
+              setValue('vehicles', newValue, { shouldValidate: true });
+              closeModal();
+            }}
+            onCancel={() => {
+              closeModal();
+            }}
+          />,
+          { size: 'sm' }
+        );
+        return false; // Don't update value yet — modal will handle it
+      }
+
+      return true; // Allow normal update
+    },
+    [vehicles, instructorId, openModal, closeModal, setValue, t]
+  );
 
   return (
     <FormGroup
@@ -84,24 +259,34 @@ export default function TrainingInfoSection({
       <Controller
         name="classes"
         control={control}
-        render={({ field: { onChange, value } }) => {
+        render={({ field: { onChange, value, onBlur } }) => {
+          const valArr = Array.isArray(value) ? (value as string[]) : [];
+          const selectedValues: (string | number)[] = valArr.map(String);
+
           return (
-            <SelectDropdown
-              options={classOptions}
+            <MultiSelect
+              onBlur={onBlur}
               label={t('forms.labels.class')}
-              name="classes"
-              withCheckBox
-              withChips
-              value={value}
+              placeholder={t('forms.labels.class')}
+              options={classOptions.map((opt) => ({
+                name: opt.name,
+                label: opt.name,
+                value: opt.value,
+                ...(opt.category && { category: opt.category }),
+              }))}
+              value={selectedValues}
               onChange={onChange}
-              selectedKeys={value}
-              // @ts-ignore
-              errorMessage={
-                errors?.classes && (errors?.classes?.message as string)
+              error={
+                errors?.classes
+                  ? (errors?.classes?.message as string)
+                  : undefined
               }
+              searchable
+              clearable
+              withCheckbox
+              withChips
               withSection
-              returnType="array"
-              selectionMode="multiple"
+              multiple
             />
           );
         }}
@@ -110,22 +295,66 @@ export default function TrainingInfoSection({
       <Controller
         name="vehicles"
         control={control}
-        render={({ field: { onChange, value } }) => (
-          <SelectDropdown
-            options={vehicleOptions}
-            label={t('forms.labels.vehicle')}
-            name="vehicles"
-            withCheckBox
-            withChips
-            value={value}
-            onChange={onChange}
-            selectedKeys={value}
-            errorMessage={errors?.vehicles?.message as string}
-            returnType="array"
-            multiple
-            selectionMode="multiple"
-          />
-        )}
+        render={({ field: { onChange, value, onBlur } }) => {
+          const valArr = Array.isArray(value) ? (value as string[]) : [];
+          const selectedValues: (string | number)[] = valArr.map(String);
+
+          return (
+            <MultiSelect
+              onBlur={onBlur}
+              label={t('forms.labels.vehicle')}
+              placeholder={t('forms.labels.vehicle')}
+              options={vehicleOptions.map((opt) => ({
+                name: opt.name,
+                label: opt.name,
+                value: opt.value,
+              }))}
+              value={selectedValues}
+              onChange={(newValue) => {
+                const arr = newValue.map(String);
+                const current = valArr;
+                const shouldUpdate = handleVehicleChange(arr, current);
+                if (shouldUpdate) {
+                  onChange(newValue);
+                }
+              }}
+              error={errors?.vehicles?.message as string}
+              searchable
+              clearable
+              withCheckbox
+              withChips
+              multiple
+            />
+          );
+        }}
+      />
+
+      <Controller
+        name="branch_ids"
+        control={control}
+        render={({ field: { onChange, value, onBlur } }) => {
+          const valArr = Array.isArray(value) ? (value as string[]) : [];
+          const selectedValues: (string | number)[] = valArr.map(String);
+          return (
+            <MultiSelect
+              onBlur={onBlur}
+              label={t('forms.labels.branch')}
+              placeholder={t('forms.labels.branch')}
+              options={branchOptions.map((opt: { value: string; name: string }) => ({
+                name: opt.name,
+                label: opt.name,
+                value: opt.value,
+              }))}
+              value={selectedValues}
+              onChange={onChange}
+              searchable
+              clearable
+              withCheckbox
+              withChips
+              multiple
+            />
+          );
+        }}
       />
 
       <Controller
@@ -137,7 +366,7 @@ export default function TrainingInfoSection({
             onChange={onChange}
             label={t('forms.labels.notes')}
             className="col-span-full [&_.ql-editor]:min-h-[100px]"
-            labelClassName="font-medium text-gray-700 dark:text-gray-600 mb-1.5"
+            labelClassName="font-medium text-gray-700 mb-1.5"
           />
         )}
       />

@@ -7,9 +7,6 @@ import type { TStudent } from 'store/fs-manager/types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
 import { useCommonTranslation } from '@/hooks/use-translation';
-import { Popover } from '@/components/ui/popover';
-import { PiInfoBold } from 'react-icons/pi';
-import { createSafeMarkup } from '@/utils/sanitize-html';
 
 interface PersonalInformationProps {
   student: TStudent | undefined;
@@ -27,13 +24,6 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
     disclosureName,
     true
   );
-
-  const additionalInfo1 = student?.extra_personal_info || '';
-  const additionalInfo2 = student?.extra_training_info || '';
-  const shouldShowPopover1 = additionalInfo1.length > 100;
-  const shouldShowPopover2 = additionalInfo2.length > 100;
-
-  // Note: HTML sanitization is handled by createSafeMarkup from @/utils/sanitize-html
 
   return (
     <div className="w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-50 dark:text-gray-800">
@@ -229,92 +219,6 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                       <p className="text-sm text-gray-700">
                         {student?.visual_aid ? t('yes') : t('no')}
                       </p>
-                    </div>
-                    <div className="relative flex w-[30%] min-w-[350px] items-start">
-                      <h5 className="h-fit w-[40%] pt-0.5 text-sm font-bold">
-                        {t('forms.labels.additionalInfo1')}:
-                      </h5>
-                      <div className="flex flex-1 items-start gap-2">
-                        {additionalInfo1 && additionalInfo1 !== '------' ? (
-                          <>
-                            <div
-                              className="prose prose-sm line-clamp-2 max-w-none flex-1 break-words text-sm text-gray-700 [&_a]:text-primary [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-4 [&_p]:m-0 [&_ul]:list-disc [&_ul]:pl-4"
-                              dangerouslySetInnerHTML={createSafeMarkup(
-                                additionalInfo1
-                              )}
-                            />
-                            {shouldShowPopover1 && (
-                              <Popover
-                                placement="left"
-                                shadow="sm"
-                                className="z-50"
-                                content={() => (
-                                  <div className="max-h-96 w-96 max-w-md overflow-y-auto p-4">
-                                    <div
-                                      className="prose prose-sm max-w-none break-words text-sm text-gray-700 [&_a]:text-primary [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-4 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-4"
-                                      dangerouslySetInnerHTML={createSafeMarkup(
-                                        additionalInfo1
-                                      )}
-                                    />
-                                  </div>
-                                )}
-                              >
-                                <button
-                                  className="flex-shrink-0 text-gray-500 hover:text-primary"
-                                  title={t('showMore')}
-                                >
-                                  <PiInfoBold className="h-4 w-4" />
-                                </button>
-                              </Popover>
-                            )}
-                          </>
-                        ) : (
-                          <p className="text-sm text-gray-700">------</p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="relative flex w-[30%] min-w-[350px] items-start">
-                      <h5 className="h-fit w-[40%] pt-0.5 text-sm font-bold">
-                        {t('forms.labels.additionalInfo2')}:
-                      </h5>
-                      <div className="flex flex-1 items-start gap-2">
-                        {additionalInfo2 && additionalInfo2 !== '------' ? (
-                          <>
-                            <div
-                              className="prose prose-sm line-clamp-2 max-w-none flex-1 break-words text-sm text-gray-700 [&_a]:text-primary [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-4 [&_p]:m-0 [&_ul]:list-disc [&_ul]:pl-4"
-                              dangerouslySetInnerHTML={createSafeMarkup(
-                                additionalInfo2
-                              )}
-                            />
-                            {shouldShowPopover2 && (
-                              <Popover
-                                placement="left"
-                                shadow="sm"
-                                className="z-50"
-                                content={() => (
-                                  <div className="max-h-96 w-96 max-w-md overflow-y-auto p-4">
-                                    <div
-                                      className="prose prose-sm max-w-none break-words text-sm text-gray-700 [&_a]:text-primary [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-4 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-4"
-                                      dangerouslySetInnerHTML={createSafeMarkup(
-                                        additionalInfo2
-                                      )}
-                                    />
-                                  </div>
-                                )}
-                              >
-                                <button
-                                  className="flex-shrink-0 text-gray-500 hover:text-primary"
-                                  title={t('showMore')}
-                                >
-                                  <PiInfoBold className="h-4 w-4" />
-                                </button>
-                              </Popover>
-                            )}
-                          </>
-                        ) : (
-                          <p className="text-sm text-gray-700">------</p>
-                        )}
-                      </div>
                     </div>
                   </div>
                 </motion.div>

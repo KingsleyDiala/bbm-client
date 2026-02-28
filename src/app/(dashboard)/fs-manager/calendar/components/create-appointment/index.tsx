@@ -40,6 +40,8 @@ import { TClass } from '@/data/api/helper/fahrschule/class';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import Spinner from '@/components/ui/spinner';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import useInstructorStore from 'store/fs-manager/instructors';
+import { getBranchMismatchWarnings } from '@/utils/branch-warnings';
 
 interface NewAppointmentViewProps {
   startDate: Date;
@@ -57,7 +59,8 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
   const { updateEvent, createEvent } = useEventCalendar();
   const { openModal, closeModal } = useStackedModal();
   const { t } = useCommonTranslation();
-  const { showError } = useFeedbackModal();
+  const { showError, showWarning } = useFeedbackModal();
+  const instructorStore = useInstructorStore();
 
   // Difference in minutes between initial start and end times
   const duration = differenceInMinutes(props.endDate, props.startDate);
@@ -193,6 +196,36 @@ const NewAppointmentView: React.FC<NewAppointmentViewProps> = (props) => {
   }, [props.isUpdate, props.appointment?.class?.id, student.data, methods]);
 
   const handleSubmit: SubmitHandler<addTestInput> = async (data) => {
+    // Branch mismatch warning check
+    const instructorData = instructorStore.getInstructor(
+      data.instructor || props.selectedInstructor
+    );
+    const studentData = student.data?.data;
+
+    const warnings = getBranchMismatchWarnings(
+      {
+        instructor: instructorData,
+        student: studentData,
+      },
+      t as (key: string, params?: Record<string, unknown>) => string
+    );
+
+    if (warnings.length > 0) {
+      const confirmed = await new Promise<boolean>((resolve) => {
+        showWarning(
+          warnings.join('\n\n') + '\n\n' + t('branchWarnings.confirmProceed'),
+          {
+            title: t('branchWarnings.title'),
+            primaryButtonText: t('branchWarnings.proceedAnyway'),
+            secondaryButtonText: t('cancel'),
+            onPrimaryClick: () => resolve(true),
+            onSecondaryClick: () => resolve(false),
+          }
+        );
+      });
+      if (!confirmed) return;
+    }
+
     if (!!props.appointment) {
       try {
         // Update appointment

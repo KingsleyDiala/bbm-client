@@ -8,7 +8,6 @@ import {
   CalendarDate,
 } from '@internationalized/date';
 import { MdOutlineCalendarMonth } from 'react-icons/md';
-import { I18nProvider } from '@react-aria/i18n';
 
 export interface HeroUIDatePickerProps
   extends Omit<
@@ -34,6 +33,7 @@ export default function HeroUIDatepicker({
   errorMessage,
   variant = 'bordered',
   granularity = 'day',
+  hideTimeZone = true,
   labelPlacement = 'outside',
   classNames,
   className,
@@ -47,12 +47,20 @@ export default function HeroUIDatepicker({
   const dateValue = useMemo((): DateValue | null => {
     if (!value) return null;
     try {
-      // value is a Date object, so toISOString() is available
+      if (granularity === 'day') {
+        // Use CalendarDate (no timezone) to avoid UTC shift issues
+        return new CalendarDate(
+          value.getFullYear(),
+          value.getMonth() + 1,
+          value.getDate()
+        );
+      }
+      // For time-inclusive granularities, use timezone-aware parsing
       return parseAbsoluteToLocal((value as Date).toISOString());
     } catch {
       return null;
     }
-  }, [value]);
+  }, [value, granularity]);
 
   // Convert maxDate to CalendarDate
   const maxDateValue = useMemo((): DateValue | undefined => {
@@ -89,50 +97,49 @@ export default function HeroUIDatepicker({
   };
 
   return (
-    <I18nProvider locale="de-DE">
-      <HeroUIDatePicker
-        color="primary"
-        showMonthAndYearPickers
-        selectorIcon={<MdOutlineCalendarMonth />}
-        granularity={granularity}
-        label={label}
-        aria-label={
-          ariaLabel || (typeof label === 'string' ? label : 'Date Calendar')
-        }
-        className={`m-0 border-none bg-opacity-0 p-0 outline-none ${className}`}
-        classNames={{
-          base: `text-gray-600 ${classNames?.base || ''}`,
-          label: `!text-gray-600 opacity-60 ${classNames?.label || ''}`,
-          innerWrapper: '',
-          calendar: 'border-1 border-gray-200',
-          input: `${
-            errorMessage
-              ? '!border-red-600 hover:!border-red-600 focus:!border-red-600 focus:!ring-red-600'
-              : ''
-          } ml-0 pl-0 border-none outline-none focus:ring-0 focus:border-none focus:outline-none h-full text-gray-1000 ${
-            classNames?.input || ''
-          }`,
-          inputWrapper: `h-10 rounded-md ease-in-out ${
-            errorMessage
-              ? 'border-red-600 border-1 hover:border-red-600'
-              : 'hover:border-[1.5px] hover:border-gray-900 border-1 border-gray-300'
-          } ${classNames?.inputWrapper || ''}`,
-          errorMessage: `text-red-600 ${classNames?.errorMessage || ''}`,
-        }}
-        variant={variant}
-        errorMessage={errorMessage}
-        labelPlacement={labelPlacement}
-        value={dateValue}
-        onChange={handleChange}
-        maxValue={maxDateValue as any}
-        minValue={minDateValue as any}
-        popoverProps={{
-          classNames: {
-            content: 'z-[9999]',
-          },
-        }}
-        {...props}
-      />
-    </I18nProvider>
+    <HeroUIDatePicker
+      color="primary"
+      showMonthAndYearPickers
+      selectorIcon={<MdOutlineCalendarMonth />}
+      granularity={granularity}
+      hideTimeZone={hideTimeZone}
+      label={label}
+      aria-label={
+        ariaLabel || (typeof label === 'string' ? label : 'Date Calendar')
+      }
+      className={`m-0 border-none bg-opacity-0 p-0 outline-none ${className}`}
+      classNames={{
+        base: `text-gray-600 ${classNames?.base || ''}`,
+        label: `!text-gray-600 opacity-60 ${classNames?.label || ''}`,
+        innerWrapper: '',
+        calendar: 'border-1 border-gray-200',
+        input: `${
+          errorMessage
+            ? '!border-red-600 hover:!border-red-600 focus:!border-red-600 focus:!ring-red-600'
+            : ''
+        } ml-0 pl-0 border-none outline-none focus:ring-0 focus:border-none focus:outline-none h-full text-gray-1000 ${
+          classNames?.input || ''
+        }`,
+        inputWrapper: `h-10 rounded-md ease-in-out ${
+          errorMessage
+            ? 'border-red-600 border-1 hover:border-red-600'
+            : 'hover:border-[1.5px] hover:border-gray-900 border-1 border-gray-300'
+        } ${classNames?.inputWrapper || ''}`,
+        errorMessage: `text-red-600 ${classNames?.errorMessage || ''}`,
+      }}
+      variant={variant}
+      errorMessage={errorMessage}
+      labelPlacement={labelPlacement}
+      value={dateValue}
+      onChange={handleChange}
+      maxValue={maxDateValue as any}
+      minValue={minDateValue as any}
+      popoverProps={{
+        classNames: {
+          content: 'z-[9999]',
+        },
+      }}
+      {...props}
+    />
   );
 }

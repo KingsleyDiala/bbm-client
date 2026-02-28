@@ -1310,6 +1310,10 @@ div[style='z-index: 1000001;'],
   @apply px-3.5 py-2 font-medium text-gray-900;
 }
 
+.rbc-time-gutter .rbc-time-slot {
+  @apply !bg-transparent;
+}
+
 .rbc-timeslot-group {
   @apply font-medium text-gray-900;
 }

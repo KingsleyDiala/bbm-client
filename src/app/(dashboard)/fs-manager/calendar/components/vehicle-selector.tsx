@@ -2,6 +2,7 @@
 
 import { CALENDAR_SELECTED_VEHICLE } from '@/config/constants';
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import useLocalStorage from 'react-use/lib/useLocalStorage';
 import UserSelectorComponent from '../../../../../components/ui/user-selector-component';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
@@ -13,6 +14,7 @@ interface VehicleSelectorProps {}
  * Data is populated from the store by SelectorComponent using form-dependencies.
  */
 const VehicleSelector: React.FC<VehicleSelectorProps> = () => {
+  const t = useTranslations('common.calendar.selector');
   const store = useVehicleStore();
   const [selectedVehicle, setSelectedVehicle] = useLocalStorage<string | ''>(
     CALENDAR_SELECTED_VEHICLE,
@@ -30,11 +32,6 @@ const VehicleSelector: React.FC<VehicleSelectorProps> = () => {
     key: vehicle.id,
   }));
 
-  // If no vehicles available, don't render
-  if (vehicleOptions.length === 0) {
-    return null;
-  }
-
   const handleSelectionChange = (id: string | undefined) => {
     if (id && id !== '') {
       store.setCalendarSelected(id);
@@ -48,7 +45,8 @@ const VehicleSelector: React.FC<VehicleSelectorProps> = () => {
   return (
     <div className="w-[400px]">
       <UserSelectorComponent
-        placeholder="Fahrzeug auswählen"
+        placeholder={t('selectVehicle')}
+        emptyContent={t('noVehicles')}
         onChange={(value) => handleSelectionChange(value as string)}
         defaultSelectedKey={selectedVehicle}
         options={vehicleOptions}

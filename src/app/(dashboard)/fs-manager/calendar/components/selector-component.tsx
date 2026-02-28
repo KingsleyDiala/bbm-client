@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import { useTranslations } from 'next-intl';
 import InstructorSelector from './instructor-selector';
 import { Tab, Tabs, Spinner } from '@heroui/react';
 import { FaCar, FaUserGraduate } from 'react-icons/fa6';
@@ -19,6 +20,7 @@ import calendarApi from '@/data/api/fs-manager/calendar-api';
  * Uses the calendar form-dependencies API to get filtered data and permission flags.
  */
 const SelectorComponent = () => {
+  const t = useTranslations('common.calendar.selector');
   const [calendarMode, setCalendarMode] = useLocalStorage<
     'instructor' | 'vehicle'
   >(FS_APPOINTMENT_CALENDAR_MODE, 'instructor');
@@ -66,11 +68,7 @@ const SelectorComponent = () => {
     processedDataRef.current = dataKey;
 
     // Populate instructor store if user has permission
-    if (
-      formData.permissions.canViewInstructors &&
-      formData.instructors.length > 0
-    ) {
-      // Transform to match instructor store format
+    if (formData.permissions.canViewInstructors) {
       const instructors = formData.instructors.map((i) => ({
         id: i.id,
         first_name: i.name.split(' ')[0] || '',
@@ -83,8 +81,7 @@ const SelectorComponent = () => {
     }
 
     // Populate vehicle store if user has permission
-    if (formData.permissions.canViewVehicles && formData.vehicles.length > 0) {
-      // Transform to match vehicle store format
+    if (formData.permissions.canViewVehicles) {
       const vehicles = formData.vehicles.map((v) => ({
         id: v.id,
         name: v.name,
@@ -172,7 +169,7 @@ const SelectorComponent = () => {
             title={
               <div className="flex items-center space-x-2 text-[0.9rem]">
                 <FaUserGraduate />
-                <span>Fahrlehrer</span>
+                <span>{t('instructorTab')}</span>
               </div>
             }
           />
@@ -181,7 +178,7 @@ const SelectorComponent = () => {
             title={
               <div className="flex items-center space-x-2 text-[0.9rem]">
                 <FaCar />
-                <span>Fahrzeug</span>
+                <span>{t('vehicleTab')}</span>
               </div>
             }
           />

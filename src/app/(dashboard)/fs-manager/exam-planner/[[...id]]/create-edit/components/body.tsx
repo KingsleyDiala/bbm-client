@@ -45,6 +45,7 @@ interface BodyProps {
         statusOptions: SelectOption[];
         tuvOptions: SelectOption[];
         classOptions: SelectOption[];
+        branchOptions: SelectOption[];
       }
     | undefined;
 }
@@ -188,6 +189,36 @@ const Body: React.FC<BodyProps> = ({
                   withCheckbox
                   withChips
                   withSection
+                  multiple
+                />
+              );
+            }}
+          />
+        </div>
+
+        {/* Branches Multi-Select */}
+        <div className="col-span-full">
+          <Controller
+            control={control}
+            name="branches"
+            render={({ field: { onChange, value, onBlur } }) => {
+              const selectedValues: (string | number)[] = Array.isArray(value)
+                ? value.map((v: any) => String(v))
+                : [];
+
+              return (
+                <MultiSelect
+                  onBlur={onBlur}
+                  label={`${t('forms.labels.branches')} (${tForms('optional')})`}
+                  placeholder={t('forms.placeholders.selectBranches')}
+                  options={utils.branchOptions}
+                  value={selectedValues}
+                  onChange={onChange}
+                  error={errors?.branches?.message}
+                  searchable
+                  clearable
+                  withCheckbox
+                  withChips
                   multiple
                 />
               );

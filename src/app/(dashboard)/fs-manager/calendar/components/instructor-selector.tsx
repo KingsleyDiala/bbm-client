@@ -2,6 +2,7 @@
 
 import { CALENDAR_SELECTED_INSTRUCTOR } from '@/config/constants';
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import useLocalStorage from 'react-use/lib/useLocalStorage';
 import useInstructorStore from 'store/fs-manager/instructors';
 import UserSelectorComponent from '../../../../../components/ui/user-selector-component';
@@ -13,6 +14,7 @@ interface InstructorSelectorProps {}
  * Data is populated from the store by SelectorComponent using form-dependencies.
  */
 const InstructorSelector: React.FC<InstructorSelectorProps> = () => {
+  const t = useTranslations('common.calendar.selector');
   const store = useInstructorStore();
   const [selectedInstructor, setSelectedInstructor] = useLocalStorage<
     string | ''
@@ -29,11 +31,6 @@ const InstructorSelector: React.FC<InstructorSelectorProps> = () => {
     key: instructor.id,
   }));
 
-  // If no instructors available, don't render
-  if (instructorOptions.length === 0) {
-    return null;
-  }
-
   const handleSelectionChange = (id: string | undefined) => {
     if (id && id !== '') {
       store.setCalendarSelected(id);
@@ -47,7 +44,8 @@ const InstructorSelector: React.FC<InstructorSelectorProps> = () => {
   return (
     <div className="w-[400px]">
       <UserSelectorComponent
-        placeholder="Fahrlehrer auswählen"
+        placeholder={t('selectInstructor')}
+        emptyContent={t('noInstructors')}
         onChange={(value) => handleSelectionChange(value as string)}
         defaultSelectedKey={selectedInstructor}
         options={instructorOptions}

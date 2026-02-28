@@ -41,6 +41,7 @@ export default function Footer(props: {
             label={t('edit')}
             customSize="1710px"
             icon={<></>}
+            noPadding={false}
             permission={PERMISSIONS.UPDATE_INSTRUCTORS}
             view={
               <CreateUpdateInstructorView

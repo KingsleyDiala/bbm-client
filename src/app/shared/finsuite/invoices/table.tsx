@@ -20,6 +20,7 @@ import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-
 import { Button } from '@/components/ui/button';
 import { PiArrowLineUpBold } from 'react-icons/pi';
 import { useCommonTranslation } from '@/hooks/use-translation';
+import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 
 const FilterElement = dynamic(() => import('./filter-element'), { ssr: false });
 
@@ -68,6 +69,7 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
   const { showError } = useFeedbackModal();
   const { openModal, closeModal } = useStackedModal();
   const { t: tCommonExport } = useCommonTranslation();
+  const { canRead } = useEntityPermissions('invoices');
 
   // Stacked modal hook for invoice view
   const { openInvoiceView } = useInvoiceViewModal();
@@ -331,8 +333,8 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
       getColumns({
         sortConfig: sortConfig as { key: string; direction: string },
         onHeaderCellClick,
-        onViewInvoice,
-        onDownloadPdf,
+        onViewInvoice: canRead ? onViewInvoice : undefined,
+        onDownloadPdf: canRead ? onDownloadPdf : undefined,
         downloadingInvoiceId,
         t,
         tCommon,
@@ -344,6 +346,7 @@ const InvoiceTable = ({ className }: InvoiceTableProps) => {
       onViewInvoice,
       onDownloadPdf,
       downloadingInvoiceId,
+      canRead,
     ]
   );
 

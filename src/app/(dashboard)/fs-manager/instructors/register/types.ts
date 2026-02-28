@@ -103,6 +103,7 @@ export const createTrainingSchema = (
   z.object({
     classes: z.array(z.string()).min(1, { message: t('validation.required') }),
     vehicles: z.array(z.string()).min(1, { message: t('validation.required') }),
+    branch_ids: z.array(z.string()).optional(),
     additional_info: z
       .string()
       .max(500, { message: t('validation.maxLength', { maxLength: 500 }) })

@@ -7,6 +7,8 @@ import { HeaderCell } from '@/components/ui/table';
 import { ActionIcon } from '@/components/ui/action-icon';
 import PencilIcon from '@/components/icons/pencil';
 import { IoCarSport } from 'react-icons/io5';
+import { PiMotorcycle, PiTruck, PiBus, PiVan } from 'react-icons/pi';
+import { GiFarmTractor } from 'react-icons/gi';
 import cn from '@/utils/class-names';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import CheckboxComponent from '@/components/ui/checkbox-component';
@@ -17,6 +19,7 @@ import { CommonTranslationFn } from '@/types/i18n';
 import dynamic from 'next/dynamic';
 import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
 import { MdBuild, MdOutlineWarning, MdCheckCircle } from 'react-icons/md';
+import { PiWarningCircleBold } from 'react-icons/pi';
 
 const DropdownMenuComponent = dynamic(
   () => import('@/components/ui/dropdown-menu'),
@@ -72,7 +75,7 @@ function StatusBadge({ status }: { status: string }) {
           color: undefined,
           className: 'bg-gray-400',
           textClass: 'text-gray-600',
-          translatedStatus: 'Archiviert',
+          translatedStatus: t('vehicleStatus.archived'),
         };
       default:
         return {
@@ -105,8 +108,8 @@ function GetStatusBadge(status: string) {
           variant="outline"
           size="sm"
           className={cn(
-            'ml-2 border border-green bg-opacity-50 px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider text-green-900 dark:bg-green dark:bg-opacity-40 dark:text-gray-900 dark:text-opacity-90 dark:backdrop-blur',
-            ' bg-opacity-40 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100 dark:text-gray-900'
+            'ml-2 border border-green bg-opacity-50 px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider text-green-900',
+            'bg-opacity-40 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100'
           )}
         >
           {status}
@@ -119,8 +122,8 @@ function GetStatusBadge(status: string) {
           variant="flat"
           size="sm"
           className={cn(
-            'ml-2 border border-red px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider dark:bg-red dark:bg-opacity-40 dark:text-gray-900 dark:text-opacity-90 dark:backdrop-blur',
-            'bg-opacity-40 text-gray-0 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100 dark:text-gray-900',
+            'ml-2 border border-red px-2 py-0.5 font-lexend text-xs font-normal capitalize tracking-wider',
+            'bg-opacity-40 text-gray-0 text-opacity-90 backdrop-blur group-hover:bg-opacity-100 group-hover:text-opacity-100',
             'bg-opacity-50'
           )}
         >
@@ -128,6 +131,96 @@ function GetStatusBadge(status: string) {
         </Badge>
       );
   }
+}
+
+// Motorcycle classes
+const MOTORCYCLE_CLASSES = new Set(['A', 'A1', 'A2', 'AM', 'MO', 'B196']);
+// Truck classes
+const TRUCK_CLASSES = new Set(['C', 'C1', 'CE', 'C1E', 'GQC']);
+// Bus classes
+const BUS_CLASSES = new Set(['D', 'D1', 'DE', 'D1E', 'GWD']);
+// Tractor/Agricultural classes
+const TRACTOR_CLASSES = new Set(['L', 'T']);
+
+/**
+ * Returns the appropriate vehicle icon based on vehicle_type or assigned classes.
+ */
+function getVehicleIcon(row: TVehicle) {
+  const iconClass = 'h-8 w-8';
+  const type = row.vehicle_type?.toLowerCase();
+
+  // Match by vehicle_type first
+  if (type === 'motorcycle') {
+    return <PiMotorcycle className={iconClass} />;
+  }
+  if (type === 'truck') {
+    return <PiTruck className={iconClass} />;
+  }
+  if (type === 'van') {
+    // Check if it's a bus-type van (has bus classes) or a regular van
+    const classNames = row.classes?.map((c: any) => c.name) ?? [];
+    if (classNames.some((n: string) => BUS_CLASSES.has(n))) {
+      return <PiBus className={iconClass} />;
+    }
+    return <PiVan className={iconClass} />;
+  }
+
+  // Fallback: infer from assigned classes
+  const classNames = row.classes?.map((c: any) => c.name) ?? [];
+
+  if (classNames.some((n: string) => MOTORCYCLE_CLASSES.has(n))) {
+    return <PiMotorcycle className={iconClass} />;
+  }
+  if (classNames.some((n: string) => TRUCK_CLASSES.has(n))) {
+    return <PiTruck className={iconClass} />;
+  }
+  if (classNames.some((n: string) => BUS_CLASSES.has(n))) {
+    return <PiBus className={iconClass} />;
+  }
+  if (classNames.some((n: string) => TRACTOR_CLASSES.has(n))) {
+    return <GiFarmTractor className={iconClass} />;
+  }
+
+  // Default: car
+  return <IoCarSport className={iconClass} />;
+}
+
+/**
+ * Returns expiry warning info based on how close a date is to expiring.
+ * null = no warning, otherwise returns color + urgency level.
+ */
+function getExpiryWarning(
+  dateStr: string | null | undefined,
+  t: CommonTranslationFn
+): { color: string; label: string } | null {
+  if (!dateStr) return null;
+  const date = new Date(dateStr);
+  const now = new Date();
+  const diffMs = date.getTime() - now.getTime();
+  const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffDays < 0) {
+    return { color: 'text-red-600', label: t('vehicleAlerts.expired' as any) };
+  }
+  if (diffDays <= 7) {
+    return {
+      color: 'text-red-500',
+      label: (t as any)('vehicleAlerts.expiresInDays', { days: diffDays }),
+    };
+  }
+  if (diffDays <= 14) {
+    return {
+      color: 'text-orange-500',
+      label: (t as any)('vehicleAlerts.expiresInDays', { days: diffDays }),
+    };
+  }
+  if (diffDays <= 30) {
+    return {
+      color: 'text-yellow-600',
+      label: (t as any)('vehicleAlerts.expiresInDays', { days: diffDays }),
+    };
+  }
+  return null;
 }
 
 type Columns = {
@@ -166,6 +259,7 @@ export const getColumns = ({
         <div className="ps-2">
           <CheckboxComponent
             label={t('selectAll')}
+            aria-label={(t as any)('accessibility.selectAllVehicles')}
             onChange={handleSelectAll}
             checked={checkedItems.length === data.length}
             value={checkedItems.length === data.length}
@@ -181,6 +275,7 @@ export const getColumns = ({
         <div className="inline-flex ps-2">
           <CheckboxComponent
             className="cursor-pointer"
+            aria-label={(t as any)('accessibility.selectVehicle', { name: row.name })}
             checked={checkedItems.includes(row.id)}
             value={checkedItems.includes(row.id)}
             {...(onChecked && { onChange: () => onChecked(row.id) })}
@@ -192,11 +287,11 @@ export const getColumns = ({
       title: <HeaderCell title={t('forms.labels.name')} />,
       dataIndex: 'name',
       key: 'name',
-      width: 330,
+      width: 390,
 
       render: (_: string, row: TVehicle) => (
         <AvatarCard
-          src={<IoCarSport className="h-8 w-8" />}
+          src={getVehicleIcon(row)}
           name={row.name}
           description={`ID: ${row.id}`}
           className={cn(row.archived_at && 'opacity-50')}
@@ -219,7 +314,7 @@ export const getColumns = ({
       render: (value: string, row: TVehicle) => (
         <Text
           className={cn(
-            'font-medium text-gray-700 dark:text-gray-600',
+            'font-medium text-gray-700',
             row.archived_at && 'opacity-50'
           )}
         >
@@ -237,7 +332,7 @@ export const getColumns = ({
           return (
             <Text
               className={cn(
-                'font-medium text-gray-400 dark:text-gray-500',
+                'font-medium text-gray-400',
                 row.archived_at && 'opacity-50'
               )}
             >
@@ -255,7 +350,7 @@ export const getColumns = ({
           <div className="flex items-center gap-1.5">
             <Text
               className={cn(
-                'font-medium text-gray-700 dark:text-gray-600',
+                'font-medium text-gray-700',
                 row.archived_at && 'opacity-50'
               )}
             >
@@ -302,7 +397,7 @@ export const getColumns = ({
           return (
             <Text
               className={cn(
-                'font-medium text-gray-400 dark:text-gray-500',
+                'font-medium text-gray-400',
                 row.archived_at && 'opacity-50'
               )}
             >
@@ -320,7 +415,7 @@ export const getColumns = ({
           <div className="flex items-center gap-1.5">
             <Text
               className={cn(
-                'font-medium text-gray-700 dark:text-gray-600',
+                'font-medium text-gray-700',
                 row.archived_at && 'opacity-50'
               )}
             >
@@ -369,8 +464,8 @@ export const getColumns = ({
           lower === 'schaltung' || lower === 'manual'
             ? t('vehicleTransmissions.manual')
             : lower === 'automatik' || lower === 'automatic'
-              ? t('vehicleTransmissions.automatic')
-              : value;
+            ? t('vehicleTransmissions.automatic')
+            : value;
         return (
           <Text
             className={cn(
@@ -392,13 +487,97 @@ export const getColumns = ({
       render: (value: string, row: TVehicle) => (
         <Text
           className={cn(
-            'font-medium text-gray-700 dark:text-gray-600',
+            'font-medium text-gray-700',
             row.archived_at && 'opacity-50'
           )}
         >
           {value ? `${Number(value).toLocaleString('de-DE')} km` : '-'}
         </Text>
       ),
+    },
+    {
+      title: (
+        <HeaderCell title={t('forms.labels.insuranceExpiry' as any)} sortable={false} />
+      ),
+      dataIndex: 'insurance_expiry',
+      key: 'insurance_expiry',
+      width: 180,
+      render: (value: string, row: TVehicle) => {
+        const warning = getExpiryWarning(value, t);
+        const dateStr = value
+          ? new Date(value).toLocaleDateString('de-DE')
+          : '-';
+        return (
+          <div
+            className={cn(
+              'flex items-center gap-1.5',
+              row.archived_at && 'opacity-50'
+            )}
+          >
+            <Text className={cn('font-medium text-gray-700', warning?.color)}>
+              {dateStr}
+            </Text>
+            {warning && (
+              <Tooltip
+                size="sm"
+                content={() => (
+                  <Text className="text-xs">{warning.label}</Text>
+                )}
+                placement="top"
+                color="invert"
+              >
+                <span role="img" aria-label={(t as any)('accessibility.insuranceExpiryWarning')}>
+                  <PiWarningCircleBold
+                    className={cn('h-4 w-4', warning.color)}
+                  />
+                </span>
+              </Tooltip>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      title: (
+        <HeaderCell title={t('forms.labels.nextInspection' as any)} sortable={false} />
+      ),
+      dataIndex: 'next_inspection_date',
+      key: 'next_inspection_date',
+      width: 180,
+      render: (value: string, row: TVehicle) => {
+        const warning = getExpiryWarning(value, t);
+        const dateStr = value
+          ? new Date(value).toLocaleDateString('de-DE')
+          : '-';
+        return (
+          <div
+            className={cn(
+              'flex items-center gap-1.5',
+              row.archived_at && 'opacity-50'
+            )}
+          >
+            <Text className={cn('font-medium text-gray-700', warning?.color)}>
+              {dateStr}
+            </Text>
+            {warning && (
+              <Tooltip
+                size="sm"
+                content={() => (
+                  <Text className="text-xs">{warning.label}</Text>
+                )}
+                placement="top"
+                color="invert"
+              >
+                <span role="img" aria-label={(t as any)('accessibility.inspectionDueWarning')}>
+                  <PiWarningCircleBold
+                    className={cn('h-4 w-4', warning.color)}
+                  />
+                </span>
+              </Tooltip>
+            )}
+          </div>
+        );
+      },
     },
     {
       title: <HeaderCell title={t('forms.labels.status')} sortable />,
@@ -416,70 +595,71 @@ export const getColumns = ({
       fixed: 'right',
       render: (_: string, row: TVehicle) => {
         // Build status action items - only if user has update permission and vehicle is not archived
-        const statusItems = props.onStatusChange && row.status !== 'ARCHIVED'
-          ? [
-              {
-                title: t('vehicleStatus.aktiv'),
-                description: t('vehicleStatus.setAsActive'),
-                startContent: (
-                  <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-success" />
-                ),
-                onClick: () => props.onStatusChange!(row, 'ACTIVE'),
-                color: 'success' as const,
-              },
-              {
-                title: t('vehicleStatus.inWartung'),
-                description: t('vehicleStatus.setAsInMaintenance'),
-                startContent: (
-                  <MdBuild className="pointer-events-none h-5 w-5 flex-shrink-0 text-warning" />
-                ),
-                onClick: () => props.onStatusChange!(row, 'IN_MAINTENANCE'),
-                color: 'warning' as const,
-              },
-              {
-                title: t('vehicleStatus.beschadigt'),
-                description: t('vehicleStatus.setAsDamaged'),
-                startContent: (
-                  <MdOutlineWarning className="pointer-events-none h-5 w-5 flex-shrink-0 text-danger" />
-                ),
-                onClick: () => props.onStatusChange!(row, 'DAMAGED'),
-                color: 'danger' as const,
-              },
-              {
-                title: t('vehicleStatus.inaktiv'),
-                description: t('vehicleStatus.setAsInactive'),
-                startContent: (
-                  <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
-                ),
-                onClick: () => props.onStatusChange!(row, 'INACTIVE'),
-                color: 'default' as const,
-              },
-              {
-                title: t('vehicleStatus.reserviert'),
-                description: t('vehicleStatus.setAsReserved'),
-                startContent: (
-                  <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-primary" />
-                ),
-                onClick: () => props.onStatusChange!(row, 'RESERVED'),
-                color: 'primary' as const,
-              },
-            ].filter(
-              (item) =>
-                !item.title.includes(
-                  row.status === 'ACTIVE'
-                    ? t('vehicleStatus.aktiv')
-                    : row.status === 'IN_MAINTENANCE'
-                    ? t('vehicleStatus.inWartung')
-                    : row.status === 'DAMAGED'
-                    ? t('vehicleStatus.beschadigt')
-                    : row.status === 'INACTIVE'
-                    ? t('vehicleStatus.inaktiv')
-                    : row.status === 'RESERVED'
-                    ? t('vehicleStatus.reserviert')
-                    : ''
-                )
-            )
-          : [];
+        const statusItems =
+          props.onStatusChange && row.status !== 'ARCHIVED'
+            ? [
+                {
+                  title: t('vehicleStatus.aktiv'),
+                  description: t('vehicleStatus.setAsActive'),
+                  startContent: (
+                    <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-success" />
+                  ),
+                  onClick: () => props.onStatusChange!(row, 'ACTIVE'),
+                  color: 'success' as const,
+                },
+                {
+                  title: t('vehicleStatus.inWartung'),
+                  description: t('vehicleStatus.setAsInMaintenance'),
+                  startContent: (
+                    <MdBuild className="pointer-events-none h-5 w-5 flex-shrink-0 text-warning" />
+                  ),
+                  onClick: () => props.onStatusChange!(row, 'IN_MAINTENANCE'),
+                  color: 'warning' as const,
+                },
+                {
+                  title: t('vehicleStatus.beschadigt'),
+                  description: t('vehicleStatus.setAsDamaged'),
+                  startContent: (
+                    <MdOutlineWarning className="pointer-events-none h-5 w-5 flex-shrink-0 text-danger" />
+                  ),
+                  onClick: () => props.onStatusChange!(row, 'DAMAGED'),
+                  color: 'danger' as const,
+                },
+                {
+                  title: t('vehicleStatus.inaktiv'),
+                  description: t('vehicleStatus.setAsInactive'),
+                  startContent: (
+                    <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-default-500" />
+                  ),
+                  onClick: () => props.onStatusChange!(row, 'INACTIVE'),
+                  color: 'default' as const,
+                },
+                {
+                  title: t('vehicleStatus.reserviert'),
+                  description: t('vehicleStatus.setAsReserved'),
+                  startContent: (
+                    <MdCheckCircle className="pointer-events-none h-5 w-5 flex-shrink-0 text-primary" />
+                  ),
+                  onClick: () => props.onStatusChange!(row, 'RESERVED'),
+                  color: 'primary' as const,
+                },
+              ].filter(
+                (item) =>
+                  !item.title.includes(
+                    row.status === 'ACTIVE'
+                      ? t('vehicleStatus.aktiv')
+                      : row.status === 'IN_MAINTENANCE'
+                      ? t('vehicleStatus.inWartung')
+                      : row.status === 'DAMAGED'
+                      ? t('vehicleStatus.beschadigt')
+                      : row.status === 'INACTIVE'
+                      ? t('vehicleStatus.inaktiv')
+                      : row.status === 'RESERVED'
+                      ? t('vehicleStatus.reserviert')
+                      : ''
+                  )
+              )
+            : [];
 
         // Build danger zone items conditionally
         const dangerItems = [
@@ -560,6 +740,7 @@ export const getColumns = ({
                   tag="span"
                   size="sm"
                   variant="outline"
+                  aria-label={(t as any)('accessibility.viewVehicle', { name: row.name })}
                   className="cursor-pointer hover:!border-primary hover:text-primary"
                 >
                   <HiOutlineEye className="h-4 w-4 opacity-60" />
@@ -579,6 +760,7 @@ export const getColumns = ({
                   tag="span"
                   size="sm"
                   variant="outline"
+                  aria-label={(t as any)('accessibility.editVehicle', { name: row.name })}
                   className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
                 >
                   <PencilIcon className="h-4 w-4" />
@@ -599,6 +781,7 @@ export const getColumns = ({
                       tag="span"
                       size="sm"
                       variant="outline"
+                      aria-label={(t as any)('accessibility.vehicleActions', { name: row.name })}
                       className="cursor-pointer hover:!border-gray-900 hover:text-gray-700"
                     >
                       <HiDotsVertical className="h-4 w-4 opacity-60" />

@@ -105,7 +105,7 @@ export const getColumns = ({
       onHeaderCell: () => onHeaderCellClick('name'),
       dataIndex: 'name',
       key: 'name',
-      width: 130,
+      width: 200,
       render: (value: string) => (
         <Text className="font-medium text-gray-700">{value}</Text>
       ),
@@ -208,7 +208,7 @@ export const getColumns = ({
       title: <HeaderCell title={t('forms.labels.status')} />,
       dataIndex: 'status',
       key: 'status',
-      width: 70,
+      width: 110,
       render: (value: string) => getStatusBadge(value, t),
     },
   ];
@@ -219,7 +219,7 @@ export const getColumns = ({
       title: <HeaderCell title={t('actionsColumn')} className="opacity-0" />,
       dataIndex: 'action',
       key: 'action',
-      width: 100,
+      width: 70,
       render: (_: string, row: any) => (
         <div className="flex items-center justify-end gap-3 pe-4">
           <Tooltip

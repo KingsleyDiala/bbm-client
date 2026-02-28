@@ -92,8 +92,8 @@ const isInvoiceVoided = (status: InvoiceStatus | string): boolean => {
 type ColumnsProps = {
   sortConfig?: { key: string; direction: string };
   onHeaderCellClick: (value: string) => { onClick: () => void };
-  onViewInvoice: (invoice: TrainingInvoiceWithRelations) => void;
-  onDownloadPdf: (invoiceId: string, invoiceNumber: string) => void;
+  onViewInvoice?: (invoice: TrainingInvoiceWithRelations) => void;
+  onDownloadPdf?: (invoiceId: string, invoiceNumber: string) => void;
   downloadingInvoiceId: string | null;
   t: (key: string) => string;
   tCommon: (key: string) => string;
@@ -302,24 +302,26 @@ export const getColumns = ({
     render: (_: string, row: TrainingInvoiceWithRelations) => (
       <div className="flex items-center justify-end gap-2 pe-4">
         {/* View Invoice Button */}
-        <Tooltip
-          size="sm"
-          content={() => t('actions.view')}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
+        {onViewInvoice && (
+          <Tooltip
             size="sm"
-            variant="outline"
-            className="hover:text-gray-700"
-            onClick={() => onViewInvoice(row)}
+            content={() => t('actions.view')}
+            placement="top"
+            color="invert"
           >
-            <EyeIcon className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
+            <ActionIcon
+              size="sm"
+              variant="outline"
+              className="hover:text-gray-700"
+              onClick={() => onViewInvoice(row)}
+            >
+              <EyeIcon className="h-4 w-4" />
+            </ActionIcon>
+          </Tooltip>
+        )}
 
         {/* Download PDF Button - only for non-draft invoices */}
-        {row.status !== InvoiceStatus.DRAFT && (
+        {onDownloadPdf && row.status !== InvoiceStatus.DRAFT && (
           <Tooltip
             size="sm"
             content={() =>

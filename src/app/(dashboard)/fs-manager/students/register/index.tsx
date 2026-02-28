@@ -56,6 +56,7 @@ import ApiError from '@/components/ui/api-error';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import AlertComponent from '@/components/alert';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { formatPhoneForApi } from '@/utils/format-phone';
 import { PiShieldWarning } from 'react-icons/pi';
 
 interface StudentRegistrationFormProps {
@@ -358,7 +359,7 @@ export default function StudentRegistrationForm({
         first_name: data.personal.first_name,
         last_name: data.personal.last_name,
         email: data.personal.email,
-        telephone: data.personal.telephone,
+        telephone: formatPhoneForApi(data.personal.telephone),
         birthday: data.personal.birthday,
         salutation: data.personal.salutation,
         title: data.personal.title,
@@ -370,11 +371,11 @@ export default function StudentRegistrationForm({
         extra_personal_info: data.personal.extra_personal_info,
         // Guardian information (for minors)
         guardian_name: data.personal.guardian_name,
-        guardian_phone: data.personal.guardian_phone,
+        guardian_phone: formatPhoneForApi(data.personal.guardian_phone),
         guardian_email: data.personal.guardian_email,
         guardian_relationship: data.personal.guardian_relationship,
         second_guardian_name: data.personal.second_guardian_name,
-        second_guardian_phone: data.personal.second_guardian_phone,
+        second_guardian_phone: formatPhoneForApi(data.personal.second_guardian_phone),
         second_guardian_relationship:
           data.personal.second_guardian_relationship,
         // Address

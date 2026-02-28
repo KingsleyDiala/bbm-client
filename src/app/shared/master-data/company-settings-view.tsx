@@ -33,6 +33,7 @@ import {
   PiTrashBold,
   PiClockBold,
   PiCreditCardBold,
+  PiCalendarCheckBold,
 } from 'react-icons/pi';
 import StripeSettingsTab from './stripe-settings-tab';
 import HorizontalFormBlockWrapper from './horiozontal-block';
@@ -46,6 +47,7 @@ import { QUERY_KEYS } from '@/config/query-config';
 import { generateTimes } from '@/utils/times';
 import { getSelectOptions } from '@/utils/format-select-options';
 import SwitchComponent from '@/components/ui/switch-component';
+import QuantityInput from '@/components/ui/quantity-input';
 import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
 
@@ -56,6 +58,7 @@ const SelectDropdown = dynamic(
     loading: () => <SelectLoader />,
   }
 );
+
 
 // Animation variants
 const tabContentVariants = {
@@ -68,6 +71,7 @@ const tabContentVariants = {
 const VALID_TABS = [
   'basic',
   'openingHours',
+  'scheduling',
   'address',
   'legal',
   'social',
@@ -116,6 +120,7 @@ export default function CompanySettingsView({
     () => [
       { id: 'basic', name: t('tabs.basic'), icon: PiBuildingsBold },
       { id: 'openingHours', name: t('tabs.openingHours'), icon: PiClockBold },
+      { id: 'scheduling', name: t('tabs.scheduling'), icon: PiCalendarCheckBold },
       { id: 'address', name: t('tabs.address'), icon: PiMapPinBold },
       { id: 'legal', name: t('tabs.legal'), icon: PiScalesBold },
       { id: 'social', name: t('tabs.social'), icon: PiShareNetworkBold },
@@ -167,6 +172,7 @@ export default function CompanySettingsView({
     },
     onSuccess: (data) => {
       queryClient.setQueryData([QUERY_KEYS.COMPANY_SETTINGS], data.data);
+      reset(getFormValuesFromSettings(data.data));
       toast.success(data.message || t('messages.saved'));
     },
     onError: (err: any) => {
@@ -281,16 +287,19 @@ export default function CompanySettingsView({
       sunday_is_open: settingsData?.sunday_is_open ?? false,
       sunday_open_time: settingsData?.sunday_open_time || '',
       sunday_close_time: settingsData?.sunday_close_time || '',
+      // Vehicle Buffer
+      vehicle_buffer_enabled: settingsData?.vehicle_buffer_enabled ?? false,
+      vehicle_buffer_minutes: settingsData?.vehicle_buffer_minutes ?? 15,
     }),
     []
   );
 
-  // Reset form when settings load
+  // Reset form when settings load (skip if user is actively editing)
   useEffect(() => {
-    if (settings) {
+    if (settings && !isDirty) {
       reset(getFormValuesFromSettings(settings));
     }
-  }, [settings, reset, getFormValuesFromSettings]);
+  }, [settings, reset, getFormValuesFromSettings, isDirty]);
 
   const onSubmit = (data: CompanySettingsFormData) => {
     if (!settings) return;
@@ -304,8 +313,9 @@ export default function CompanySettingsView({
       return val;
     };
 
-    // Check if field is a boolean field (opening hours)
-    const isBooleanField = (field: string) => field.endsWith('_is_open');
+    // Check if field is a boolean field (opening hours, toggles)
+    const isBooleanField = (field: string) =>
+      field.endsWith('_is_open') || field === 'vehicle_buffer_enabled';
 
     // Compare each field and only include changed ones
     const fieldsToCheck: (keyof CompanySettingsFormData)[] = [
@@ -357,6 +367,9 @@ export default function CompanySettingsView({
       'sunday_is_open',
       'sunday_open_time',
       'sunday_close_time',
+      // Vehicle Buffer
+      'vehicle_buffer_enabled',
+      'vehicle_buffer_minutes',
     ];
 
     for (const field of fieldsToCheck) {
@@ -617,6 +630,76 @@ export default function CompanySettingsView({
             </div>
           );
         })}
+      </div>
+    </>
+  );
+
+  const bufferEnabled = watch('vehicle_buffer_enabled');
+
+  const renderScheduling = () => (
+    <>
+      <Title as="h3" className="mb-4 text-lg font-semibold">
+        {t('tabs.scheduling')}
+      </Title>
+
+      {/* Vehicle Buffer Section */}
+      <div className="rounded-lg border border-gray-200 bg-gray-50 p-6">
+        <Title as="h4" className="mb-1 text-base font-semibold">
+          {t('scheduling.vehicleBuffer.title')}
+        </Title>
+        <Text className="mb-6 text-sm text-gray-500">
+          {t('scheduling.vehicleBuffer.description')}
+        </Text>
+
+        <div className="flex flex-col gap-6">
+          {/* Toggle */}
+          <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-0 p-4">
+            <div>
+              <Text className="font-medium text-gray-900">
+                {t('scheduling.vehicleBuffer.enabled')}
+              </Text>
+              <Text className="mt-0.5 text-sm text-gray-500">
+                {t('scheduling.vehicleBuffer.enabledDesc')}
+              </Text>
+            </div>
+            <Controller
+              name="vehicle_buffer_enabled"
+              control={control}
+              render={({ field: { onChange, value } }) => (
+                <SwitchComponent
+                  isSelected={value as boolean}
+                  onChange={onChange}
+                />
+              )}
+            />
+          </div>
+
+          {/* Minutes input - only shown when enabled */}
+          {bufferEnabled && (
+            <div className="rounded-lg border border-gray-200 bg-gray-0 p-4">
+              <Controller
+                name="vehicle_buffer_minutes"
+                control={control}
+                render={({ field }) => (
+                  <QuantityInput
+                    name={field.name}
+                    onBlur={field.onBlur}
+                    defaultValue={field.value as number}
+                    onChange={field.onChange}
+                    label={`${t('scheduling.vehicleBuffer.minutes')} (${t('scheduling.vehicleBuffer.minutesSuffix')})`}
+                    error={errors.vehicle_buffer_minutes?.message}
+                    min={1}
+                    minDecrement={1}
+                    incrementBy={5}
+                  />
+                )}
+              />
+              <Text className="mt-3 text-xs text-gray-400">
+                {t('scheduling.vehicleBuffer.hint')}
+              </Text>
+            </div>
+          )}
+        </div>
       </div>
     </>
   );
@@ -1077,6 +1160,8 @@ export default function CompanySettingsView({
         return renderBasicInfo();
       case 'openingHours':
         return renderOpeningHours();
+      case 'scheduling':
+        return renderScheduling();
       case 'address':
         return renderAddress();
       case 'legal':

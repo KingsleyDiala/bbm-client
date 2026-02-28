@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { TStudent, TTrainingAppointment } from './types';
 import { TTuv } from '@/data/api/helper/fahrschule/tuv';
 import { TClass } from '@/data/api/helper/fahrschule/class';
+import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { TTestPlanEligibility } from '@/types/student-exam';
 
 export type TTestPlan = {
@@ -19,6 +20,7 @@ export type TTestPlan = {
   appointment_info: TTrainingAppointment[]; // Array of related training appointments
   students: TStudent[]; // Array of student IDs related to the test
   classes: TClass[];
+  branches?: TBranch[];
   eligibility?: TTestPlanEligibility; // Eligibility status keyed by class ID
 };
 

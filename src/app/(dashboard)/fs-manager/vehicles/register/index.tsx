@@ -55,14 +55,14 @@ import compareObjects from '@/utils/compare-objects';
 import { cleanArray } from '@/utils/clean-array';
 import { useQueryClient } from '@tanstack/react-query';
 
-// Step labels in German
-const STEP_LABELS = [
-  'Grunddaten',
-  'Technisch',
-  'Termine & Finanzen',
-  'Zuweisung',
-  'Prüfung',
-];
+// Step translation keys (resolved inside component via tCommon)
+const STEP_LABEL_KEYS = [
+  'vehicleRegistration.steps.basicInfo',
+  'vehicleRegistration.steps.technical',
+  'vehicleRegistration.steps.datesFinancial',
+  'vehicleRegistration.steps.assignment',
+  'vehicleRegistration.steps.review',
+] as const;
 
 // Step icons mapping
 const STEP_ICONS = [PiCar, PiGear, PiCalendar, PiUsers, PiClipboardText];
@@ -182,6 +182,10 @@ export default function VehicleRegistrationForm({
         name: i.name,
         value: i.id,
       })),
+      branchOptions: (formDependencies?.branches ?? []).map((b) => ({
+        name: b.name,
+        value: b.id,
+      })),
     };
   }, [tCommon, formDependencies]);
 
@@ -218,6 +222,7 @@ export default function VehicleRegistrationForm({
         assignment: {
           classes: defaults.classes,
           driving_instructors: defaults.driving_instructors,
+          branches: defaults.branches,
           maintenance_notes: defaults.maintenance_notes,
         },
       };
@@ -252,6 +257,7 @@ export default function VehicleRegistrationForm({
       assignment: {
         classes: [],
         driving_instructors: [],
+        branches: [],
         maintenance_notes: '',
       },
     };
@@ -291,11 +297,11 @@ export default function VehicleRegistrationForm({
     if (isDirty) {
       openModal(
         <AlertComponent
-          title="Ungespeicherte Änderungen"
-          description="Sie haben ungespeicherte Änderungen. Möchten Sie wirklich fortfahren?"
+          title={(tCommon as any)('dialogs.unsavedChanges.title')}
+          description={(tCommon as any)('dialogs.unsavedChanges.message')}
           cancelButton={{
             onClick: () => closeModal(),
-            label: 'Bleiben',
+            label: (tCommon as any)('dialogs.buttons.stay'),
             variant: 'outline',
             color: 'primary',
           }}
@@ -304,7 +310,7 @@ export default function VehicleRegistrationForm({
               closeModal();
               onCancel?.();
             },
-            label: 'Verwerfen',
+            label: (tCommon as any)('dialogs.buttons.discard'),
             variant: 'solid',
             color: 'danger',
           }}
@@ -369,6 +375,7 @@ export default function VehicleRegistrationForm({
         purchase_price: data.datesFinancial.purchase_price,
         classes: data.assignment.classes,
         driving_instructors: data.assignment.driving_instructors,
+        branches: data.assignment.branches,
         maintenance_notes: data.assignment.maintenance_notes,
       };
 
@@ -387,6 +394,9 @@ export default function VehicleRegistrationForm({
           updates.driving_instructors = cleanArray(
             updates.driving_instructors as string[]
           );
+        }
+        if (updates.branches) {
+          updates.branches = cleanArray(updates.branches as string[]);
         }
         updates.id = vehicle.id;
 
@@ -414,10 +424,10 @@ export default function VehicleRegistrationForm({
     },
     onError: (error: any) => {
       const message =
-        error?.response?.data?.message || 'Fehler beim Speichern des Fahrzeugs';
+        error?.response?.data?.message || (tCommon as any)('errors.saveFailed');
       openModal(
         <AlertComponent
-          title="Fehler"
+          title={(tCommon as any)('dialogs.titles.error')}
           description={message}
           cancelButton={{
             onClick: () => closeModal(),
@@ -518,7 +528,7 @@ export default function VehicleRegistrationForm({
       <div className="flex min-h-[600px] items-center justify-center">
         <div className="flex flex-col items-center justify-center text-center">
           <LoadingSpinner />
-          <p className="mt-4 text-sm text-gray-500">Lade Daten...</p>
+          <p className="mt-4 text-sm text-gray-500">{tCommon('loadingStates.loadingData')}</p>
         </div>
       </div>
     );
@@ -608,7 +618,7 @@ export default function VehicleRegistrationForm({
                         !isActive && !isCompleted && 'text-gray-400'
                       )}
                     >
-                      {STEP_LABELS[index]}
+                      {tCommon(STEP_LABEL_KEYS[index])}
                     </span>
                   </button>
                 );
@@ -631,7 +641,11 @@ export default function VehicleRegistrationForm({
               className=" py-4"
             >
               {currentStep === VehicleRegistrationStep.BasicInfo && (
-                <StepBasicInfo utils={formUtils} isEditMode={isEditMode} />
+                <StepBasicInfo
+                  utils={formUtils}
+                  isEditMode={isEditMode}
+                  excludeVehicleId={vehicle?.id}
+                />
               )}
               {currentStep === VehicleRegistrationStep.Technical && (
                 <StepTechnical utils={formUtils} />
@@ -663,7 +677,7 @@ export default function VehicleRegistrationForm({
                 variant="outline"
                 onClick={handleClose}
               >
-                Abbrechen
+                {tCommon('cancel')}
               </Button>
             )}
             {currentStep > VehicleRegistrationStep.BasicInfo && (
@@ -675,7 +689,7 @@ export default function VehicleRegistrationForm({
                 disabled={submitMutation.isPending || isSubmitting}
               >
                 <PiCaretLeft className="mr-2 h-4 w-4" />
-                Zurück
+                {tCommon('back')}
               </Button>
             )}
           </div>
@@ -692,7 +706,7 @@ export default function VehicleRegistrationForm({
                 onClick={handleNext}
                 disabled={!canProceed}
               >
-                Weiter
+                {tCommon('next')}
                 <PiCaretRight className="ml-2 h-4 w-4" />
               </Button>
             ) : (
@@ -705,12 +719,12 @@ export default function VehicleRegistrationForm({
                 {submitMutation.isPending ? (
                   <>
                     <PiSpinner className="mr-2 h-4 w-4 animate-spin" />
-                    Wird gespeichert...
+                    {tCommon('loadingStates.saving')}
                   </>
                 ) : (
                   <>
                     <PiCheckCircle className="mr-2 h-4 w-4" />
-                    {isEditMode ? 'Aktualisieren' : 'Speichern'}
+                    {isEditMode ? tCommon('update') : tCommon('save')}
                   </>
                 )}
               </Button>

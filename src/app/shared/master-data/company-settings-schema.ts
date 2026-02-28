@@ -247,6 +247,9 @@ export const createCompanySettingsSchema = (t: TranslationFn) =>
       .refine(isValidTime, { message: t('validation.invalidTime') })
       .optional()
       .or(z.literal('')),
+    // Vehicle Buffer Settings
+    vehicle_buffer_enabled: z.boolean().optional(),
+    vehicle_buffer_minutes: z.number().int().min(1).max(120).optional(),
   });
 
 // Type for the schema
@@ -304,4 +307,7 @@ export const companySettingsDefaultValues: CompanySettingsFormData = {
   sunday_is_open: false,
   sunday_open_time: '',
   sunday_close_time: '',
+  // Vehicle Buffer Settings
+  vehicle_buffer_enabled: false,
+  vehicle_buffer_minutes: 15,
 };

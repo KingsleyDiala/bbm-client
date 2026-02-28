@@ -64,6 +64,9 @@ export function VehicleView(props: {
       return response;
     },
     enabled: !!props.vehicle?.id,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   });
 
   // Handle error with useEffect (TanStack Query v5 pattern)
