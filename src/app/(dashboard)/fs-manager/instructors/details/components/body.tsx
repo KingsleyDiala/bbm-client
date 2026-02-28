@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import PersonalInformation from '../widgets/personal-information/personal-information';
+import TrainingInformation from '../widgets/training-information/training-information';
 import ProfileCard from '../widgets/profile-card/profile-card';
 import Appointment from '../widgets/appointment/appointment';
 import Vehicles from '../widgets/vehicles/vehicles';
@@ -68,6 +69,7 @@ const InstructorDetailsBody = (props: {
             {/* Disclosure panels */}
             <div className="flex h-fit w-full flex-col items-center gap-5 pb-3 transition-all duration-200 ease-in-out">
               <PersonalInformation instructor={instructor} />
+              <TrainingInformation instructor={instructor} />
               <Students
                 students={instructor?.students ?? []}
                 instructorId={instructor?.id}

@@ -28,11 +28,11 @@ const Students: React.FC<IStudents> = (props) => {
   const columns = React.useMemo(() => getColumns, []);
 
   return (
-    <div className="w-full rounded-lg bg-gray-100">
+    <div className="w-full rounded-lg bg-gray-100 dark:bg-gray-50 dark:text-gray-800">
       <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
-            <Disclosure.Button onClick={toggleDisclosure} className="flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring">
+            <Disclosure.Button onClick={toggleDisclosure} className="flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring dark:bg-gray-100 dark:text-gray-800">
               <h2>{t('entities.students')}</h2>
               <PiCaretUpBold
                 className={`${

@@ -151,6 +151,23 @@ export const createDatesFinancialSchema = (
         message: t('validation.purchaseDateBeforeRegistration'),
         path: ['purchase_date'],
       }
+    )
+    .refine(
+      (data) => {
+        if (data.insurance_expiry) {
+          const expiry = new Date(data.insurance_expiry);
+          const today = new Date();
+          // Compare at date level only (ignore time)
+          expiry.setHours(0, 0, 0, 0);
+          today.setHours(0, 0, 0, 0);
+          return expiry >= today;
+        }
+        return true;
+      },
+      {
+        message: t('validation.insuranceExpired'),
+        path: ['insurance_expiry'],
+      }
     );
 
 export const createAssignmentSchema = (

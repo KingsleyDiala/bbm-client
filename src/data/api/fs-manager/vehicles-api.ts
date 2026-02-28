@@ -66,6 +66,24 @@ const bulkUpdate = (ids: string[], updates: { status?: string }) => {
   return vehicleApiHelper.bulkUpdate(ids, updates);
 };
 
+// Bulk Assign Classes
+const bulkAssignClasses = (
+  ids: string[],
+  classIds: string[],
+  mode: 'add' | 'replace'
+) => {
+  return vehicleApiHelper.bulkAssignClasses(ids, classIds, mode);
+};
+
+// Bulk Assign Instructors
+const bulkAssignInstructors = (
+  ids: string[],
+  instructorIds: string[],
+  mode: 'add' | 'replace'
+) => {
+  return vehicleApiHelper.bulkAssignInstructors(ids, instructorIds, mode);
+};
+
 // Availability Exceptions
 const getAvailabilityExceptions = (vehicleId: string) => {
   return vehicleApiHelper.getAvailabilityExceptions(vehicleId);
@@ -143,6 +161,8 @@ const vehicleApi = {
   checkAvailability,
   checkLicensePlate,
   bulkUpdate,
+  bulkAssignClasses,
+  bulkAssignInstructors,
   getAppointments,
   getFormDependencies,
   // Availability Exceptions

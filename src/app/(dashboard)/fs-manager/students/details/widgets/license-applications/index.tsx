@@ -96,13 +96,13 @@ const LicenseApplications: React.FC<LicenseApplicationsProps> = ({
   const tableLoading = isLoading;
 
   return (
-    <div className="w-full rounded-lg bg-gray-50 transition-all duration-200 ease-in-out">
+    <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-50 dark:text-gray-800">
       <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
             <Disclosure.Button
               onClick={toggleDisclosure}
-              className="flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring dark:bg-gray-100"
+              className="flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring dark:bg-gray-100 dark:text-gray-800"
             >
               <div className="flex items-center gap-3">
                 <h2>{t('title')}</h2>

@@ -6,7 +6,6 @@ import {
   DropdownSection,
   DropdownItem,
   DropdownProps,
-  Button,
 } from '@heroui/react';
 import { useRouter } from 'next/navigation';
 import cn from '@/utils/class-names';
@@ -56,14 +55,7 @@ const DropdownMenuComponent: React.FC<IDropdownMenuComponent> = (props) => {
       placement="bottom-end"
     >
       <DropdownTrigger>
-        <Button
-          disableAnimation
-          aria-label="button"
-          className="bg-transparent hover:bg-transparent"
-          isIconOnly
-        >
-          {props.button}
-        </Button>
+        <span className="inline-flex">{props.button}</span>
       </DropdownTrigger>
       <DropdownMenu
         disabledKeys={props.disabledKeys}

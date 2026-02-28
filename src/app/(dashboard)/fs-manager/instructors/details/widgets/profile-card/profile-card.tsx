@@ -41,7 +41,7 @@ const ProfileCard = ({
   const accountStatus = isError ? null : getAccountStatus(accountData);
 
   return (
-    <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px]">
+    <div className="flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 px-[20px] py-[40px] dark:bg-gray-50 dark:text-gray-800">
       {instructor?.image?.url ? (
         <Avatar
           src={instructor?.image?.url}

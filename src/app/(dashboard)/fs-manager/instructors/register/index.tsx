@@ -54,6 +54,7 @@ import compareObjects from '@/utils/compare-objects';
 import { useQueryClient } from '@tanstack/react-query';
 import { externalAPI } from '@/utils/api';
 import { QUERY_KEYS } from '@/config/query-config';
+import { formatPhoneForApi } from '@/utils/format-phone';
 import {
   featuredImageApi,
   TFeaturedImage,
@@ -320,7 +321,7 @@ export default function InstructorRegistrationForm({
         last_name: data.personal.last_name,
         middle_name: data.personal.middle_name,
         email: data.personal.email,
-        telephone: data.personal.telephone,
+        telephone: formatPhoneForApi(data.personal.telephone),
         address: data.personal.address,
         postcode: data.personal.postcode,
         city: data.personal.city,
@@ -335,8 +336,9 @@ export default function InstructorRegistrationForm({
       };
 
       if (instructor) {
-        // Update existing instructor
+        // Update existing instructor — format original phone the same way to avoid false diffs
         const defaultValue = getInstructorDefaultValues(instructor);
+        defaultValue.telephone = formatPhoneForApi(defaultValue.telephone as string);
         const updates = compareObjects(defaultValue, flatData);
 
         const response = await instructorApi.update(

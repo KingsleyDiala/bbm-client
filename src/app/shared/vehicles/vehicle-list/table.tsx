@@ -18,13 +18,19 @@ import VehicleContainerView from '@/app/(dashboard)/fs-manager/vehicles/create-e
 import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
 import RestoreConfirmationModal from '@/components/ui/restore-confirmation-modal';
-import { useCommonTranslation, CommonTranslationFn } from '@/hooks/use-translation';
+import {
+  useCommonTranslation,
+  CommonTranslationFn,
+} from '@/hooks/use-translation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import VehicleExportModal from './export-modal';
-import { PiArrowLineUpBold } from 'react-icons/pi';
+import BulkAssignClassesModal from './bulk-assign-classes-modal';
+import BulkAssignInstructorsModal from './bulk-assign-instructors-modal';
+import { PiArrowLineUpBold, PiBookOpenBold, PiUsersBold } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
+import ButtonGroupComponent from '@/components/ui/button-group';
 import {
   MdCheckCircle,
   MdBuild,
@@ -40,11 +46,6 @@ const FilterElement = dynamic(
 const TableFooter = dynamic(() => import('@/app/shared/table-footer'), {
   ssr: false,
 });
-const DropdownMenuComponent = dynamic(
-  () => import('@/components/ui/dropdown-menu'),
-  { ssr: false }
-);
-
 function BulkStatusConfirmation({
   count,
   statusLabel,
@@ -88,6 +89,47 @@ function BulkStatusConfirmation({
         >
           {t('vehicleBulk.changeStatus')}
         </Button>
+      </div>
+    </div>
+  );
+}
+
+function StatusPickerModal({
+  options,
+  onSelect,
+  onClose,
+  t,
+}: {
+  options: {
+    title: string;
+    status: string;
+    startContent: React.ReactNode;
+    color: string;
+  }[];
+  onSelect: (status: string, title: string) => void;
+  onClose: () => void;
+  t: CommonTranslationFn;
+}) {
+  return (
+    <div>
+      <h3 className="mb-4 text-lg font-semibold text-gray-900">
+        {t('vehicleBulk.selectStatus')}
+      </h3>
+      <div className="flex flex-col gap-2">
+        {options.map((opt) => (
+          <button
+            key={opt.status}
+            type="button"
+            className="flex items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
+            onClick={() => {
+              onClose();
+              onSelect(opt.status, opt.title);
+            }}
+          >
+            {opt.startContent}
+            {opt.title}
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -209,8 +251,8 @@ export default function VehiclesTable() {
           transmissionLower === 'schaltung'
             ? 'manual'
             : transmissionLower === 'automatik'
-              ? 'automatic'
-              : transmissionLower;
+            ? 'automatic'
+            : transmissionLower;
         if (!filters.transmission.value?.includes(normalizedTransmission))
           return false;
       }
@@ -266,7 +308,10 @@ export default function VehiclesTable() {
         closeModal();
       } catch (error: unknown) {
         closeModal();
-        const err = error as { response?: { data?: { message?: string } }; message?: string };
+        const err = error as {
+          response?: { data?: { message?: string } };
+          message?: string;
+        };
         showError(
           err?.response?.data?.message ||
             err?.message ||
@@ -292,7 +337,10 @@ export default function VehiclesTable() {
         closeModal();
       } catch (error: unknown) {
         closeModal();
-        const err = error as { response?: { data?: { message?: string } }; message?: string };
+        const err = error as {
+          response?: { data?: { message?: string } };
+          message?: string;
+        };
         showError(
           err?.response?.data?.message ||
             err?.message ||
@@ -316,7 +364,10 @@ export default function VehiclesTable() {
         closeModal();
       } catch (error: unknown) {
         closeModal();
-        const err = error as { response?: { data?: { message?: string } }; message?: string };
+        const err = error as {
+          response?: { data?: { message?: string } };
+          message?: string;
+        };
         showError(
           err?.response?.data?.message ||
             err?.message ||
@@ -455,6 +506,30 @@ export default function VehiclesTable() {
     );
   };
 
+  const handleBulkAssignClasses = useCallback(() => {
+    if (selectedRowKeys.length === 0) return;
+    openModal(
+      <BulkAssignClassesModal
+        selectedIds={selectedRowKeys}
+        onClose={closeModal}
+        onSuccess={() => setSelectedRowKeys([])}
+      />,
+      { size: 'lg' }
+    );
+  }, [selectedRowKeys, openModal, closeModal]);
+
+  const handleBulkAssignInstructors = useCallback(() => {
+    if (selectedRowKeys.length === 0) return;
+    openModal(
+      <BulkAssignInstructorsModal
+        selectedIds={selectedRowKeys}
+        onClose={closeModal}
+        onSuccess={() => setSelectedRowKeys([])}
+      />,
+      { size: 'lg' }
+    );
+  }, [selectedRowKeys, openModal, closeModal]);
+
   const queryClient = useQueryClient();
 
   const handleBulkStatusChange = useCallback(
@@ -558,6 +633,57 @@ export default function VehiclesTable() {
     [t]
   );
 
+  const handleOpenStatusPicker = useCallback(() => {
+    openModal(
+      <StatusPickerModal
+        options={bulkStatusOptions}
+        onSelect={handleBulkStatusChange}
+        onClose={closeModal}
+        t={t}
+      />,
+      { size: 'sm', isDismissible: true }
+    );
+  }, [bulkStatusOptions, handleBulkStatusChange, openModal, closeModal, t]);
+
+  const bulkDropdownButtons = React.useMemo(() => {
+    const items: {
+      label: string;
+      description: string;
+      onClick: () => void;
+      startContent?: React.ReactNode;
+    }[] = [];
+
+    if (canUpdate) {
+      items.push({
+        label: t('vehicleBulk.assignClasses'),
+        description: t('vehicleBulk.assignClassesDesc'),
+        onClick: handleBulkAssignClasses,
+        startContent: <PiBookOpenBold className="h-4 w-4 text-primary" />,
+      });
+      items.push({
+        label: t('vehicleBulk.assignInstructors'),
+        description: t('vehicleBulk.assignInstructorsDesc'),
+        onClick: handleBulkAssignInstructors,
+        startContent: <PiUsersBold className="h-4 w-4 text-primary" />,
+      });
+    }
+
+    items.push({
+      label: t('vehicleExport.button'),
+      description: t('vehicleBulk.exportDesc'),
+      onClick: handleExport,
+      startContent: <PiArrowLineUpBold className="h-4 w-4 text-primary" />,
+    });
+
+    return items;
+  }, [
+    canUpdate,
+    handleBulkAssignClasses,
+    handleBulkAssignInstructors,
+    handleExport,
+    t,
+  ]);
+
   const columns = React.useMemo(
     () =>
       getColumns({
@@ -650,30 +776,21 @@ export default function VehiclesTable() {
               handleDelete(ids);
             }}
           >
-            {canUpdate && (
-              <DropdownMenuComponent
-                button={
-                  <Button variant="outline" size="sm">
-                    {t('vehicleBulk.changeStatus')}
-                  </Button>
-                }
-                section={[
-                  {
-                    dropdownItems: bulkStatusOptions.map((opt) => ({
-                      title: opt.title,
-                      startContent: opt.startContent,
-                      color: opt.color,
-                      onClick: () =>
-                        handleBulkStatusChange(opt.status, opt.title),
-                    })),
-                  },
-                ]}
-              />
-            )}
-            <Button variant="outline" size="sm" onClick={handleExport}>
-              <PiArrowLineUpBold className="me-1.5 h-[17px] w-[17px]" />
-              {t('vehicleExport.button')}
-            </Button>
+            <ButtonGroupComponent
+              size="sm"
+              mainButton={{
+                label: canUpdate
+                  ? t('vehicleBulk.changeStatus')
+                  : t('vehicleExport.button'),
+                onClick: canUpdate ? handleOpenStatusPicker : handleExport,
+                startContent: canUpdate ? (
+                  <MdCheckCircle className="h-4 w-4" />
+                ) : (
+                  <PiArrowLineUpBold className="h-4 w-4" />
+                ),
+              }}
+              dropdownButtons={bulkDropdownButtons}
+            />
           </TableFooter>
         }
         className="overflow-hidden rounded-md border border-gray-200 text-sm shadow-sm [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:h-60 [&_.rc-table-placeholder_.rc-table-expanded-row-fixed>div]:justify-center [&_.rc-table-row:last-child_td.rc-table-cell]:border-b-0 [&_thead.rc-table-thead]:border-t-0"

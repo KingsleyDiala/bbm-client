@@ -55,14 +55,14 @@ import compareObjects from '@/utils/compare-objects';
 import { cleanArray } from '@/utils/clean-array';
 import { useQueryClient } from '@tanstack/react-query';
 
-// Step labels in German
-const STEP_LABELS = [
-  'Grunddaten',
-  'Technisch',
-  'Termine & Finanzen',
-  'Zuweisung',
-  'Prüfung',
-];
+// Step translation keys (resolved inside component via tCommon)
+const STEP_LABEL_KEYS = [
+  'vehicleRegistration.steps.basicInfo',
+  'vehicleRegistration.steps.technical',
+  'vehicleRegistration.steps.datesFinancial',
+  'vehicleRegistration.steps.assignment',
+  'vehicleRegistration.steps.review',
+] as const;
 
 // Step icons mapping
 const STEP_ICONS = [PiCar, PiGear, PiCalendar, PiUsers, PiClipboardText];
@@ -618,7 +618,7 @@ export default function VehicleRegistrationForm({
                         !isActive && !isCompleted && 'text-gray-400'
                       )}
                     >
-                      {STEP_LABELS[index]}
+                      {tCommon(STEP_LABEL_KEYS[index])}
                     </span>
                   </button>
                 );

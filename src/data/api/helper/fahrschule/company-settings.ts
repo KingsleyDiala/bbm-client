@@ -113,6 +113,9 @@ export type TCompanySettings = {
   scheduling_booking_request_expiry_hours?: number;
   scheduling_booking_window_days?: number;
   scheduling_minimum_notice_hours?: number;
+  // Vehicle Buffer Settings
+  vehicle_buffer_enabled?: boolean;
+  vehicle_buffer_minutes?: number;
   // Security Settings
   two_factor_enforcement?: 'OPTIONAL' | 'REQUIRED_ALL' | null;
   // Timestamps

@@ -15,6 +15,7 @@
     "paymentReminders": "Reminders",
     "cancellationPolicy": "Cancellation Policy",
     "payments": "Payments",
+    "scheduling": "Scheduling",
     "adminUtilities": "Admin Tools"
   },
 
@@ -310,6 +311,18 @@
       "saved": "Stripe settings saved",
       "saveError": "Error saving Stripe settings",
       "loadError": "Error loading Stripe settings"
+    }
+  },
+
+  "scheduling": {
+    "vehicleBuffer": {
+      "title": "Vehicle Buffer Time",
+      "description": "When enabled, a minimum gap is enforced between consecutive vehicle bookings. This prevents back-to-back scheduling and allows time for vehicle handover.",
+      "enabled": "Enable Vehicle Buffer",
+      "enabledDesc": "Require a minimum gap between consecutive bookings for the same vehicle.",
+      "minutes": "Buffer Duration",
+      "minutesSuffix": "minutes",
+      "hint": "The buffer time is applied before and after each booking. For example, a 15-minute buffer means the vehicle must be free 15 minutes before and after any existing booking."
     }
   },
 

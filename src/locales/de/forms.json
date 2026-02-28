@@ -83,7 +83,8 @@
     "rejectionReasonRequired": "Ablehnungsgrund ist erforderlich",
     "guardianRequiredForMinor": "Erforderlich für minderjährige Fahrschüler",
     "seatsRange": "Sitzplätze müssen zwischen 2 und 9 liegen",
-    "purchaseDateBeforeRegistration": "Kaufdatum muss vor oder gleich dem Zulassungsdatum sein"
+    "purchaseDateBeforeRegistration": "Kaufdatum muss vor oder gleich dem Zulassungsdatum sein",
+    "insuranceExpired": "Versicherung ist abgelaufen — bitte Ablaufdatum aktualisieren oder Fahrzeug deaktivieren"
   },
   "error": "Fehler",
   "warning": "Warnung",

@@ -83,7 +83,8 @@
     "rejectionReasonRequired": "Rejection reason is required",
     "guardianRequiredForMinor": "Required for minor students",
     "seatsRange": "Seats must be between 2 and 9",
-    "purchaseDateBeforeRegistration": "Purchase date must be on or before registration date"
+    "purchaseDateBeforeRegistration": "Purchase date must be on or before registration date",
+    "insuranceExpired": "Insurance has expired — update the expiry date or set the vehicle to inactive"
   },
   "error": "Error",
   "warning": "Warning",

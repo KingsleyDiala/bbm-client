@@ -32,6 +32,8 @@ import {
   PiArrowClockwise,
   PiQrCode,
 } from 'react-icons/pi';
+import { ImInfo } from 'react-icons/im';
+import AdditionalInfoModal from '../../../shared/additional-info-modal';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import {
   IoCalendarNumberOutline,
@@ -708,6 +710,30 @@ const StudentDetailHeader = (props: {
     bookingBlockedReason,
   ]);
 
+  const handleAdditionalInfo = useCallback(() => {
+    if (!student) return;
+    const name = [student.first_name, student.middle_name, student.last_name]
+      .filter(Boolean)
+      .join(' ');
+    openModal(
+      <AdditionalInfoModal
+        onClose={closeModal}
+        name={name}
+        sections={[
+          {
+            label: tCommon('forms.labels.additionalInfo1'),
+            content: student.extra_personal_info || '',
+          },
+          {
+            label: tCommon('forms.labels.additionalInfo2'),
+            content: student.extra_training_info || '',
+          },
+        ]}
+      />,
+      { size: 'lg' }
+    );
+  }, [student, openModal, closeModal, tCommon]);
+
   if (!student) {
     return <div className="flex items-center justify-between pb-3"></div>;
   }
@@ -721,10 +747,19 @@ const StudentDetailHeader = (props: {
       {props.student && (
         <>
           <div className="hidden flex-col justify-center gap-1 sm:visible sm:flex">
-            <div className="flex items-center gap-2">
+            <div className="flex items-end gap-2">
               <h1>
-                {[student.first_name, student.middle_name, student.last_name].filter(Boolean).join(' ')}
+                {[student.first_name, student.middle_name, student.last_name]
+                  .filter(Boolean)
+                  .join(' ')}
               </h1>
+              <button
+                onClick={handleAdditionalInfo}
+                aria-label={tCommon('forms.labels.additionalInfoTitle')}
+                className="mb-0.5 text-gray-500 transition-colors duration-200 ease-in-out hover:text-primary"
+              >
+                <ImInfo size={24} />
+              </button>
               {expiredApplications.length > 0 && (
                 <Tooltip
                   content={

@@ -144,6 +144,46 @@ export const vehicleApiHelper = {
     return accountApi.patch(`/fahrschule/vehicles/bulk`, { ids, updates });
   },
 
+  // Bulk assign classes to vehicles
+  bulkAssignClasses: async (
+    ids: string[],
+    classIds: string[],
+    mode: 'add' | 'replace'
+  ): Promise<
+    AxiosResponse<{
+      updated: number;
+      failed: string[];
+      errors: string[];
+      message: string;
+    }>
+  > => {
+    return accountApi.patch(`/fahrschule/vehicles/bulk/classes`, {
+      ids,
+      class_ids: classIds,
+      mode,
+    });
+  },
+
+  // Bulk assign instructors to vehicles
+  bulkAssignInstructors: async (
+    ids: string[],
+    instructorIds: string[],
+    mode: 'add' | 'replace'
+  ): Promise<
+    AxiosResponse<{
+      updated: number;
+      failed: string[];
+      errors: string[];
+      message: string;
+    }>
+  > => {
+    return accountApi.patch(`/fahrschule/vehicles/bulk/instructors`, {
+      ids,
+      instructor_ids: instructorIds,
+      mode,
+    });
+  },
+
   // License plate duplicate check
   checkLicensePlate: async (
     plate: string,
