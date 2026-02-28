@@ -9,6 +9,7 @@ import MultiSelect from '@/components/ui/multi-select';
 import type { FullInstructorSchemaType } from '../types';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { TClass } from '@/data/api/helper/fahrschule/class';
+import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack';
@@ -23,6 +24,7 @@ interface StepTrainingProps {
   className?: string;
   vehicles?: TVehicle[];
   classes?: TClass[];
+  branches?: TBranch[];
   instructorId?: string;
 }
 
@@ -74,6 +76,7 @@ export default function StepTraining({
   className,
   vehicles = [],
   classes = [],
+  branches = [],
   instructorId,
 }: StepTrainingProps) {
   const t = useTranslations('common.instructorRegistration.steps.training');
@@ -92,6 +95,18 @@ export default function StepTraining({
   const selectedClasses = useWatch({ control, name: 'training.classes' });
   const selectedVehicles = useWatch({ control, name: 'training.vehicles' });
   const prevSelectedClassesRef = useRef<string[]>(selectedClasses || []);
+
+  // Convert branches to select options
+  const branchOptions = useMemo(
+    () =>
+      branches
+        .filter((b) => b.is_active)
+        .map((branch) => ({
+          value: branch.id,
+          name: branch.name,
+        })),
+    [branches]
+  );
 
   // Convert data to select options
   const classOptions: SelectOption[] = useMemo(
@@ -301,6 +316,36 @@ export default function StepTraining({
                   }
                 }}
                 error={errors?.training?.vehicles?.message}
+                searchable
+                clearable
+                withCheckbox
+                withChips
+                multiple
+              />
+            );
+          }}
+        />
+
+        {/* Branches */}
+        <Controller
+          name="training.branch_ids"
+          control={control}
+          render={({ field: { onChange, value, onBlur } }) => {
+            const selectedValues: (string | number)[] = Array.isArray(value)
+              ? value.map((v: string) => String(v))
+              : [];
+            return (
+              <MultiSelect
+                onBlur={onBlur}
+                label={t('fields.branch')}
+                placeholder={t('fields.branch')}
+                options={branchOptions.map((opt) => ({
+                  name: opt.name,
+                  label: opt.name,
+                  value: opt.value,
+                }))}
+                value={selectedValues}
+                onChange={onChange}
                 searchable
                 clearable
                 withCheckbox

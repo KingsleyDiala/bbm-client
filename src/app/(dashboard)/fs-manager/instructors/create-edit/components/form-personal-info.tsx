@@ -9,7 +9,6 @@ import dynamic from 'next/dynamic';
 import SelectLoader from '@/components/loader/select-loader';
 import { PhoneNumber } from '@/components/ui/phone-input';
 import { CountryInfo } from '@/utils/api/types';
-import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { salutationOption } from './form-select-data';
 import { registerLocale } from 'react-datepicker';
 import { de, enUS } from 'date-fns/locale';
@@ -39,11 +38,9 @@ const MultiSelect = dynamic(
 export default function PersonalInfoSection({
   className,
   countries = [],
-  branches = [],
 }: {
   className?: string;
   countries?: CountryInfo[];
-  branches?: TBranch[];
 }) {
   const { t } = useCommonTranslation();
   const [selectedAddress, setSelectedAddress] = useState<{
@@ -75,17 +72,6 @@ export default function PersonalInfoSection({
       }
     }
   }, [selectedAddress, setValue]);
-
-  const branchOptions = useMemo(
-    () =>
-      branches
-        .filter((b) => b.is_active)
-        .map((branch) => ({
-          value: branch.id,
-          name: branch.name,
-        })),
-    [branches]
-  );
 
   const countriesOptions = React.useMemo(() => {
     if (!countries.length) return [];
@@ -246,21 +232,6 @@ export default function PersonalInfoSection({
         }}
       />
 
-      <Controller
-        name="branch_id"
-        control={control}
-        render={({ field: { onChange, value } }) => (
-          <SelectDropdown
-            returnType="string"
-            name="branch_id"
-            options={branchOptions}
-            value={value || ''}
-            onChange={onChange}
-            label={t('forms.labels.branch')}
-            selectedKeys={value ? [value] : []}
-          />
-        )}
-      />
     </FormGroup>
   );
 }

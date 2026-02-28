@@ -12,7 +12,6 @@ import type { FullInstructorSchemaType } from '../types';
 import { registerLocale } from 'react-datepicker';
 import { de, enUS } from 'date-fns/locale';
 import { CountryInfo } from '@/utils/api/types';
-import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { salutationOption } from '../../create-edit/components/form-select-data';
 import AddressAutofillInput from '@/components/form/address-autofill-input';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -36,13 +35,11 @@ const MultiSelect = dynamic(() => import('@/components/ui/multi-select'), {
 interface StepPersonalProps {
   className?: string;
   countries?: CountryInfo[];
-  branches?: TBranch[];
 }
 
 export default function StepPersonal({
   className,
   countries = [],
-  branches = [],
 }: StepPersonalProps) {
   const t = useTranslations('common.instructorRegistration.steps.personal');
   const locale = useLocale();
@@ -75,17 +72,6 @@ export default function StepPersonal({
       }
     }
   }, [selectedAddress, setValue]);
-
-  const branchOptions = useMemo(
-    () =>
-      branches
-        .filter((b) => b.is_active)
-        .map((branch) => ({
-          value: branch.id,
-          name: branch.name,
-        })),
-    [branches]
-  );
 
   const countriesOptions = React.useMemo(() => {
     if (!countries.length) return [];
@@ -263,22 +249,6 @@ export default function StepPersonal({
           )}
         />
 
-        {/* Branch */}
-        <Controller
-          name="personal.branch_id"
-          control={control}
-          render={({ field: { onChange, value } }) => (
-            <SelectDropdown
-              returnType="string"
-              name="branch_id"
-              options={branchOptions}
-              value={value || ''}
-              onChange={onChange}
-              label={t('fields.branch')}
-              selectedKeys={value ? [value] : []}
-            />
-          )}
-        />
       </div>
     </div>
   );

@@ -127,16 +127,22 @@ const TrainingInformation: React.FC<TrainingInformationProps> = ({
                       </p>
                     </div>
 
-                    {/* Branch */}
+                    {/* Branches */}
                     <div className="relative grid min-h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center">
                       <h5 className="h-fit text-sm font-bold">
                         {t('forms.labels.branch')}:
                       </h5>
                       <p
                         className="col-span-2 truncate text-sm text-gray-700"
-                        title={instructor?.branch?.name || '------'}
+                        title={
+                          instructor?.branches?.length
+                            ? instructor.branches.map((b) => b.name).join(', ')
+                            : '------'
+                        }
                       >
-                        {instructor?.branch?.name || '------'}
+                        {instructor?.branches?.length
+                          ? instructor.branches.map((b) => b.name).join(', ')
+                          : '------'}
                       </p>
                     </div>
 

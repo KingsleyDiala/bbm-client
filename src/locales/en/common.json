@@ -2104,8 +2104,7 @@
           "postcodePlaceholder": "Enter postal code",
           "city": "City",
           "cityPlaceholder": "Enter city",
-          "country": "Country",
-          "branch": "Branch"
+          "country": "Country"
         }
       },
       "training": {
@@ -2118,6 +2117,7 @@
           "vehicles": "Vehicles",
           "vehiclesPlaceholder": "Select vehicles",
           "vehiclesDescription": "Select the vehicles this instructor is authorized to use",
+          "branch": "Branch",
           "additionalInfo": "Additional Information (optional)",
           "additionalInfoPlaceholder": "Enter additional information"
         }

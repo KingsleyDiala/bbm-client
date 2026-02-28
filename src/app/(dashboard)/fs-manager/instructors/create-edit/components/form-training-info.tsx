@@ -13,6 +13,7 @@ import { registerLocale } from 'react-datepicker';
 import { de, enUS } from 'date-fns/locale';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { TClass } from '@/data/api/helper/fahrschule/class';
+import { TBranch } from '@/data/api/helper/fahrschule/branch';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack';
@@ -32,6 +33,7 @@ interface Props {
   className?: string;
   vehicles?: TVehicle[];
   classes?: TClass[];
+  branches?: TBranch[];
   instructorId?: string;
 }
 
@@ -82,6 +84,7 @@ export default function TrainingInfoSection({
   className,
   vehicles = [],
   classes = [],
+  branches = [],
   instructorId,
 }: Props) {
   const { t } = useCommonTranslation();
@@ -98,6 +101,18 @@ export default function TrainingInfoSection({
   const selectedClasses = useWatch({ control, name: 'classes' });
   const selectedVehicles = useWatch({ control, name: 'vehicles' });
   const prevSelectedClassesRef = useRef<string[]>(selectedClasses || []);
+
+  // Convert branches to select options
+  const branchOptions = useMemo(
+    () =>
+      branches
+        .filter((b) => b.is_active)
+        .map((branch) => ({
+          value: branch.id,
+          name: branch.name,
+        })),
+    [branches]
+  );
 
   // Convert classes to select options
   const classOptions: SelectOption[] = useMemo(
@@ -304,6 +319,34 @@ export default function TrainingInfoSection({
                 }
               }}
               error={errors?.vehicles?.message as string}
+              searchable
+              clearable
+              withCheckbox
+              withChips
+              multiple
+            />
+          );
+        }}
+      />
+
+      <Controller
+        name="branch_ids"
+        control={control}
+        render={({ field: { onChange, value, onBlur } }) => {
+          const valArr = Array.isArray(value) ? (value as string[]) : [];
+          const selectedValues: (string | number)[] = valArr.map(String);
+          return (
+            <MultiSelect
+              onBlur={onBlur}
+              label={t('forms.labels.branch')}
+              placeholder={t('forms.labels.branch')}
+              options={branchOptions.map((opt: { value: string; name: string }) => ({
+                name: opt.name,
+                label: opt.name,
+                value: opt.value,
+              }))}
+              value={selectedValues}
+              onChange={onChange}
               searchable
               clearable
               withCheckbox

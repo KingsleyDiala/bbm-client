@@ -95,7 +95,6 @@ export const createPersonalSchema = (
     birthday: z
       .date({ required_error: t('validation.required') })
       .min(new Date('1900-01-01T23:00:00.000Z')),
-    branch_id: z.string().optional(),
   });
 
 export const createTrainingSchema = (
@@ -104,6 +103,7 @@ export const createTrainingSchema = (
   z.object({
     classes: z.array(z.string()).min(1, { message: t('validation.required') }),
     vehicles: z.array(z.string()).min(1, { message: t('validation.required') }),
+    branch_ids: z.array(z.string()).optional(),
     additional_info: z
       .string()
       .max(500, { message: t('validation.maxLength', { maxLength: 500 }) })

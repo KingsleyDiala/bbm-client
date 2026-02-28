@@ -181,11 +181,11 @@ export default function InstructorRegistrationForm({
             defaults.birthday instanceof Date
               ? defaults.birthday
               : new Date(defaults.birthday),
-          branch_id: defaults.branch_id ?? '',
         },
         training: {
           classes: defaults.classes,
           vehicles: defaults.vehicles,
+          branch_ids: defaults.branch_ids ?? [],
           additional_info: defaults.additional_info,
         },
       };
@@ -208,11 +208,11 @@ export default function InstructorRegistrationForm({
         city: '',
         country: '',
         birthday: new Date(2000, 0, 1),
-        branch_id: '',
       },
       training: {
         classes: [],
         vehicles: [],
+        branch_ids: [],
         additional_info: '',
       },
     };
@@ -327,7 +327,7 @@ export default function InstructorRegistrationForm({
         city: data.personal.city,
         country: data.personal.country,
         birthday: data.personal.birthday,
-        branch_id: data.personal.branch_id || undefined,
+        branch_ids: data.training.branch_ids || [],
         classes: data.training.classes,
         vehicles: data.training.vehicles,
         additional_info: data.training.additional_info,
@@ -602,13 +602,13 @@ export default function InstructorRegistrationForm({
               {currentStep === InstructorRegistrationStep.Personal && (
                 <StepPersonal
                   countries={countriesQuery.data}
-                  branches={branchStore.branches}
                 />
               )}
               {currentStep === InstructorRegistrationStep.Training && (
                 <StepTraining
                   classes={classStore.classes}
                   vehicles={vehicleStore.vehicles}
+                  branches={branchStore.branches}
                   instructorId={instructor?.id}
                 />
               )}

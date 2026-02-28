@@ -71,11 +71,11 @@ const CreateInstructorBody = (props: { instructor?: TInstructor }) => {
           <PersonalInfoSection
             className="pt-9"
             countries={data?.countries?.data}
-            branches={data?.branches}
           />
           <TrainingInfoSection
             vehicles={data?.vehicles}
             classes={data?.classes}
+            branches={data?.branches}
             className="pt-9"
             instructorId={props.instructor?.id}
           />

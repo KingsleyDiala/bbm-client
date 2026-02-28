@@ -2114,8 +2114,7 @@
           "postcodePlaceholder": "PLZ eingeben",
           "city": "Stadt",
           "cityPlaceholder": "Stadt eingeben",
-          "country": "Land",
-          "branch": "Filiale"
+          "country": "Land"
         }
       },
       "training": {
@@ -2128,6 +2127,7 @@
           "vehicles": "Fahrzeuge",
           "vehiclesPlaceholder": "Fahrzeuge auswählen",
           "vehiclesDescription": "Wählen Sie die Fahrzeuge, die dieser Fahrlehrer nutzen darf",
+          "branch": "Filiale",
           "additionalInfo": "Zusätzliche Informationen (optional)",
           "additionalInfoPlaceholder": "Weitere Informationen eingeben"
         }

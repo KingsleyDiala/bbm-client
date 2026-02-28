@@ -1,6 +1,12 @@
 import type { TBranch } from '@/data/api/helper/fahrschule/branch';
 
-interface BranchEntity {
+interface InstructorBranchEntity {
+  branches?: Array<TBranch | { id: string; name: string }>;
+  first_name?: string;
+  last_name?: string;
+}
+
+interface StudentBranchEntity {
   branch?: TBranch | { id: string; name: string } | null;
   first_name?: string;
   last_name?: string;
@@ -17,22 +23,23 @@ interface VehicleEntity {
  */
 export function getBranchMismatchWarnings(
   entities: {
-    instructor?: BranchEntity;
-    student?: BranchEntity;
+    instructor?: InstructorBranchEntity;
+    student?: StudentBranchEntity;
     vehicle?: VehicleEntity;
   },
   t: (key: string, params?: Record<string, unknown>) => string
 ): string[] {
   const warnings: string[] = [];
-  const iBranch = entities.instructor?.branch;
+  const iBranches = entities.instructor?.branches ?? [];
+  const iBranchIds = new Set(iBranches.map((b) => b.id));
   const sBranch = entities.student?.branch;
 
   // Instructor vs Student branch mismatch
-  if (iBranch && sBranch && iBranch.id !== sBranch.id) {
+  if (iBranches.length > 0 && sBranch && !iBranchIds.has(sBranch.id)) {
     warnings.push(
       t('branchWarnings.instructorStudentMismatch', {
         instructorName: `${entities.instructor?.first_name ?? ''} ${entities.instructor?.last_name ?? ''}`.trim(),
-        instructorBranch: iBranch.name,
+        instructorBranch: iBranches.map((b) => b.name).join(', '),
         studentName: `${entities.student?.first_name ?? ''} ${entities.student?.last_name ?? ''}`.trim(),
         studentBranch: sBranch.name,
       })
@@ -40,15 +47,15 @@ export function getBranchMismatchWarnings(
   }
 
   // Vehicle vs Instructor branch mismatch
-  if (entities.vehicle?.branches?.length && iBranch) {
-    if (!entities.vehicle.branches.some((b) => b.id === iBranch.id)) {
+  if (entities.vehicle?.branches?.length && iBranches.length > 0) {
+    if (!entities.vehicle.branches.some((b) => iBranchIds.has(b.id))) {
       warnings.push(
         t('branchWarnings.vehicleInstructorMismatch', {
           vehicleName: entities.vehicle.name ?? '',
           vehicleBranches: entities.vehicle.branches
             .map((b) => b.name)
             .join(', '),
-          instructorBranch: iBranch.name,
+          instructorBranch: iBranches.map((b) => b.name).join(', '),
         })
       );
     }
@@ -59,10 +66,10 @@ export function getBranchMismatchWarnings(
 
 /**
  * Check if any students in a list have a branch mismatch with an instructor.
- * Returns students that are in a different branch.
+ * Returns students whose branch is not in any of the instructor's branches.
  */
 export function getStudentBranchMismatches(
-  instructorBranch: { id: string; name: string } | null | undefined,
+  instructorBranches: Array<{ id: string; name: string }> | null | undefined,
   students: Array<{
     id: string;
     first_name?: string;
@@ -74,10 +81,12 @@ export function getStudentBranchMismatches(
   name: string;
   studentBranch: string;
 }> {
-  if (!instructorBranch) return [];
+  if (!instructorBranches || instructorBranches.length === 0) return [];
+
+  const branchIds = new Set(instructorBranches.map((b) => b.id));
 
   return students
-    .filter((s) => s.branch && s.branch.id !== instructorBranch.id)
+    .filter((s) => s.branch && !branchIds.has(s.branch.id))
     .map((s) => ({
       id: s.id,
       name: `${s.first_name ?? ''} ${s.last_name ?? ''}`.trim(),

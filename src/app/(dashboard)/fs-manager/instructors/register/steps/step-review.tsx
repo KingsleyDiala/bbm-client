@@ -223,13 +223,6 @@ export default function StepReview({
             label={t('fields.birthday')}
             value={formatDate(formData.personal?.birthday)}
           />
-          <ReviewField
-            label={t('fields.branch')}
-            value={
-              branches.find((b) => b.id === formData.personal?.branch_id)
-                ?.name || undefined
-            }
-          />
         </ReviewSection>
 
         {/* Training */}
@@ -249,6 +242,17 @@ export default function StepReview({
               formData.training?.vehicles,
               vehicles
             )}
+          />
+          <ReviewField
+            label={t('fields.branch')}
+            value={
+              formData.training?.branch_ids?.length
+                ? formData.training.branch_ids
+                    .map((id: string) => branches.find((b) => b.id === id)?.name)
+                    .filter(Boolean)
+                    .join(', ') || undefined
+                : undefined
+            }
           />
           {formData.training?.additional_info && (
             <div className="col-span-full mt-2">

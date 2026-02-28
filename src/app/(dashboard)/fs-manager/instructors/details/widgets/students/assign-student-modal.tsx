@@ -154,13 +154,13 @@ const AssignStudentModal: React.FC<AssignStudentModalProps> = ({
     }
 
     // Check for branch mismatches
-    const instructorBranch = instructor?.branch;
+    const instructorBranches = instructor?.branches;
     const selectedStudentObjects = data.students
       .map((id) => studentStore.students.find((s) => s.id === id))
       .filter(Boolean);
 
     const mismatches = getStudentBranchMismatches(
-      instructorBranch,
+      instructorBranches,
       selectedStudentObjects as Array<{
         id: string;
         first_name?: string;
