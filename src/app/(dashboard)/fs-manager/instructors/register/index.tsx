@@ -39,9 +39,11 @@ import StepReview from './steps/step-review';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import classApi from '@/data/api/fs-manager/stammdaten/class-api';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
+import branchApi from '@/data/api/fs-manager/stammdaten/branch-api';
 import useInstructorStore from 'store/fs-manager/instructors';
 import useClassStore from 'store/fs-manager/master-data/class-store';
 import useVehicleStore from 'store/fs-manager/vehicle-store';
+import useBranchStore from 'store/fs-manager/master-data/branch-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import ApiError from '@/components/ui/api-error';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -52,6 +54,7 @@ import compareObjects from '@/utils/compare-objects';
 import { useQueryClient } from '@tanstack/react-query';
 import { externalAPI } from '@/utils/api';
 import { QUERY_KEYS } from '@/config/query-config';
+import { formatPhoneForApi } from '@/utils/format-phone';
 import {
   featuredImageApi,
   TFeaturedImage,
@@ -89,6 +92,7 @@ export default function InstructorRegistrationForm({
   const instructorStore = useInstructorStore();
   const classStore = useClassStore();
   const vehicleStore = useVehicleStore();
+  const branchStore = useBranchStore();
 
   const isEditMode = !!instructor;
 
@@ -117,13 +121,16 @@ export default function InstructorRegistrationForm({
   } = useQuery({
     queryKey: ['INSTRUCTOR_DEPENDENCIES'],
     queryFn: async () => {
-      const [classResponse, vehicleResponse] = await Promise.all([
-        classApi.getAll(),
-        vehicleApi.getAll(),
-      ]);
+      const [classResponse, vehicleResponse, branchResponse] =
+        await Promise.all([
+          classApi.getAll(),
+          vehicleApi.getAll(),
+          branchApi.getAll(),
+        ]);
       return {
         classes: classResponse.data,
         vehicles: vehicleResponse.data,
+        branches: branchResponse.data,
       };
     },
     staleTime: 5 * 60 * 1000,
@@ -136,6 +143,7 @@ export default function InstructorRegistrationForm({
     if (dependenciesData) {
       classStore.setClasses(dependenciesData.classes);
       vehicleStore.setVehicles(dependenciesData.vehicles);
+      branchStore.setBranches(dependenciesData.branches);
     }
   }, [dependenciesData]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -177,6 +185,7 @@ export default function InstructorRegistrationForm({
         training: {
           classes: defaults.classes,
           vehicles: defaults.vehicles,
+          branch_ids: defaults.branch_ids ?? [],
           additional_info: defaults.additional_info,
         },
       };
@@ -203,6 +212,7 @@ export default function InstructorRegistrationForm({
       training: {
         classes: [],
         vehicles: [],
+        branch_ids: [],
         additional_info: '',
       },
     };
@@ -311,12 +321,13 @@ export default function InstructorRegistrationForm({
         last_name: data.personal.last_name,
         middle_name: data.personal.middle_name,
         email: data.personal.email,
-        telephone: data.personal.telephone,
+        telephone: formatPhoneForApi(data.personal.telephone),
         address: data.personal.address,
         postcode: data.personal.postcode,
         city: data.personal.city,
         country: data.personal.country,
         birthday: data.personal.birthday,
+        branch_ids: data.training.branch_ids || [],
         classes: data.training.classes,
         vehicles: data.training.vehicles,
         additional_info: data.training.additional_info,
@@ -325,8 +336,9 @@ export default function InstructorRegistrationForm({
       };
 
       if (instructor) {
-        // Update existing instructor
+        // Update existing instructor — format original phone the same way to avoid false diffs
         const defaultValue = getInstructorDefaultValues(instructor);
+        defaultValue.telephone = formatPhoneForApi(defaultValue.telephone as string);
         const updates = compareObjects(defaultValue, flatData);
 
         const response = await instructorApi.update(
@@ -485,7 +497,7 @@ export default function InstructorRegistrationForm({
     <FormProvider {...methods}>
       <form onSubmit={onSubmit} className="flex h-full min-h-0 flex-col">
         {/* Header with Close Button */}
-        <div className="flex flex-shrink-0 items-center justify-end px-6 py-4">
+        <div className="flex flex-shrink-0 items-center justify-end pb-4">
           {onCancel && (
             <button
               type="button"
@@ -582,26 +594,30 @@ export default function InstructorRegistrationForm({
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, ease: 'easeInOut' }}
-              className=" px-6 py-4"
+              className=" py-4"
             >
               {currentStep === InstructorRegistrationStep.Photo && (
                 <StepPhoto existingImage={instructor?.image} />
               )}
               {currentStep === InstructorRegistrationStep.Personal && (
-                <StepPersonal countries={countriesQuery.data} />
+                <StepPersonal
+                  countries={countriesQuery.data}
+                />
               )}
               {currentStep === InstructorRegistrationStep.Training && (
                 <StepTraining
                   classes={classStore.classes}
                   vehicles={vehicleStore.vehicles}
+                  branches={branchStore.branches}
+                  instructorId={instructor?.id}
                 />
               )}
               {currentStep === InstructorRegistrationStep.Review && (
                 <StepReview
                   classes={classStore.classes}
                   vehicles={vehicleStore.vehicles}
+                  branches={branchStore.branches}
                   onGoToStep={goToStep}
-                  isSubmitting={submitMutation.isPending}
                   selectedAvatar={selectedAvatar}
                   uploadedImage={formValues.photo?.new_image}
                 />
@@ -611,7 +627,7 @@ export default function InstructorRegistrationForm({
         </div>
 
         {/* Footer - Fixed at bottom */}
-        <div className="flex flex-shrink-0 items-center justify-between border-t border-gray-200 px-6 py-4">
+        <div className="flex flex-shrink-0 items-center justify-between border-t border-gray-200 pt-4">
           <div>
             {onCancel && currentStep === InstructorRegistrationStep.Photo && (
               <Button
@@ -657,7 +673,11 @@ export default function InstructorRegistrationForm({
                 color="primary"
                 type="button"
                 onClick={onSubmit}
-                disabled={submitMutation.isPending || isSubmitting}
+                disabled={
+                  submitMutation.isPending ||
+                  isSubmitting ||
+                  (isEditMode && !isDirty)
+                }
               >
                 {submitMutation.isPending ? (
                   <>

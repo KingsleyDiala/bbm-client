@@ -25,6 +25,7 @@ export function defaultValues(
     city: instructor?.city ?? '',
     country: instructor?.country ?? 'Deutschland',
     birthday: instructor?.birthday ? new Date(instructor.birthday) : '',
+    branch_ids: instructor?.branches?.map((b) => b.id) ?? [],
 
     // Training Info
     classes: instructor?.classes

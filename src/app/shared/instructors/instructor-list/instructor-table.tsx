@@ -392,6 +392,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
         {
           size: '5xl',
           className: 'max-w-[1710px]',
+          isDismissible: false,
         }
       );
     },

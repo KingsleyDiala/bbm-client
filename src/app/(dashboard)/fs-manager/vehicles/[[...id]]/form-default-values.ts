@@ -1,29 +1,30 @@
 import type { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 
+// Transmission mapping constants (handles both German and English inputs)
+const TRANSMISSION_TO_ENGLISH: Record<string, string> = {
+  schaltung: 'manual',
+  manual: 'manual',
+  automatik: 'automatic',
+  automatic: 'automatic',
+};
+
+const TRANSMISSION_TO_GERMAN: Record<string, string> = {
+  manual: 'Schaltung',
+  schaltung: 'Schaltung',
+  automatic: 'Automatik',
+  automatik: 'Automatik',
+};
+
 // Map German transmission values to English for UI display
 const mapTransmissionToEnglish = (transmission?: string): string => {
   if (!transmission) return '';
-  const lowerTransmission = transmission.toLowerCase();
-  if (lowerTransmission === 'schaltung' || lowerTransmission === 'manual') {
-    return 'manual';
-  }
-  if (lowerTransmission === 'automatik' || lowerTransmission === 'automatic') {
-    return 'automatic';
-  }
-  return transmission;
+  return TRANSMISSION_TO_ENGLISH[transmission.toLowerCase()] || transmission;
 };
 
 // Map English transmission values back to German for API
 export const mapTransmissionToGerman = (transmission?: string): string => {
   if (!transmission) return '';
-  const lowerTransmission = transmission.toLowerCase();
-  if (lowerTransmission === 'manual' || lowerTransmission === 'schaltung') {
-    return 'Schaltung';
-  }
-  if (lowerTransmission === 'automatic' || lowerTransmission === 'automatik') {
-    return 'Automatik';
-  }
-  return transmission;
+  return TRANSMISSION_TO_GERMAN[transmission.toLowerCase()] || transmission;
 };
 
 // Map API uppercase enum values to English keys for UI display
@@ -87,5 +88,6 @@ export function VehicleDefaultValues(
     purchase_price: vehicle?.purchase_price || '',
     insurance_expiry: vehicle?.insurance_expiry || '',
     maintenance_notes: vehicle?.maintenance_notes || '',
+    branches: vehicle?.branches?.map((item: any) => item.id) || [],
   };
 }

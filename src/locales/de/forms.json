@@ -81,7 +81,10 @@
     "expiryDateRequired": "Ablaufdatum ist für diesen Dokumenttyp erforderlich",
     "expiryAfterIssue": "Ablaufdatum muss nach dem Ausstellungsdatum liegen",
     "rejectionReasonRequired": "Ablehnungsgrund ist erforderlich",
-    "guardianRequiredForMinor": "Erforderlich für minderjährige Fahrschüler"
+    "guardianRequiredForMinor": "Erforderlich für minderjährige Fahrschüler",
+    "seatsRange": "Sitzplätze müssen zwischen 2 und 9 liegen",
+    "purchaseDateBeforeRegistration": "Kaufdatum muss vor oder gleich dem Zulassungsdatum sein",
+    "insuranceExpired": "Versicherung ist abgelaufen — bitte Ablaufdatum aktualisieren oder Fahrzeug deaktivieren"
   },
   "error": "Fehler",
   "warning": "Warnung",
@@ -315,6 +318,14 @@
       "fetchingCountries": "Fehler beim Abrufen von Ländern",
       "updateFailed": "Fehler beim Aktualisieren der Filiale! Erneut versuchen",
       "loadingBranches": "Fehler beim Laden von Filialen!"
+    }
+  },
+  "branches": {
+    "delete": {
+      "title": "Filiale löschen",
+      "description": "Sind Sie sicher, dass Sie diese Filiale löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "success": "Filiale erfolgreich gelöscht!",
+      "error": "Fehler beim Löschen der Filiale"
     }
   },
   "branchesView": {

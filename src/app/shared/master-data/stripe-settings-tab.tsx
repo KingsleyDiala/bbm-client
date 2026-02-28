@@ -216,7 +216,7 @@ export default function StripeSettingsTab() {
             render={({ field: { onChange, value } }) => (
               <SwitchComponent
                 isSelected={value}
-                onChange={onChange}
+                onValueChange={onChange}
                 isDisabled={!canUpdate}
               />
             )}
@@ -244,7 +244,7 @@ export default function StripeSettingsTab() {
             render={({ field: { onChange, value } }) => (
               <SwitchComponent
                 isSelected={value}
-                onChange={onChange}
+                onValueChange={onChange}
                 isDisabled={!canUpdate}
               />
             )}
@@ -546,7 +546,7 @@ export default function StripeSettingsTab() {
               render={({ field: { onChange, value } }) => (
                 <SwitchComponent
                   isSelected={value}
-                  onChange={onChange}
+                  onValueChange={onChange}
                   isDisabled={!canUpdate}
                 />
               )}
@@ -587,7 +587,7 @@ export default function StripeSettingsTab() {
               render={({ field: { onChange, value } }) => (
                 <SwitchComponent
                   isSelected={value}
-                  onChange={onChange}
+                  onValueChange={onChange}
                   isDisabled={!canUpdate}
                 />
               )}
@@ -613,7 +613,7 @@ export default function StripeSettingsTab() {
               render={({ field: { onChange, value } }) => (
                 <SwitchComponent
                   isSelected={value}
-                  onChange={onChange}
+                  onValueChange={onChange}
                   isDisabled={!canUpdate}
                 />
               )}
@@ -650,7 +650,7 @@ export default function StripeSettingsTab() {
               render={({ field: { onChange, value } }) => (
                 <SwitchComponent
                   isSelected={value}
-                  onChange={onChange}
+                  onValueChange={onChange}
                   isDisabled={!canUpdate}
                 />
               )}
@@ -684,7 +684,7 @@ export default function StripeSettingsTab() {
               render={({ field: { onChange, value } }) => (
                 <SwitchComponent
                   isSelected={value}
-                  onChange={onChange}
+                  onValueChange={onChange}
                   isDisabled={!canUpdate}
                 />
               )}
@@ -721,7 +721,7 @@ export default function StripeSettingsTab() {
               render={({ field: { onChange, value } }) => (
                 <SwitchComponent
                   isSelected={value}
-                  onChange={onChange}
+                  onValueChange={onChange}
                   isDisabled={!canUpdate}
                 />
               )}

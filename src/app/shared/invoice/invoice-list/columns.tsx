@@ -94,7 +94,7 @@ type Columns = {
   sortConfig?: SortConfig;
   handleSelectAll: () => void;
   checkedItems: string[];
-  onDeleteItem: (id: string) => void;
+  onDeleteItem?: (id: string) => void;
   onHeaderCellClick: (value: string) => void;
   onChecked?: (id: string) => void;
   t: (key: string, values?: Record<string, string | number>) => string;
@@ -314,24 +314,26 @@ export const getColumns = ({
             </ActionIcon>
           </Link>
         </Tooltip>
-        <Tooltip
-          size="sm"
-          content={() => t('table.deleteInvoice')}
-          placement="top"
-          color="invert"
-        >
-          <ActionIcon
+        {onDeleteItem && (
+          <Tooltip
             size="sm"
-            variant="outline"
-            className="hover:!border-danger hover:text-danger"
-            onClick={(e) => {
-              e.stopPropagation();
-              onDeleteItem(row.id);
-            }}
+            content={() => t('table.deleteInvoice')}
+            placement="top"
+            color="invert"
           >
-            <TrashIcon className="h-4 w-4" />
-          </ActionIcon>
-        </Tooltip>
+            <ActionIcon
+              size="sm"
+              variant="outline"
+              className="hover:!border-danger hover:text-danger"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDeleteItem(row.id);
+              }}
+            >
+              <TrashIcon className="h-4 w-4" />
+            </ActionIcon>
+          </Tooltip>
+        )}
       </div>
     ),
   },

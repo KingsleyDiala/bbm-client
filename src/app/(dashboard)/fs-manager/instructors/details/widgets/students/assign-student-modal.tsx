@@ -16,6 +16,7 @@ import { QUERY_KEYS } from '@/config/query-config';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import { PiShieldWarning } from 'react-icons/pi';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import { getStudentBranchMismatches } from '@/utils/branch-warnings';
 
 const MultiSelect = dynamic(() => import('@/components/ui/multi-select'), {
   ssr: false,
@@ -38,7 +39,7 @@ const AssignStudentModal: React.FC<AssignStudentModalProps> = ({
   onSuccess,
 }) => {
   const { t } = useCommonTranslation();
-  const { showError } = useFeedbackModal();
+  const { showError, showWarning } = useFeedbackModal();
   const studentStore = useStudentStore();
   const instructorStore = useInstructorStore();
 
@@ -150,6 +151,40 @@ const AssignStudentModal: React.FC<AssignStudentModalProps> = ({
         { title: t('error') }
       );
       return;
+    }
+
+    // Check for branch mismatches
+    const instructorBranches = instructor?.branches;
+    const selectedStudentObjects = data.students
+      .map((id) => studentStore.students.find((s) => s.id === id))
+      .filter(Boolean);
+
+    const mismatches = getStudentBranchMismatches(
+      instructorBranches,
+      selectedStudentObjects as Array<{
+        id: string;
+        first_name?: string;
+        last_name?: string;
+        branch?: { id: string; name: string } | null;
+      }>
+    );
+
+    if (mismatches.length > 0) {
+      const mismatchList = mismatches
+        .map((m) => `• ${m.name} (${m.studentBranch})`)
+        .join('\n');
+      const warningMessage = `${t('branchWarnings.crossBranchAssignment')}\n\n${mismatchList}\n\n${t('branchWarnings.confirmProceed')}`;
+
+      const confirmed = await new Promise<boolean>((resolve) => {
+        showWarning(warningMessage, {
+          title: t('branchWarnings.title'),
+          primaryButtonText: t('branchWarnings.proceedAnyway'),
+          secondaryButtonText: t('cancel'),
+          onPrimaryClick: () => resolve(true),
+          onSecondaryClick: () => resolve(false),
+        });
+      });
+      if (!confirmed) return;
     }
 
     assignMutation.mutate(data.students);

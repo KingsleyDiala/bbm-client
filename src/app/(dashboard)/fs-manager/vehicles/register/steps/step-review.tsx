@@ -11,6 +11,7 @@ import { format } from 'date-fns';
 import { de } from 'date-fns/locale';
 import { PiPencilSimple } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
+import { createSafeMarkup } from '@/utils/sanitize-html';
 
 interface StepReviewProps {
   className?: string;
@@ -255,14 +256,21 @@ export default function StepReview({
               utils.instructorOptions
             )}
           />
+          <ReviewField
+            label="Filialen"
+            value={getMultipleDisplayNames(
+              formData.assignment?.branches,
+              utils.branchOptions
+            )}
+          />
           {formData.assignment?.maintenance_notes && (
             <div className="col-span-full mt-2">
               <span className="block text-gray-500">Wartungsnotizen</span>
               <div
                 className="prose prose-sm mt-1 max-w-none text-gray-900"
-                dangerouslySetInnerHTML={{
-                  __html: formData.assignment.maintenance_notes,
-                }}
+                dangerouslySetInnerHTML={createSafeMarkup(
+                  formData.assignment.maintenance_notes
+                )}
               />
             </div>
           )}

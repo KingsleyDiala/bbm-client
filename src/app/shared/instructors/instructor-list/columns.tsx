@@ -14,6 +14,7 @@ import { TInstructor } from 'store/fs-manager/types';
 import React from 'react';
 import dynamic from 'next/dynamic';
 import { getSelectOptions } from '@/utils/format-select-options';
+import { truncateText } from '@/utils/trucate-text';
 
 // Dynamically import heavy dropdown and select components for performance
 const Select = dynamic(() => import('@/components/ui/select-dropdown'), {
@@ -298,10 +299,18 @@ export const getColumns = ({
     title: <HeaderCell title={t?.('table.columns.vehicles') || 'Vehicles'} />,
     dataIndex: 'vehicles',
     key: 'vehicles',
-    width: 270,
+    width: 300,
     hidden: true,
     render: (_: string[], row: TInstructor) => {
-      const options = getSelectOptions(row.vehicles, 'name', 'id');
+      const options = (row.vehicles || []).map((v: any) => {
+        const descParts = [v.license_plate, v.transmission].filter(Boolean);
+        return {
+          name: truncateText(v.name, { maxLength: 25, lang: 'de' }),
+          value: v.id,
+          label: truncateText(v.name, { maxLength: 25, lang: 'de' }),
+          description: descParts.join(' · ') || undefined,
+        };
+      });
       return (
         <>
           <Select
@@ -334,7 +343,7 @@ export const getColumns = ({
           row.archived_at && 'opacity-40'
         }`}
       >
-        +{value}
+        {value}
       </Text>
     ),
   },
@@ -345,7 +354,7 @@ export const getColumns = ({
     hidden: true,
     width: 150,
     render: (value: string, row: TInstructor) => {
-      const translated = t ? translateGender(value, t) : (value || '-');
+      const translated = t ? translateGender(value, t) : value || '-';
       return (
         <Text
           className={`font-medium text-gray-700 ${

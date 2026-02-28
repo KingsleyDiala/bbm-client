@@ -46,7 +46,7 @@ const AppProviders = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <HeroUIProvider locale="de-De" navigate={router.push}>
+      <HeroUIProvider locale="de-DE" navigate={router.push}>
         <ColorPresetInitializer />
         {children}
       </HeroUIProvider>

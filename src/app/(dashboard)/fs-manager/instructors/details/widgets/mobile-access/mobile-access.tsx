@@ -30,7 +30,11 @@ interface MobileAccessProps {
 
 export default function MobileAccess({ instructorId }: MobileAccessProps) {
   const { t } = useCommonTranslation();
-  const { isOpen, toggleDisclosure } = useDisclosureState('instructor-detail-view', 'mobile-access', false);
+  const { isOpen, toggleDisclosure } = useDisclosureState(
+    'instructor-detail-view',
+    'mobile-access',
+    false
+  );
   const queryClient = useQueryClient();
   const { openModal, closeModal } = useStackedModal();
 
@@ -88,14 +92,17 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
 
   // Revoke all sessions mutation
   const revokeAllMutation = useMutation({
-    mutationFn: () => instructorMobileSettingsApi.revokeAllSessions(instructorId),
+    mutationFn: () =>
+      instructorMobileSettingsApi.revokeAllSessions(instructorId),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEY, instructorId] });
       toast.success(res.data.message || t('mobileAccess.allSessionsRevoked'));
     },
     onError: (error: unknown) => {
       const err = error as { response?: { data?: { message?: string } } };
-      toast.error(err?.response?.data?.message || t('mobileAccess.revokeAllFailed'));
+      toast.error(
+        err?.response?.data?.message || t('mobileAccess.revokeAllFailed')
+      );
     },
   });
 
@@ -109,11 +116,16 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
     },
     onError: (error: unknown) => {
       const err = error as { response?: { data?: { message?: string } } };
-      toast.error(err?.response?.data?.message || t('mobileAccess.revokeSessionFailed'));
+      toast.error(
+        err?.response?.data?.message || t('mobileAccess.revokeSessionFailed')
+      );
     },
   });
 
-  const handleToggle = (field: keyof InstructorMobileSettingsUpdate, value: boolean) => {
+  const handleToggle = (
+    field: keyof InstructorMobileSettingsUpdate,
+    value: boolean
+  ) => {
     updateMutation.mutate({ [field]: value });
   };
 
@@ -133,7 +145,9 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
     );
   }, [openModal, closeModal, t, revokeAllMutation]);
 
-  const [revokingSessionId, setRevokingSessionId] = useState<string | null>(null);
+  const [revokingSessionId, setRevokingSessionId] = useState<string | null>(
+    null
+  );
 
   const handleRevokeSession = (sessionId: string) => {
     setRevokingSessionId(sessionId);
@@ -145,11 +159,14 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
   const masterEnabled = settings?.mobile_access_enabled ?? true;
 
   return (
-    <div className="w-full overflow-hidden rounded-lg bg-gray-100">
+    <div className="w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-50 dark:text-gray-800">
       <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
-            <Disclosure.Button onClick={toggleDisclosure} className="flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring">
+            <Disclosure.Button
+              onClick={toggleDisclosure}
+              className="flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring dark:bg-gray-100 dark:text-gray-800"
+            >
               <h2>{t('mobileAccess.title')}</h2>
               <PiCaretUpBold
                 className={`${
@@ -167,7 +184,7 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
                   animate={{ height: 500, opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
                   transition={{ duration: 0.3, delay: 0.1 }}
-                  className="overflow-hidden"
+                  className="overflow-hidden pb-4"
                 >
                   <div className="h-full overflow-y-auto border-t border-gray-200 p-4">
                     {isLoading ? (
@@ -175,7 +192,7 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
                         <Loader size="lg" />
                       </div>
                     ) : isError ? (
-                      <Text className="text-center text-red-500 py-4">
+                      <Text className="py-4 text-center text-red-500">
                         {t('mobileAccess.loadError')}
                       </Text>
                     ) : (
@@ -188,32 +205,52 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
                           <div className="space-y-3">
                             <SettingToggle
                               label={t('mobileAccess.mobileLoginAccess')}
-                              description={t('mobileAccess.mobileLoginAccessDescription')}
+                              description={t(
+                                'mobileAccess.mobileLoginAccessDescription'
+                              )}
                               checked={masterEnabled}
-                              onChange={(val) => handleToggle('mobile_access_enabled', val)}
+                              onChange={(val) =>
+                                handleToggle('mobile_access_enabled', val)
+                              }
                               danger={!masterEnabled}
                             />
                             <SettingToggle
                               label={t('mobileAccess.pushNotifications')}
-                              description={t('mobileAccess.pushNotificationsDescription')}
-                              checked={settings?.push_notifications_enabled ?? true}
-                              onChange={(val) => handleToggle('push_notifications_enabled', val)}
+                              description={t(
+                                'mobileAccess.pushNotificationsDescription'
+                              )}
+                              checked={
+                                settings?.push_notifications_enabled ?? true
+                              }
+                              onChange={(val) =>
+                                handleToggle('push_notifications_enabled', val)
+                              }
                               disabled={!masterEnabled}
                               dimmed={!masterEnabled}
                             />
                             <SettingToggle
                               label={t('mobileAccess.availabilitySelfEdit')}
-                              description={t('mobileAccess.availabilitySelfEditDescription')}
+                              description={t(
+                                'mobileAccess.availabilitySelfEditDescription'
+                              )}
                               checked={settings?.availability_self_edit ?? true}
-                              onChange={(val) => handleToggle('availability_self_edit', val)}
+                              onChange={(val) =>
+                                handleToggle('availability_self_edit', val)
+                              }
                               disabled={!masterEnabled}
                               dimmed={!masterEnabled}
                             />
                             <SettingToggle
                               label={t('mobileAccess.studentContacts')}
-                              description={t('mobileAccess.studentContactsDescription')}
-                              checked={settings?.student_contact_visible ?? true}
-                              onChange={(val) => handleToggle('student_contact_visible', val)}
+                              description={t(
+                                'mobileAccess.studentContactsDescription'
+                              )}
+                              checked={
+                                settings?.student_contact_visible ?? true
+                              }
+                              onChange={(val) =>
+                                handleToggle('student_contact_visible', val)
+                              }
                               disabled={!masterEnabled}
                               dimmed={!masterEnabled}
                             />
@@ -226,43 +263,77 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
                             {t('mobileAccess.featureRestrictions')}
                           </Text>
                           <div className="space-y-3">
-                            <div className={cn(
-                              'flex items-center justify-between rounded-lg bg-gray-0 p-3',
-                              !masterEnabled && 'opacity-50 pointer-events-none'
-                            )}>
+                            <div
+                              className={cn(
+                                'flex items-center justify-between rounded-lg bg-gray-0 p-3',
+                                !masterEnabled &&
+                                  'pointer-events-none opacity-50'
+                              )}
+                            >
                               <div>
-                                <Text className="text-sm font-medium">{t('mobileAccess.lessonManagement')}</Text>
-                                <Text className="text-xs text-gray-500">{t('mobileAccess.lessonManagementDescription')}</Text>
+                                <Text className="text-sm font-medium">
+                                  {t('mobileAccess.lessonManagement')}
+                                </Text>
+                                <Text className="text-xs text-gray-500">
+                                  {t(
+                                    'mobileAccess.lessonManagementDescription'
+                                  )}
+                                </Text>
                               </div>
                               <select
-                                style={{ WebkitAppearance: 'none', MozAppearance: 'none', appearance: 'none', backgroundImage: 'none' }}
-                                className="cursor-pointer rounded-md border border-gray-300 bg-gray-0 px-3 py-1.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
-                                value={settings?.lesson_management_mode ?? 'FULL'}
+                                style={{
+                                  WebkitAppearance: 'none',
+                                  MozAppearance: 'none',
+                                  appearance: 'none',
+                                  backgroundImage: 'none',
+                                }}
+                                className="cursor-pointer rounded-md border border-gray-300 bg-gray-0 px-3 py-1.5 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                                value={
+                                  settings?.lesson_management_mode ?? 'FULL'
+                                }
                                 onChange={(e) =>
                                   updateMutation.mutate({
-                                    lesson_management_mode: e.target.value as 'FULL' | 'READ_ONLY',
+                                    lesson_management_mode: e.target.value as
+                                      | 'FULL'
+                                      | 'READ_ONLY',
                                   })
                                 }
                                 disabled={!masterEnabled}
                                 aria-label={t('mobileAccess.lessonManagement')}
                               >
-                                <option value="FULL">{t('mobileAccess.fullAccess')}</option>
-                                <option value="READ_ONLY">{t('mobileAccess.readOnly')}</option>
+                                <option value="FULL">
+                                  {t('mobileAccess.fullAccess')}
+                                </option>
+                                <option value="READ_ONLY">
+                                  {t('mobileAccess.readOnly')}
+                                </option>
                               </select>
                             </div>
                             <SettingToggle
                               label={t('mobileAccess.documentAccess')}
-                              description={t('mobileAccess.documentAccessDescription')}
-                              checked={settings?.document_access_enabled ?? true}
-                              onChange={(val) => handleToggle('document_access_enabled', val)}
+                              description={t(
+                                'mobileAccess.documentAccessDescription'
+                              )}
+                              checked={
+                                settings?.document_access_enabled ?? true
+                              }
+                              onChange={(val) =>
+                                handleToggle('document_access_enabled', val)
+                              }
                               disabled={!masterEnabled}
                               dimmed={!masterEnabled}
                             />
                             <SettingToggle
                               label={t('mobileAccess.offlineCaching')}
-                              description={t('mobileAccess.offlineCachingDescription')}
-                              checked={settings?.offline_caching_enabled ?? true}
-                              onChange={(val) => handleToggle('offline_caching_enabled', val)}
+                              description={t(
+                                'mobileAccess.offlineCachingDescription'
+                              )}
+                              checked={
+                                settings?.offline_caching_enabled ?? true
+                              }
+                              onChange={(val) =>
+                                handleToggle('offline_caching_enabled', val)
+                              }
                               disabled={!masterEnabled}
                               dimmed={!masterEnabled}
                             />
@@ -273,7 +344,8 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
                         <div>
                           <div className="mb-3 flex items-center justify-between">
                             <Text className="text-sm font-semibold uppercase tracking-wider text-gray-500">
-                              {t('mobileAccess.activeSessions')} ({sessions.length})
+                              {t('mobileAccess.activeSessions')} (
+                              {sessions.length})
                             </Text>
                             {sessions.length > 0 && (
                               <Button
@@ -288,7 +360,7 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
                             )}
                           </div>
                           {sessions.length === 0 ? (
-                            <Text className="text-center text-sm text-gray-400 py-3">
+                            <Text className="py-3 text-center text-sm text-gray-400">
                               {t('mobileAccess.noActiveSessions')}
                             </Text>
                           ) : (
@@ -309,11 +381,14 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
                         {/* Last Login */}
                         {lastLogin && (
                           <div>
-                            <Text className="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-1">
+                            <Text className="mb-1 text-sm font-semibold uppercase tracking-wider text-gray-500">
                               {t('mobileAccess.lastLogin')}
                             </Text>
                             <Text className="text-sm text-gray-600">
-                              {formatDate(new Date(lastLogin), 'dd.MM.yyyy, HH:mm')}
+                              {formatDate(
+                                new Date(lastLogin),
+                                'dd.MM.yyyy, HH:mm'
+                              )}
                             </Text>
                           </div>
                         )}
@@ -355,11 +430,16 @@ function SettingToggle({
     <div
       className={cn(
         'flex items-center justify-between rounded-lg bg-gray-0 p-3',
-        dimmed && 'opacity-50 pointer-events-none'
+        dimmed && 'pointer-events-none opacity-50'
       )}
     >
       <div className="mr-4">
-        <Text className={cn('text-sm font-medium', danger && !checked && 'text-red-600')}>
+        <Text
+          className={cn(
+            'text-sm font-medium',
+            danger && !checked && 'text-red-600'
+          )}
+        >
           {label}
         </Text>
         {description && (
@@ -390,7 +470,8 @@ function SessionRow({
     <div className="flex items-center justify-between rounded-lg bg-gray-0 p-3">
       <div>
         <Text className="text-sm font-medium">
-          {session.browser || t('mobileAccess.unknownBrowser')} &middot; {session.os || t('mobileAccess.unknownOS')}
+          {session.browser || t('mobileAccess.unknownBrowser')} &middot;{' '}
+          {session.os || t('mobileAccess.unknownOS')}
         </Text>
         <Text className="text-xs text-gray-500">
           {session.last_active

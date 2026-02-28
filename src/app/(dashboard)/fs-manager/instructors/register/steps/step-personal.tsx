@@ -13,14 +13,11 @@ import { registerLocale } from 'react-datepicker';
 import { de, enUS } from 'date-fns/locale';
 import { CountryInfo } from '@/utils/api/types';
 import { salutationOption } from '../../create-edit/components/form-select-data';
+import AddressAutofillInput from '@/components/form/address-autofill-input';
+import React, { useEffect, useMemo, useState } from 'react';
 
 registerLocale('de', de);
 registerLocale('en', enUS);
-
-const AutoComplete = dynamic(() => import('@/components/ui/autocomplete'), {
-  ssr: false,
-  loading: () => <SelectLoader />,
-});
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -29,6 +26,11 @@ const SelectDropdown = dynamic(
     loading: () => <SelectLoader />,
   }
 );
+
+const MultiSelect = dynamic(() => import('@/components/ui/multi-select'), {
+  ssr: false,
+  loading: () => <SelectLoader />,
+});
 
 interface StepPersonalProps {
   className?: string;
@@ -41,30 +43,49 @@ export default function StepPersonal({
 }: StepPersonalProps) {
   const t = useTranslations('common.instructorRegistration.steps.personal');
   const locale = useLocale();
+  const [selectedAddress, setSelectedAddress] = useState<{
+    address_line1?: string;
+    postcode?: string;
+    place?: string;
+    country?: string;
+  } | null>(null);
 
   const {
     register,
     control,
     trigger,
+    setValue,
     formState: { errors },
   } = useFormContext<FullInstructorSchemaType>();
 
-  const countriesOptions = countries.length
-    ? countries
-        .map((country) => ({
-          value:
-            locale === 'de'
-              ? country.translations?.deu?.common || country.name?.common
-              : country.name?.common,
-          name:
-            locale === 'de'
-              ? country.translations?.deu?.common || country.name?.common
-              : country.name?.common,
-          flag: country.flags?.png,
-        }))
-        .filter((item) => item.name)
-        .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
-    : [];
+  // Auto-fill address fields when address is selected from autocomplete
+  useEffect(() => {
+    if (selectedAddress) {
+      if (selectedAddress.postcode) {
+        setValue('personal.postcode', selectedAddress.postcode);
+      }
+      if (selectedAddress.place) {
+        setValue('personal.city', selectedAddress.place);
+      }
+      if (selectedAddress.country) {
+        setValue('personal.country', selectedAddress.country);
+      }
+    }
+  }, [selectedAddress, setValue]);
+
+  const countriesOptions = React.useMemo(() => {
+    if (!countries.length) return [];
+    const options = countries.map((country) => ({
+      value: country.translations?.deu?.common || country.name?.common,
+      name: country.translations?.deu?.common || country.name?.common,
+      description:
+        country.translations?.deu?.official || country.name?.official,
+      avatar: country.flags?.png,
+    }));
+    return options
+      .filter((item) => item.name)
+      .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
+  }, [countries]);
 
   return (
     <div className={cn('space-y-6', className)}>
@@ -179,37 +200,36 @@ export default function StepPersonal({
           )}
         />
 
-        {/* Address */}
-        <Input
-          color="primary"
-          autoComplete="off"
-          label={`${t('fields.address')} *`}
-          placeholder={t('fields.addressPlaceholder')}
-          {...register('personal.address')}
-          error={errors?.personal?.address?.message}
-          className="col-span-full"
-        />
+        {/* Address with Mapbox Autofill */}
+        <div className="col-span-full">
+          <AddressAutofillInput
+            label={`${t('fields.address')} *`}
+            placeholder={t('fields.addressPlaceholder')}
+            error={errors?.personal?.address?.message}
+            color="primary"
+            onAddressRetrieved={setSelectedAddress}
+            inputProps={register('personal.address')}
+          />
+        </div>
 
         {/* Postcode */}
         <Input
           color="primary"
-          autoComplete="off"
           label={`${t('fields.postcode')} *`}
           placeholder={t('fields.postcodePlaceholder')}
           {...register('personal.postcode')}
-          type="number"
-          onBlur={() => trigger('personal.postcode', { shouldFocus: true })}
           error={errors?.personal?.postcode?.message}
+          autoComplete="postal-code"
         />
 
         {/* City */}
         <Input
           color="primary"
-          autoComplete="off"
           label={`${t('fields.city')} *`}
           placeholder={t('fields.cityPlaceholder')}
           {...register('personal.city')}
           error={errors?.personal?.city?.message}
+          autoComplete="address-level2"
         />
 
         {/* Country */}
@@ -217,19 +237,18 @@ export default function StepPersonal({
           name="personal.country"
           control={control}
           render={({ field: { onChange, value } }) => (
-            <AutoComplete
+            <MultiSelect
               color="primary"
-              name="country"
+              searchable
               options={countriesOptions}
-              value={value}
-              onInputChange={onChange}
+              value={value ? [value] : []}
+              onChange={(vals) => onChange((vals[0] as string) || '')}
               label={`${t('fields.country')} *`}
-              defaultInputValue={value}
-              errorMessage={errors?.personal?.country?.message}
-              returnType="string"
+              error={errors?.personal?.country?.message}
             />
           )}
         />
+
       </div>
     </div>
   );

@@ -69,7 +69,7 @@ export const useOpenLessonModal = () => {
       const ModalWrapper = () => {
         // Track lesson state to allow UI updates when attendance changes
         const [currentLesson, setCurrentLesson] = React.useState(lesson);
-        const { showError } = useFeedbackModal();
+        const { showError, showWarning } = useFeedbackModal();
 
         // Fetch lesson-related data
         const { chapters, isLoadingChapters, instructors, students } =
@@ -124,6 +124,34 @@ export const useOpenLessonModal = () => {
                 {}
               );
               return;
+            }
+          }
+
+          // Branch mismatch warning: check instructor branch vs course branch
+          if (data.instructor_id && currentCourse.branch) {
+            const selectedInstructor = instructors.find(
+              (i: any) => i.id === data.instructor_id
+            );
+            const instructorBranch = selectedInstructor?.branch;
+            if (
+              instructorBranch &&
+              instructorBranch.id !== currentCourse.branch.id
+            ) {
+              const warningMsg = `${t('branchWarnings.courseInstructorMismatch', {
+                courseName: currentCourse.name,
+                courseBranch: currentCourse.branch.name,
+                instructorBranch: instructorBranch.name,
+              })}\n\n${t('branchWarnings.confirmProceed')}`;
+              const confirmed = await new Promise<boolean>((resolve) => {
+                showWarning(warningMsg, {
+                  title: t('branchWarnings.title'),
+                  primaryButtonText: t('branchWarnings.proceedAnyway'),
+                  secondaryButtonText: t('cancel'),
+                  onPrimaryClick: () => resolve(true),
+                  onSecondaryClick: () => resolve(false),
+                });
+              });
+              if (!confirmed) return;
             }
           }
 

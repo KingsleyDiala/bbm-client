@@ -13,6 +13,8 @@ import { Button } from 'rizzui';
 import { GrUpdate } from 'react-icons/gr';
 import ButtonGroupComponent from '@/components/ui/button-group';
 import { PiUsersBold } from 'react-icons/pi';
+import { ImInfo } from 'react-icons/im';
+import AdditionalInfoModal from '../../../shared/additional-info-modal';
 import { MdOutlineEventAvailable } from 'react-icons/md';
 import { IoCarSport, IoCalendarNumberOutline } from 'react-icons/io5';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -121,6 +123,30 @@ const InstructorDetailHeader = (props: {
     onOpen();
   };
 
+  const handleAdditionalInfo = useCallback(() => {
+    if (!instructor) return;
+    const name = [
+      instructor.first_name,
+      instructor.middle_name,
+      instructor.last_name,
+    ]
+      .filter(Boolean)
+      .join(' ');
+    openModal(
+      <AdditionalInfoModal
+        onClose={closeModal}
+        name={name}
+        sections={[
+          {
+            label: t('forms.labels.additionalInfo1'),
+            content: instructor.additional_info || '',
+          },
+        ]}
+      />,
+      { size: 'lg' }
+    );
+  }, [instructor, openModal, closeModal, t]);
+
   // RBAC: Build dropdown buttons array based on permissions
   const dropdownButtons = useMemo(() => {
     const buttons: Array<{
@@ -205,9 +231,20 @@ const InstructorDetailHeader = (props: {
         />
       )}
       <div className="hidden flex-col justify-center gap-1 sm:visible sm:flex">
-        <h1>
-          {[instructor.first_name, instructor.middle_name, instructor.last_name].filter(Boolean).join(' ')}
-        </h1>
+        <div className="flex items-end gap-2">
+          <h1>
+            {[instructor.first_name, instructor.middle_name, instructor.last_name]
+              .filter(Boolean)
+              .join(' ')}
+          </h1>
+          <button
+            onClick={handleAdditionalInfo}
+            aria-label={t('forms.labels.additionalInfoTitle')}
+            className="mb-0.5 text-gray-500 transition-colors duration-200 ease-in-out hover:text-primary"
+          >
+            <ImInfo size={24} />
+          </button>
+        </div>
         <p>ID: {instructor.id}</p>
       </div>
       <div className="flex items-center gap-3">

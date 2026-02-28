@@ -21,8 +21,14 @@ import compareObjects from '@/utils/compare-objects';
 import SwitchComponent from '@/components/ui/switch-component';
 import { externalAPI } from '@/utils/api';
 import React, { useEffect } from 'react';
-import AutocompleteInput from '@/components/ui/autocomplete';
+import dynamic from 'next/dynamic';
+import SelectLoader from '@/components/loader/select-loader';
 import { QUERY_KEYS } from '@/config/query-config';
+
+const MultiSelect = dynamic(() => import('@/components/ui/multi-select'), {
+  ssr: false,
+  loading: () => <SelectLoader />,
+});
 import { useTranslations } from 'next-intl';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
@@ -131,7 +137,6 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
       </Title>
       <Form<addBrachInput>
         validationSchema={addBranchSchema}
-        resetValues={{}}
         onSubmit={onSubmit}
         useFormProps={{ mode: 'all' }}
         defaultValues={defaultValue}
@@ -162,6 +167,7 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
                   {formsT('branch.buttons.cancel')}
                 </Button>
                 <Button
+                  color="primary"
                   type="submit"
                   isLoading={
                     createMutation.isPending ||
@@ -169,15 +175,7 @@ export default function CreateUpdateBranchForm(props: ICreateUpdateBranchForm) {
                     isSubmitting
                   }
                   disabled={!isDisabled}
-                  className={cn(
-                    `w-auto ${
-                      !isDisabled
-                        ? 'bg-primary-lighter dark:bg-primary-light'
-                        : 'bg-primary'
-                    } ${
-                      isDisabled && 'hover:bg-primary-dark'
-                    } dark:text-gray-1000`
-                  )}
+                  className={cn(`w-auto`)}
                 >
                   {props.branch
                     ? formsT('branch.buttons.save')
@@ -197,13 +195,17 @@ export function BranchForm({ register, control, errors }: any) {
   const formsT = useTranslations('forms');
 
   const countryOption = React.useMemo(() => {
-    return store.countries && store.countries.length
-      ? store.countries.map((country) => ({
-          value: country.translations.deu.common,
-          name: country.translations.deu.common,
-          flag: country.flags.png,
-        }))
-      : [];
+    if (!store.countries?.length) return [];
+    return store.countries
+      .map((country) => ({
+        value: country.translations?.deu?.common || country.name?.common,
+        name: country.translations?.deu?.common || country.name?.common,
+        description:
+          country.translations?.deu?.official || country.name?.official,
+        avatar: country.flags?.png,
+      }))
+      .filter((item) => item.name)
+      .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''));
   }, [store.countries]);
 
   return (
@@ -216,6 +218,7 @@ export function BranchForm({ register, control, errors }: any) {
         placeholder={formsT('branch.placeholders.name')}
         {...register('name')}
         error={errors?.name?.message}
+        color="primary"
       />
       <div className="flex flex-col gap-4 xs:flex-row xs:items-center">
         <Input
@@ -227,6 +230,7 @@ export function BranchForm({ register, control, errors }: any) {
           {...register('phone')}
           error={errors?.phone?.message}
           className="flex-grow"
+          color="primary"
         />
         <Input
           autoComplete="off"
@@ -237,6 +241,7 @@ export function BranchForm({ register, control, errors }: any) {
           {...register('email')}
           error={errors?.email?.message}
           className="flex-grow"
+          color="primary"
         />
       </div>
       <Input
@@ -247,6 +252,7 @@ export function BranchForm({ register, control, errors }: any) {
         placeholder={formsT('branch.placeholders.address')}
         {...register('address')}
         error={errors?.address?.message}
+        color="primary"
       />
       <div className="flex flex-col gap-4 xs:flex-row xs:items-center">
         <Input
@@ -260,6 +266,7 @@ export function BranchForm({ register, control, errors }: any) {
           {...register('postcode')}
           error={errors?.postcode?.message}
           className="flex-grow"
+          color="primary"
         />
         <Input
           autoComplete="off"
@@ -270,23 +277,24 @@ export function BranchForm({ register, control, errors }: any) {
           {...register('city')}
           error={errors?.city?.message}
           className="flex-grow"
+          color="primary"
         />
       </div>
       <Controller
         control={control}
         name="country"
         render={({ field: { onChange, value, onBlur } }) => (
-          <AutocompleteInput
-            name="country"
+          <MultiSelect
+            searchable
+            color="primary"
+            options={countryOption}
+            value={value ? [value] : []}
+            onChange={(vals) => onChange((vals[0] as string) || '')}
+            onBlur={onBlur}
             label={formsT('branch.labels.country')}
             placeholder={formsT('branch.placeholders.country')}
-            options={countryOption}
-            onInputChange={onChange}
-            defaultInputValue={value}
-            value={value}
-            onBlur={onBlur}
-            errorMessage={errors?.country?.message as string}
-            returnType="string"
+            error={errors?.country?.message as string}
+            disablePortal
           />
         )}
       />
@@ -298,6 +306,7 @@ export function BranchForm({ register, control, errors }: any) {
         placeholder={formsT('branch.placeholders.ownerName')}
         {...register('owner_name')}
         error={errors?.owner_name?.message}
+        color="primary"
       />
 
       <Controller

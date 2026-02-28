@@ -26,6 +26,7 @@ import { cleanObject } from '@/utils/clean-object';
 import { useRoles } from '@/hooks/api/use-roles';
 import compareObjects from '@/utils/compare-objects';
 import { parseDateValue, parseDateWithFallback } from '@/utils/form-helpers';
+import { formatPhoneForApi } from '@/utils/format-phone';
 import { useStackedModal } from '../../modal-views/modal-stack/use-modal-stack';
 import AlertComponent from '@/components/alert';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
@@ -247,7 +248,7 @@ export default function UserRegistrationForm({
       last_name: data.personal.last_name,
       birthday: data.personal.birthday,
       email: data.contact.email,
-      phone: data.contact.phone,
+      phone: formatPhoneForApi(data.contact.phone),
       address: data.contact.address,
       postcode: data.contact.postcode,
       city: data.contact.city,
@@ -268,7 +269,7 @@ export default function UserRegistrationForm({
         last_name: user.last_name ?? '',
         birthday: parseDateValue(user.birthday),
         email: user.email ?? '',
-        phone: user.phone ?? '',
+        phone: formatPhoneForApi(user.phone),
         address: user.address ?? '',
         postcode: user.postcode ?? '',
         city: user.city ?? '',

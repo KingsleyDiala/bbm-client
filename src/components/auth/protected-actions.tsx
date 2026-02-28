@@ -133,6 +133,27 @@ export const ENTITY_PERMISSIONS = {
     update: PERMISSIONS.UPDATE_CONTACTS,
     delete: PERMISSIONS.DELETE_CONTACTS,
   },
+  // Coupons use MANAGE_PAYMENTS permission
+  coupons: {
+    create: PERMISSIONS.MANAGE_PAYMENTS,
+    read: PERMISSIONS.MANAGE_PAYMENTS,
+    update: PERMISSIONS.MANAGE_PAYMENTS,
+    delete: PERMISSIONS.MANAGE_PAYMENTS,
+  },
+  // Reconciliation uses financial reports permission
+  reconciliation: {
+    create: PERMISSIONS.READ_FINANCIAL_REPORTS,
+    read: PERMISSIONS.READ_FINANCIAL_REPORTS,
+    update: PERMISSIONS.READ_FINANCIAL_REPORTS,
+    delete: PERMISSIONS.READ_FINANCIAL_REPORTS,
+  },
+  // Cost estimates
+  costEstimates: {
+    create: PERMISSIONS.CREATE_COST_ESTIMATE,
+    read: PERMISSIONS.READ_COST_ESTIMATE,
+    update: PERMISSIONS.UPDATE_COST_ESTIMATE,
+    delete: PERMISSIONS.DELETE_COST_ESTIMATE,
+  },
 } as const;
 
 export type EntityType = keyof typeof ENTITY_PERMISSIONS;

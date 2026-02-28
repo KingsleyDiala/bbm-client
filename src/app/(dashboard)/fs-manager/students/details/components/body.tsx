@@ -5,6 +5,7 @@ import useStudentStore from 'store/fs-manager/students';
 import { TStudent } from 'store/fs-manager/types';
 import ApiError from '@/components/ui/api-error';
 import PersonalInformation from '../widgets/personal-information/personal-information';
+import TrainingInformation from '../widgets/training-information/training-information';
 import Training from '../widgets/training/training';
 import ProfileCard from '../widgets/profile-card/profile-card';
 import Appointment from '../widgets/appointment/appointment';
@@ -42,7 +43,7 @@ const StudentDetailsBody = (props: {
   }, [param]);
 
   if (isLoading || props.isLoading) {
-    return <DetailViewBodySkeleton sidebarType="student" contentPanels={9} />;
+    return <DetailViewBodySkeleton sidebarType="student" contentPanels={10} />;
   }
 
   if (props.isError) {
@@ -78,6 +79,7 @@ const StudentDetailsBody = (props: {
             {/* Disclosure panels */}
             <div className="flex h-fit w-full flex-col items-center gap-5 pb-3 transition-all duration-200 ease-in-out">
               <PersonalInformation student={student} />
+              <TrainingInformation student={student} />
               <Training student={student} />
               <Appointment student={student} />
               <Payments student={student} />

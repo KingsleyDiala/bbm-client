@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import SimpleBar from '@/components/ui/simplebar';
 import { Input } from '@/components/ui/input';
-import { Controller, UseFormTrigger } from 'react-hook-form';
+import { Controller, UseFormTrigger, useWatch } from 'react-hook-form';
 import useClassStore from 'store/fs-manager/master-data/class-store';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import FetchingError from '@/components/errors/content-fetching';
@@ -20,6 +20,8 @@ import QuantityInput from '@/components/ui/quantity-input';
 import MoneyInput from '@/components/ui/money-input';
 import MultiSelect from '@/components/ui/multi-select';
 import QuillEditor from '@/components/ui/quill-editor';
+import { useDebounce } from '@/hooks/use-debounce';
+import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 
 registerLocale('de', de);
 registerLocale('en', enUS);
@@ -61,6 +63,7 @@ interface BodyProps {
   }>;
   errors: any;
   isEditMode?: boolean;
+  excludeVehicleId?: string;
   utils:
     | {
         classOptions: SelectOption[];
@@ -82,11 +85,51 @@ const Body: React.FC<BodyProps> = ({
   utils,
   trigger,
   isEditMode = false,
+  excludeVehicleId,
 }) => {
   const { t: tCommon } = useCommonTranslation();
   const tForms = useTranslations('forms');
   // Instantiate store
   const classStore = useClassStore();
+
+  // Debounced license plate duplicate check
+  const licensePlateValue = useWatch({ control, name: 'license_plate' });
+  const debouncedPlate = useDebounce(licensePlateValue, 500);
+  const [plateError, setPlateError] = useState('');
+  const [isCheckingPlate, setIsCheckingPlate] = useState(false);
+
+  useEffect(() => {
+    if (!debouncedPlate || debouncedPlate.length < 2) {
+      setPlateError('');
+      setIsCheckingPlate(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIsCheckingPlate(true);
+
+    vehicleApi
+      .checkLicensePlate(debouncedPlate, excludeVehicleId)
+      .then((res) => {
+        if (!cancelled) {
+          setPlateError(
+            res.data?.exists
+              ? tCommon('vehicleValidation.licensePlateInUse')
+              : ''
+          );
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setPlateError('');
+      })
+      .finally(() => {
+        if (!cancelled) setIsCheckingPlate(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedPlate, excludeVehicleId, tCommon]);
 
   const isDataLoading = classStore.isClassLoading;
   const isLoadingError = classStore.classError;
@@ -162,7 +205,13 @@ const Body: React.FC<BodyProps> = ({
             className="col-span-full"
             {...register('license_plate')}
             onBlur={() => trigger('license_plate')}
-            error={errors?.license_plate?.message}
+            error={
+              errors?.license_plate?.message ||
+              plateError ||
+              (isCheckingPlate
+                ? tCommon('vehicleValidation.checkingLicensePlate')
+                : undefined)
+            }
           />
 
           {/* Basic Vehicle Information */}

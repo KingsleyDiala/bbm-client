@@ -195,13 +195,12 @@ export function canAccessRoute(
   // Find the matching route configuration
   const config = findRouteConfig(pathname);
 
-  // If no configuration found, default behavior:
-  // - If authenticated, allow (for unlisted routes that don't require specific permissions)
-  // - This is a permissive default; you could change to deny by default
+  // If no configuration found, deny by default.
+  // All routes must be explicitly registered in route-permissions.ts.
   if (!config) {
     return {
-      allowed: !!account,
-      reason: account ? undefined : 'not_authenticated',
+      allowed: false,
+      reason: 'no_matching_route',
     };
   }
 
