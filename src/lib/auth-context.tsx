@@ -29,6 +29,20 @@ const PERMISSION_REFRESH_CONFIG = {
 };
 
 /**
+ * Proactive token refresh configuration.
+ * Silently refreshes tokens BEFORE they expire to prevent 401 errors.
+ * The access token expires in 15 minutes; we refresh 2 minutes early.
+ */
+const PROACTIVE_REFRESH_CONFIG = {
+  /** How long before access token expiry to trigger a silent refresh (ms) */
+  REFRESH_BEFORE_EXPIRY_MS: 2 * 60 * 1000, // 2 minutes
+  /** Fallback: if no tokenInfo is available, refresh on this interval (ms) */
+  FALLBACK_INTERVAL_MS: 13 * 60 * 1000, // 13 minutes (15min expiry - 2min buffer)
+  /** Whether proactive refresh is enabled */
+  ENABLED: true,
+};
+
+/**
  * Validation retry configuration
  * Used when validateAuth() fails due to network issues or race conditions
  */
@@ -74,6 +88,9 @@ export interface User {
   userId: string;
   account: AccountData;
   permissions: string[];
+  tokenInfo?: {
+    accessTokenExpiresAt?: string;
+  };
 }
 
 export interface AuthState {
@@ -117,6 +134,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Ref to store the interval ID for cleanup
   const refreshIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Ref to store the proactive token refresh timer
+  const proactiveRefreshTimerRef = useRef<NodeJS.Timeout | null>(null);
+
   /**
    * Check if enough time has passed since last refresh
    */
@@ -127,6 +147,69 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       timeSinceLastRefresh >= PERMISSION_REFRESH_CONFIG.MIN_REFRESH_INTERVAL_MS
     );
   }, []);
+
+  /**
+   * Schedule a proactive token refresh before the access token expires.
+   * Called after every successful validation or login that returns tokenInfo.
+   */
+  const scheduleProactiveRefresh = useCallback(
+    (tokenInfo?: { accessTokenExpiresAt?: string }) => {
+      if (!PROACTIVE_REFRESH_CONFIG.ENABLED) return;
+
+      // Clear any existing timer
+      if (proactiveRefreshTimerRef.current) {
+        clearTimeout(proactiveRefreshTimerRef.current);
+        proactiveRefreshTimerRef.current = null;
+      }
+
+      let delayMs: number;
+
+      if (tokenInfo?.accessTokenExpiresAt) {
+        // Calculate exact delay from token expiry
+        const expiresAt = new Date(tokenInfo.accessTokenExpiresAt).getTime();
+        const now = Date.now();
+        delayMs = Math.max(
+          expiresAt - now - PROACTIVE_REFRESH_CONFIG.REFRESH_BEFORE_EXPIRY_MS,
+          10_000 // Minimum 10 seconds to avoid immediate loop
+        );
+      } else {
+        // No tokenInfo available — use fallback interval
+        delayMs = PROACTIVE_REFRESH_CONFIG.FALLBACK_INTERVAL_MS;
+      }
+
+      proactiveRefreshTimerRef.current = setTimeout(async () => {
+        if (!isMountedRef.current) return;
+
+        try {
+          // Use validateAuth — the backend will auto-refresh expired access tokens
+          // and the proxy now forwards Set-Cookie headers correctly
+          const user = await validateAuth();
+          if (user && isMountedRef.current) {
+            const now = Date.now();
+            lastRefreshRef.current = now;
+            setLastPermissionRefresh(now);
+
+            setAuthState((prev) => ({
+              ...prev,
+              user,
+              isAuthenticated: true,
+            }));
+
+            // Re-schedule for the next cycle so proactive refresh is continuous
+            scheduleProactiveRefresh(user.tokenInfo);
+          }
+        } catch {
+          // Silent failure — the interceptor will handle 401 if needed
+        }
+      }, delayMs);
+    },
+    // Dependencies are intentionally empty:
+    // - validateAuth uses only fetch + constants (no component state)
+    // - setAuthState/setLastPermissionRefresh are stable React state setters
+    // - lastRefreshRef/isMountedRef are refs (stable identity)
+    // - scheduleProactiveRefresh references itself (stable via useCallback)
+    []
+  );
 
   /**
    * Validate current authentication status with retry support
@@ -243,9 +326,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         credentials: 'include',
       });
 
-      if (response.ok) {
-        const result = (await response.json()) as any;
+      // Read body once to avoid double-consumption
+      const result = (await response.json().catch(() => ({}))) as any;
 
+      if (response.ok) {
         // Handle 2FA required (user has 2FA enabled, needs to verify)
         if (result.success && result.data?.two_factor_required) {
           setAuthState((prev) => ({ ...prev, loading: false }));
@@ -320,13 +404,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      const errorData = (await response.json().catch(() => ({}))) as any;
       setAuthState((prev) => ({ ...prev, loading: false }));
       // Return both error code and message for proper error handling
       return {
         success: false,
-        error: errorData.error || 'AUTHENTICATION_FAILED',
-        message: errorData.message || 'Login failed',
+        error: result.error || 'AUTHENTICATION_FAILED',
+        message: result.message || 'Login failed',
       };
     } catch (error: any) {
       setAuthState((prev) => ({ ...prev, loading: false }));
@@ -347,10 +430,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { storeRedirectUrl } = await import('@/utils/auth-redirect');
     storeRedirectUrl();
 
-    // Clear refresh interval on logout
+    // Clear refresh interval and proactive refresh timer on logout
     if (refreshIntervalRef.current) {
       clearInterval(refreshIntervalRef.current);
       refreshIntervalRef.current = null;
+    }
+    if (proactiveRefreshTimerRef.current) {
+      clearTimeout(proactiveRefreshTimerRef.current);
+      proactiveRefreshTimerRef.current = null;
     }
 
     try {
@@ -432,9 +519,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   /**
-   * Refresh authentication state
+   * Refresh authentication state and schedule proactive token refresh
    */
-  const refreshAuth = async () => {
+  const refreshAuth = useCallback(async () => {
     const user = await validateAuth();
     const isAuthenticated = !!user;
 
@@ -443,6 +530,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const now = Date.now();
       lastRefreshRef.current = now;
       setLastPermissionRefresh(now);
+
+      // Schedule proactive refresh using tokenInfo from the user object
+      scheduleProactiveRefresh(user.tokenInfo);
     }
 
     if (isMountedRef.current) {
@@ -452,7 +542,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated,
       });
     }
-  };
+  }, [scheduleProactiveRefresh]);
 
   /**
    * Refresh user permissions (useful when permissions change during session)
@@ -537,6 +627,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }));
           }
 
+          // Schedule next proactive refresh
+          scheduleProactiveRefresh(result.data?.tokenInfo);
+
           return true;
         }
       }
@@ -568,6 +661,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       isMountedRef.current = false;
+      // Clear proactive refresh timer on unmount
+      if (proactiveRefreshTimerRef.current) {
+        clearTimeout(proactiveRefreshTimerRef.current);
+        proactiveRefreshTimerRef.current = null;
+      }
     };
   }, []);
 

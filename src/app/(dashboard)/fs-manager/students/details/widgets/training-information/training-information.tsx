@@ -51,7 +51,9 @@ const TrainingInformation: React.FC<TrainingInformationProps> = ({
   const issueTypeLabel = useMemo(() => {
     if (!student?.issue_type) return '------';
     const key = ISSUE_TYPE_KEYS[student.issue_type];
-    return key ? t(`forms.labels.issueType.${key}`) : student.issue_type;
+    return key
+      ? t(`forms.labels.issueType.${key}` as Parameters<typeof t>[0])
+      : student.issue_type;
   }, [student?.issue_type, t]);
 
   const instructorNames = useMemo(() => {
@@ -62,13 +64,13 @@ const TrainingInformation: React.FC<TrainingInformationProps> = ({
   }, [student?.driving_instructors]);
 
   return (
-    <div className="w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-50 dark:text-gray-800">
+    <div className="w-full overflow-hidden rounded-lg bg-gray-100">
       <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
             <Disclosure.Button
               onClick={toggleDisclosure}
-              className="flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring dark:bg-gray-100 dark:text-gray-800"
+              className="flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring"
             >
               <h2>{t('forms.labels.trainingInformation')}</h2>
               <PiCaretUpBold
