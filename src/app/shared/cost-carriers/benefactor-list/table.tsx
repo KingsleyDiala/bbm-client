@@ -90,7 +90,9 @@ export default function CourseTable() {
         filters?.branch?.value?.length &&
         filters.branch.value.some((value: string) => value !== '')
       ) {
-        if (!filters.branch.value?.includes(item.branch?.id)) return false;
+        const itemBranchIds = item.branches?.map((b) => b.id) || [];
+        if (!filters.branch.value.some((v: string) => itemBranchIds.includes(v)))
+          return false;
       }
 
       // Filter by status

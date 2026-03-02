@@ -495,8 +495,10 @@
       "middleName": "Zweiter Vorname",
       "email": "E-Mail",
       "phone": "Telefon",
+      "telephoneOffice": "Tel. Beruflich (optional)",
       "mobile": "Mobiltelefon",
       "address": "Adresse",
+      "additionalAddress": "Adresszusatz (optional)",
       "street": "Straße",
       "streetNumber": "Hausnummer",
       "postalCode": "Postleitzahl",
@@ -676,12 +678,14 @@
       "enterEmail": "E-Mail-Adresse eingeben",
       "enterPhone": "Telefonnummer eingeben",
       "enterAddress": "Adresse eingeben",
+      "enterAdditionalAddress": "Adresszusatz eingeben",
       "enterStreet": "Straße eingeben",
       "enterPostalCode": "Postleitzahl eingeben",
       "enterCity": "Stadt eingeben",
       "enterCountry": "Land eingeben",
       "enterBirthPlace": "Geburtsort eingeben",
       "enterDescription": "Beschreibung eingeben",
+      "enterAdditionalInfo": "Zusätzliche Informationen eingeben",
       "enterNotes": "Notizen eingeben",
       "enterComments": "Kommentare eingeben",
       "enterName": "Name eingeben",
@@ -2071,6 +2075,7 @@
         "created": "Fahrlehrer erfolgreich angelegt",
         "updated": "Fahrlehrer erfolgreich aktualisiert"
       },
+      "error": "Fehler",
       "errors": {
         "emailExists": "E-Mail-Adresse bereits vergeben",
         "emailAlreadyExists": "E-Mail bereits vorhanden",
@@ -2128,6 +2133,9 @@
           "vehiclesPlaceholder": "Fahrzeuge auswählen",
           "vehiclesDescription": "Wählen Sie die Fahrzeuge, die dieser Fahrlehrer nutzen darf",
           "branch": "Filiale",
+          "activeSince": "Aktiv seit",
+          "activeTill": "Aktiv bis",
+          "secondaryLocation": "Auch aktiv bei",
           "additionalInfo": "Zusätzliche Informationen (optional)",
           "additionalInfoPlaceholder": "Weitere Informationen eingeben"
         }
@@ -2160,7 +2168,10 @@
           "birthday": "Geburtsdatum",
           "branch": "Filiale",
           "classes": "Klassen",
-          "vehicles": "Fahrzeuge"
+          "vehicles": "Fahrzeuge",
+          "activeSince": "Aktiv seit",
+          "activeTill": "Aktiv bis",
+          "secondaryLocation": "Auch aktiv bei"
         }
       }
     }
@@ -3963,7 +3974,8 @@
       "address": "Adresse",
       "postcode": "PLZ",
       "city": "Stadt",
-      "branch": "Filiale",
+      "branch": "Filiale(n)",
+      "paymentMethod": "Zahlungsmethode(n)",
       "status": "Status",
       "toPay": "Zu zahlen",
       "paid": "Bezahlt",

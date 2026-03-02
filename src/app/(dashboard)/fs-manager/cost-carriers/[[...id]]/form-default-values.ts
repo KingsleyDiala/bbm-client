@@ -13,10 +13,7 @@ export function BenefactorDefaultValues(
     telephone_office: benefactor?.telephone_office || '',
     email: benefactor?.email || '',
     info: benefactor?.info || '',
-    branch_id: benefactor?.branch?.id || '',
-    balance: benefactor?.balance || 0,
-    payment_method_id: benefactor?.payment_method?.id || '',
-    students: benefactor?.students || [],
-    payment_methods: benefactor?.payment_method || null,
+    branch_ids: benefactor?.branches?.map((b: any) => b.id) || [],
+    payment_method_ids: benefactor?.payment_methods?.map((pm: any) => pm.id) || [],
   };
 }

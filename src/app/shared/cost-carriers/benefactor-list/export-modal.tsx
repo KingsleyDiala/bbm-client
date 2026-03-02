@@ -40,9 +40,16 @@ function getBenefactorExportColumns(
     { key: 'postcode', header: t('benefactorExport.columns.postcode') },
     { key: 'city', header: t('benefactorExport.columns.city') },
     {
-      key: 'branch',
+      key: 'branches',
       header: t('benefactorExport.columns.branch'),
-      formatter: (val: any) => val?.name ?? '',
+      formatter: (val: any) =>
+        Array.isArray(val) ? val.map((b: any) => b.name).join(', ') : '',
+    },
+    {
+      key: 'payment_methods',
+      header: t('benefactorExport.columns.paymentMethod'),
+      formatter: (val: any) =>
+        Array.isArray(val) ? val.map((pm: any) => pm.name).join(', ') : '',
     },
     { key: 'status', header: t('benefactorExport.columns.status') },
     {

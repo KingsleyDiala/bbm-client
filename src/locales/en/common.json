@@ -494,8 +494,10 @@
       "middleName": "Middle Name",
       "email": "Email",
       "phone": "Phone",
+      "telephoneOffice": "Office Phone (optional)",
       "mobile": "Mobile",
       "address": "Address",
+      "additionalAddress": "Additional Address (optional)",
       "street": "Street",
       "streetNumber": "House Number",
       "postalCode": "Postal Code",
@@ -675,12 +677,14 @@
       "enterEmail": "Enter email address",
       "enterPhone": "Enter phone number",
       "enterAddress": "Enter address",
+      "enterAdditionalAddress": "Enter additional address",
       "enterStreet": "Enter street",
       "enterPostalCode": "Enter postal code",
       "enterCity": "Enter city",
       "enterCountry": "Enter country",
       "enterBirthPlace": "Enter place of birth",
       "enterDescription": "Enter description",
+      "enterAdditionalInfo": "Enter additional information",
       "enterNotes": "Enter notes",
       "enterComments": "Enter comments",
       "enterName": "Enter name",
@@ -2061,6 +2065,7 @@
         "created": "Instructor successfully created",
         "updated": "Instructor successfully updated"
       },
+      "error": "Error",
       "errors": {
         "emailExists": "Email address already taken",
         "emailAlreadyExists": "Email already exists",
@@ -2118,6 +2123,9 @@
           "vehiclesPlaceholder": "Select vehicles",
           "vehiclesDescription": "Select the vehicles this instructor is authorized to use",
           "branch": "Branch",
+          "activeSince": "Active Since",
+          "activeTill": "Active Till",
+          "secondaryLocation": "Also Active At",
           "additionalInfo": "Additional Information (optional)",
           "additionalInfoPlaceholder": "Enter additional information"
         }
@@ -2150,7 +2158,10 @@
           "birthday": "Date of Birth",
           "branch": "Branch",
           "classes": "Classes",
-          "vehicles": "Vehicles"
+          "vehicles": "Vehicles",
+          "activeSince": "Active Since",
+          "activeTill": "Active Till",
+          "secondaryLocation": "Also Active At"
         }
       }
     }
@@ -3948,7 +3959,8 @@
       "address": "Address",
       "postcode": "Postcode",
       "city": "City",
-      "branch": "Branch",
+      "branch": "Branch(es)",
+      "paymentMethod": "Payment Method(s)",
       "status": "Status",
       "toPay": "To Pay",
       "paid": "Paid",

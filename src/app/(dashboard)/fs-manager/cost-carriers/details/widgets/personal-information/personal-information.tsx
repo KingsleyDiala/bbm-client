@@ -112,6 +112,26 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                         {benefactor?.city || '------'}
                       </p>
                     </div>
+                    <div className="relative flex w-[30%] min-w-[350px] items-center">
+                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                        {t('forms.labels.branch')}:
+                      </h5>
+                      <p className="text-sm text-gray-700">
+                        {benefactor?.branches
+                          ?.map((b) => b.name)
+                          .join(', ') || '------'}
+                      </p>
+                    </div>
+                    <div className="relative flex w-[30%] min-w-[350px] items-center">
+                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                        {t('forms.labels.paymentMethod')}:
+                      </h5>
+                      <p className="text-sm text-gray-700">
+                        {benefactor?.payment_methods
+                          ?.map((pm) => pm.name)
+                          .join(', ') || '------'}
+                      </p>
+                    </div>
                   </div>
                 </motion.div>
               )}

@@ -2,7 +2,7 @@ import { LessonStatus, TLesson } from '@/data/api/helper/fahrschule/lesson';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 
 export const buildInstructorOptions = (instructors: any[]) => {
-  return instructors.map((instructor) => ({
+  return instructors.filter((i) => i.status === 'ACTIVE').map((instructor) => ({
     name: `${instructor.first_name} ${instructor.last_name}`,
     id: instructor.id,
     value: instructor.id,

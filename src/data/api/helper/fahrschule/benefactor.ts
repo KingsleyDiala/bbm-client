@@ -49,15 +49,13 @@ export type TBenefactor = {
   telephone_office?: string | null;
   email: string;
   info?: string | null;
-  branch?: TBranch | null;
-  branch_id: string;
+  branches: TBranch[];
   balance: number;
   to_pay: number;
   paid: number;
   total?: number;
   credit_transactions: TCreditTransaction[];
-  payment_method: StudentPaymentMethod;
-  payment_method_id: string;
+  payment_methods: StudentPaymentMethod[];
   created_at: Date;
   deleted_at?: Date | null;
   status: string;

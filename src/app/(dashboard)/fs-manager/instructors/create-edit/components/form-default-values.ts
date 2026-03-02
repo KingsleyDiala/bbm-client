@@ -26,6 +26,13 @@ export function defaultValues(
     country: instructor?.country ?? 'Deutschland',
     birthday: instructor?.birthday ? new Date(instructor.birthday) : '',
     branch_ids: instructor?.branches?.map((b) => b.id) ?? [],
+    active_since: instructor?.active_since
+      ? new Date(instructor.active_since)
+      : null,
+    active_till: instructor?.active_till
+      ? new Date(instructor.active_till)
+      : null,
+    also_active_at: instructor?.also_active_at ?? '',
 
     // Training Info
     classes: instructor?.classes

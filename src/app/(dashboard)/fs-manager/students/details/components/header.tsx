@@ -49,6 +49,7 @@ import {
 import { useCanBook } from '@/hooks/api/use-credit-transactions';
 import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
+import CopyIdButton from '@/components/ui/copy-id-button';
 
 const StudentDetailHeader = (props: {
   student?: TStudent;
@@ -789,7 +790,7 @@ const StudentDetailHeader = (props: {
                 </Tooltip>
               )}
             </div>
-            <p>ID: {student.id}</p>
+            <CopyIdButton id={student.id} />
           </div>
           <div className="flex gap-3">
             <Button

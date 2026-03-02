@@ -43,9 +43,7 @@ function getStatusBadge(
   };
 
   const key = statusKeyMap[lower];
-  const displayLabel = key
-    ? t(`benefactorTable.status.${key}`)
-    : status;
+  const displayLabel = key ? t(`benefactorTable.status.${key}`) : status;
 
   switch (lower) {
     case 'aktiv':
@@ -81,18 +79,14 @@ function getStatusBadge(
       return (
         <div className="flex items-center">
           <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">
-            {displayLabel}
-          </Text>
+          <Text className="ms-2 font-medium text-gray-600">{displayLabel}</Text>
         </div>
       );
     default:
       return (
         <div className="flex items-center">
           <Badge renderAsDot className="bg-gray-400" />
-          <Text className="ms-2 font-medium text-gray-600">
-            {displayLabel}
-          </Text>
+          <Text className="ms-2 font-medium text-gray-600">{displayLabel}</Text>
         </div>
       );
   }
@@ -254,7 +248,7 @@ export const getColumns = ({
           'opacity-40': !!row.archived_at,
         })}
       >
-        +{value}
+        {value}
       </Text>
     ),
   },

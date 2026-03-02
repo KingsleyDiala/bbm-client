@@ -218,6 +218,14 @@
       {
         "q": "Why can't I archive a student?",
         "a": "A student cannot be archived if they have: 1) Unpaid invoices (status Sent or Overdue), 2) Future scheduled appointments. Settle all outstanding invoices and cancel or complete future appointments before archiving."
+      },
+      {
+        "q": "How do booking requests and lesson offers work in the app?",
+        "a": "Students can request lessons through the mobile app. Instructors receive the request and can accept or decline it. Conversely, instructors can also send lesson offers to students. Requests expire automatically after a configurable period."
+      },
+      {
+        "q": "How does QR code attendance scanning work?",
+        "a": "For theory lessons, a QR code is generated. Students scan this code with the BABM Mobile app to confirm their attendance. This eliminates manual entry and automatically documents participation."
       }
     ],
     "instructors": [
@@ -252,6 +260,18 @@
       {
         "q": "Why can't I archive an instructor?",
         "a": "An instructor cannot be archived if they have: 1) Future scheduled lessons, 2) Future appointments, 3) Pending booking requests. Cancel or complete pending items before archiving."
+      },
+      {
+        "q": "What happens when an instructor's contract date (Active Till) expires?",
+        "a": "When the 'Active Till' date passes, the system automatically archives the instructor: status changes to ARCHIVED, the account is deactivated (login blocked), and the instructor no longer appears in booking dropdowns. All administrators are notified. This check runs automatically every day."
+      },
+      {
+        "q": "How do I reactivate an archived instructor?",
+        "a": "Edit the instructor and set a new 'Active Till' date in the future (or clear it for unlimited activity). The system automatically reactivates the instructor and re-enables the account. The instructor can then log in again and appears in booking dropdowns."
+      },
+      {
+        "q": "How do I enable or disable mobile app access for an instructor?",
+        "a": "In the instructor profile, there is a 'Mobile Access' section. There you can enable or disable mobile app access for each instructor individually. Disabled instructors cannot log into the BABM Mobile app."
       }
     ],
     "scheduling": [
@@ -286,6 +306,18 @@
       {
         "q": "What do the different appointment statuses mean?",
         "a": "SCHEDULED: Confirmed appointment, COMPLETED: Lesson was conducted, CANCELLED: Appointment cancelled, NO_SHOW: Student didn't show up, PENDING: Waiting for approval."
+      },
+      {
+        "q": "What is the Course Planner?",
+        "a": "The Course Planner allows you to create structured training courses with multiple lessons and chapters. You can assign students and instructors, track progress, and export courses. Ideal for organizing cohesive training modules."
+      },
+      {
+        "q": "How do theory lessons and attendance tracking work?",
+        "a": "Theory lessons are group sessions scheduled through the Course Planner or calendar. Attendance is recorded via QR code scanning (students scan with the app) or manually. Automatic reminders are sent before class. Attendance is documented for exam eligibility."
+      },
+      {
+        "q": "What is the lesson rating system?",
+        "a": "After completed lessons, students can rate the session via the mobile app (star rating). For low ratings, written feedback is required. Administrators receive periodic summaries of all ratings and feedback."
       }
     ],
     "invoicing": [
@@ -420,6 +452,10 @@
       {
         "q": "How do I manage document versions?",
         "a": "Each document template has a version number. Changes automatically create a new version. Already generated documents reference their original version for traceability."
+      },
+      {
+        "q": "How does signature protection for lessons work?",
+        "a": "When a lesson is completed with a digital signature, it becomes protected from changes. Signed lessons cannot be cancelled, deleted, or edited. This ensures the integrity of the training log."
       }
     ],
     "exams": [
@@ -476,6 +512,10 @@
       {
         "q": "Why can't I archive a vehicle?",
         "a": "A vehicle cannot be archived if it has future scheduled appointments. Cancel or reassign the appointments to another vehicle before archiving."
+      },
+      {
+        "q": "How do automatic maintenance reminders work?",
+        "a": "The system monitors TÜV dates, insurance deadlines, and scheduled maintenance. 30 days before due dates, notifications are automatically sent to administrators and assigned instructors. Priority increases as the date approaches (normal → high → urgent)."
       }
     ],
     "settings": [
@@ -502,6 +542,10 @@
       {
         "q": "Can I have different price lists per branch?",
         "a": "Yes. Create separate price lists for each branch. Students get the price list of their assigned branch. This allows different prices per location."
+      },
+      {
+        "q": "What automated background processes does the system run?",
+        "a": "The system runs automated jobs including: invoice status updates (marking overdue invoices), payment reminders, booking request expiration, vehicle maintenance reminders, instructor contract expiry checks, course progress updates, theory lesson reminders, and periodic data cleanup."
       }
     ],
     "account": [
@@ -540,6 +584,14 @@
       {
         "q": "How do I reset a user's password?",
         "a": "As Admin: Select user → 'Reset Password'. An email with a reset link is sent to the user."
+      },
+      {
+        "q": "How does the notification system work?",
+        "a": "The system sends automatic notifications for important events: appointment changes, payment reminders, maintenance alerts, contract expiry, booking requests, and more. Notifications are sorted by priority (Normal, High, Urgent) and can be viewed in the notification center."
+      },
+      {
+        "q": "What is an account deletion request?",
+        "a": "Users can request deletion of their account. The request must be reviewed and approved by an administrator. All data remains intact until approval. This enables GDPR-compliant deletion requests."
       }
     ]
   },
