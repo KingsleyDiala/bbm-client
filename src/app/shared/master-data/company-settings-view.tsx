@@ -34,6 +34,7 @@ import {
   PiClockBold,
   PiCreditCardBold,
   PiCalendarCheckBold,
+  PiCalendarBlankBold,
 } from 'react-icons/pi';
 import StripeSettingsTab from './stripe-settings-tab';
 import HorizontalFormBlockWrapper from './horiozontal-block';
@@ -72,12 +73,22 @@ const VALID_TABS = [
   'basic',
   'openingHours',
   'scheduling',
+  'leaveManagement',
   'address',
   'legal',
   'social',
   'branding',
   'payments',
 ] as const;
+
+// Leave type keys for the approval toggles
+const LEAVE_TYPE_KEYS = [
+  { field: 'leave_approval_vacation' as const, labelKey: 'leaveManagement.types.vacation', descKey: 'leaveManagement.types.vacationDesc' },
+  { field: 'leave_approval_sick_leave' as const, labelKey: 'leaveManagement.types.sickLeave', descKey: 'leaveManagement.types.sickLeaveDesc' },
+  { field: 'leave_approval_personal_day' as const, labelKey: 'leaveManagement.types.personalDay', descKey: 'leaveManagement.types.personalDayDesc' },
+  { field: 'leave_approval_training' as const, labelKey: 'leaveManagement.types.training', descKey: 'leaveManagement.types.trainingDesc' },
+  { field: 'leave_approval_other' as const, labelKey: 'leaveManagement.types.other', descKey: 'leaveManagement.types.otherDesc' },
+];
 type TabId = (typeof VALID_TABS)[number];
 
 interface CompanySettingsViewProps {
@@ -121,6 +132,7 @@ export default function CompanySettingsView({
       { id: 'basic', name: t('tabs.basic'), icon: PiBuildingsBold },
       { id: 'openingHours', name: t('tabs.openingHours'), icon: PiClockBold },
       { id: 'scheduling', name: t('tabs.scheduling'), icon: PiCalendarCheckBold },
+      { id: 'leaveManagement', name: t('tabs.leaveManagement'), icon: PiCalendarBlankBold },
       { id: 'address', name: t('tabs.address'), icon: PiMapPinBold },
       { id: 'legal', name: t('tabs.legal'), icon: PiScalesBold },
       { id: 'social', name: t('tabs.social'), icon: PiShareNetworkBold },
@@ -290,6 +302,22 @@ export default function CompanySettingsView({
       // Vehicle Buffer
       vehicle_buffer_enabled: settingsData?.vehicle_buffer_enabled ?? false,
       vehicle_buffer_minutes: settingsData?.vehicle_buffer_minutes ?? 15,
+      // Leave Management — parse JSON string into individual booleans
+      ...(() => {
+        let approvalTypes: string[] = ['VACATION', 'PERSONAL_DAY'];
+        try {
+          if (settingsData?.leave_types_requiring_approval) {
+            approvalTypes = JSON.parse(settingsData.leave_types_requiring_approval) as string[];
+          }
+        } catch { /* use defaults */ }
+        return {
+          leave_approval_vacation: approvalTypes.includes('VACATION'),
+          leave_approval_sick_leave: approvalTypes.includes('SICK_LEAVE'),
+          leave_approval_personal_day: approvalTypes.includes('PERSONAL_DAY'),
+          leave_approval_training: approvalTypes.includes('TRAINING'),
+          leave_approval_other: approvalTypes.includes('OTHER'),
+        };
+      })(),
     }),
     []
   );
@@ -392,6 +420,19 @@ export default function CompanySettingsView({
       }
     }
 
+    // Handle leave_types_requiring_approval — serialize booleans to JSON string
+    const leaveApprovalTypes: string[] = [];
+    if (data.leave_approval_vacation) leaveApprovalTypes.push('VACATION');
+    if (data.leave_approval_sick_leave) leaveApprovalTypes.push('SICK_LEAVE');
+    if (data.leave_approval_personal_day) leaveApprovalTypes.push('PERSONAL_DAY');
+    if (data.leave_approval_training) leaveApprovalTypes.push('TRAINING');
+    if (data.leave_approval_other) leaveApprovalTypes.push('OTHER');
+    const newLeaveApprovalJson = JSON.stringify(leaveApprovalTypes);
+    const oldLeaveApprovalJson = settings.leave_types_requiring_approval || '["VACATION","PERSONAL_DAY"]';
+    if (newLeaveApprovalJson !== oldLeaveApprovalJson) {
+      (changedFields as Record<string, unknown>).leave_types_requiring_approval = newLeaveApprovalJson;
+    }
+
     // Only submit if there are changes
     if (Object.keys(changedFields).length === 0) {
       return;
@@ -430,7 +471,6 @@ export default function CompanySettingsView({
       />,
       {
         size: 'md',
-        isDismissible: true,
         isOpen: true,
       }
     );
@@ -699,6 +739,57 @@ export default function CompanySettingsView({
               </Text>
             </div>
           )}
+        </div>
+      </div>
+    </>
+  );
+
+  const renderLeaveManagement = () => (
+    <>
+      <Title as="h3" className="mb-4 text-lg font-semibold">
+        {t('tabs.leaveManagement')}
+      </Title>
+
+      <div className="rounded-lg border border-gray-200 bg-gray-50 p-6">
+        <Title as="h4" className="mb-1 text-base font-semibold">
+          {t('leaveManagement.approvalTitle')}
+        </Title>
+        <Text className="mb-6 text-sm text-gray-500">
+          {t('leaveManagement.approvalDescription')}
+        </Text>
+
+        <div className="flex flex-col gap-4">
+          {LEAVE_TYPE_KEYS.map((leaveType) => (
+            <div
+              key={leaveType.field}
+              className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-0 p-4"
+            >
+              <div>
+                <Text className="font-medium text-gray-900">
+                  {t(leaveType.labelKey)}
+                </Text>
+                <Text className="mt-0.5 text-sm text-gray-500">
+                  {t(leaveType.descKey)}
+                </Text>
+              </div>
+              <Controller
+                name={leaveType.field}
+                control={control}
+                render={({ field: { onChange, value } }) => (
+                  <SwitchComponent
+                    isSelected={value as boolean}
+                    onChange={onChange}
+                  />
+                )}
+              />
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-3">
+          <Text className="text-sm text-blue-700">
+            {t('leaveManagement.hint')}
+          </Text>
         </div>
       </div>
     </>
@@ -1162,6 +1253,8 @@ export default function CompanySettingsView({
         return renderOpeningHours();
       case 'scheduling':
         return renderScheduling();
+      case 'leaveManagement':
+        return renderLeaveManagement();
       case 'address':
         return renderAddress();
       case 'legal':

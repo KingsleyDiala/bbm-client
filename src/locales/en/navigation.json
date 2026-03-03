@@ -106,7 +106,8 @@
     "finSuite": "FinSuite",
     "masterData": "Master Data",
     "drivingSchool": "Driving School",
-    "deletionRequests": "Deletion Requests"
+    "deletionRequests": "Deletion Requests",
+    "leaveRequests": "Leave Requests"
   },
 
   "account": {

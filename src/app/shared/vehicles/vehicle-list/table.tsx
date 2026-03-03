@@ -441,7 +441,6 @@ export default function VehiclesTable() {
           />,
           {
             size: 'md',
-            isDismissible: true,
             isOpen: true,
           }
         );
@@ -465,7 +464,6 @@ export default function VehiclesTable() {
           />,
           {
             size: 'md',
-            isDismissible: true,
           }
         );
       }
@@ -488,7 +486,6 @@ export default function VehiclesTable() {
           />,
           {
             size: 'md',
-            isDismissible: true,
           }
         );
       }
@@ -581,7 +578,7 @@ export default function VehiclesTable() {
           }}
           onClose={closeModal}
         />,
-        { size: 'md', isDismissible: true }
+        { size: 'md' }
       );
     },
     [selectedRowKeys, t, openModal, closeModal, showError, queryClient]
@@ -641,7 +638,7 @@ export default function VehiclesTable() {
         onClose={closeModal}
         t={t}
       />,
-      { size: 'sm', isDismissible: true }
+      { size: 'sm' }
     );
   }, [bulkStatusOptions, handleBulkStatusChange, openModal, closeModal, t]);
 

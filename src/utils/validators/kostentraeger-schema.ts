@@ -59,6 +59,31 @@ export const createAddBenefactorSchema = (
     payment_method_ids: z
       .array(z.string().min(1))
       .min(1, { message: t('validation.required') }),
+    company_registration: z
+      .string()
+      .trim()
+      .max(100, { message: t('validation.maxLength', { maxLength: 100 }) })
+      .nullable()
+      .optional(),
+    contact_person: z
+      .string()
+      .trim()
+      .max(100, { message: t('validation.maxLength', { maxLength: 100 }) })
+      .nullable()
+      .optional(),
+    vat_number: z
+      .string()
+      .trim()
+      .max(50, { message: t('validation.maxLength', { maxLength: 50 }) })
+      .nullable()
+      .optional(),
+    send_monthly_statements: z.boolean().optional(),
+    statement_email: z
+      .string()
+      .trim()
+      .email({ message: t('validation.invalidEmail') })
+      .nullable()
+      .optional(),
   });
 
 // generate form types from zod validation schema

@@ -118,6 +118,9 @@ export const routes = {
     deletionRequests: {
       index: '/fs-manager/deletion-requests',
     },
+    leaveRequests: {
+      index: '/fs-manager/leave-requests',
+    },
   },
   contacts: {
     index: '/contacts',

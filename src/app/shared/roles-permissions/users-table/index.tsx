@@ -161,7 +161,7 @@ export default function UsersTable() {
           }}
           onClose={closeModal}
         />,
-        { size: 'md', isDismissible: true }
+        { size: 'md' }
       );
     },
     [openModal, closeModal, queryClient, handleDelete, t, tCommon, showError]

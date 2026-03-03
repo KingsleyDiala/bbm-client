@@ -62,4 +62,10 @@ export type TBenefactor = {
   students: TStudent[];
   archived_at?: Date | null;
   credit_limit?: number | null;
+  company_registration?: string | null;
+  contact_person?: string | null;
+  vat_number?: string | null;
+  send_monthly_statements?: boolean;
+  statement_email?: string | null;
+  last_transaction_at?: Date | null;
 };

@@ -185,7 +185,6 @@ export default function PaymentTable({
         />,
         {
           size: 'md',
-          isDismissible: true,
           isOpen: true,
         }
       );

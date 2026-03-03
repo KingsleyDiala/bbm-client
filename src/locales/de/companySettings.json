@@ -16,7 +16,26 @@
     "cancellationPolicy": "Stornobedingungen",
     "payments": "Zahlungen",
     "scheduling": "Terminplanung",
+    "leaveManagement": "Urlaubsverwaltung",
     "adminUtilities": "Admin-Werkzeuge"
+  },
+
+  "leaveManagement": {
+    "approvalTitle": "Genehmigungspflicht nach Abwesenheitsart",
+    "approvalDescription": "Legen Sie fest, welche Abwesenheitsarten eine Genehmigung durch einen Administrator erfordern. Nicht-genehmigungspflichtige Arten werden automatisch genehmigt.",
+    "types": {
+      "vacation": "Urlaub",
+      "vacationDesc": "Regulärer Jahresurlaub",
+      "sickLeave": "Krankheit",
+      "sickLeaveDesc": "Krankmeldung des Fahrlehrers",
+      "personalDay": "Persönlicher Tag",
+      "personalDayDesc": "Persönliche Angelegenheiten oder Termine",
+      "training": "Fortbildung",
+      "trainingDesc": "Weiterbildung oder Schulung",
+      "other": "Sonstiges",
+      "otherDesc": "Andere Abwesenheitsgründe"
+    },
+    "hint": "Tipp: Aktivieren Sie die Genehmigungspflicht für Urlaubsarten, bei denen Sie die Terminplanung kontrollieren möchten. Krankheit und Fortbildung werden häufig ohne Genehmigung zugelassen."
   },
 
   "fields": {
@@ -325,6 +344,8 @@
       "hint": "Die Pufferzeit wird vor und nach jeder Buchung angewendet. Zum Beispiel bedeutet ein 15-Minuten-Puffer, dass das Fahrzeug 15 Minuten vor und nach jeder bestehenden Buchung frei sein muss."
     }
   },
+
+  "error": "Fehler",
 
   "messages": {
     "loadError": "Fehler beim Laden der Einstellungen",

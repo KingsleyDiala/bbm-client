@@ -71,6 +71,27 @@ function getBenefactorExportColumns(
         val !== null && val !== undefined ? Number(val).toFixed(2) : '',
     },
     {
+      key: 'contact_person',
+      header: t('benefactorExport.columns.contactPerson'),
+    },
+    {
+      key: 'company_registration',
+      header: t('benefactorExport.columns.companyRegistration'),
+    },
+    {
+      key: 'vat_number',
+      header: t('benefactorExport.columns.vatNumber'),
+    },
+    {
+      key: 'statement_email',
+      header: t('benefactorExport.columns.statementEmail'),
+    },
+    {
+      key: 'send_monthly_statements',
+      header: t('benefactorExport.columns.sendMonthlyStatements'),
+      formatter: (val: any) => (val ? 'Ja' : 'Nein'),
+    },
+    {
       key: 'created_at',
       header: t('benefactorExport.columns.createdAt'),
       formatter: (val: any) =>

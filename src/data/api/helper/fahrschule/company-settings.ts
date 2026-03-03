@@ -116,6 +116,8 @@ export type TCompanySettings = {
   // Vehicle Buffer Settings
   vehicle_buffer_enabled?: boolean;
   vehicle_buffer_minutes?: number;
+  // Leave Management
+  leave_types_requiring_approval?: string | null; // JSON array of BlockReason values
   // Security Settings
   two_factor_enforcement?: 'OPTIONAL' | 'REQUIRED_ALL' | null;
   // Timestamps

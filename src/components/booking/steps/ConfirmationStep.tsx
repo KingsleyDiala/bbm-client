@@ -137,7 +137,6 @@ export default function ConfirmationStep({ student }: ConfirmationStepProps) {
           size: 'sm',
           placement: 'center',
           backdrop: 'opaque',
-          isDismissible: true,
           noPadding: true,
         },
       });

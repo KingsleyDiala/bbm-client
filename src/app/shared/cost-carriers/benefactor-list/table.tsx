@@ -18,9 +18,7 @@ import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import BenefactorContainerView from '@/app/(dashboard)/fs-manager/cost-carriers/[[...id]]/create-edit/components/container';
 import { QUERY_KEYS } from '@/config/query-config';
 import useCopyToClipboard from 'react-use/lib/useCopyToClipboard';
-import ActionConfirmationBody from '../../action-confirmation-body';
-import ActionConfirmationFooter from '../../action-confirmation-footer';
-import { LuArchiveRestore } from 'react-icons/lu';
+import RestoreConfirmationModal from '@/components/ui/restore-confirmation-modal';
 import { BenefactorDetailsView } from '@/app/(dashboard)/fs-manager/cost-carriers/details';
 import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 import BenefactorCreditLimitModal from '@/app/(dashboard)/fs-manager/cost-carriers/details/credit-limit-modal';
@@ -55,7 +53,7 @@ export default function CourseTable() {
   const { closeModal, openModal } = useStackedModal();
   const [_, copyToClipboard] = useCopyToClipboard();
   const { t } = useCommonTranslation();
-  const { canUpdate, canDelete } = useEntityPermissions('invoices');
+  const { canUpdate, canDelete } = useEntityPermissions('students');
   const { showError } = useFeedbackModal();
 
   const benefactorQuery = useQuery({
@@ -213,12 +211,7 @@ export default function CourseTable() {
 
   const onDeleteItem = useCallback(async (id: string) => {
     try {
-      await benefactorApi.update(
-        {
-          deleted_at: toISODateFormat(new Date().toISOString()),
-        },
-        id
-      );
+      await benefactorApi.deleteBenefactor(id);
       store.removeBenefactor(id);
       handleDelete(id);
       closeModal();
@@ -239,7 +232,7 @@ export default function CourseTable() {
       const benefactor = await benefactorApi.update(
         {
           archived_at: toISODateFormat(new Date().toISOString()),
-          status: 'Archiviert',
+          status: 'ARCHIVED',
         },
         id
       );
@@ -265,7 +258,7 @@ export default function CourseTable() {
       const response = await benefactorApi.update(
         {
           archived_at: null,
-          status: 'Aktiv',
+          status: 'ACTIVE',
         },
         id
       );
@@ -309,7 +302,6 @@ export default function CourseTable() {
         />,
         {
           size: 'md',
-          isDismissible: true,
         }
       );
     }
@@ -318,27 +310,15 @@ export default function CourseTable() {
   const handleConfirmRestore = (id: string) => {
     if (id) {
       openModal(
-        <ActionConfirmationBody
-          heading={t('dialogs.titles.restore')}
+        <RestoreConfirmationModal
+          title={t('dialogs.titles.restore')}
           description={t('dialogs.confirmations.restoreWithId', { id })}
-          icon={<LuArchiveRestore size={'70px'} className="text-warning" />}
-          className="bg-warning-50 bg-opacity-50 p-5"
+          itemName={`ID: ${id}`}
+          onConfirm={async () => await onRestoreItem(id)}
+          onClose={closeModal}
         />,
         {
-          size: 'lg',
-          isDismissible: true,
-          noPadding: true,
-          isOpen: true,
-          header: <></>,
-          footer: (
-            <ActionConfirmationFooter
-              acceptTitle={t('dialogs.buttons.restore')}
-              rejectTitle={t('dialogs.buttons.cancel')}
-              onAccept={() => onRestoreItem(id)}
-              onReject={() => closeModal()}
-              color="warning"
-            />
-          ),
+          size: 'md',
         }
       );
     }
@@ -360,7 +340,6 @@ export default function CourseTable() {
         />,
         {
           size: 'md',
-          isDismissible: true,
         }
       );
     }

@@ -21,6 +21,14 @@ import { MdContentCopy, MdSettingsBackupRestore } from 'react-icons/md';
 import DeleteIcon from '@/components/icons/delete';
 import { RiMoneyEuroBoxLine } from 'react-icons/ri';
 import { PiMoney } from 'react-icons/pi';
+
+// Status constants matching DB values (German)
+const BENEFACTOR_STATUS = {
+  ACTIVE: 'Aktiv',
+  DRAFT: 'Entwurf',
+  ARCHIVED: 'Archiviert',
+  INACTIVE: 'Inaktiv',
+} as const;
 /**
  * Map raw DB status values to translation key suffix and badge color
  */
@@ -311,7 +319,7 @@ export const getColumns = ({
       const actionItems: IDropdownItems[] = [];
 
       // Edit - only if handler provided and not archived
-      if (onUpdate && row.status !== 'ARCHIVED') {
+      if (onUpdate && row.status !== BENEFACTOR_STATUS.ARCHIVED) {
         actionItems.push({
           title: t('benefactorTable.actions.edit'),
           description: t('benefactorTable.actions.editDesc'),
@@ -322,7 +330,7 @@ export const getColumns = ({
       }
 
       // Payment Collection - only if handler provided and not archived
-      if (onPaymentCollection && row.status !== 'ARCHIVED') {
+      if (onPaymentCollection && row.status !== BENEFACTOR_STATUS.ARCHIVED) {
         actionItems.push({
           title: t('benefactorTable.actions.payment'),
           description: t('benefactorTable.actions.paymentDesc'),
@@ -333,7 +341,7 @@ export const getColumns = ({
       }
 
       // Edit credit limit - only if handler provided and not archived
-      if (onEditCreditLimit && row.status !== 'ARCHIVED') {
+      if (onEditCreditLimit && row.status !== BENEFACTOR_STATUS.ARCHIVED) {
         actionItems.push({
           title: t('benefactorTable.actions.creditLimit'),
           description: t('benefactorTable.actions.creditLimitDesc'),
@@ -358,22 +366,22 @@ export const getColumns = ({
       if (onArchiveItem && onRestoreItem) {
         actionItems.push({
           onClick: () =>
-            row.status === 'ARCHIVED'
+            row.status === BENEFACTOR_STATUS.ARCHIVED
               ? onRestoreItem(row.id)
               : onArchiveItem(row.id),
           color: 'warning',
           className: 'text-warning',
           descriptionClassName: 'text-warning',
           title:
-            row.status !== 'ARCHIVED'
+            row.status !== BENEFACTOR_STATUS.ARCHIVED
               ? t('benefactorTable.actions.archive')
               : t('benefactorTable.actions.restore'),
           description:
-            row.status === 'ARCHIVED'
+            row.status === BENEFACTOR_STATUS.ARCHIVED
               ? t('benefactorTable.actions.restoreDesc', { id: row.id })
               : t('benefactorTable.actions.archiveDesc', { id: row.id }),
           startContent:
-            row.status !== 'ARCHIVED' ? (
+            row.status !== BENEFACTOR_STATUS.ARCHIVED ? (
               <IoArchiveOutline className={cn(iconClasses, 'text-warning')} />
             ) : (
               <MdSettingsBackupRestore

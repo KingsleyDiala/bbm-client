@@ -90,7 +90,6 @@ const TuvTable = ({
         />,
         {
           size: 'md',
-          isDismissible: true,
           isOpen: true,
         }
       );

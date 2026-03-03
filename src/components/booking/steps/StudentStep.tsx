@@ -367,7 +367,6 @@ export default function StudentStep({ instructor }: StudentStepProps) {
           size: 'sm',
           placement: 'center',
           backdrop: 'opaque',
-          isDismissible: true,
           noPadding: true,
         },
       });
