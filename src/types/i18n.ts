@@ -7358,6 +7358,7 @@ export type NavigationKeys =
   | 'fsManager.masterData'
   | 'fsManager.drivingSchool'
   | 'fsManager.deletionRequests'
+  | 'fsManager.leaveRequests'
   | 'account.personalInformation'
   | 'settings.general'
   | 'settings.dataRetention'

@@ -106,7 +106,8 @@
     "finSuite": "FinSuite",
     "masterData": "Stammdaten",
     "drivingSchool": "Fahrschule",
-    "deletionRequests": "Löschungsanfragen"
+    "deletionRequests": "Löschungsanfragen",
+    "leaveRequests": "Urlaubsanträge"
   },
 
   "account": {

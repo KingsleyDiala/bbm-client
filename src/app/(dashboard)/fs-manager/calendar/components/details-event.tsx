@@ -414,7 +414,6 @@ function DetailsEvents({
             />,
             {
               size: 'md',
-              isDismissible: true,
               isOpen: true,
             }
           ),

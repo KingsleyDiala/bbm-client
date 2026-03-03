@@ -494,8 +494,10 @@
       "middleName": "Middle Name",
       "email": "Email",
       "phone": "Phone",
+      "telephoneOffice": "Office Phone (optional)",
       "mobile": "Mobile",
       "address": "Address",
+      "additionalAddress": "Additional Address (optional)",
       "street": "Street",
       "streetNumber": "House Number",
       "postalCode": "Postal Code",
@@ -666,7 +668,13 @@
       "accountBalance": "Account Balance",
       "toPay": "To Pay",
       "paid": "Paid",
-      "balanceAmount": "Balance"
+      "balanceAmount": "Balance",
+      "contactPerson": "Contact Person",
+      "companyRegistration": "Company Registration",
+      "vatNumber": "VAT Number",
+      "sendMonthlyStatements": "Send Monthly Statements",
+      "statementEmail": "Statement Email",
+      "lastTransaction": "Last Transaction"
     },
     "placeholders": {
       "enterFirstName": "Enter first name",
@@ -675,12 +683,14 @@
       "enterEmail": "Enter email address",
       "enterPhone": "Enter phone number",
       "enterAddress": "Enter address",
+      "enterAdditionalAddress": "Enter additional address",
       "enterStreet": "Enter street",
       "enterPostalCode": "Enter postal code",
       "enterCity": "Enter city",
       "enterCountry": "Enter country",
       "enterBirthPlace": "Enter place of birth",
       "enterDescription": "Enter description",
+      "enterAdditionalInfo": "Enter additional information",
       "enterNotes": "Enter notes",
       "enterComments": "Enter comments",
       "enterName": "Enter name",
@@ -735,7 +745,11 @@
       "enterEventName": "Enter a name of event",
       "enterEventDescription": "Enter your event description",
       "enterEventLocation": "Enter your location",
-      "selectInstructorFirst": "Select an instructor first"
+      "selectInstructorFirst": "Select an instructor first",
+      "enterContactPerson": "Enter contact person",
+      "enterCompanyRegistration": "Enter company registration",
+      "enterVatNumber": "Enter VAT number",
+      "enterStatementEmail": "Enter statement email"
     },
     "sections": {
       "personalInfo": "Personal Information",
@@ -750,7 +764,9 @@
       "additionalInfo": "Additional Information",
       "security": "Security",
       "preferences": "Preferences",
-      "media": "Media"
+      "media": "Media",
+      "businessDetails": "Business Details",
+      "statementSettings": "Statement Settings"
     },
     "descriptions": {
       "personalInfo": "Add the required personal information here",
@@ -2027,7 +2043,8 @@
     "theoryClass": "Theory Class",
     "theoryClasses": "Theory Classes",
     "complianceDocument": "Compliance Document",
-    "complianceDocuments": "Compliance Documents"
+    "complianceDocuments": "Compliance Documents",
+    "costCarrier": "Cost Carrier"
   },
   "accountStatus": {
     "active": "Account active",
@@ -2061,6 +2078,7 @@
         "created": "Instructor successfully created",
         "updated": "Instructor successfully updated"
       },
+      "error": "Error",
       "errors": {
         "emailExists": "Email address already taken",
         "emailAlreadyExists": "Email already exists",
@@ -2118,6 +2136,9 @@
           "vehiclesPlaceholder": "Select vehicles",
           "vehiclesDescription": "Select the vehicles this instructor is authorized to use",
           "branch": "Branch",
+          "activeSince": "Active Since",
+          "activeTill": "Active Till",
+          "secondaryLocation": "Also Active At",
           "additionalInfo": "Additional Information (optional)",
           "additionalInfoPlaceholder": "Enter additional information"
         }
@@ -2150,7 +2171,10 @@
           "birthday": "Date of Birth",
           "branch": "Branch",
           "classes": "Classes",
-          "vehicles": "Vehicles"
+          "vehicles": "Vehicles",
+          "activeSince": "Active Since",
+          "activeTill": "Active Till",
+          "secondaryLocation": "Also Active At"
         }
       }
     }
@@ -3948,11 +3972,17 @@
       "address": "Address",
       "postcode": "Postcode",
       "city": "City",
-      "branch": "Branch",
+      "branch": "Branch(es)",
+      "paymentMethod": "Payment Method(s)",
       "status": "Status",
       "toPay": "To Pay",
       "paid": "Paid",
       "balance": "Balance",
+      "contactPerson": "Contact Person",
+      "companyRegistration": "Company Reg.",
+      "vatNumber": "VAT Number",
+      "statementEmail": "Statement Email",
+      "sendMonthlyStatements": "Monthly Statements",
       "createdAt": "Created at"
     }
   },

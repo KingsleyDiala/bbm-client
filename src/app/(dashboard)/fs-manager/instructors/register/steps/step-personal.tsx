@@ -14,7 +14,7 @@ import { de, enUS } from 'date-fns/locale';
 import { CountryInfo } from '@/utils/api/types';
 import { salutationOption } from '../../create-edit/components/form-select-data';
 import AddressAutofillInput from '@/components/form/address-autofill-input';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 registerLocale('de', de);
 registerLocale('en', enUS);

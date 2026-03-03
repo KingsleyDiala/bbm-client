@@ -90,7 +90,9 @@ export const ModalStackProvider = ({ children }: { children: ReactNode }) => {
       return newStack;
     });
     setTimeout(() => {
-      setStack((prev) => prev.slice(0, -1));
+      // Remove by isClosing flag, not by position — a new modal
+      // may have been pushed onto the stack during the exit animation
+      setStack((prev) => prev.filter((m) => !m.isClosing));
     }, 250);
   }, []);
 

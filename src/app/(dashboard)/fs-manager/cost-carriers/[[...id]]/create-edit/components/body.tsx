@@ -12,6 +12,7 @@ import type { SelectOption } from './container';
 import SelectLoader from '@/components/loader/select-loader';
 import dynamic from 'next/dynamic';
 import { PhoneNumber } from '@/components/ui/phone-input';
+import { Switch } from '@/components/ui/switch';
 import { useCommonTranslation } from '@/hooks/use-translation';
 
 const SelectDropdown = dynamic(
@@ -35,8 +36,8 @@ interface BodyProps {
     telephone: string;
     email: string;
     info: string | null;
-    branch_id: string | null;
-    payment_method_id: string;
+    branch_ids: string[];
+    payment_method_ids: string[];
     telephone_office?: string | undefined;
   }>;
   utils:
@@ -103,36 +104,42 @@ const Body: React.FC<BodyProps> = ({
         <div className="grid grid-cols-1 gap-x-4 gap-y-6 text-gray-700 md:grid-cols-2">
           <Controller
             control={control}
-            name="branch_id"
+            name="branch_ids"
             render={({ field: { onChange, value } }) => (
               <SelectDropdown
-                returnType="string"
-                name="branch_id"
+                returnType="array"
+                selectionMode="multiple"
+                withCheckBox
+                withChips
+                name="branch_ids"
                 label={t('forms.labels.branch')}
                 placeholder={t('forms.placeholders.selectBranch')}
                 options={utils.branchOption}
                 selectedKeys={value}
                 value={value}
                 onChange={onChange}
-                errorMessage={errors?.branch_id?.message}
+                errorMessage={errors?.branch_ids?.message}
               />
             )}
           />
 
           <Controller
             control={control}
-            name="payment_method_id"
+            name="payment_method_ids"
             render={({ field: { onChange, value } }) => (
               <SelectDropdown
-                returnType="string"
-                name="payment_method_id"
+                returnType="array"
+                selectionMode="multiple"
+                withCheckBox
+                withChips
+                name="payment_method_ids"
                 label={t('forms.labels.paymentMethod')}
                 placeholder={t('forms.placeholders.selectPaymentMethod')}
                 options={utils.paymentOption}
                 selectedKeys={value}
                 value={value}
                 onChange={onChange}
-                errorMessage={errors?.payment_method_id?.message}
+                errorMessage={errors?.payment_method_ids?.message}
               />
             )}
           />
@@ -173,8 +180,7 @@ const Body: React.FC<BodyProps> = ({
                 country="de"
                 value={value}
                 onChange={onChange}
-                // @ts-ignore
-                error={errors?.telephone?.message as string}
+                error={errors?.telephone?.message as string | undefined}
                 onBlur={() => trigger('telephone')}
               />
             )}
@@ -186,13 +192,12 @@ const Body: React.FC<BodyProps> = ({
             render={({ field: { value, onChange } }) => (
               <PhoneNumber
                 color="primary"
-                label="Tel. Beruflich (optional)"
+                label={t('forms.labels.telephoneOffice')}
                 country="de"
                 value={value}
                 onChange={onChange}
                 onBlur={() => trigger('telephone_office')}
-                // @ts-ignore
-                error={errors?.telephone_office?.message as string}
+                error={errors?.telephone_office?.message as string | undefined}
               />
             )}
           />
@@ -211,8 +216,8 @@ const Body: React.FC<BodyProps> = ({
           <Input
             maxLength={80}
             autoComplete="off"
-            label="Adresszusatz (optional)"
-            placeholder="Adresszusatz eingeben"
+            label={t('forms.labels.additionalAddress')}
+            placeholder={t('forms.placeholders.enterAdditionalAddress')}
             {...register('additional_address')}
             onBlur={() => trigger('additional_address')}
             error={errors.additional_address?.message as string}
@@ -220,8 +225,8 @@ const Body: React.FC<BodyProps> = ({
           />
 
           <Input
-            label="Postleitzahl"
-            placeholder="Postleitzahl"
+            label={t('forms.labels.postalCode')}
+            placeholder={t('forms.placeholders.enterPostalCode')}
             {...register('postcode')}
             maxLength={5}
             onBlur={() => trigger('postcode')}
@@ -233,8 +238,8 @@ const Body: React.FC<BodyProps> = ({
           <Input
             maxLength={30}
             autoComplete="off"
-            label="Stadt"
-            placeholder="Stadt"
+            label={t('forms.labels.city')}
+            placeholder={t('forms.placeholders.enterCity')}
             {...register('city')}
             onBlur={() => trigger('city')}
             error={errors.city?.message as string}
@@ -249,14 +254,86 @@ const Body: React.FC<BodyProps> = ({
                 name="info"
                 value={value}
                 onChange={onChange}
-                label="Info"
+                label={t('forms.labels.info')}
                 onBlur={() => trigger('info')}
-                placeholder="Zusätzliche Informationen"
+                placeholder={t('forms.placeholders.enterAdditionalInfo')}
                 className="col-span-full [&>.ql-container_.ql-editor]:min-h-[100px]"
-                labelClassName="font-medium text-gray-700 dark:text-gray-700 mb-1.5"
+                labelClassName="font-medium text-gray-700 mb-1.5"
                 error={errors?.info?.message as string}
                 color="primary"
               />
+            )}
+          />
+
+          {/* Business Details Section */}
+          <div className="col-span-full mt-2">
+            <h3 className="text-sm font-semibold text-gray-900">
+              {t('forms.sections.businessDetails')}
+            </h3>
+            <hr className="mt-1 border-gray-200" />
+          </div>
+
+          <Input
+            maxLength={100}
+            autoComplete="off"
+            label={t('forms.labels.contactPerson')}
+            placeholder={t('forms.placeholders.enterContactPerson')}
+            {...register('contact_person')}
+            error={errors?.contact_person?.message as string}
+            color="primary"
+          />
+
+          <Input
+            maxLength={100}
+            autoComplete="off"
+            label={t('forms.labels.companyRegistration')}
+            placeholder={t('forms.placeholders.enterCompanyRegistration')}
+            {...register('company_registration')}
+            error={errors?.company_registration?.message as string}
+            color="primary"
+          />
+
+          <Input
+            maxLength={50}
+            autoComplete="off"
+            label={t('forms.labels.vatNumber')}
+            placeholder={t('forms.placeholders.enterVatNumber')}
+            {...register('vat_number')}
+            error={errors?.vat_number?.message as string}
+            color="primary"
+          />
+
+          {/* Statement Settings Section */}
+          <div className="col-span-full mt-2">
+            <h3 className="text-sm font-semibold text-gray-900">
+              {t('forms.sections.statementSettings')}
+            </h3>
+            <hr className="mt-1 border-gray-200" />
+          </div>
+
+          <Input
+            maxLength={255}
+            autoComplete="off"
+            label={t('forms.labels.statementEmail')}
+            placeholder={t('forms.placeholders.enterStatementEmail')}
+            {...register('statement_email')}
+            error={errors?.statement_email?.message as string}
+            color="primary"
+          />
+
+          <Controller
+            control={control}
+            name="send_monthly_statements"
+            render={({ field: { onChange, value } }) => (
+              <div className="flex items-center gap-3">
+                <Switch
+                  checked={value ?? false}
+                  onChange={onChange}
+                />
+                <label className="text-sm text-gray-700">
+                  {t('forms.labels.sendMonthlyStatements')}
+                </label>
+              </div>
             )}
           />
         </div>

@@ -258,14 +258,16 @@ export default function StepTraining({
       category: cls.category || 'Other',
     }));
 
-  const instructorOptions = instructors.map((ins) => ({
-    value: ins.id,
-    name: `${ins.first_name} ${ins.last_name}`,
-    label: `${ins.first_name} ${ins.last_name}`,
-    description: ins.email || '',
-    avatar: (ins as any).image?.url,
-    key: ins.id,
-  }));
+  const instructorOptions = instructors
+    .filter((ins) => ins.status === 'ACTIVE')
+    .map((ins) => ({
+      value: ins.id,
+      name: `${ins.first_name} ${ins.last_name}`,
+      label: `${ins.first_name} ${ins.last_name}`,
+      description: ins.email || '',
+      avatar: ins.image?.url,
+      key: ins.id,
+    }));
 
   const priceListOptions = priceLists.map((pl) => ({
     value: pl.id,

@@ -641,7 +641,7 @@ export default function StudentClassManagement({
             type: license.file.type,
           }}
         />,
-        { size: '4xl', isDismissible: true }
+        { size: '4xl' }
       );
     },
     [openModal, t, showError]

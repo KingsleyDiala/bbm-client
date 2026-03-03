@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { forwardBackendCookies } from '@/utils/proxy-cookies';
 
 // Force dynamic rendering for this route
 export const dynamic = 'force-dynamic';
@@ -51,50 +52,7 @@ export async function POST(_request: NextRequest) {
     });
 
     // Forward Set-Cookie headers from backend to client
-    const setCookieHeaders = response.headers.getSetCookie();
-
-    if (setCookieHeaders && setCookieHeaders.length > 0) {
-      setCookieHeaders.forEach((cookieHeader) => {
-        const [nameValue, ...attributes] = cookieHeader.split(';');
-        const [name, value] = nameValue.split('=');
-
-        if (name && value) {
-          const options: {
-            httpOnly?: boolean;
-            secure?: boolean;
-            sameSite?: 'lax' | 'strict' | 'none';
-            path?: string;
-            maxAge?: number;
-          } = {
-            path: '/',
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-          };
-
-          attributes.forEach((attr) => {
-            const trimmedAttr = attr.trim().toLowerCase();
-            if (trimmedAttr.startsWith('max-age=')) {
-              options.maxAge = parseInt(trimmedAttr.split('=')[1], 10);
-            } else if (trimmedAttr.startsWith('path=')) {
-              options.path = attr.trim().split('=')[1];
-            } else if (trimmedAttr === 'httponly') {
-              options.httpOnly = true;
-            } else if (trimmedAttr === 'secure') {
-              options.secure = true;
-            } else if (trimmedAttr.startsWith('samesite=')) {
-              const sameSiteValue = trimmedAttr.split('=')[1] as
-                | 'lax'
-                | 'strict'
-                | 'none';
-              options.sameSite = sameSiteValue;
-            }
-          });
-
-          nextResponse.cookies.set(name.trim(), value.trim(), options);
-        }
-      });
-    }
+    forwardBackendCookies(response, nextResponse);
 
     return nextResponse;
   } catch (error: any) {

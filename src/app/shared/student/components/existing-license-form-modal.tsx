@@ -77,7 +77,7 @@ export default function ExistingLicenseFormModal({
           }}
           previewUrl={signedUrl}
         />,
-        { size: '4xl', isDismissible: true }
+        { size: '4xl' }
       );
     } catch (error) {
       showError(tCommon('studentClassManagement.errors.failedToLoadFile'), {

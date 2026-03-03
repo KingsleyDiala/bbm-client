@@ -1,22 +1,20 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { usePathname, useParams } from 'next/navigation';
 import { routes } from '@/config/routes';
 import Footer from './components/footer';
 import BenefactorDetailsBody from './components/body';
 import BenefactorDetailsHeader from './components/header';
-import { useTheme } from 'next-themes';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
 import useBenefactorStore from 'store/fs-manager/benefactors';
 
 const BenefactorDetailView = () => {
-  const { openModal } = useCustomModal();
+  const { openModal } = useStackedModal();
   const [shouldOpenModal, setShouldOpenModal] = useState(false);
   const pathname = usePathname();
   const params = useParams();
   const store = useBenefactorStore();
-  const theme = useTheme();
 
   useEffect(() => {
     const benefactor = store.getBenefactor(params?.id?.[0]);
@@ -33,13 +31,14 @@ const BenefactorDetailView = () => {
   useEffect(() => {
     const benefactor = store.getBenefactor(params?.id?.[0]);
     if (shouldOpenModal && benefactor) {
-      openModal({
-        view: <BenefactorDetailsView benefactor={benefactor} />,
-        size: '5xl',
-        backdrop: theme.resolvedTheme === 'dark' ? 'blur' : 'opaque',
-        className: 'max-w-[1900px] dark:bg-gray-30',
-        isDismissible: false,
-      });
+      openModal(
+        <BenefactorDetailsView benefactor={benefactor} />,
+        {
+          size: '5xl',
+          className: 'max-w-[1900px]',
+          isDismissible: false,
+        }
+      );
     }
   }, [shouldOpenModal]);
 

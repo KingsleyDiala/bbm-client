@@ -26,6 +26,7 @@ import ExamExportModal from './export-modal';
 import { Button } from '@/components/ui/button';
 import { PiArrowLineUpBold } from 'react-icons/pi';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import RestoreConfirmationModal from '@/components/ui/restore-confirmation-modal';
 
 const FilterElement = dynamic(
   () => import('@/app/shared/exams/test-list/filter-element'),
@@ -263,14 +264,25 @@ export default function TestsPlansTable() {
     });
   }, []);
 
-  const handleConfirmRestore = useCallback(async (id: string) => {
-    confirmationModal({
-      title: t('dialogs.titles.restoreExam'),
-      description: t('dialogs.confirmations.restoreExamDescription', { id }),
-      onConfirm: async () => await onRestoreItem(id),
-      confirmColor: 'warning',
-    });
-  }, []);
+  const handleConfirmRestore = useCallback(
+    (id: string) => {
+      openModal(
+        <RestoreConfirmationModal
+          title={t('dialogs.titles.restoreExam')}
+          description={t('dialogs.confirmations.restoreExamDescription', {
+            id,
+          })}
+          itemName={`ID: ${id}`}
+          onConfirm={async () => await onRestoreItem(id)}
+          onClose={closeModal}
+        />,
+        {
+          size: 'md',
+        }
+      );
+    },
+    [openModal, closeModal, onRestoreItem, t]
+  );
 
   const onUpdate = React.useCallback(
     (plan: TTestsPlan) => {

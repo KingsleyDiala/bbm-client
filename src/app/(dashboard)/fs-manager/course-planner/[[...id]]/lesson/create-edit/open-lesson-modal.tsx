@@ -130,17 +130,20 @@ export const useOpenLessonModal = () => {
           // Branch mismatch warning: check instructor branch vs course branch
           if (data.instructor_id && currentCourse.branch) {
             const selectedInstructor = instructors.find(
-              (i: any) => i.id === data.instructor_id
+              (i: { id: string }) => i.id === data.instructor_id
             );
-            const instructorBranch = selectedInstructor?.branch;
+            const instructorBranches: Array<{ id: string; name: string }> = selectedInstructor?.branches ?? [];
+            const matchesCourse = instructorBranches.some(
+              (b) => b.id === currentCourse.branch?.id
+            );
             if (
-              instructorBranch &&
-              instructorBranch.id !== currentCourse.branch.id
+              instructorBranches.length > 0 &&
+              !matchesCourse
             ) {
               const warningMsg = `${t('branchWarnings.courseInstructorMismatch', {
                 courseName: currentCourse.name,
                 courseBranch: currentCourse.branch.name,
-                instructorBranch: instructorBranch.name,
+                instructorBranch: instructorBranches.map((b) => b.name).join(', '),
               })}\n\n${t('branchWarnings.confirmProceed')}`;
               const confirmed = await new Promise<boolean>((resolve) => {
                 showWarning(warningMsg, {

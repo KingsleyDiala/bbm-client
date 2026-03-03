@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { forwardBackendCookies } from '@/utils/proxy-cookies';
 
 // Force dynamic rendering for this route
 export const dynamic = 'force-dynamic';
@@ -57,56 +58,7 @@ export async function POST(request: NextRequest) {
     });
 
     // Forward Set-Cookie headers from backend to client
-    // This is crucial for mobile browsers - cookies must be set on the same domain
-    const setCookieHeaders = response.headers.getSetCookie();
-
-    if (setCookieHeaders && setCookieHeaders.length > 0) {
-      setCookieHeaders.forEach((cookieHeader) => {
-        // Parse the cookie to extract name and value
-        const [nameValue, ...attributes] = cookieHeader.split(';');
-        const [name, value] = nameValue.split('=');
-
-        if (name && value) {
-          // Build cookie options from the original attributes
-          const options: {
-            httpOnly?: boolean;
-            secure?: boolean;
-            sameSite?: 'lax' | 'strict' | 'none';
-            path?: string;
-            maxAge?: number;
-            domain?: string;
-          } = {
-            path: '/',
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax', // Use 'lax' for better mobile compatibility
-          };
-
-          // Parse attributes from original cookie
-          attributes.forEach((attr) => {
-            const trimmedAttr = attr.trim().toLowerCase();
-            if (trimmedAttr.startsWith('max-age=')) {
-              options.maxAge = parseInt(trimmedAttr.split('=')[1], 10);
-            } else if (trimmedAttr.startsWith('path=')) {
-              options.path = attr.trim().split('=')[1];
-            } else if (trimmedAttr === 'httponly') {
-              options.httpOnly = true;
-            } else if (trimmedAttr === 'secure') {
-              options.secure = true;
-            } else if (trimmedAttr.startsWith('samesite=')) {
-              const sameSiteValue = trimmedAttr.split('=')[1] as
-                | 'lax'
-                | 'strict'
-                | 'none';
-              options.sameSite = sameSiteValue;
-            }
-          });
-
-          // Set the cookie on the response (on the Vercel app domain)
-          nextResponse.cookies.set(name.trim(), value.trim(), options);
-        }
-      });
-    }
+    forwardBackendCookies(response, nextResponse);
 
     return nextResponse;
   } catch (error: any) {

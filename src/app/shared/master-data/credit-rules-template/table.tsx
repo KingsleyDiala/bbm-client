@@ -99,7 +99,6 @@ const CreditRulesTable = ({
       />,
       {
         size: 'md',
-        isDismissible: true,
         isOpen: true,
       }
     );

@@ -37,14 +37,14 @@ const Balance = ({ benefactor, className }: Props): JSX.Element => {
 
   return (
     <div
-      className={`${className} relative flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 dark:bg-gray-50  dark:text-gray-800 xl:w-full`}
+      className={`${className} relative flex h-fit min-w-[350px] flex-col items-center gap-3 rounded-lg bg-gray-100 xl:w-full`}
     >
       <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
             <Disclosure.Button
               onClick={toggleDisclosure}
-              className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-100 dark:text-gray-800"
+              className="flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring"
             >
               <h2>{t('forms.labels.accountBalance')}</h2>
               <PiCaretUpBold
@@ -63,7 +63,7 @@ const Balance = ({ benefactor, className }: Props): JSX.Element => {
                   transition={{ duration: 0.1 }}
                   className="h-fit w-full"
                 >
-                  <div className=" w-full rounded-lg px-5 py-2 pb-5 text-sm text-gray-500">
+                  <div className="w-full rounded-lg px-5 py-2 pb-5 text-sm text-gray-500">
                     <div className="relative flex w-full flex-col justify-center gap-3">
                       <div className="flex w-full items-center justify-between">
                         <h3 className="text-sm font-bold">
@@ -71,17 +71,14 @@ const Balance = ({ benefactor, className }: Props): JSX.Element => {
                         </h3>
                         <h3
                           className={`text-sm font-bold ${
-                            benefactor?.to_pay &&
-                            parseFloat(benefactor?.to_pay.toString()) > 0
-                              ? 'text-green dark:text-green'
-                              : benefactor?.to_pay &&
-                                parseFloat(benefactor?.to_pay.toString()) === 0
+                            Number(benefactor?.to_pay ?? 0) > 0
+                              ? 'text-green'
+                              : Number(benefactor?.to_pay ?? 0) === 0
                               ? 'text-gray-700'
-                              : 'text-red dark:text-red'
+                              : 'text-red'
                           }`}
                         >
-                          {benefactor?.to_pay &&
-                            convertToDecimalPlaces(benefactor?.to_pay)}{' '}
+                          {convertToDecimalPlaces(Number(benefactor?.to_pay ?? 0))}{' '}
                           €
                         </h3>
                       </div>
@@ -89,9 +86,8 @@ const Balance = ({ benefactor, className }: Props): JSX.Element => {
                         <h3 className="text-sm font-bold">
                           {t('forms.labels.paid')}:
                         </h3>
-                        <h3 className="text-sm font-bold ">
-                          {benefactor?.paid !== undefined &&
-                            convertToDecimalPlaces(benefactor?.paid)}{' '}
+                        <h3 className="text-sm font-bold">
+                          {convertToDecimalPlaces(Number(benefactor?.paid ?? 0))}{' '}
                           €
                         </h3>
                       </div>
@@ -101,17 +97,14 @@ const Balance = ({ benefactor, className }: Props): JSX.Element => {
                         </h3>
                         <h3
                           className={`text-sm font-bold ${
-                            benefactor?.balance &&
-                            parseFloat(benefactor?.balance.toString()) > 0
-                              ? 'text-green dark:text-green'
-                              : benefactor?.balance &&
-                                parseFloat(benefactor?.balance.toString()) === 0
+                            Number(benefactor?.balance ?? 0) > 0
+                              ? 'text-green'
+                              : Number(benefactor?.balance ?? 0) === 0
                               ? 'text-gray-700'
-                              : 'text-red dark:text-red'
+                              : 'text-red'
                           }`}
                         >
-                          {benefactor?.balance &&
-                            convertToDecimalPlaces(benefactor?.balance)}{' '}
+                          {convertToDecimalPlaces(Number(benefactor?.balance ?? 0))}{' '}
                           €
                         </h3>
                       </div>

@@ -116,6 +116,10 @@ export function useBerylliumMenuItems(): MenuItemsType[] {
               name: t('fsManager.deletionRequests'),
               href: routes.fsManager.deletionRequests.index,
             },
+            {
+              name: t('fsManager.leaveRequests'),
+              href: routes.fsManager.leaveRequests.index,
+            },
           ],
         },
         {

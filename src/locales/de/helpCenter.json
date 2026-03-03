@@ -218,6 +218,14 @@
       {
         "q": "Warum kann ich einen Fahrschüler nicht archivieren?",
         "a": "Ein Fahrschüler kann nicht archiviert werden, wenn: 1) Unbezahlte Rechnungen vorliegen (Status Versendet oder Überfällig), 2) Zukünftige geplante Termine existieren. Begleichen Sie alle offenen Rechnungen und stornieren oder beenden Sie zukünftige Termine vor der Archivierung."
+      },
+      {
+        "q": "Wie funktionieren Buchungsanfragen und Fahrstundenangebote in der App?",
+        "a": "Schüler können über die mobile App Fahrstunden anfragen. Fahrlehrer erhalten die Anfrage und können diese annehmen oder ablehnen. Umgekehrt können Fahrlehrer auch Stunden-Angebote an Schüler senden. Anfragen verfallen automatisch nach einer konfigurierbaren Frist."
+      },
+      {
+        "q": "Wie funktioniert der QR-Code-Scan für die Anwesenheit?",
+        "a": "Für Theoriestunden wird ein QR-Code generiert. Schüler scannen diesen Code mit der BABM Mobile-App, um ihre Anwesenheit zu bestätigen. Dies erspart manuelles Eintragen und dokumentiert die Teilnahme automatisch."
       }
     ],
     "instructors": [
@@ -252,6 +260,18 @@
       {
         "q": "Warum kann ich einen Fahrlehrer nicht archivieren?",
         "a": "Ein Fahrlehrer kann nicht archiviert werden, wenn: 1) Zukünftige geplante Fahrstunden existieren, 2) Zukünftige Termine geplant sind, 3) Offene Buchungsanfragen vorliegen. Stornieren oder beenden Sie ausstehende Termine vor der Archivierung."
+      },
+      {
+        "q": "Was passiert, wenn das Vertragsdatum (Aktiv bis) eines Fahrlehrers abläuft?",
+        "a": "Wenn das 'Aktiv bis'-Datum überschritten wird, archiviert das System den Fahrlehrer automatisch: Der Status wechselt auf ARCHIVIERT, das Konto wird deaktiviert (kein Login mehr möglich) und der Fahrlehrer erscheint nicht mehr in Buchungs-Dropdowns. Alle Administratoren werden per Benachrichtigung informiert. Dieser Vorgang wird täglich automatisch geprüft."
+      },
+      {
+        "q": "Wie reaktiviere ich einen archivierten Fahrlehrer?",
+        "a": "Bearbeiten Sie den Fahrlehrer und setzen Sie ein neues 'Aktiv bis'-Datum in die Zukunft (oder entfernen Sie es, um unbegrenzte Aktivität zu ermöglichen). Das System reaktiviert den Fahrlehrer automatisch und aktiviert das Konto wieder. Der Fahrlehrer kann sich dann wieder anmelden und erscheint in den Buchungs-Dropdowns."
+      },
+      {
+        "q": "Wie aktiviere oder deaktiviere ich den mobilen App-Zugang für einen Fahrlehrer?",
+        "a": "Im Fahrlehrerprofil gibt es den Bereich 'Mobiler Zugang'. Dort können Sie den Zugang zur mobilen App für jeden Fahrlehrer einzeln aktivieren oder deaktivieren. Deaktivierte Fahrlehrer können sich nicht in der BABM Mobile-App anmelden."
       }
     ],
     "scheduling": [
@@ -286,6 +306,18 @@
       {
         "q": "Was bedeuten die verschiedenen Terminstatus?",
         "a": "GEPLANT: Bestätigter Termin, ABGESCHLOSSEN: Stunde wurde durchgeführt, STORNIERT: Termin abgesagt, NICHT ERSCHIENEN: Schüler kam nicht, AUSSTEHEND: Wartet auf Genehmigung."
+      },
+      {
+        "q": "Was ist der Kursplaner?",
+        "a": "Der Kursplaner ermöglicht die Erstellung strukturierter Ausbildungskurse mit mehreren Unterrichtsstunden und Kapiteln. Sie können Schüler und Fahrlehrer zuweisen, den Fortschritt verfolgen und Kurse exportieren. Ideal für die Organisation zusammenhängender Ausbildungsabschnitte."
+      },
+      {
+        "q": "Wie funktionieren Theoriestunden und die Anwesenheitserfassung?",
+        "a": "Theoriestunden sind Gruppenunterricht, die über den Kursplaner oder Kalender geplant werden. Die Anwesenheit wird per QR-Code-Scan (Schüler scannen mit der App) oder manuell erfasst. Automatische Erinnerungen werden vor dem Unterricht gesendet. Die Teilnahme wird für die Prüfungszulassung dokumentiert."
+      },
+      {
+        "q": "Was ist das Fahrstunden-Bewertungssystem?",
+        "a": "Nach abgeschlossenen Fahrstunden können Schüler die Stunde über die mobile App bewerten (Sternebewertung). Bei niedrigen Bewertungen wird Feedback als Pflichtfeld abgefragt. Administratoren erhalten regelmäßige Zusammenfassungen der Bewertungen."
       }
     ],
     "invoicing": [
@@ -420,6 +452,10 @@
       {
         "q": "Wie verwalte ich Dokumentversionen?",
         "a": "Jede Dokumentvorlage hat eine Versionsnummer. Bei Änderungen wird automatisch eine neue Version erstellt. Bereits generierte Dokumente referenzieren ihre Originalversion für Nachvollziehbarkeit."
+      },
+      {
+        "q": "Wie funktioniert der Unterschriftenschutz bei Fahrstunden?",
+        "a": "Wenn eine Fahrstunde mit einer digitalen Unterschrift abgeschlossen wird, wird sie vor Änderungen geschützt. Unterschriebene Stunden können nicht mehr storniert, gelöscht oder bearbeitet werden. Dies gewährleistet die Integrität des Ausbildungsnachweises."
       }
     ],
     "exams": [
@@ -476,6 +512,10 @@
       {
         "q": "Warum kann ich ein Fahrzeug nicht archivieren?",
         "a": "Ein Fahrzeug kann nicht archiviert werden, wenn zukünftige geplante Termine existieren. Stornieren oder weisen Sie die Termine einem anderen Fahrzeug zu, bevor Sie archivieren."
+      },
+      {
+        "q": "Wie funktionieren automatische Wartungserinnerungen?",
+        "a": "Das System überwacht TÜV-Termine, Versicherungsfristen und geplante Wartungen. 30 Tage vor Fälligkeit werden automatisch Benachrichtigungen an Administratoren und zugewiesene Fahrlehrer gesendet. Die Priorität steigt je näher der Termin rückt (normal → hoch → dringend)."
       }
     ],
     "settings": [
@@ -502,6 +542,10 @@
       {
         "q": "Kann ich verschiedene Preislisten pro Filiale haben?",
         "a": "Ja. Erstellen Sie separate Preislisten für jede Filiale. Schüler bekommen die Preisliste ihrer zugewiesenen Filiale. So können unterschiedliche Preise pro Standort gelten."
+      },
+      {
+        "q": "Welche automatischen Hintergrundprozesse führt das System aus?",
+        "a": "Das System führt automatische Jobs aus: Rechnungsstatus-Aktualisierung (überfällige Rechnungen), Zahlungserinnerungen, Ablauf von Buchungsanfragen, Fahrzeug-Wartungserinnerungen, Fahrlehrer-Vertragsablauf-Prüfung, Kursfortschritts-Aktualisierung, Theoriestunden-Erinnerungen und regelmäßige Datenbereinigung."
       }
     ],
     "account": [
@@ -540,6 +584,14 @@
       {
         "q": "Wie setze ich das Passwort eines Benutzers zurück?",
         "a": "Als Admin: Benutzer auswählen → 'Passwort zurücksetzen'. Eine E-Mail mit Reset-Link wird an den Benutzer gesendet."
+      },
+      {
+        "q": "Wie funktioniert das Benachrichtigungssystem?",
+        "a": "Das System sendet automatische Benachrichtigungen für wichtige Ereignisse: Terminänderungen, Zahlungserinnerungen, Wartungshinweise, Vertragsabläufe, Buchungsanfragen und mehr. Benachrichtigungen werden nach Priorität sortiert (Normal, Hoch, Dringend) und können im Benachrichtigungszentrum eingesehen werden."
+      },
+      {
+        "q": "Was ist eine Kontolöschungsanfrage?",
+        "a": "Benutzer können die Löschung ihres Kontos beantragen. Die Anfrage muss von einem Administrator geprüft und genehmigt werden. Bis zur Genehmigung bleiben alle Daten erhalten. Dies ermöglicht DSGVO-konforme Löschanfragen."
       }
     ]
   },

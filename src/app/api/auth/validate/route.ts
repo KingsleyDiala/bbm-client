@@ -1,31 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { forwardBackendCookies, clearAuthCookies } from '@/utils/proxy-cookies';
 
 // Force dynamic rendering for this route since it uses cookies
 export const dynamic = 'force-dynamic';
 
 /**
- * Clear auth cookies on the response to prevent redirect loops.
- * When validation fails permanently (revoked session, expired tokens),
- * stale cookies must be removed so the sign-in page doesn't redirect back.
- */
-function clearAuthCookies(response: NextResponse): NextResponse {
-  const authCookieNames = ['accessToken', 'refreshToken'];
-  authCookieNames.forEach((cookieName) => {
-    response.cookies.set(cookieName, '', {
-      path: '/',
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 0,
-    });
-  });
-  return response;
-}
-
-/**
- * Validate authentication status by checking cookies
- * Similar to their validateAuth implementation
+ * Validate authentication status by checking cookies.
+ *
+ * CRITICAL: When the backend refreshes tokens during validation (access token
+ * expired but refresh token still valid), it returns Set-Cookie headers with
+ * new tokens. These MUST be forwarded to the browser — otherwise the browser
+ * keeps stale/revoked cookies and the user gets logged out on the next request.
  */
 export async function GET(_request: NextRequest) {
   try {
@@ -94,21 +80,28 @@ export async function GET(_request: NextRequest) {
           refreshed: result.data.refreshed || false,
         };
 
-        return NextResponse.json({
+        const nextResponse = NextResponse.json({
           isAuthenticated: true,
           user,
         });
+
+        // CRITICAL: Forward Set-Cookie headers from backend.
+        // When the backend refreshes tokens during validation, the new
+        // cookies must reach the browser or it will keep revoked tokens.
+        forwardBackendCookies(response, nextResponse);
+
+        return nextResponse;
       }
     }
 
     if (response.status === 404) {
       // Session not found — clear stale cookies
-      return clearAuthCookies(
-        NextResponse.json(
-          { isAuthenticated: false, user: null, notFound: true },
-          { status: 404 }
-        )
+      const nextResponse = NextResponse.json(
+        { isAuthenticated: false, user: null, notFound: true },
+        { status: 404 }
       );
+      clearAuthCookies(nextResponse);
+      return nextResponse;
     }
 
     // Handle race condition (409)
@@ -129,21 +122,23 @@ export async function GET(_request: NextRequest) {
       }
     }
 
-    // Auth failed permanently (401, or non-retryable error) — clear stale cookies
-    // This prevents the redirect loop: sign-in sees cookie → redirects to / → validate fails → sign-in → loop
-    return clearAuthCookies(
-      NextResponse.json(
-        { isAuthenticated: false, user: null },
-        { status: 401 }
-      )
+    // Auth failed permanently (401 or non-retryable error).
+    // Only clear the accessToken — preserve refreshToken so the client can
+    // still attempt a proper refresh through /api/auth/refresh.
+    const nextResponse = NextResponse.json(
+      { isAuthenticated: false, user: null },
+      { status: 401 }
     );
+    clearAuthCookies(nextResponse, ['accessToken']);
+    return nextResponse;
   } catch (error: any) {
-    // Network/server error — clear cookies to avoid getting stuck in a loop
-    return clearAuthCookies(
-      NextResponse.json(
-        { isAuthenticated: false, user: null },
-        { status: 500 }
-      )
+    // Network/server error — only clear accessToken, preserve refreshToken
+    console.error('[Auth API] Validate - backend error:', error);
+    const nextResponse = NextResponse.json(
+      { isAuthenticated: false, user: null },
+      { status: 500 }
     );
+    clearAuthCookies(nextResponse, ['accessToken']);
+    return nextResponse;
   }
 }

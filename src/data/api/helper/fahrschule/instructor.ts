@@ -35,7 +35,7 @@ const InstructorApiHelper = {
     const payload = Array.isArray(ids) ? { ids } : { ids: [ids] };
     const response = await accountApi.delete(
       `/fahrschule/instructors`,
-      payload
+      { data: payload }
     );
     return response;
   },

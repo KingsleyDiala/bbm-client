@@ -27,6 +27,7 @@ import { InstructorBookingWizard } from '@/components/booking';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import { useAuth } from '@/hooks/use-auth';
 import { PERMISSIONS } from '@/data/api/helper/auth';
+import CopyIdButton from '@/components/ui/copy-id-button';
 
 const UpdateAvailability = dynamic(
   () => import('@/app/shared/instructors/availability'),
@@ -245,7 +246,7 @@ const InstructorDetailHeader = (props: {
             <ImInfo size={24} />
           </button>
         </div>
-        <p>ID: {instructor.id}</p>
+        <CopyIdButton id={instructor.id} />
       </div>
       <div className="flex items-center gap-3">
         <Button

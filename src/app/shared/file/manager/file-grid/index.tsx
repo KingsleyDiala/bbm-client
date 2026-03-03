@@ -250,7 +250,6 @@ export default function FileGrid(props: FileGridProps) {
           />
         ),
         size: '4xl',
-        isDismissible: true,
       });
       previewUrl = (await convertHeicToJpeg(file.url)) || '';
       isLoading = false;
@@ -271,7 +270,6 @@ export default function FileGrid(props: FileGridProps) {
         />
       ),
       size: '4xl',
-      isDismissible: true,
     });
   };
 

@@ -17,6 +17,7 @@ import ButtonGroupComponent from '@/components/ui/button-group';
 import { PiPlusBold } from 'react-icons/pi';
 import { RiMoneyEuroCircleLine, RiScales2Line } from 'react-icons/ri';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import CopyIdButton from '@/components/ui/copy-id-button';
 
 interface BenefactorDetailHeaderProps {
   benefactor?: TBenefactor;
@@ -162,7 +163,7 @@ const BenefactorDetailHeader = (props: BenefactorDetailHeaderProps) => {
         <>
           <div className="hidden flex-col justify-center gap-1 sm:visible sm:flex">
             <h1>{benefactor.name}</h1>
-            <p>ID: {benefactor.id}</p>
+            <CopyIdButton id={benefactor.id} />
           </div>
           <div className="flex gap-3">
             {props.refresh && (

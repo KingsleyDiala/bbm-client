@@ -318,7 +318,6 @@ export default function FileListTable({
         />,
         {
           size: '4xl',
-          isDismissible: true,
         }
       );
       previewUrl = (await convertHeicToJpeg(file.url)) || '';
@@ -339,7 +338,6 @@ export default function FileListTable({
       />,
       {
         size: '4xl',
-        isDismissible: true,
       }
     );
   };

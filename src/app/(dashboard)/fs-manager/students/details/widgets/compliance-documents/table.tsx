@@ -120,7 +120,6 @@ export default function ComplianceDocumentsTable({
         />,
         {
           size: 'md',
-          isDismissible: true,
           isOpen: true,
         }
       );

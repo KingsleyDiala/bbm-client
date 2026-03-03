@@ -75,7 +75,6 @@ const LessonTemplateTable = ({
       />,
       {
         size: 'md',
-        isDismissible: true,
         isOpen: true,
       }
     );

@@ -52,6 +52,7 @@
     "invalidDate": "Ungültiges Datum",
     "futureDate": "Datum muss in der Zukunft liegen",
     "pastDate": "Datum muss in der Vergangenheit liegen",
+    "activeTillBeforeActiveSince": "Aktiv bis muss nach Aktiv seit liegen",
     "minValue": "Mindestens {min} erforderlich",
     "maxValue": "Maximal {max} erlaubt",
     "invalidUrl": "Ungültige URL",

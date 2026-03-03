@@ -250,6 +250,12 @@ export const createCompanySettingsSchema = (t: TranslationFn) =>
     // Vehicle Buffer Settings
     vehicle_buffer_enabled: z.boolean().optional(),
     vehicle_buffer_minutes: z.number().int().min(1).max(120).optional(),
+    // Leave Management — which leave types require admin approval
+    leave_approval_vacation: z.boolean().optional(),
+    leave_approval_sick_leave: z.boolean().optional(),
+    leave_approval_personal_day: z.boolean().optional(),
+    leave_approval_training: z.boolean().optional(),
+    leave_approval_other: z.boolean().optional(),
   });
 
 // Type for the schema
@@ -310,4 +316,10 @@ export const companySettingsDefaultValues: CompanySettingsFormData = {
   // Vehicle Buffer Settings
   vehicle_buffer_enabled: false,
   vehicle_buffer_minutes: 15,
+  // Leave Management — defaults match backend default: VACATION + PERSONAL_DAY require approval
+  leave_approval_vacation: true,
+  leave_approval_sick_leave: false,
+  leave_approval_personal_day: true,
+  leave_approval_training: false,
+  leave_approval_other: false,
 };
