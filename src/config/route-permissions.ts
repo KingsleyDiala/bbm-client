@@ -467,14 +467,35 @@ export const routePermissions: RoutePermissionConfig[] = [
   },
 
   // ============================================
-  // DELETION REQUESTS (Admin-only)
+  // REQUESTS (Leave Requests + Deletion Requests)
   // ============================================
   {
-    pattern: '/fs-manager/deletion-requests',
+    pattern: '/fs-manager/requests/leave-requests/**',
+    requirement: {
+      type: 'permission',
+      value: PERMISSIONS.APPROVE_LEAVE_REQUESTS,
+    },
+  },
+  {
+    pattern: '/fs-manager/requests/leave-requests',
+    requirement: {
+      type: 'permission',
+      value: PERMISSIONS.APPROVE_LEAVE_REQUESTS,
+    },
+  },
+  {
+    pattern: '/fs-manager/requests/deletion-requests',
     requirement: {
       type: 'roles',
       values: [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.OWNER],
       mode: 'OR',
+    },
+  },
+  {
+    pattern: '/fs-manager/requests',
+    requirement: {
+      type: 'permission',
+      value: PERMISSIONS.APPROVE_LEAVE_REQUESTS,
     },
   },
 
@@ -587,6 +608,14 @@ export const routePermissions: RoutePermissionConfig[] = [
   },
   {
     pattern: '/email',
+    requirement: { type: 'authenticated' },
+  },
+
+  // ============================================
+  // NOTIFICATIONS
+  // ============================================
+  {
+    pattern: '/notifications',
     requirement: { type: 'authenticated' },
   },
 

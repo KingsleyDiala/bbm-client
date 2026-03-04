@@ -1089,6 +1089,12 @@
       "allMarkedAsRead": "Alle Benachrichtigungen als gelesen markiert",
       "allDeleted": "Alle Benachrichtigungen gelöscht"
     },
+    "filterAll": "Alle",
+    "filterUnread": "Ungelesen",
+    "filterRead": "Gelesen",
+    "deleteAll": "Alle löschen",
+    "deleteAllConfirmTitle": "Alle Benachrichtigungen löschen",
+    "deleteAllConfirmDescription": "Sind Sie sicher, dass Sie alle Benachrichtigungen löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
     "priority": {
       "low": "Niedrig",
       "normal": "Normal",
@@ -1107,8 +1113,21 @@
       "warning": "Warnung",
       "success": "Erfolg",
       "error": "Fehler",
-      "info": "Info"
-    }
+      "info": "Info",
+      "securityAlert": "Sicherheit"
+    },
+    "pageSubtitle": "Bleiben Sie über Ihre neuesten Aktivitäten und Nachrichten auf dem Laufenden",
+    "searchPlaceholder": "Benachrichtigungen suchen...",
+    "columns": {
+      "notification": "Benachrichtigung",
+      "type": "Typ",
+      "time": "Zeit",
+      "status": "Status",
+      "actions": "Aktionen"
+    },
+    "allTypes": "Alle Typen",
+    "unread": "Ungelesen",
+    "read": "Gelesen"
   },
   "networkStatus": {
     "title": "Netzwerkstatus",
@@ -1426,6 +1445,7 @@
   "userLoadError": "Fehler beim Laden von Benutzerdaten",
   "all": "Alle",
   "unread": "Ungelesen",
+  "markAsRead": "Als gelesen markieren",
   "markAllAsRead": "Alle als gelesen markieren",
   "viewAll": "Alle anzeigen",
   "today": "Heute",

@@ -26,6 +26,8 @@ export interface LeaveRequest {
     id: string;
     first_name: string;
     last_name: string;
+    email: string;
+    image?: { url: string } | null;
   };
   reviewer?: {
     id: string;
@@ -57,8 +59,9 @@ export const leaveRequestApiHelper = {
     page?: number;
     pageSize?: number;
     status?: LeaveRequestStatus;
+    instructor_id?: string;
   }): Promise<AxiosResponse<LeaveRequestsResponse>> => {
-    return accountApi.get('/fahrschule/leave-requests', { params });
+    return accountApi.get('/fahrschule/leave-requests', params);
   },
 
   getOne: async (id: string): Promise<AxiosResponse<{ data: LeaveRequest }>> => {

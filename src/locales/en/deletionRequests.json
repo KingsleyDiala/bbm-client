@@ -65,7 +65,10 @@
   },
   "filter": {
     "showAll": "Show All",
-    "showPending": "Pending Only"
+    "showPending": "Pending Only",
+    "statusPlaceholder": "Select Status",
+    "userTypePlaceholder": "Select Account Type",
+    "requestDateLabel": "Request Date"
   },
   "refresh": "Refresh",
   "pendingCount": "pending",

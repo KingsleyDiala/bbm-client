@@ -161,6 +161,10 @@ export function useAuth() {
       readAuditLogs: () =>
         hasPermission(permissions, PERMISSIONS.READ_AUDIT_LOGS),
 
+      // Leave management permissions
+      approveLeaveRequests: () =>
+        hasPermission(permissions, PERMISSIONS.APPROVE_LEAVE_REQUESTS),
+
       // System administration permissions
       manageSystem: () => hasPermission(permissions, PERMISSIONS.MANAGE_SYSTEM),
       manageBranches: () =>

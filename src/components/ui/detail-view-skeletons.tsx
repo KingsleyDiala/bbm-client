@@ -242,12 +242,12 @@ export function ContentPanelSkeleton({
         <Skeleton className="h-5 w-5" />
       </div>
 
-      {/* Content grid - mimics the 2-3 column layout */}
-      <div className="flex flex-wrap gap-6 px-5 py-6">
+      {/* Content grid - mimics the 2-3 column flex-wrap layout */}
+      <div className="relative flex flex-wrap justify-between gap-4 px-5 py-6">
         {Array.from({ length: rows }).map((_, i) => (
           <div
             key={i}
-            className="flex w-[30%] min-w-[300px] items-center gap-2"
+            className="flex w-[30%] min-w-[350px] items-center gap-2"
           >
             <Skeleton className="h-4 w-[40%]" />
             <Skeleton className="h-4 w-[50%]" />
@@ -259,15 +259,49 @@ export function ContentPanelSkeleton({
 }
 
 /**
+ * Collapsed disclosure panel skeleton (header-only)
+ * Matches collapsed Disclosure panels in vehicle/student detail views
+ */
+export function CollapsedPanelSkeleton({
+  className,
+}: {
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        'w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-50',
+        className
+      )}
+    >
+      <div className="flex w-full items-center justify-between rounded-lg bg-gray-200 px-5 py-3 dark:bg-gray-100">
+        <Skeleton className="h-5 w-[180px]" />
+        <Skeleton className="h-5 w-5" />
+      </div>
+    </div>
+  );
+}
+
+/**
  * Vehicle Details Skeleton
- * Simpler layout for vehicle details
+ * Matches the actual vehicle detail body layout:
+ * - BasicInformation (open, 10 fields)
+ * - TechnicalDetails (open, 9 fields)
+ * - AvailabilityExceptions (collapsed)
+ * - MaintenanceLogs (collapsed)
+ * - IssueReports (collapsed)
+ * - AuditTrail (collapsed)
  */
 export function VehicleDetailsSkeleton() {
   return (
     <SimpleBar className="h-full">
-      <div className="space-y-5 pb-5">
-        <ContentPanelSkeleton rows={8} />
-        <ContentPanelSkeleton rows={6} />
+      <div className="space-y-5 pb-5 @container">
+        <ContentPanelSkeleton rows={10} />
+        <ContentPanelSkeleton rows={9} />
+        <CollapsedPanelSkeleton />
+        <CollapsedPanelSkeleton />
+        <CollapsedPanelSkeleton />
+        <CollapsedPanelSkeleton />
       </div>
     </SimpleBar>
   );

@@ -1078,6 +1078,12 @@
       "allMarkedAsRead": "All notifications marked as read",
       "allDeleted": "All notifications deleted"
     },
+    "filterAll": "All",
+    "filterUnread": "Unread",
+    "filterRead": "Read",
+    "deleteAll": "Delete All",
+    "deleteAllConfirmTitle": "Delete All Notifications",
+    "deleteAllConfirmDescription": "Are you sure you want to delete all notifications? This action cannot be undone.",
     "priority": {
       "low": "Low",
       "normal": "Normal",
@@ -1096,8 +1102,21 @@
       "warning": "Warning",
       "success": "Success",
       "error": "Error",
-      "info": "Info"
-    }
+      "info": "Info",
+      "securityAlert": "Security"
+    },
+    "pageSubtitle": "Stay updated with your latest activities and messages",
+    "searchPlaceholder": "Search notifications...",
+    "columns": {
+      "notification": "Notification",
+      "type": "Type",
+      "time": "Time",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "allTypes": "All Types",
+    "unread": "Unread",
+    "read": "Read"
   },
   "networkStatus": {
     "title": "Network Status",
@@ -1415,6 +1434,7 @@
   "userLoadError": "Error loading user data",
   "all": "All",
   "unread": "Unread",
+  "markAsRead": "Mark as read",
   "markAllAsRead": "Mark all as read",
   "viewAll": "View all",
   "today": "Today",

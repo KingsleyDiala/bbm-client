@@ -115,11 +115,10 @@ export const routes = {
         index: '/fs-manager/master-data/company',
       },
     },
-    deletionRequests: {
-      index: '/fs-manager/deletion-requests',
-    },
-    leaveRequests: {
-      index: '/fs-manager/leave-requests',
+    requests: {
+      index: '/fs-manager/requests',
+      deletionRequests: '/fs-manager/requests/deletion-requests',
+      leaveRequests: '/fs-manager/requests/leave-requests',
     },
   },
   contacts: {
@@ -187,6 +186,7 @@ export const routes = {
     index: '/point-of-sale',
   },
   eventCalendar: '/event-calendar',
+  notifications: '/notifications',
   rolesPermissions: '/roles-permissions',
   invoice: {
     home: '/invoice',

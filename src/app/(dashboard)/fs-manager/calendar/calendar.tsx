@@ -2,6 +2,7 @@
 
 import type { CalendarEvent } from '@/types';
 import React, { useCallback, useMemo } from 'react';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { Calendar, dateFnsLocalizer, View } from 'react-big-calendar';
 import DetailsEvents from './components/details-event';
 import useEventCalendar from '@/hooks/use-event-calendar';
@@ -29,6 +30,7 @@ import {
   getDay,
   isAfter,
   isPast,
+  isValid,
   parseISO,
   startOfWeek,
 } from 'date-fns';
@@ -177,6 +179,13 @@ export default function FSCalendar() {
   const { t } = useCommonTranslation();
   const { showError } = useFeedbackModal();
 
+  // Deep-link support: read URL search params for appointment navigation
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const deepLinkDate = searchParams.get('date');
+  const deepLinkAppointmentId = searchParams.get('appointmentId');
+
   // Localized messages for react-big-calendar
   // Note: Using type assertion as translation types may need regeneration
   const messages = useMemo(
@@ -215,9 +224,14 @@ export default function FSCalendar() {
   );
   const showAlert = useAlert();
 
-  const [currentDate, setCurrentDate] = React.useState(
-    selectedDate ? new Date(selectedDate) : new Date()
-  );
+  // Use deep-link date if present, otherwise fall back to localStorage/default
+  const [currentDate, setCurrentDate] = React.useState(() => {
+    if (deepLinkDate) {
+      const parsed = parseISO(deepLinkDate);
+      if (isValid(parsed)) return parsed;
+    }
+    return selectedDate ? new Date(selectedDate) : new Date();
+  });
   const {
     calendarMode,
     showWeekends,
@@ -354,6 +368,50 @@ export default function FSCalendar() {
       setEvents([]);
     }
   }, [calendarMode, instructorId, vehicleId]);
+
+  // Deep-link: update localStorage date and calendar view from URL params
+  React.useEffect(() => {
+    if (deepLinkDate) {
+      const parsed = parseISO(deepLinkDate);
+      if (isValid(parsed)) {
+        setSelectedDate(parsed);
+        setCurrentDate(parsed);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Deep-link: open appointment modal once events are loaded
+  const lastProcessedAppointmentId = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (
+      deepLinkAppointmentId &&
+      deepLinkAppointmentId !== lastProcessedAppointmentId.current &&
+      events.length > 0
+    ) {
+      const event = events.find((e) => e.id === deepLinkAppointmentId);
+      if (event) {
+        lastProcessedAppointmentId.current = deepLinkAppointmentId;
+        openModal(
+          <DetailsEvents closeModal={closeModal} event={event} />,
+          {
+            isDismissible: false,
+            isKeyboardDismissDisabled: true,
+            size: '2xl',
+          }
+        );
+        // Clean URL params to avoid re-opening on navigation
+        router.replace(pathname);
+      }
+    }
+  }, [
+    deepLinkAppointmentId,
+    events,
+    openModal,
+    closeModal,
+    router,
+    pathname,
+  ]);
 
   // Helper to check if a time range is within instructor availability
   const isWithinAvailability = useCallback(

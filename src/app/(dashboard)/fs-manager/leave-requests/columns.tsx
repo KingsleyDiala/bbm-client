@@ -4,9 +4,13 @@ import { HeaderCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Tooltip } from '@/components/ui/tooltip';
-import type { LeaveRequest, LeaveRequestStatus, BlockReason } from '@/data/api/helper/fahrschule/leave-request';
-import { format } from 'date-fns';
-import { de } from 'date-fns/locale';
+import AvatarCard from '@/components/ui/avatar-card';
+import type {
+  LeaveRequest,
+  LeaveRequestStatus,
+  BlockReason,
+} from '@/data/api/helper/fahrschule/leave-request';
+import { formatDateWithLocale } from '@/utils/format-date-i18n';
 import { PiCheck, PiX, PiEye } from 'react-icons/pi';
 
 export type LeaveRequestColumnsProps = {
@@ -15,6 +19,7 @@ export type LeaveRequestColumnsProps = {
   onReject: (request: LeaveRequest) => void;
   onView: (request: LeaveRequest) => void;
   t: (key: string, values?: Record<string, any>) => string;
+  locale: 'de' | 'en';
 };
 
 function getStatusBadge(
@@ -37,11 +42,11 @@ function getStatusBadge(
   );
 }
 
-function getLeaveTypeBadge(
-  leaveType: BlockReason,
-  t: (key: string) => string
-) {
-  const colorMap: Record<BlockReason, 'success' | 'danger' | 'info' | 'secondary'> = {
+function getLeaveTypeBadge(leaveType: BlockReason, t: (key: string) => string) {
+  const colorMap: Record<
+    BlockReason,
+    'success' | 'danger' | 'info' | 'secondary'
+  > = {
     VACATION: 'success',
     SICK_LEAVE: 'danger',
     PERSONAL_DAY: 'info',
@@ -60,20 +65,23 @@ export const getColumns = ({
   onReject,
   onView,
   t,
+  locale,
 }: LeaveRequestColumnsProps) => [
   {
     title: <HeaderCell title={t('columns.instructor')} />,
     dataIndex: 'instructor',
     key: 'instructor',
-    width: 200,
+    width: 400,
     render: (_: any, row: LeaveRequest) => {
       if (!row.instructor) {
         return <span className="text-gray-500">-</span>;
       }
       return (
-        <span className="font-medium text-gray-1000">
-          {row.instructor.first_name} {row.instructor.last_name}
-        </span>
+        <AvatarCard
+          src={row.instructor.image?.url ?? ''}
+          name={`${row.instructor.first_name} ${row.instructor.last_name}`}
+          description={row.instructor.email}
+        />
       );
     },
   },
@@ -81,19 +89,19 @@ export const getColumns = ({
     title: <HeaderCell title={t('columns.leaveType')} />,
     dataIndex: 'leave_type',
     key: 'leave_type',
-    width: 140,
+    width: 180,
     render: (_: any, row: LeaveRequest) => getLeaveTypeBadge(row.leave_type, t),
   },
   {
     title: <HeaderCell title={t('columns.dateRange')} />,
     dataIndex: 'start_date',
     key: 'dateRange',
-    width: 200,
+    width: 250,
     render: (_: any, row: LeaveRequest) => (
       <span className="text-sm text-gray-700">
-        {format(new Date(row.start_date), 'dd.MM.yyyy', { locale: de })}
+        {formatDateWithLocale(row.start_date, 'dd.MM.yyyy', locale)}
         {' – '}
-        {format(new Date(row.end_date), 'dd.MM.yyyy', { locale: de })}
+        {formatDateWithLocale(row.end_date, 'dd.MM.yyyy', locale)}
       </span>
     ),
   },
@@ -113,7 +121,7 @@ export const getColumns = ({
     width: 200,
     render: (value: string | null) =>
       value ? (
-        <span className="line-clamp-2 text-sm text-gray-700">{value}</span>
+        <span className="line-clamp-1 text-sm text-gray-700">{value}</span>
       ) : (
         <span className="text-sm italic text-gray-400">
           {t('noNotesProvided')}
@@ -128,20 +136,34 @@ export const getColumns = ({
     render: (_: any, row: LeaveRequest) => getStatusBadge(row.status, t),
   },
   {
+    title: <HeaderCell title={t('columns.resolvedBy')} />,
+    dataIndex: 'reviewer',
+    key: 'reviewer',
+    width: 200,
+    render: (_: any, row: LeaveRequest) => {
+      if (row.status === 'PENDING' || !row.reviewer?.name) {
+        return <span className="text-sm text-gray-400">–</span>;
+      }
+      return (
+        <span className="text-sm font-medium text-gray-700">
+          {row.reviewer.name}
+        </span>
+      );
+    },
+  },
+  {
     title: <HeaderCell title={t('columns.createdAt')} />,
     dataIndex: 'created_at',
     key: 'created_at',
-    width: 140,
+    width: 180,
     render: (value: string) => (
       <span className="text-sm text-gray-700">
-        {format(new Date(value), 'dd.MM.yyyy HH:mm', { locale: de })}
+        {formatDateWithLocale(value, 'dd.MM.yyyy HH:mm', locale)}
       </span>
     ),
   },
   {
-    title: (
-      <HeaderCell title={t('columns.actions')} className="justify-end" />
-    ),
+    title: <HeaderCell title={t('columns.actions')} className="justify-end" />,
     dataIndex: 'action',
     key: 'action',
     width: 160,
@@ -155,11 +177,7 @@ export const getColumns = ({
             placement="top"
             color="invert"
           >
-            <ActionIcon
-              size="sm"
-              variant="outline"
-              onClick={() => onView(row)}
-            >
+            <ActionIcon size="sm" variant="outline" onClick={() => onView(row)}>
               <PiEye className="h-4 w-4" />
             </ActionIcon>
           </Tooltip>

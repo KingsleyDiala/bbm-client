@@ -6,9 +6,10 @@ import { Text, Title } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import type { LeaveRequest } from '@/data/api/helper/fahrschule/leave-request';
 import { PiCheck, PiX, PiWarning } from 'react-icons/pi';
-import { format } from 'date-fns';
-import { de } from 'date-fns/locale';
+import { formatDateWithLocale } from '@/utils/format-date-i18n';
+import { useLocale } from 'next-intl';
 import cn from '@/utils/class-names';
+import { Textarea } from '@/components/ui/textarea';
 
 type ActionType = 'approve' | 'reject';
 
@@ -27,13 +28,18 @@ export default function ConfirmActionModal({
   onCancel,
   t,
 }: ConfirmActionModalProps) {
+  const locale = useLocale() as 'de' | 'en';
   const [isLoading, setIsLoading] = useState(false);
   const [notes, setNotes] = useState('');
 
   const isApprove = actionType === 'approve';
   const Icon = isApprove ? PiCheck : PiX;
-  const iconBgColor = isApprove ? 'bg-green-100' : 'bg-amber-100';
-  const iconColor = isApprove ? 'text-green-600' : 'text-amber-600';
+  const iconBgColor = isApprove
+    ? 'bg-green-100 dark:bg-green-900/30'
+    : 'bg-amber-100 dark:bg-amber-900/30';
+  const iconColor = isApprove
+    ? 'text-green-600 dark:text-green-400'
+    : 'text-amber-600 dark:text-amber-400';
 
   const handleConfirm = () => {
     setIsLoading(true);
@@ -74,37 +80,35 @@ export default function ConfirmActionModal({
 
       {/* Request Info Card */}
       <div className="mb-6 rounded-lg bg-gray-50 p-4">
-        <div className="grid grid-cols-2 gap-3 text-sm">
-          <div>
-            <span className="text-gray-500">
-              {t('confirmModal.instructor')}:
-            </span>
-            <span className="ml-2 font-medium text-gray-900">
-              {instructorName}
-            </span>
+        <div className="space-y-3 text-sm">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <span className="text-gray-500">
+                {t('confirmModal.instructor')}:
+              </span>
+              <span className="ml-2 font-medium text-gray-900">
+                {instructorName}
+              </span>
+            </div>
+            <div>
+              <span className="text-gray-500">
+                {t('confirmModal.leaveType')}:
+              </span>
+              <span className="ml-2">
+                <Badge variant="flat" color="secondary" size="sm">
+                  {t(`leaveType.${request.leave_type}`)}
+                </Badge>
+              </span>
+            </div>
           </div>
-          <div>
-            <span className="text-gray-500">
-              {t('confirmModal.leaveType')}:
-            </span>
-            <span className="ml-2">
-              <Badge variant="flat" color="secondary" size="sm">
-                {t(`leaveType.${request.leave_type}`)}
-              </Badge>
-            </span>
-          </div>
-          <div>
+          <div className="col-span-2">
             <span className="text-gray-500">
               {t('confirmModal.dateRange')}:
             </span>
             <span className="ml-2 font-medium text-gray-900">
-              {format(new Date(request.start_date), 'dd.MM.yyyy', {
-                locale: de,
-              })}{' '}
-              –{' '}
-              {format(new Date(request.end_date), 'dd.MM.yyyy', {
-                locale: de,
-              })}
+              {formatDateWithLocale(request.start_date, 'dd.MM.yyyy', locale)}
+              {' – '}
+              {formatDateWithLocale(request.end_date, 'dd.MM.yyyy', locale)}
             </span>
           </div>
           <div>
@@ -126,9 +130,9 @@ export default function ConfirmActionModal({
 
       {/* Warning for approval */}
       {isApprove && (
-        <div className="mb-6 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3">
-          <PiWarning className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500" />
-          <Text className="text-sm text-amber-700">
+        <div className="mb-6 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950/30">
+          <PiWarning className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500 dark:text-amber-400" />
+          <Text className="text-sm text-amber-700 dark:text-amber-300">
             {t('confirmModal.approveWarning')}
           </Text>
         </div>
@@ -136,16 +140,13 @@ export default function ConfirmActionModal({
 
       {/* Notes input */}
       <div className="mb-6">
-        <label
-          htmlFor="action-notes"
-          className="mb-1.5 block text-sm font-medium text-gray-700"
-        >
-          {isApprove
-            ? t('confirmModal.reviewerNotes')
-            : t('confirmModal.rejectionReasonLabel')}
-        </label>
-        <textarea
-          id="action-notes"
+        <Textarea
+          color="primary"
+          label={
+            isApprove
+              ? t('confirmModal.reviewerNotes')
+              : t('confirmModal.rejectionReasonLabel')
+          }
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder={
@@ -155,7 +156,6 @@ export default function ConfirmActionModal({
           }
           rows={3}
           maxLength={500}
-          className="w-full rounded-lg border border-gray-300 p-3 text-sm text-gray-700 placeholder:text-gray-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
         />
         <span className="mt-1 block text-xs text-gray-400">
           {notes.length}/500

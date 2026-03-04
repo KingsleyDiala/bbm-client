@@ -26,6 +26,10 @@ function useTranslatedMenuItems() {
       href: routes.account.profileSettings,
     },
     {
+      name: t('notifications'),
+      href: routes.notifications,
+    },
+    {
       name: t('activityLog.title'),
       href: routes.account.activityLog,
     },
