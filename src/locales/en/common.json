@@ -2715,6 +2715,34 @@
             "reset": "Reset"
           }
         }
+      },
+      "designer": {
+        "title": "Template Designer",
+        "subtitle": "Visual template editor with live preview",
+        "save": "Save",
+        "saveConfig": "Save Config",
+        "savedSuccessfully": "Template saved successfully",
+        "saveFailed": "Failed to save template",
+        "preview": "Preview",
+        "togglePreview": "Toggle preview panel",
+        "toggleConfig": "Toggle configuration panel",
+        "pdfPreview": "Generate PDF preview (exact output)",
+        "refreshPreview": "Refresh preview",
+        "generatePreview": "Generate Preview",
+        "generatePdfPreview": "Generate PDF Preview",
+        "previewFailed": "Failed to generate preview",
+        "generatingPdf": "Generating PDF preview...",
+        "generatingHtml": "Generating HTML preview...",
+        "clickToPreview": "Click to generate an HTML preview",
+        "clickToPdfPreview": "Click to generate an exact PDF preview",
+        "editorPlaceholder": "Start designing your document template...",
+        "unsaved": "Unsaved",
+        "unsavedChangesWarning": "You have unsaved changes. Are you sure you want to leave?",
+        "backToTemplates": "Back to templates",
+        "templateNotFound": "Template not found",
+        "configuration": "Configuration",
+        "openDesigner": "Open Designer",
+        "openDesignerDesc": "Edit template with live preview"
       }
     },
     "documentTypes": {

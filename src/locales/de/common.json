@@ -2728,6 +2728,34 @@
             "reset": "Zurücksetzen"
           }
         }
+      },
+      "designer": {
+        "title": "Vorlagen-Designer",
+        "subtitle": "Visueller Vorlageneditor mit Live-Vorschau",
+        "save": "Speichern",
+        "saveConfig": "Konfig. speichern",
+        "savedSuccessfully": "Vorlage erfolgreich gespeichert",
+        "saveFailed": "Vorlage konnte nicht gespeichert werden",
+        "preview": "Vorschau",
+        "togglePreview": "Vorschau-Panel umschalten",
+        "toggleConfig": "Konfigurations-Panel umschalten",
+        "pdfPreview": "PDF-Vorschau erstellen (exakte Ausgabe)",
+        "refreshPreview": "Vorschau aktualisieren",
+        "generatePreview": "Vorschau erstellen",
+        "generatePdfPreview": "PDF-Vorschau erstellen",
+        "previewFailed": "Vorschau konnte nicht erstellt werden",
+        "generatingPdf": "PDF-Vorschau wird erstellt...",
+        "generatingHtml": "HTML-Vorschau wird erstellt...",
+        "clickToPreview": "Klicken Sie, um eine HTML-Vorschau zu erstellen",
+        "clickToPdfPreview": "Klicken Sie, um eine exakte PDF-Vorschau zu erstellen",
+        "editorPlaceholder": "Beginnen Sie mit der Gestaltung Ihrer Dokumentvorlage...",
+        "unsaved": "Nicht gespeichert",
+        "unsavedChangesWarning": "Sie haben ungespeicherte Änderungen. Möchten Sie die Seite wirklich verlassen?",
+        "backToTemplates": "Zurück zu Vorlagen",
+        "templateNotFound": "Vorlage nicht gefunden",
+        "configuration": "Konfiguration",
+        "openDesigner": "Designer öffnen",
+        "openDesignerDesc": "Vorlage mit Live-Vorschau bearbeiten"
       }
     },
     "documentTypes": {

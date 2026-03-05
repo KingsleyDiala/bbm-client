@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { PiPlusBold } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,6 +20,7 @@ import HorizontalFormBlockWrapper from './horiozontal-block';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/config/query-config';
+import { routes } from '@/config/routes';
 
 interface DocumentTemplateViewProps {
   className?: string;
@@ -30,6 +32,7 @@ const DocumentTemplatesView = ({ className }: DocumentTemplateViewProps) => {
   const { t } = useCommonTranslation();
   const { openModal, closeModal } = useStackedModal();
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   const canCreate = can.createDocumentTemplate();
 
@@ -104,6 +107,13 @@ const DocumentTemplatesView = ({ className }: DocumentTemplateViewProps) => {
     );
   };
 
+  const handleDesign = useCallback(
+    (template: TDocumentTemplate) => {
+      router.push(routes.fsManager.finSuite.documents.designer(template.id));
+    },
+    [router]
+  );
+
   const openEditModal = (template: TDocumentTemplate) => {
     const handleSubmit = async (
       data: CreateDocumentTemplateData | UpdateDocumentTemplateData,
@@ -135,6 +145,7 @@ const DocumentTemplatesView = ({ className }: DocumentTemplateViewProps) => {
         descriptionClassName="max-w-[500px]"
         className="border-0 pb-10"
       >
+        {/* TODO: Re-enable when custom template creation is supported
         {canCreate && (
           <div className="col-span-2 flex justify-end gap-4">
             <Button type="button" color="primary" onClick={openCreateModal}>
@@ -143,12 +154,14 @@ const DocumentTemplatesView = ({ className }: DocumentTemplateViewProps) => {
             </Button>
           </div>
         )}
+        */}
       </HorizontalFormBlockWrapper>
       <div>
         <DocumentTemplateTable
           className="w-full @xs:col-span-full"
           filters={filters}
           onEdit={openEditModal}
+          onDesign={handleDesign}
         />
       </div>
     </div>

@@ -57,6 +57,8 @@ export const routes = {
         index: '/fs-manager/finsuite/documents',
         create: '/fs-manager/finsuite/documents/create',
         update: (id: string) => `/fs-manager/finsuite/documents/${id}/edit`,
+        designer: (id: string) =>
+          `/fs-manager/finsuite/documents/designer/${id}`,
       },
       documentConfig: {
         index: '/fs-manager/finsuite/document-config',

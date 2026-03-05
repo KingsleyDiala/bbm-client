@@ -16,7 +16,7 @@ import { IoArchiveOutline, IoDocumentTextOutline } from 'react-icons/io5';
 import { MdOutlineCheck } from 'react-icons/md';
 
 import { LuPencil } from 'react-icons/lu';
-import { PiCopySimpleLight, PiUsersThreeBold } from 'react-icons/pi';
+import { PiCopySimpleLight, PiUsersThreeBold, PiPaintBrushBold } from 'react-icons/pi';
 import {
   TDocumentTemplate,
   TDocumentTemplateStatus,
@@ -109,6 +109,7 @@ type Columns = {
   onChecked?: (id: string) => void;
   onView?: (template: TDocumentTemplate) => void;
   onEdit?: (template: TDocumentTemplate) => void;
+  onDesign?: (template: TDocumentTemplate) => void;
   onToggleStatus?: (template: TDocumentTemplate) => void;
   onCopy?: (id: string) => void;
   onViewHistory?: (template: TDocumentTemplate) => void;
@@ -292,6 +293,13 @@ export const getColumns = ({
                   description: t('table.documentTemplates.editTemplateDesc'),
                   startContent: <LuPencil className={cn(iconClasses)} />,
                   onClick: () => props.onEdit && props.onEdit(row),
+                  color: 'primary',
+                },
+                {
+                  title: t('table.documentTemplates.designer.openDesigner'),
+                  description: t('table.documentTemplates.designer.openDesignerDesc'),
+                  startContent: <PiPaintBrushBold className={cn(iconClasses)} />,
+                  onClick: () => props.onDesign && props.onDesign(row),
                   color: 'primary',
                 },
                 {

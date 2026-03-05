@@ -243,6 +243,8 @@ export const documentTemplatesApi = {
     options: {
       sample_data?: Record<string, any>;
       format?: 'pdf' | 'html';
+      template_content?: any;
+      template_variables?: Record<string, any>;
       options?: {
         page_size?: 'A4' | 'Letter';
         orientation?: 'portrait' | 'landscape';

@@ -49,12 +49,14 @@ interface DocumentTemplateTableProps {
   className?: string;
   filters?: DocumentTemplateFilters;
   onEdit?: (template: TDocumentTemplate) => void;
+  onDesign?: (template: TDocumentTemplate) => void;
 }
 
 const DocumentTemplateTable = ({
   className,
   filters: apiFilters = {},
   onEdit: onEditProp,
+  onDesign: onDesignProp,
 }: DocumentTemplateTableProps) => {
   const [pageSize, setPageSize] = useState(10);
   const [_, copyToClipboard] = useCopyToClipboard();
@@ -484,6 +486,7 @@ const DocumentTemplateTable = ({
         onChecked: handleRowSelect,
         onView: canUpdate ? (onView as any) : undefined,
         onEdit: canUpdate ? (onEdit as any) : undefined,
+        onDesign: canUpdate ? onDesignProp : undefined,
         onToggleStatus: canUpdate ? (onToggleStatus as any) : undefined,
         onViewHistory: onViewHistory as any,
         onCopy: handleCopyToClipboard,
@@ -818,11 +821,7 @@ const DocumentTemplateTable = ({
       <ControlledTable
         variant="modern"
         scroll={{ x: minWidth }}
-        isLoading={
-          tableIsLoading ||
-          templatesQuery.isLoading ||
-          templatesQuery.isRefetching
-        }
+        isLoading={tableIsLoading || templatesQuery.isLoading}
         showLoadingText={true}
         data={tableData}
         // @ts-ignore
