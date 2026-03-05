@@ -162,7 +162,7 @@ export function useSearchLinks(): SearchLinkItem[] {
       // Deletion Requests
       {
         translationKey: 'search.deletionRequests',
-        href: routes.fsManager.deletionRequests.index,
+        href: routes.fsManager.requests.deletionRequests,
         aliases: [
           'löschungsanfragen',
           'deletion requests',

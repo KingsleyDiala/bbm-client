@@ -122,7 +122,7 @@ export default function VehicleRegistrationForm({
 }: VehicleRegistrationFormProps) {
   const tForm = useTranslations('forms');
   const { t: tCommon } = useCommonTranslation();
-  const { openModal, closeModal } = useStackedModal();
+  const { openModal, closeModal, closeAll } = useStackedModal();
   const queryClient = useQueryClient();
   const [currentStep, setCurrentStep] = useState<VehicleRegistrationStep>(
     VehicleRegistrationStep.BasicInfo
@@ -307,7 +307,7 @@ export default function VehicleRegistrationForm({
           }}
           actionButton={{
             onClick: () => {
-              closeModal();
+              closeAll();
               onCancel?.();
             },
             label: (tCommon as any)('dialogs.buttons.discard'),
@@ -320,7 +320,7 @@ export default function VehicleRegistrationForm({
     } else {
       onCancel?.();
     }
-  }, [isDirty, openModal, closeModal, onCancel]);
+  }, [isDirty, openModal, closeModal, closeAll, onCancel]);
 
   // Check if current step has all required fields filled
   const isCurrentStepComplete = useCallback(() => {

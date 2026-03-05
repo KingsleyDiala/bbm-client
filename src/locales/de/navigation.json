@@ -107,7 +107,8 @@
     "masterData": "Stammdaten",
     "drivingSchool": "Fahrschule",
     "deletionRequests": "Löschungsanfragen",
-    "leaveRequests": "Urlaubsanträge"
+    "leaveRequests": "Urlaubsanträge",
+    "requests": "Anfragen"
   },
 
   "account": {

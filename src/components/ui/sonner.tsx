@@ -17,8 +17,10 @@ const SonnerToaster = ({ ...props }: ToasterProps) => {
           toast:
             'group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg',
           description: 'group-[.toast]:text-muted-foreground w-full',
+          // `!` (important) modifier is required here to override Sonner's own
+          // inline styles which have higher specificity than regular class names
           actionButton:
-            'group-[.toast]:bg-primary group-[.toast]:text-primary-foreground',
+            'group-[.toast]:!bg-primary group-[.toast]:!text-primary-foreground',
           cancelButton:
             'group-[.toast]:bg-muted group-[.toast]:text-muted-foreground',
           title: 'font-[800]',

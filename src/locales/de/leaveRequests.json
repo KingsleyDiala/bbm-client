@@ -13,6 +13,7 @@
     "notes": "Anmerkungen",
     "status": "Status",
     "createdAt": "Eingereicht am",
+    "resolvedBy": "Bearbeitet von",
     "actions": "Aktionen"
   },
   "leaveType": {
@@ -58,6 +59,7 @@
     "reviewerNotes": "Anmerkungen des Prüfers",
     "rejectionReason": "Begründung der Ablehnung",
     "close": "Schließen",
+    "resolvedBy": "Bearbeitet von",
     "respondedAt": "Bearbeitet am"
   },
   "conflicts": {
@@ -74,7 +76,13 @@
   },
   "filter": {
     "showAll": "Alle anzeigen",
-    "showPending": "Nur ausstehende"
+    "showPending": "Nur ausstehende",
+    "statusPlaceholder": "Status wählen",
+    "leaveTypePlaceholder": "Art wählen",
+    "instructorPlaceholder": "Fahrlehrer wählen",
+    "approverPlaceholder": "Bearbeiter wählen",
+    "requestDateLabel": "Antragsdatum",
+    "dateRangeLabel": "Urlaubszeitraum"
   },
   "refresh": "Aktualisieren",
   "pendingCount": "ausstehend",
@@ -87,5 +95,9 @@
     "title": "Keine Urlaubsanträge",
     "description": "Derzeit liegen keine Urlaubsanträge vor. Neue Anträge werden hier angezeigt, sobald Fahrlehrer Urlaub beantragen."
   },
-  "error": "Fehler"
+  "error": "Fehler",
+  "widget": {
+    "title": "Urlaubsanträge",
+    "noLeaveRequests": "Keine Urlaubsanträge gefunden"
+  }
 }

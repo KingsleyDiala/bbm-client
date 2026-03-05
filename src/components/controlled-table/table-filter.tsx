@@ -57,7 +57,7 @@ function FilterDrawerView({
         </DrawerHeader>
         <DrawerBody className="px-3">
           <SimpleBar className="h-[calc(100vh-200px)] min-h-[200px]">
-            <div className="grid grid-cols-1 gap-6 px-0 py-4 [&_.price-field>span.mr-2]:mb-1.5 [&_.price-field]:flex-col [&_.price-field]:items-start [&_.react-datepicker-wrapper]:w-full [&_.react-datepicker-wrapper_.w-72]:w-full [&_.text-gray-500]:text-gray-700 [&_button.h-9]:h-10 sm:[&_button.h-9]:h-11 [&_label>.h-9]:h-10 sm:[&_label>.h-9]:h-11 [&_label>.w-24.h-9]:w-full">
+            <div className="grid grid-cols-1 gap-6 px-0 py-4 [&_.price-field>span.mr-2]:mb-1.5 [&_.price-field]:flex-col [&_.price-field]:items-start [&_.react-datepicker-wrapper]:w-full [&_.react-datepicker-wrapper_.w-72]:w-full [&_.text-gray-500]:text-gray-700 [&_button.h-9]:h-10 sm:[&_button.h-9]:h-11 [&_label>.h-9]:h-10 sm:[&_label>.h-9]:h-11 [&_label>.w-24.h-9]:w-full [&_.w-44]:w-full">
               {children}
             </div>
           </SimpleBar>

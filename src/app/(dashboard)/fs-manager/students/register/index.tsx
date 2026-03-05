@@ -97,7 +97,7 @@ export default function StudentRegistrationForm({
 }: StudentRegistrationFormProps) {
   const { t } = useFormsTranslation();
   const { t: tCommon } = useCommonTranslation();
-  const { openModal, closeModal } = useStackedModal();
+  const { openModal, closeModal, closeAll } = useStackedModal();
   const [currentStep, setCurrentStep] = useState<RegistrationStep>(
     RegistrationStep.Personal
   );
@@ -292,7 +292,7 @@ export default function StudentRegistrationForm({
           }}
           actionButton={{
             onClick: () => {
-              closeModal();
+              closeAll();
               onCancel?.();
             },
             label: (tCommon as any)('dialogs.buttons.discard'),
@@ -305,7 +305,7 @@ export default function StudentRegistrationForm({
     } else {
       onCancel?.();
     }
-  }, [isDirty, openModal, closeModal, onCancel, tCommon]);
+  }, [isDirty, openModal, closeModal, closeAll, onCancel, tCommon]);
 
   // Check if current step has all required fields filled
   const isCurrentStepComplete = useCallback(() => {

@@ -42,7 +42,7 @@ export default function HeaderMenuRight() {
       <HelpDropdown />
       <NotificationDropdown>
         <ActionIcon
-          aria-label={t('notifications')}
+          aria-label={t('notifications.label')}
           variant="text"
           className="relative h-[34px] w-[34px] shadow backdrop-blur-md dark:bg-gray-100 md:h-9 md:w-9"
         >

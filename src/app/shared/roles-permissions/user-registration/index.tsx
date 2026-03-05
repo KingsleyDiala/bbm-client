@@ -80,7 +80,7 @@ export default function UserRegistrationForm({
   const t = useTranslations('roles.userRegistration');
   const tCommon = useTranslations('common');
   const queryClient = useQueryClient();
-  const { openModal, closeModal } = useStackedModal();
+  const { openModal, closeModal, closeAll } = useStackedModal();
   const { showError } = useFeedbackModal();
   const { can } = useAuth();
   const canManageRoles = can.manageRoles();
@@ -303,8 +303,7 @@ export default function UserRegistrationForm({
           }}
           actionButton={{
             onClick: () => {
-              closeModal(); // Close the alert
-              closeModal(); // Close the form modal
+              closeAll();
               onCancel?.();
             },
             label: t('unsavedChanges.discard'),
@@ -318,7 +317,7 @@ export default function UserRegistrationForm({
       onCancel?.();
       closeModal();
     }
-  }, [isDirty, openModal, closeModal, onCancel, t]);
+  }, [isDirty, openModal, closeModal, closeAll, onCancel, t]);
 
   // Render step content
   const renderStep = () => {

@@ -13,6 +13,7 @@
     "notes": "Notes",
     "status": "Status",
     "createdAt": "Submitted",
+    "resolvedBy": "Resolved By",
     "actions": "Actions"
   },
   "leaveType": {
@@ -58,6 +59,7 @@
     "reviewerNotes": "Reviewer Notes",
     "rejectionReason": "Rejection Reason",
     "close": "Close",
+    "resolvedBy": "Resolved By",
     "respondedAt": "Responded"
   },
   "conflicts": {
@@ -74,7 +76,13 @@
   },
   "filter": {
     "showAll": "Show All",
-    "showPending": "Pending Only"
+    "showPending": "Pending Only",
+    "statusPlaceholder": "Select Status",
+    "leaveTypePlaceholder": "Select Type",
+    "instructorPlaceholder": "Select Instructor",
+    "approverPlaceholder": "Select Approver",
+    "requestDateLabel": "Request Date",
+    "dateRangeLabel": "Leave Period"
   },
   "refresh": "Refresh",
   "pendingCount": "pending",
@@ -87,5 +95,9 @@
     "title": "No Leave Requests",
     "description": "There are currently no leave requests. New requests will appear here when instructors submit leave requests."
   },
-  "error": "Error"
+  "error": "Error",
+  "widget": {
+    "title": "Leave Requests",
+    "noLeaveRequests": "No leave requests found"
+  }
 }

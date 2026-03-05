@@ -1,6 +1,7 @@
 'use client';
 
 import { RefObject, useState, useEffect, useRef, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { formatDistanceToNow, parseISO, isValid } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
@@ -9,6 +10,7 @@ import { Title, Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { useMedia } from '@/hooks/use-media';
 import SimpleBar from '@/components/ui/simplebar';
+import { resolveNotificationUrl } from '@/utils/resolve-notification-url';
 import {
   PiCheck,
   PiTrash,
@@ -44,6 +46,8 @@ import cn from '@/utils/class-names';
 import { useLocale } from 'next-intl';
 import CheckboxComponent from '@/components/ui/checkbox-component';
 import { useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import { routes } from '@/config/routes';
 
 const locales = { de, en: enUS };
 
@@ -132,9 +136,10 @@ function getPriorityColor(
   }
 }
 
-function NotificationsList() {
+function NotificationsList({ onClose }: { onClose: () => void }) {
   const { t } = useCommonTranslation();
   const locale = useLocale();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const observerTarget = useRef<HTMLDivElement>(null);
 
@@ -151,7 +156,7 @@ function NotificationsList() {
   // Fetch notifications with filters for unread, non-archived, paginated
   const { data, isLoading, isError, isFetching } = useNotifications({
     page,
-    pageSize: 15,
+    pageSize: 10,
     is_archived: false,
   });
 
@@ -287,6 +292,15 @@ function NotificationsList() {
     }
   };
 
+  const handleNotificationClick = (notification: Notification) => {
+    const url = resolveNotificationUrl(notification);
+    if (url) {
+      if (!notification.is_read) handleMarkAsRead(notification);
+      onClose();
+      router.push(url);
+    }
+  };
+
   // Calculate dynamic height based on notification count
   const getMaxHeight = () => {
     const count = allNotifications.length;
@@ -299,7 +313,7 @@ function NotificationsList() {
   return (
     <div className="w-[320px] text-left sm:w-[360px] 2xl:w-[420px] rtl:text-right">
       <div className="mb-3 flex items-center justify-between ps-6">
-        <Title as="h5">{t('notifications')}</Title>
+        <Title as="h5">{t('notifications.label')}</Title>
         <CheckboxComponent
           value={!hasUnread && allNotifications.length > 0}
           isDisabled={!hasUnread}
@@ -343,10 +357,12 @@ function NotificationsList() {
                       }}
                       transition={{ duration: 0.2 }}
                       layout
+                      onClick={() => handleNotificationClick(notification)}
                       className={cn(
                         'group grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3 rounded-md border-1 border-gray-100 bg-gray-50 px-2 py-2 pe-3 transition-colors hover:bg-gray-100',
                         !notification.is_read &&
-                          'bg-gray-50/50 hover:bg-gray-100/80 dark:bg-gray-100/10 dark:hover:bg-gray-100/80'
+                          'bg-gray-50/50 hover:bg-gray-100/80 dark:bg-gray-100/10 dark:hover:bg-gray-100/80',
+                        resolveNotificationUrl(notification) && 'cursor-pointer'
                       )}
                     >
                       <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded bg-gray-100/70 p-1 dark:bg-gray-50/50">
@@ -389,7 +405,10 @@ function NotificationsList() {
                         </div>
                       </div>
 
-                      <div className="flex flex-col items-center justify-between gap-1">
+                      <div
+                        className="flex flex-col items-center justify-between gap-1"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <CheckboxComponent
                           checked={notification.is_read}
                           isDisabled={notification.is_read}
@@ -432,6 +451,19 @@ function NotificationsList() {
           </div>
         </SimpleBar>
       )}
+
+      {/* View All link — only show when there are more than the dropdown can display */}
+      {hasMore && (
+        <div className="mt-3 border-t border-gray-200 pt-3 text-center">
+          <Link
+            href={routes.notifications}
+            onClick={onClose}
+            className="text-sm font-medium text-gray-900 hover:text-primary"
+          >
+            {t('viewAll')}
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
@@ -448,7 +480,7 @@ export default function NotificationDropdown({
     <Popover
       isOpen={isOpen}
       setIsOpen={setIsOpen}
-      content={() => <NotificationsList />}
+      content={() => <NotificationsList onClose={() => setIsOpen(false)} />}
       shadow="sm"
       placement={isMobile ? 'bottom' : 'bottom-end'}
       className="z-50 px-0 pb-4 pe-6 pt-5 dark:bg-gray-30 [&>svg]:hidden [&>svg]:dark:fill-gray-100 sm:[&>svg]:inline-flex"

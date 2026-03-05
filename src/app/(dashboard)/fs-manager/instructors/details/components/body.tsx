@@ -6,6 +6,7 @@ import ProfileCard from '../widgets/profile-card/profile-card';
 import Appointment from '../widgets/appointment/appointment';
 import Vehicles from '../widgets/vehicles/vehicles';
 import MobileAccess from '../widgets/mobile-access/mobile-access';
+import LeaveRequests from '../widgets/leave-requests/leave-requests';
 import { useParams } from 'next/navigation';
 import useInstructorStore from 'store/fs-manager/instructors';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
@@ -85,6 +86,9 @@ const InstructorDetailsBody = (props: {
               <Appointment
                 appointments={instructor?.training_appointments ?? []}
               />
+              {instructor?.id && (
+                <LeaveRequests instructorId={instructor.id} />
+              )}
               {canManageMobileAccess && instructor?.id && (
                 <MobileAccess instructorId={instructor.id} />
               )}
