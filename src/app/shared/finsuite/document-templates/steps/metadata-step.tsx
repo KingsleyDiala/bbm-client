@@ -7,6 +7,7 @@ import { CreateDocumentTemplateData } from '@/types/document-templates';
 import { DocumentTemplateDependencies } from '@/types/document-templates';
 import QuantityInput from '@/components/ui/quantity-input';
 import SelectDropdown from '@/components/ui/select-dropdown';
+import MultiSelect from '@/components/ui/multi-select';
 import { Textarea } from '@/components/ui/textarea';
 import SwitchComponent from '@/components/ui/switch-component';
 import DateRangePicker from '@/components/ui/date-range-picker';
@@ -422,21 +423,22 @@ const MetadataStep: React.FC<MetadataStepProps> = ({
             name="branch_ids"
             control={control}
             render={({ field }) => (
-              <SelectDropdown
-                name="branch_ids"
+              <MultiSelect
                 options={branchOptions}
-                value={field.value}
-                onChange={field.onChange}
+                value={field.value || []}
+                onChange={(val) => field.onChange(val)}
+                onBlur={field.onBlur}
                 label={t('table.documentTemplates.form.metadata.branchesLabel')}
                 placeholder={t(
                   'table.documentTemplates.form.metadata.branchesPlaceholder'
                 )}
-                errorMessage={errors.branch_ids?.message}
-                returnType="array"
-                selectionMode="multiple"
-                withCheckBox
+                error={errors.branch_ids?.message}
+                multiple
+                searchable
+                withCheckbox
                 withChips
-                isDisabled={isSubmitting}
+                clearable
+                disabled={isSubmitting}
                 isLoading={isLoading}
               />
             )}
@@ -449,21 +451,23 @@ const MetadataStep: React.FC<MetadataStepProps> = ({
             name="applicable_classes"
             control={control}
             render={({ field }) => (
-              <SelectDropdown
-                name="applicable_classes"
+              <MultiSelect
                 options={classOptions}
-                value={field.value}
-                onChange={field.onChange}
+                value={field.value || []}
+                onChange={(val) => field.onChange(val)}
+                onBlur={field.onBlur}
                 label={t('table.documentTemplates.form.metadata.classesLabel')}
                 placeholder={t(
                   'table.documentTemplates.form.metadata.classesPlaceholder'
                 )}
-                errorMessage={errors.applicable_classes?.message}
-                selectionMode="multiple"
-                withCheckBox
+                error={errors.applicable_classes?.message}
+                multiple
+                searchable
+                withCheckbox
                 withChips
                 withSection
-                isDisabled={isSubmitting}
+                clearable
+                disabled={isSubmitting}
                 isLoading={isLoading}
               />
             )}
