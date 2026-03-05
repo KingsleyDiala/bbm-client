@@ -80,7 +80,7 @@ export default function InstructorRegistrationForm({
 }: InstructorRegistrationFormProps) {
   const tForm = useTranslations('forms');
   const t = useTranslations('common.instructorRegistration');
-  const { openModal, closeModal } = useStackedModal();
+  const { openModal, closeModal, closeAll } = useStackedModal();
   const { showError } = useFeedbackModal();
   const queryClient = useQueryClient();
   const [currentStep, setCurrentStep] = useState<InstructorRegistrationStep>(
@@ -272,7 +272,7 @@ export default function InstructorRegistrationForm({
           }}
           actionButton={{
             onClick: () => {
-              closeModal();
+              closeAll();
               onCancel?.();
             },
             label: t('form.unsavedChanges.discard'),
@@ -285,7 +285,7 @@ export default function InstructorRegistrationForm({
     } else {
       onCancel?.();
     }
-  }, [isDirty, openModal, closeModal, onCancel, t]);
+  }, [isDirty, openModal, closeModal, closeAll, onCancel, t]);
 
   // Check if current step has all required fields filled
   const isCurrentStepComplete = useCallback(() => {

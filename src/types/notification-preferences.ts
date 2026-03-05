@@ -1,10 +1,10 @@
 /**
  * Notification Preferences Types
- * Types for managing user notification preferences (email + in-app channels)
+ * Types for managing user notification preferences (email, in-app, and push channels)
  */
 
 /** Notification channel type */
-export type NotificationChannel = 'email' | 'inapp';
+export type NotificationChannel = 'email' | 'inapp' | 'push';
 
 /** Notification type keys */
 export type NotificationType =
@@ -31,18 +31,24 @@ export interface NotificationPreferences {
   emailEnabled: boolean;
   /** Master toggle for in-app notifications (notification center) */
   inappEnabled: boolean;
+  /** Master toggle for push notifications (mobile + browser) */
+  pushEnabled: boolean;
   /** Email notification preferences per type */
   email: ChannelPreferences;
   /** In-app notification preferences per type */
   inapp: ChannelPreferences;
+  /** Push notification preferences per type */
+  push: ChannelPreferences;
 }
 
 /** Partial update for preferences - supports nested partial updates */
 export interface NotificationPreferencesUpdate {
   emailEnabled?: boolean;
   inappEnabled?: boolean;
+  pushEnabled?: boolean;
   email?: Partial<ChannelPreferences>;
   inapp?: Partial<ChannelPreferences>;
+  push?: Partial<ChannelPreferences>;
 }
 
 /** API response wrapper */
@@ -56,6 +62,7 @@ export interface NotificationPreferencesResponse {
 export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
   emailEnabled: true,
   inappEnabled: true,
+  pushEnabled: true,
   email: {
     upcomingLessons: true,
     lessonConfirmations: true,
@@ -63,6 +70,12 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
     platformUpdates: true,
   },
   inapp: {
+    upcomingLessons: true,
+    lessonConfirmations: true,
+    scheduleChanges: true,
+    platformUpdates: true,
+  },
+  push: {
     upcomingLessons: true,
     lessonConfirmations: true,
     scheduleChanges: true,

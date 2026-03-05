@@ -41,6 +41,8 @@ export interface UseNotificationPreferencesReturn {
   toggleMasterEmail: () => Promise<void>;
   /** Toggle the master in-app toggle */
   toggleMasterInapp: () => Promise<void>;
+  /** Toggle the master push toggle */
+  toggleMasterPush: () => Promise<void>;
   /** Update a specific email preference */
   updateEmailPreference: (
     type: NotificationType,
@@ -48,6 +50,11 @@ export interface UseNotificationPreferencesReturn {
   ) => Promise<void>;
   /** Update a specific in-app preference */
   updateInappPreference: (
+    type: NotificationType,
+    value: boolean
+  ) => Promise<void>;
+  /** Update a specific push preference */
+  updatePushPreference: (
     type: NotificationType,
     value: boolean
   ) => Promise<void>;
@@ -59,6 +66,7 @@ export interface UseNotificationPreferencesReturn {
 const DEFAULT_PREFERENCES: NotificationPreferences = {
   emailEnabled: true,
   inappEnabled: true,
+  pushEnabled: true,
   email: {
     upcomingLessons: true,
     lessonConfirmations: true,
@@ -66,6 +74,12 @@ const DEFAULT_PREFERENCES: NotificationPreferences = {
     platformUpdates: true,
   },
   inapp: {
+    upcomingLessons: true,
+    lessonConfirmations: true,
+    scheduleChanges: true,
+    platformUpdates: true,
+  },
+  push: {
     upcomingLessons: true,
     lessonConfirmations: true,
     scheduleChanges: true,
@@ -83,24 +97,11 @@ const DEFAULT_PREFERENCES: NotificationPreferences = {
  *   isLoading,
  *   toggleMasterEmail,
  *   toggleMasterInapp,
+ *   toggleMasterPush,
  *   updateEmailPreference,
- *   updateInappPreference
+ *   updateInappPreference,
+ *   updatePushPreference,
  * } = useNotificationPreferences();
- *
- * return (
- *   <>
- *     <Switch
- *       checked={preferences.emailEnabled}
- *       onChange={toggleMasterEmail}
- *       disabled={isUpdating}
- *     />
- *     <Switch
- *       checked={preferences.inappEnabled}
- *       onChange={toggleMasterInapp}
- *       disabled={isUpdating}
- *     />
- *   </>
- * );
  * ```
  */
 export function useNotificationPreferences(): UseNotificationPreferencesReturn {
@@ -148,6 +149,9 @@ export function useNotificationPreferences(): UseNotificationPreferencesReturn {
           ...(newData.inappEnabled !== undefined && {
             inappEnabled: newData.inappEnabled,
           }),
+          ...(newData.pushEnabled !== undefined && {
+            pushEnabled: newData.pushEnabled,
+          }),
           email: {
             ...previousPreferences.email,
             ...(newData.email || {}),
@@ -155,6 +159,10 @@ export function useNotificationPreferences(): UseNotificationPreferencesReturn {
           inapp: {
             ...previousPreferences.inapp,
             ...(newData.inapp || {}),
+          },
+          push: {
+            ...previousPreferences.push,
+            ...(newData.push || {}),
           },
         };
         queryClient.setQueryData(
@@ -195,9 +203,10 @@ export function useNotificationPreferences(): UseNotificationPreferencesReturn {
   );
 
   // Stable refetch function
+  const { refetch: queryRefetch } = preferencesQuery;
   const refetch = useCallback(async () => {
-    await preferencesQuery.refetch();
-  }, [preferencesQuery]);
+    await queryRefetch();
+  }, [queryRefetch]);
 
   // Update preferences
   const updatePreferences = useCallback(
@@ -219,6 +228,12 @@ export function useNotificationPreferences(): UseNotificationPreferencesReturn {
     await updateMutation.mutateAsync({ inappEnabled: newValue });
   }, [preferences.inappEnabled, updateMutation]);
 
+  // Toggle master push switch
+  const toggleMasterPush = useCallback(async () => {
+    const newValue = !preferences.pushEnabled;
+    await updateMutation.mutateAsync({ pushEnabled: newValue });
+  }, [preferences.pushEnabled, updateMutation]);
+
   // Update a specific email preference
   const updateEmailPreference = useCallback(
     async (type: NotificationType, value: boolean) => {
@@ -239,6 +254,16 @@ export function useNotificationPreferences(): UseNotificationPreferencesReturn {
     [updateMutation]
   );
 
+  // Update a specific push preference
+  const updatePushPreference = useCallback(
+    async (type: NotificationType, value: boolean) => {
+      await updateMutation.mutateAsync({
+        push: { [type]: value },
+      });
+    },
+    [updateMutation]
+  );
+
   return {
     preferences,
     isLoading: preferencesQuery.isLoading,
@@ -249,8 +274,10 @@ export function useNotificationPreferences(): UseNotificationPreferencesReturn {
     updatePreferences,
     toggleMasterEmail,
     toggleMasterInapp,
+    toggleMasterPush,
     updateEmailPreference,
     updateInappPreference,
+    updatePushPreference,
   };
 }
 

@@ -96,7 +96,7 @@ export const getColumns = ({
     title: <HeaderCell title={t('columns.dateRange')} />,
     dataIndex: 'start_date',
     key: 'dateRange',
-    width: 250,
+    width: 300,
     render: (_: any, row: LeaveRequest) => (
       <span className="text-sm text-gray-700">
         {formatDateWithLocale(row.start_date, 'dd.MM.yyyy', locale)}
@@ -155,7 +155,7 @@ export const getColumns = ({
     title: <HeaderCell title={t('columns.createdAt')} />,
     dataIndex: 'created_at',
     key: 'created_at',
-    width: 180,
+    width: 200,
     render: (value: string) => (
       <span className="text-sm text-gray-700">
         {formatDateWithLocale(value, 'dd.MM.yyyy HH:mm', locale)}

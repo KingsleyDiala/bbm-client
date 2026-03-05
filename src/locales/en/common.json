@@ -768,6 +768,18 @@
       "businessDetails": "Business Details",
       "statementSettings": "Statement Settings"
     },
+    "benefactorSteps": {
+      "general": "General",
+      "address": "Address",
+      "business": "Business"
+    },
+    "benefactorWizard": {
+      "back": "Back",
+      "next": "Next",
+      "save": "Save",
+      "update": "Update",
+      "saving": "Saving..."
+    },
     "descriptions": {
       "personalInfo": "Add the required personal information here",
       "media": "Upload a student photo here",
@@ -1063,7 +1075,21 @@
     "sessionExpiring": "Your session will expire in {{minutes}} minutes",
     "sessionExpired": "Your session has expired - Please sign in again"
   },
-  "notifications": "Notifications",
+  "notifications": {
+    "label": "Notifications",
+    "viewAction": "View",
+    "error": "Error",
+    "errors": {
+      "markAsRead": "Failed to mark notification as read",
+      "markAllAsRead": "Failed to mark all notifications as read",
+      "archive": "Failed to archive notification",
+      "delete": "Failed to delete notification",
+      "deleteAll": "Failed to delete all notifications"
+    },
+    "success": {
+      "deleteAll": "All notifications deleted"
+    }
+  },
   "notificationSystem": {
     "failedToLoad": "Failed to load notifications",
     "noNotifications": "No notifications",
@@ -3134,7 +3160,21 @@
           "none": "None",
           "inapp": "In-App",
           "email": "Email",
-          "both": "Both"
+          "push": "Push"
+        },
+        "browserPush": {
+          "title": "Browser Notifications",
+          "description": "Receive push notifications directly in your browser",
+          "enable": "Enable browser push",
+          "disable": "Disable browser push",
+          "active": "Active",
+          "blocked": "Blocked by browser",
+          "blockedHelp": "Please allow notifications in your browser settings",
+          "notSupported": "Not supported",
+          "notSupportedHelp": "Your browser does not support push notifications",
+          "foregroundToggle": "Show when tab is active",
+          "foregroundDescription": "Show browser notifications even when the page is in the foreground",
+          "subscribeError": "Failed to enable browser notifications. Please try again."
         },
         "channels": {
           "title": "Notification Channels",

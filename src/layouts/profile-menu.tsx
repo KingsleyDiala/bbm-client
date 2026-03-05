@@ -26,7 +26,7 @@ function useTranslatedMenuItems() {
       href: routes.account.profileSettings,
     },
     {
-      name: t('notifications'),
+      name: t('notifications.label'),
       href: routes.notifications,
     },
     {

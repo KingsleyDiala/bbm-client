@@ -575,10 +575,10 @@ export default function NotificationsPageView() {
   );
 
   const pageHeader = {
-    title: t('notifications'),
+    title: t('notifications.label'),
     breadcrumb: [
       { href: routes.home, name: t('pageHeaders.apps') },
-      { href: routes.notifications, name: t('notifications') },
+      { href: routes.notifications, name: t('notifications.label') },
     ],
   };
 

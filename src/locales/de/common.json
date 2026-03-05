@@ -769,6 +769,18 @@
       "businessDetails": "Geschäftsdetails",
       "statementSettings": "Auszugseinstellungen"
     },
+    "benefactorSteps": {
+      "general": "Allgemein",
+      "address": "Adresse",
+      "business": "Geschäftlich"
+    },
+    "benefactorWizard": {
+      "back": "Zurück",
+      "next": "Weiter",
+      "save": "Speichern",
+      "update": "Aktualisieren",
+      "saving": "Speichern..."
+    },
     "descriptions": {
       "personalInfo": "Fügen Sie hier die erforderlichen persönlichen Informationen hinzu",
       "media": "Laden Sie hier ein Schülerbild hoch",
@@ -1074,7 +1086,21 @@
     "sessionExpiring": "Ihre Sitzung läuft in {{minutes}} Minuten ab",
     "sessionExpired": "Ihre Sitzung ist abgelaufen - Bitte melden Sie sich erneut an"
   },
-  "notifications": "Benachrichtigungen",
+  "notifications": {
+    "label": "Benachrichtigungen",
+    "viewAction": "Anzeigen",
+    "error": "Fehler",
+    "errors": {
+      "markAsRead": "Benachrichtigung konnte nicht als gelesen markiert werden",
+      "markAllAsRead": "Alle Benachrichtigungen konnten nicht als gelesen markiert werden",
+      "archive": "Benachrichtigung konnte nicht archiviert werden",
+      "delete": "Benachrichtigung konnte nicht gelöscht werden",
+      "deleteAll": "Alle Benachrichtigungen konnten nicht gelöscht werden"
+    },
+    "success": {
+      "deleteAll": "Alle Benachrichtigungen gelöscht"
+    }
+  },
   "notificationSystem": {
     "failedToLoad": "Benachrichtigungen konnten nicht geladen werden",
     "noNotifications": "Keine Benachrichtigungen",
@@ -3147,7 +3173,21 @@
           "none": "Keine",
           "inapp": "In-App",
           "email": "E-Mail",
-          "both": "Beide"
+          "push": "Push"
+        },
+        "browserPush": {
+          "title": "Browser-Benachrichtigungen",
+          "description": "Push-Benachrichtigungen direkt im Browser erhalten",
+          "enable": "Browser-Push aktivieren",
+          "disable": "Browser-Push deaktivieren",
+          "active": "Aktiv",
+          "blocked": "Im Browser blockiert",
+          "blockedHelp": "Bitte erlauben Sie Benachrichtigungen in Ihren Browser-Einstellungen",
+          "notSupported": "Nicht unterstützt",
+          "notSupportedHelp": "Ihr Browser unterstützt keine Push-Benachrichtigungen",
+          "foregroundToggle": "Auch bei aktivem Tab anzeigen",
+          "foregroundDescription": "Browser-Benachrichtigungen anzeigen, auch wenn die Seite aktiv ist",
+          "subscribeError": "Browser-Benachrichtigungen konnten nicht aktiviert werden. Bitte erneut versuchen."
         },
         "channels": {
           "title": "Benachrichtigungskanäle",

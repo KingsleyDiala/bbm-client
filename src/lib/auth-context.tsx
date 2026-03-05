@@ -440,6 +440,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       proactiveRefreshTimerRef.current = null;
     }
 
+    // Unsubscribe from web push notifications (best-effort, don't block logout)
+    try {
+      if ('serviceWorker' in navigator && 'PushManager' in window) {
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.getSubscription();
+        if (subscription) {
+          const endpoint = subscription.endpoint;
+          await subscription.unsubscribe();
+          const { unsubscribeWebPush } = await import('@/data/api/helper/web-push');
+          await unsubscribeWebPush(endpoint).catch(() => {});
+        }
+      }
+    } catch {
+      // Silently continue — don't block logout for push cleanup
+    }
+
     try {
       // Set a reasonable timeout (3 seconds as recommended by backend)
       const controller = new AbortController();

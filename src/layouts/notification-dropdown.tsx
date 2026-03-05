@@ -313,7 +313,7 @@ function NotificationsList({ onClose }: { onClose: () => void }) {
   return (
     <div className="w-[320px] text-left sm:w-[360px] 2xl:w-[420px] rtl:text-right">
       <div className="mb-3 flex items-center justify-between ps-6">
-        <Title as="h5">{t('notifications')}</Title>
+        <Title as="h5">{t('notifications.label')}</Title>
         <CheckboxComponent
           value={!hasUnread && allNotifications.length > 0}
           isDisabled={!hasUnread}
