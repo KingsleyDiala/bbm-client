@@ -55,11 +55,9 @@ interface ProductFilters {
 // Wrapper component that handles delete mutation with proper loading state
 function ProductDeleteConfirmation({
   product,
-  businessId,
   onClose,
 }: {
   product: ProductWithStats;
-  businessId: string;
   onClose: () => void;
 }) {
   const t = useTranslations('standalone-invoice');
@@ -70,7 +68,6 @@ function ProductDeleteConfirmation({
     try {
       const response = await deleteProduct.mutateAsync({
         productId: product.id,
-        businessId,
       });
       onClose();
       toast.success(response?.message || t('product.success.deleted'));
@@ -107,13 +104,11 @@ function ProductDeleteConfirmation({
 function BulkDeleteConfirmation({
   productIds,
   productNames,
-  businessId,
   onSuccess,
   onClose,
 }: {
   productIds: string[];
   productNames: string[];
-  businessId: string;
   onSuccess: () => void;
   onClose: () => void;
 }) {
@@ -127,7 +122,6 @@ function BulkDeleteConfirmation({
       // Delete all selected products (API supports bulk delete)
       const response = await deleteProduct.mutateAsync({
         productId: productIds,
-        businessId,
       });
       onSuccess();
       toast.success(
@@ -205,11 +199,9 @@ function getStatusTextColor(status: ProductStatus) {
 function StatusSelect({
   productId,
   status,
-  businessId,
 }: {
   productId: string;
   status: ProductStatus;
-  businessId: string;
 }) {
   const t = useTranslations('standalone-invoice');
   const { showError } = useFeedbackModal();
@@ -231,7 +223,6 @@ function StatusSelect({
       const response = await updateProduct.mutateAsync({
         productId,
         data: {
-          business_id: businessId,
           status: newStatus,
         },
       });
@@ -348,11 +339,7 @@ function ProductTableFooter({
   );
 }
 
-interface ProductTableProps {
-  businessId: string;
-}
-
-export default function ProductTable({ businessId }: ProductTableProps) {
+export default function ProductTable() {
   const t = useTranslations('standalone-invoice');
   const { openModal, closeModal } = useStackedModal();
   const [pageSize, setPageSize] = useState(10);
@@ -361,7 +348,7 @@ export default function ProductTable({ businessId }: ProductTableProps) {
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
 
   // Fetch categories for filter
-  const { data: categoriesData } = useProductCategories(businessId);
+  const { data: categoriesData } = useProductCategories();
   const categories = categoriesData?.categories || [];
 
   // Filter state - using arrays for multi-select compatibility
@@ -414,7 +401,6 @@ export default function ProductTable({ businessId }: ProductTableProps) {
   }, [filters]);
 
   const { data, isLoading } = useProducts({
-    business_id: businessId,
     page: currentPage,
     limit: pageSize,
     search: search || undefined,
@@ -456,7 +442,6 @@ export default function ProductTable({ businessId }: ProductTableProps) {
       <BulkDeleteConfirmation
         productIds={selectedRowKeys}
         productNames={productNames}
-        businessId={businessId}
         onSuccess={() => {
           setSelectedRowKeys([]);
           closeModal();
@@ -465,40 +450,39 @@ export default function ProductTable({ businessId }: ProductTableProps) {
       />,
       { size: 'sm' }
     );
-  }, [products, selectedRowKeys, businessId, openModal, closeModal]);
+  }, [products, selectedRowKeys, openModal, closeModal]);
 
   const handleDeleteClick = useCallback(
     (product: ProductWithStats) => {
       openModal(
         <ProductDeleteConfirmation
           product={product}
-          businessId={businessId}
           onClose={closeModal}
         />,
         { size: 'sm' }
       );
     },
-    [openModal, closeModal, businessId]
+    [openModal, closeModal]
   );
 
   const handleEdit = useCallback(
     (product: ProductWithStats) => {
       openModal(
-        <CreateProductModal businessId={businessId} product={product} />,
+        <CreateProductModal product={product} />,
         { size: '4xl', className: 'max-w-[820px]' }
       );
     },
-    [businessId, openModal]
+    [openModal]
   );
 
   const handleView = useCallback(
     (productId: string) => {
       openModal(
-        <ProductDetailView productId={productId} businessId={businessId} />,
+        <ProductDetailView productId={productId} />,
         { size: '4xl', className: 'max-w-[900px]' }
       );
     },
-    [businessId, openModal]
+    [openModal]
   );
 
   const columns = React.useMemo(
@@ -602,7 +586,6 @@ export default function ProductTable({ businessId }: ProductTableProps) {
           <StatusSelect
             productId={row.id}
             status={status}
-            businessId={businessId}
           />
         ),
       },
@@ -656,7 +639,6 @@ export default function ProductTable({ businessId }: ProductTableProps) {
       products,
       handleSelectAll,
       handleRowSelect,
-      businessId,
     ]
   );
 

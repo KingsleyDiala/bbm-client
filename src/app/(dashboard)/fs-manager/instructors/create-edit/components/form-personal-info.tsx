@@ -14,7 +14,7 @@ import { registerLocale } from 'react-datepicker';
 import { de, enUS } from 'date-fns/locale';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import AddressAutofillInput from '@/components/form/address-autofill-input';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 registerLocale('de', de);
 registerLocale('en', enUS);

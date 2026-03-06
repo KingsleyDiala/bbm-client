@@ -29,6 +29,7 @@
   "configured": "Konfiguriert",
   "noLogo": "Kein Logo",
   "download": "Herunterladen",
+  "pdfFilenamePrefix": "Rechnung-",
   "uploadFile": "Datei hochladen",
   "addInvoice": "Rechnung hinzufügen",
   "invoiceList": "Rechnungsliste",

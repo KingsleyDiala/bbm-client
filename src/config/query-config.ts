@@ -154,6 +154,7 @@ export const QUERY_KEYS = {
   // Bulk Regeneration
   BULK_REGENERATION_STATUS: 'bulk_regeneration_status',
   // Standalone Invoice System
+  STANDALONE_CURRENT_BUSINESS: 'standalone_current_business',
   STANDALONE_INVOICES: 'standalone_invoices',
   STANDALONE_INVOICE: 'standalone_invoice',
   STANDALONE_CUSTOMERS: 'standalone_customers',

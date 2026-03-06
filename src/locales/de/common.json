@@ -495,8 +495,10 @@
       "middleName": "Zweiter Vorname",
       "email": "E-Mail",
       "phone": "Telefon",
+      "telephoneOffice": "Tel. Beruflich (optional)",
       "mobile": "Mobiltelefon",
       "address": "Adresse",
+      "additionalAddress": "Adresszusatz (optional)",
       "street": "Straße",
       "streetNumber": "Hausnummer",
       "postalCode": "Postleitzahl",
@@ -667,7 +669,13 @@
       "accountBalance": "Kontostand",
       "toPay": "Zu Zahlen",
       "paid": "Bezahlt",
-      "balanceAmount": "Saldo"
+      "balanceAmount": "Saldo",
+      "contactPerson": "Ansprechpartner",
+      "companyRegistration": "Handelsregisternummer",
+      "vatNumber": "USt-IdNr.",
+      "sendMonthlyStatements": "Monatliche Auszüge senden",
+      "statementEmail": "Auszugs-E-Mail",
+      "lastTransaction": "Letzte Transaktion"
     },
     "placeholders": {
       "enterFirstName": "Vorname eingeben",
@@ -676,12 +684,14 @@
       "enterEmail": "E-Mail-Adresse eingeben",
       "enterPhone": "Telefonnummer eingeben",
       "enterAddress": "Adresse eingeben",
+      "enterAdditionalAddress": "Adresszusatz eingeben",
       "enterStreet": "Straße eingeben",
       "enterPostalCode": "Postleitzahl eingeben",
       "enterCity": "Stadt eingeben",
       "enterCountry": "Land eingeben",
       "enterBirthPlace": "Geburtsort eingeben",
       "enterDescription": "Beschreibung eingeben",
+      "enterAdditionalInfo": "Zusätzliche Informationen eingeben",
       "enterNotes": "Notizen eingeben",
       "enterComments": "Kommentare eingeben",
       "enterName": "Name eingeben",
@@ -736,7 +746,11 @@
       "enterEventName": "Namen des Events eingeben",
       "enterEventDescription": "Event-Beschreibung eingeben",
       "enterEventLocation": "Ort eingeben",
-      "selectInstructorFirst": "Wählen Sie zuerst einen Fahrlehrer aus"
+      "selectInstructorFirst": "Wählen Sie zuerst einen Fahrlehrer aus",
+      "enterContactPerson": "Ansprechpartner eingeben",
+      "enterCompanyRegistration": "Handelsregisternummer eingeben",
+      "enterVatNumber": "USt-IdNr. eingeben",
+      "enterStatementEmail": "Auszugs-E-Mail eingeben"
     },
     "sections": {
       "personalInfo": "Persönliche Informationen",
@@ -751,7 +765,21 @@
       "additionalInfo": "Zusätzliche Informationen",
       "security": "Sicherheit",
       "preferences": "Einstellungen",
-      "media": "Medien"
+      "media": "Medien",
+      "businessDetails": "Geschäftsdetails",
+      "statementSettings": "Auszugseinstellungen"
+    },
+    "benefactorSteps": {
+      "general": "Allgemein",
+      "address": "Adresse",
+      "business": "Geschäftlich"
+    },
+    "benefactorWizard": {
+      "back": "Zurück",
+      "next": "Weiter",
+      "save": "Speichern",
+      "update": "Aktualisieren",
+      "saving": "Speichern..."
     },
     "descriptions": {
       "personalInfo": "Fügen Sie hier die erforderlichen persönlichen Informationen hinzu",
@@ -1058,7 +1086,21 @@
     "sessionExpiring": "Ihre Sitzung läuft in {{minutes}} Minuten ab",
     "sessionExpired": "Ihre Sitzung ist abgelaufen - Bitte melden Sie sich erneut an"
   },
-  "notifications": "Benachrichtigungen",
+  "notifications": {
+    "label": "Benachrichtigungen",
+    "viewAction": "Anzeigen",
+    "error": "Fehler",
+    "errors": {
+      "markAsRead": "Benachrichtigung konnte nicht als gelesen markiert werden",
+      "markAllAsRead": "Alle Benachrichtigungen konnten nicht als gelesen markiert werden",
+      "archive": "Benachrichtigung konnte nicht archiviert werden",
+      "delete": "Benachrichtigung konnte nicht gelöscht werden",
+      "deleteAll": "Alle Benachrichtigungen konnten nicht gelöscht werden"
+    },
+    "success": {
+      "deleteAll": "Alle Benachrichtigungen gelöscht"
+    }
+  },
   "notificationSystem": {
     "failedToLoad": "Benachrichtigungen konnten nicht geladen werden",
     "noNotifications": "Keine Benachrichtigungen",
@@ -1073,6 +1115,12 @@
       "allMarkedAsRead": "Alle Benachrichtigungen als gelesen markiert",
       "allDeleted": "Alle Benachrichtigungen gelöscht"
     },
+    "filterAll": "Alle",
+    "filterUnread": "Ungelesen",
+    "filterRead": "Gelesen",
+    "deleteAll": "Alle löschen",
+    "deleteAllConfirmTitle": "Alle Benachrichtigungen löschen",
+    "deleteAllConfirmDescription": "Sind Sie sicher, dass Sie alle Benachrichtigungen löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
     "priority": {
       "low": "Niedrig",
       "normal": "Normal",
@@ -1091,8 +1139,21 @@
       "warning": "Warnung",
       "success": "Erfolg",
       "error": "Fehler",
-      "info": "Info"
-    }
+      "info": "Info",
+      "securityAlert": "Sicherheit"
+    },
+    "pageSubtitle": "Bleiben Sie über Ihre neuesten Aktivitäten und Nachrichten auf dem Laufenden",
+    "searchPlaceholder": "Benachrichtigungen suchen...",
+    "columns": {
+      "notification": "Benachrichtigung",
+      "type": "Typ",
+      "time": "Zeit",
+      "status": "Status",
+      "actions": "Aktionen"
+    },
+    "allTypes": "Alle Typen",
+    "unread": "Ungelesen",
+    "read": "Gelesen"
   },
   "networkStatus": {
     "title": "Netzwerkstatus",
@@ -1410,6 +1471,7 @@
   "userLoadError": "Fehler beim Laden von Benutzerdaten",
   "all": "Alle",
   "unread": "Ungelesen",
+  "markAsRead": "Als gelesen markieren",
   "markAllAsRead": "Alle als gelesen markieren",
   "viewAll": "Alle anzeigen",
   "today": "Heute",
@@ -1563,6 +1625,78 @@
       "assignment": "Zuweisung",
       "review": "Prüfung"
     }
+  },
+  "vehicleForm": {
+    "sections": {
+      "basicInfo": "Grundinformationen",
+      "basicInfoDesc": "Geben Sie die grundlegenden Fahrzeugdaten ein",
+      "technical": "Technische Daten",
+      "technicalDesc": "Geben Sie die technischen Details des Fahrzeugs ein",
+      "datesFinancial": "Termine & Finanzen",
+      "datesFinancialDesc": "Geben Sie wichtige Termine und finanzielle Daten ein",
+      "assignment": "Zuweisung",
+      "assignmentDesc": "Weisen Sie das Fahrzeug Klassen und Fahrlehrern zu",
+      "review": "Zusammenfassung",
+      "reviewDesc": "Überprüfen Sie die eingegebenen Daten vor dem Speichern"
+    },
+    "labels": {
+      "vehicleName": "Fahrzeugname",
+      "licensePlate": "Kennzeichen",
+      "brand": "Marke",
+      "model": "Modell",
+      "vehicleType": "Fahrzeugtyp",
+      "year": "Baujahr",
+      "color": "Farbe",
+      "status": "Status",
+      "transmission": "Getriebe",
+      "fuelType": "Kraftstoffart",
+      "vin": "FIN",
+      "chassisNo": "Fahrgestellnummer",
+      "currentMileage": "Aktueller Kilometerstand",
+      "seats": "Sitzplätze",
+      "registrationDate": "Zulassungsdatum",
+      "nextInspection": "Nächste HU",
+      "insuranceExpiry": "Versicherungsablauf",
+      "purchaseDate": "Kaufdatum",
+      "purchasePrice": "Kaufpreis",
+      "classes": "Klassen",
+      "instructors": "Fahrlehrer",
+      "branches": "Filialen",
+      "maintenanceNotes": "Wartungsnotizen"
+    },
+    "placeholders": {
+      "vehicleName": "Name des Fahrzeugs eingeben",
+      "licensePlate": "Kennzeichen eingeben",
+      "brand": "Marke auswählen",
+      "model": "z.B. C-Klasse",
+      "year": "Jahr auswählen",
+      "color": "Farbe auswählen",
+      "colorSearch": "Farbe suchen",
+      "fuelType": "Kraftstoffart auswählen",
+      "fuelTypeSearch": "Kraftstoffart suchen",
+      "vin": "17-stellige Fahrzeug-Identifizierungsnummer",
+      "chassisNo": "Fahrgestellnummer eingeben",
+      "mileage": "Kilometerstand eingeben",
+      "selectDate": "Datum auswählen",
+      "classes": "Klasse auswählen",
+      "instructors": "Fahrlehrer auswählen",
+      "branches": "Filiale auswählen"
+    },
+    "vehicleTypes": {
+      "sedan": "Limousine",
+      "suv": "SUV",
+      "coupe": "Coupé",
+      "convertible": "Cabrio",
+      "hatchback": "Schrägheck",
+      "wagon": "Kombi",
+      "van": "Van",
+      "truck": "Lkw",
+      "motorcycle": "Motorrad"
+    },
+    "optional": "(optional)",
+    "required": "*",
+    "edit": "Bearbeiten",
+    "saving": "Wird gespeichert..."
   },
   "vehicleStatus": {
     "aktiv": "Aktiv",
@@ -2037,7 +2171,8 @@
     "theoryClass": "Theorieunterricht",
     "theoryClasses": "Theorieunterricht",
     "complianceDocument": "Nachweisdokument",
-    "complianceDocuments": "Nachweisdokumente"
+    "complianceDocuments": "Nachweisdokumente",
+    "costCarrier": "Kostenträger"
   },
   "accountStatus": {
     "active": "Konto aktiv",
@@ -2071,6 +2206,7 @@
         "created": "Fahrlehrer erfolgreich angelegt",
         "updated": "Fahrlehrer erfolgreich aktualisiert"
       },
+      "error": "Fehler",
       "errors": {
         "emailExists": "E-Mail-Adresse bereits vergeben",
         "emailAlreadyExists": "E-Mail bereits vorhanden",
@@ -2128,6 +2264,9 @@
           "vehiclesPlaceholder": "Fahrzeuge auswählen",
           "vehiclesDescription": "Wählen Sie die Fahrzeuge, die dieser Fahrlehrer nutzen darf",
           "branch": "Filiale",
+          "activeSince": "Aktiv seit",
+          "activeTill": "Aktiv bis",
+          "secondaryLocation": "Auch aktiv bei",
           "additionalInfo": "Zusätzliche Informationen (optional)",
           "additionalInfoPlaceholder": "Weitere Informationen eingeben"
         }
@@ -2160,7 +2299,10 @@
           "birthday": "Geburtsdatum",
           "branch": "Filiale",
           "classes": "Klassen",
-          "vehicles": "Fahrzeuge"
+          "vehicles": "Fahrzeuge",
+          "activeSince": "Aktiv seit",
+          "activeTill": "Aktiv bis",
+          "secondaryLocation": "Auch aktiv bei"
         }
       }
     }
@@ -2658,6 +2800,34 @@
             "reset": "Zurücksetzen"
           }
         }
+      },
+      "designer": {
+        "title": "Vorlagen-Designer",
+        "subtitle": "Visueller Vorlageneditor mit Live-Vorschau",
+        "save": "Speichern",
+        "saveConfig": "Konfig. speichern",
+        "savedSuccessfully": "Vorlage erfolgreich gespeichert",
+        "saveFailed": "Vorlage konnte nicht gespeichert werden",
+        "preview": "Vorschau",
+        "togglePreview": "Vorschau-Panel umschalten",
+        "toggleConfig": "Konfigurations-Panel umschalten",
+        "pdfPreview": "PDF-Vorschau erstellen (exakte Ausgabe)",
+        "refreshPreview": "Vorschau aktualisieren",
+        "generatePreview": "Vorschau erstellen",
+        "generatePdfPreview": "PDF-Vorschau erstellen",
+        "previewFailed": "Vorschau konnte nicht erstellt werden",
+        "generatingPdf": "PDF-Vorschau wird erstellt...",
+        "generatingHtml": "HTML-Vorschau wird erstellt...",
+        "clickToPreview": "Klicken Sie, um eine HTML-Vorschau zu erstellen",
+        "clickToPdfPreview": "Klicken Sie, um eine exakte PDF-Vorschau zu erstellen",
+        "editorPlaceholder": "Beginnen Sie mit der Gestaltung Ihrer Dokumentvorlage...",
+        "unsaved": "Nicht gespeichert",
+        "unsavedChangesWarning": "Sie haben ungespeicherte Änderungen. Möchten Sie die Seite wirklich verlassen?",
+        "backToTemplates": "Zurück zu Vorlagen",
+        "templateNotFound": "Vorlage nicht gefunden",
+        "configuration": "Konfiguration",
+        "openDesigner": "Designer öffnen",
+        "openDesignerDesc": "Vorlage mit Live-Vorschau bearbeiten"
       }
     },
     "documentTypes": {
@@ -3103,7 +3273,21 @@
           "none": "Keine",
           "inapp": "In-App",
           "email": "E-Mail",
-          "both": "Beide"
+          "push": "Push"
+        },
+        "browserPush": {
+          "title": "Browser-Benachrichtigungen",
+          "description": "Push-Benachrichtigungen direkt im Browser erhalten",
+          "enable": "Browser-Push aktivieren",
+          "disable": "Browser-Push deaktivieren",
+          "active": "Aktiv",
+          "blocked": "Im Browser blockiert",
+          "blockedHelp": "Bitte erlauben Sie Benachrichtigungen in Ihren Browser-Einstellungen",
+          "notSupported": "Nicht unterstützt",
+          "notSupportedHelp": "Ihr Browser unterstützt keine Push-Benachrichtigungen",
+          "foregroundToggle": "Auch bei aktivem Tab anzeigen",
+          "foregroundDescription": "Browser-Benachrichtigungen anzeigen, auch wenn die Seite aktiv ist",
+          "subscribeError": "Browser-Benachrichtigungen konnten nicht aktiviert werden. Bitte erneut versuchen."
         },
         "channels": {
           "title": "Benachrichtigungskanäle",
@@ -3963,11 +4147,17 @@
       "address": "Adresse",
       "postcode": "PLZ",
       "city": "Stadt",
-      "branch": "Filiale",
+      "branch": "Filiale(n)",
+      "paymentMethod": "Zahlungsmethode(n)",
       "status": "Status",
       "toPay": "Zu zahlen",
       "paid": "Bezahlt",
       "balance": "Saldo",
+      "contactPerson": "Ansprechpartner",
+      "companyRegistration": "Handelsregisternr.",
+      "vatNumber": "USt-IdNr.",
+      "statementEmail": "Auszugs-E-Mail",
+      "sendMonthlyStatements": "Monatl. Auszüge",
       "createdAt": "Erstellt am"
     }
   },

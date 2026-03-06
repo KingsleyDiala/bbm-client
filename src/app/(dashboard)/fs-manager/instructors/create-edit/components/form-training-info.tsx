@@ -6,6 +6,8 @@ import cn from '@/utils/class-names';
 import dynamic from 'next/dynamic';
 import QuillLoader from '@/components/loader/quill-loader';
 import MultiSelect from '@/components/ui/multi-select';
+import { DatePicker } from '@/components/ui/datepicker';
+import { Input } from 'rizzui';
 import { useCommonTranslation } from '@/hooks/use-translation';
 
 // Translations
@@ -110,6 +112,9 @@ export default function TrainingInfoSection({
         .map((branch) => ({
           value: branch.id,
           name: branch.name,
+          description: [branch.address, branch.postcode, branch.city]
+            .filter(Boolean)
+            .join(', '),
         })),
     [branches]
   );
@@ -340,10 +345,11 @@ export default function TrainingInfoSection({
               onBlur={onBlur}
               label={t('forms.labels.branch')}
               placeholder={t('forms.labels.branch')}
-              options={branchOptions.map((opt: { value: string; name: string }) => ({
+              options={branchOptions.map((opt) => ({
                 name: opt.name,
                 label: opt.name,
                 value: opt.value,
+                description: opt.description,
               }))}
               value={selectedValues}
               onChange={onChange}
@@ -355,6 +361,55 @@ export default function TrainingInfoSection({
             />
           );
         }}
+      />
+
+      <Controller
+        name="active_since"
+        control={control}
+        render={({ field: { value, onChange, onBlur } }) => (
+          <DatePicker
+            locale="de"
+            selected={value}
+            inputProps={{ label: t('forms.labels.activeSince') }}
+            placeholderText={t('forms.placeholders.selectDate')}
+            dateFormat="dd.MM.yyyy"
+            onChange={onChange}
+            onBlur={onBlur}
+            isClearable
+          />
+        )}
+      />
+
+      <Controller
+        name="active_till"
+        control={control}
+        render={({ field: { value, onChange, onBlur } }) => (
+          <DatePicker
+            locale="de"
+            selected={value}
+            inputProps={{ label: t('forms.labels.activeTill') }}
+            placeholderText={t('forms.placeholders.selectDate')}
+            dateFormat="dd.MM.yyyy"
+            onChange={onChange}
+            onBlur={onBlur}
+            isClearable
+          />
+        )}
+      />
+
+      <Controller
+        name="also_active_at"
+        control={control}
+        render={({ field }) => (
+          <Input
+            {...field}
+            color="primary"
+            label={t('forms.labels.secondaryLocation')}
+            placeholder={t('forms.labels.secondaryLocation')}
+            maxLength={50}
+            error={errors?.also_active_at?.message as string}
+          />
+        )}
       />
 
       <Controller

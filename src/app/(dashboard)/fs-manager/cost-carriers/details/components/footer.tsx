@@ -5,10 +5,9 @@ import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import { useParams } from 'next/navigation';
 import { useSafeBack } from '@/hooks/use-safe-back';
-import { useCustomModal } from '@/app/shared/modal-views/use-custom-modal';
 import BenefactorContainerView from '../../[[...id]]/create-edit/components/container';
 import { TBenefactor } from '@/data/api/helper/fahrschule/benefactor';
-import { BenefactorDetailsView } from '..';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -21,28 +20,18 @@ export default function Footer(props: {
   const param = useParams();
   const router = useRouter();
   const safeBack = useSafeBack();
-  const { openModal, closeModal } = useCustomModal();
+  const { openModal, closeModal } = useStackedModal();
 
   const handleUpdate = (benefactor: TBenefactor) => {
-    openModal({
-      view: (
-        <BenefactorContainerView
-          benefactor={benefactor}
-          onClose={() => {
-            openModal({
-              view: (
-                <BenefactorDetailsView
-                  onClose={closeModal}
-                  benefactor={benefactor}
-                />
-              ),
-              className: 'max-w-[1900px]',
-            });
-          }}
-        />
-      ),
-      className: 'max-w-[1000px]',
-    });
+    openModal(
+      <BenefactorContainerView
+        benefactor={benefactor}
+        onClose={closeModal}
+      />,
+      {
+        className: 'max-w-[1000px]',
+      }
+    );
   };
 
   return (

@@ -12,6 +12,7 @@ import { de } from 'date-fns/locale';
 import { PiPencilSimple } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
 import { createSafeMarkup } from '@/utils/sanitize-html';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface StepReviewProps {
   className?: string;
@@ -22,6 +23,7 @@ interface StepReviewProps {
 
 interface ReviewSectionProps {
   title: string;
+  editLabel: string;
   stepIndex: number;
   onEdit: (step: number) => void;
   children: React.ReactNode;
@@ -29,6 +31,7 @@ interface ReviewSectionProps {
 
 function ReviewSection({
   title,
+  editLabel,
   stepIndex,
   onEdit,
   children,
@@ -45,7 +48,7 @@ function ReviewSection({
           className="text-primary hover:text-primary-dark"
         >
           <PiPencilSimple className="mr-1 h-4 w-4" />
-          Bearbeiten
+          {editLabel}
         </Button>
       </div>
       <div className="grid gap-2 text-sm">{children}</div>
@@ -74,11 +77,11 @@ export default function StepReview({
   onGoToStep,
   isSubmitting,
 }: StepReviewProps) {
+  const { t } = useCommonTranslation();
   const { watch } = useFormContext<FullVehicleSchemaType>();
 
   const formData = watch();
 
-  // Helper to get display name from options
   const getDisplayName = (
     value: string | undefined,
     options: { name: string; value: string }[]
@@ -88,7 +91,6 @@ export default function StepReview({
     return option?.name || value;
   };
 
-  // Helper to get multiple display names
   const getMultipleDisplayNames = (
     values: string[] | undefined,
     options: { name: string; value: string }[]
@@ -99,7 +101,6 @@ export default function StepReview({
       .join(', ');
   };
 
-  // Format date for display
   const formatDate = (dateStr: string | undefined): string => {
     if (!dateStr) return '';
     try {
@@ -109,7 +110,6 @@ export default function StepReview({
     }
   };
 
-  // Format price for display
   const formatPrice = (price: string | undefined): string => {
     if (!price) return '';
     const num = parseFloat(price);
@@ -124,13 +124,23 @@ export default function StepReview({
     onGoToStep(step as VehicleRegistrationStep);
   };
 
+  const editLabel = t('vehicleForm.edit');
+
+  // Get vehicle type display name from translation
+  const getVehicleTypeDisplay = (value: string | undefined): string => {
+    if (!value) return '';
+    return t(`vehicleForm.vehicleTypes.${value}`) || value;
+  };
+
   return (
-    <div className={cn('space-y-6', className)}>
+    <div className={cn('flex flex-1 flex-col space-y-6', className)}>
       {/* Section Header */}
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-900">Zusammenfassung</h3>
+        <h3 className="text-lg font-semibold text-gray-900">
+          {t('vehicleForm.sections.review')}
+        </h3>
         <p className="mt-1 text-sm text-gray-500">
-          Überprüfen Sie die eingegebenen Daten vor dem Speichern
+          {t('vehicleForm.sections.reviewDesc')}
         </p>
       </div>
 
@@ -138,37 +148,47 @@ export default function StepReview({
       <div className="space-y-4">
         {/* Basic Info */}
         <ReviewSection
-          title="Grundinformationen"
+          title={t('vehicleForm.sections.basicInfo')}
+          editLabel={editLabel}
           stepIndex={0}
           onEdit={handleEdit}
         >
-          <ReviewField label="Fahrzeugname" value={formData.basicInfo?.name} />
           <ReviewField
-            label="Kennzeichen"
+            label={t('vehicleForm.labels.vehicleName')}
+            value={formData.basicInfo?.name}
+          />
+          <ReviewField
+            label={t('vehicleForm.labels.licensePlate')}
             value={formData.basicInfo?.license_plate}
           />
           <ReviewField
-            label="Marke"
+            label={t('vehicleForm.labels.brand')}
             value={getDisplayName(
               formData.basicInfo?.brand,
               utils.brandOptions
             )}
           />
-          <ReviewField label="Modell" value={formData.basicInfo?.model} />
           <ReviewField
-            label="Fahrzeugtyp"
-            value={formData.basicInfo?.vehicle_type}
+            label={t('vehicleForm.labels.model')}
+            value={formData.basicInfo?.model}
           />
-          <ReviewField label="Baujahr" value={formData.basicInfo?.year} />
           <ReviewField
-            label="Farbe"
+            label={t('vehicleForm.labels.vehicleType')}
+            value={getVehicleTypeDisplay(formData.basicInfo?.vehicle_type)}
+          />
+          <ReviewField
+            label={t('vehicleForm.labels.year')}
+            value={formData.basicInfo?.year}
+          />
+          <ReviewField
+            label={t('vehicleForm.labels.color')}
             value={getDisplayName(
               formData.basicInfo?.color,
               utils.colorOptions
             )}
           />
           <ReviewField
-            label="Status"
+            label={t('vehicleForm.labels.status')}
             value={getDisplayName(
               formData.basicInfo?.status,
               utils.statusOptions
@@ -178,86 +198,99 @@ export default function StepReview({
 
         {/* Technical */}
         <ReviewSection
-          title="Technische Daten"
+          title={t('vehicleForm.sections.technical')}
+          editLabel={editLabel}
           stepIndex={1}
           onEdit={handleEdit}
         >
           <ReviewField
-            label="Getriebe"
+            label={t('vehicleForm.labels.transmission')}
             value={getDisplayName(
               formData.technical?.transmission,
               utils.transmissionOptions
             )}
           />
           <ReviewField
-            label="Kraftstoffart"
+            label={t('vehicleForm.labels.fuelType')}
             value={getDisplayName(
               formData.technical?.fuel_type,
               utils.fuelTypeOptions
             )}
           />
-          <ReviewField label="FIN" value={formData.technical?.vin} />
           <ReviewField
-            label="Fahrgestellnummer"
+            label={t('vehicleForm.labels.vin')}
+            value={formData.technical?.vin}
+          />
+          <ReviewField
+            label={t('vehicleForm.labels.chassisNo')}
             value={formData.technical?.chassis_no}
           />
           <ReviewField
-            label="Aktueller Kilometerstand"
+            label={t('vehicleForm.labels.currentMileage')}
             value={
               formData.technical?.current_millage
                 ? `${formData.technical.current_millage} km`
                 : undefined
             }
           />
-          <ReviewField label="Sitzplätze" value={formData.technical?.seats} />
+          <ReviewField
+            label={t('vehicleForm.labels.seats')}
+            value={formData.technical?.seats}
+          />
         </ReviewSection>
 
         {/* Dates & Financial */}
         <ReviewSection
-          title="Termine & Finanzen"
+          title={t('vehicleForm.sections.datesFinancial')}
+          editLabel={editLabel}
           stepIndex={2}
           onEdit={handleEdit}
         >
           <ReviewField
-            label="Zulassungsdatum"
+            label={t('vehicleForm.labels.registrationDate')}
             value={formatDate(formData.datesFinancial?.registration_date)}
           />
           <ReviewField
-            label="Nächste HU"
+            label={t('vehicleForm.labels.nextInspection')}
             value={formatDate(formData.datesFinancial?.next_inspection_date)}
           />
           <ReviewField
-            label="Versicherungsablauf"
+            label={t('vehicleForm.labels.insuranceExpiry')}
             value={formatDate(formData.datesFinancial?.insurance_expiry)}
           />
           <ReviewField
-            label="Kaufdatum"
+            label={t('vehicleForm.labels.purchaseDate')}
             value={formatDate(formData.datesFinancial?.purchase_date)}
           />
           <ReviewField
-            label="Kaufpreis"
+            label={t('vehicleForm.labels.purchasePrice')}
             value={formatPrice(formData.datesFinancial?.purchase_price)}
           />
         </ReviewSection>
 
         {/* Assignment */}
-        <ReviewSection title="Zuweisung" stepIndex={3} onEdit={handleEdit}>
+        <ReviewSection
+          title={t('vehicleForm.sections.assignment')}
+          editLabel={editLabel}
+          stepIndex={3}
+          onEdit={handleEdit}
+        >
           <ReviewField
-            label="Klassen"
+            label={t('vehicleForm.labels.classes')}
             value={getMultipleDisplayNames(
               formData.assignment?.classes,
               utils.classOptions
             )}
           />
           <ReviewField
-            label="Fahrlehrer"
+            label={t('vehicleForm.labels.instructors')}
             value={getMultipleDisplayNames(
               formData.assignment?.driving_instructors,
               utils.instructorOptions
             )}
           />
           <ReviewField
-            label="Filialen"
+            label={t('vehicleForm.labels.branches')}
             value={getMultipleDisplayNames(
               formData.assignment?.branches,
               utils.branchOptions
@@ -265,7 +298,9 @@ export default function StepReview({
           />
           {formData.assignment?.maintenance_notes && (
             <div className="col-span-full mt-2">
-              <span className="block text-gray-500">Wartungsnotizen</span>
+              <span className="block text-gray-500">
+                {t('vehicleForm.labels.maintenanceNotes')}
+              </span>
               <div
                 className="prose prose-sm mt-1 max-w-none text-gray-900"
                 dangerouslySetInnerHTML={createSafeMarkup(
@@ -281,7 +316,7 @@ export default function StepReview({
         <div className="flex items-center justify-center py-4">
           <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
           <span className="ml-2 text-sm text-gray-500">
-            Wird gespeichert...
+            {t('vehicleForm.saving')}
           </span>
         </div>
       )}

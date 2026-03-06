@@ -41,7 +41,6 @@ export interface SenderOption {
 // ============================================================================
 
 export interface CreateSenderPresetRequest {
-  business_id: string;
   name: string;
   sender_name: string;
   phone?: string | null;
@@ -50,9 +49,7 @@ export interface CreateSenderPresetRequest {
 }
 
 export interface UpdateSenderPresetRequest
-  extends Partial<Omit<CreateSenderPresetRequest, 'business_id'>> {
-  business_id: string;
-}
+  extends Partial<CreateSenderPresetRequest> {}
 
 // ============================================================================
 // RESPONSE TYPES
@@ -82,33 +79,26 @@ const BASE_URL = '/standalone/sender-presets';
 
 export const senderPresetApiHelper = {
   /**
-   * Get all sender presets for a business
+   * Get all sender presets for the business
    */
-  getAll: async (params: {
-    business_id: string;
-  }): Promise<AxiosResponse<ListSenderPresetsResponse>> => {
-    return apiClient.get(BASE_URL, { params });
+  getAll: async (): Promise<AxiosResponse<ListSenderPresetsResponse>> => {
+    return apiClient.get(BASE_URL);
   },
 
   /**
    * Get all sender options (company settings + custom presets) for dropdown
    */
-  getOptions: async (params: {
-    business_id: string;
-  }): Promise<AxiosResponse<ListSenderOptionsResponse>> => {
-    return apiClient.get(`${BASE_URL}/options`, { params });
+  getOptions: async (): Promise<AxiosResponse<ListSenderOptionsResponse>> => {
+    return apiClient.get(`${BASE_URL}/options`);
   },
 
   /**
    * Get a single sender preset by ID
    */
   getById: async (
-    presetId: string,
-    businessId: string
+    presetId: string
   ): Promise<AxiosResponse<GetSenderPresetResponse>> => {
-    return apiClient.get(`${BASE_URL}/${presetId}`, {
-      params: { business_id: businessId },
-    });
+    return apiClient.get(`${BASE_URL}/${presetId}`);
   },
 
   /**
@@ -134,23 +124,17 @@ export const senderPresetApiHelper = {
    * Soft delete a sender preset
    */
   delete: async (
-    presetId: string,
-    businessId: string
+    presetId: string
   ): Promise<AxiosResponse<ApiResponse<null>>> => {
-    return apiClient.delete(`${BASE_URL}/${presetId}`, {
-      params: { business_id: businessId },
-    });
+    return apiClient.delete(`${BASE_URL}/${presetId}`);
   },
 
   /**
    * Set a preset as the default
    */
   setDefault: async (
-    presetId: string,
-    businessId: string
+    presetId: string
   ): Promise<AxiosResponse<UpdateSenderPresetResponse>> => {
-    return apiClient.post(`${BASE_URL}/${presetId}/default`, {
-      business_id: businessId,
-    });
+    return apiClient.post(`${BASE_URL}/${presetId}/default`);
   },
 };

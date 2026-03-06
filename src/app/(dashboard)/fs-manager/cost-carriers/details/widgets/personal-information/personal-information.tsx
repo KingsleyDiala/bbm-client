@@ -24,13 +24,13 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
   );
 
   return (
-    <div className="w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-50 dark:text-gray-800">
+    <div className="w-full overflow-hidden rounded-lg bg-gray-100">
       <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
             <Disclosure.Button
               onClick={toggleDisclosure}
-              className=" flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring  dark:bg-gray-100 dark:text-gray-800"
+              className="flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring"
             >
               <h2>{t('forms.sections.personalInfo')}</h2>
               <PiCaretUpBold
@@ -61,13 +61,13 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                         {t('forms.labels.email')}:
                       </h5>
                       <p className="text-sm text-gray-700">
-                        <a
-                          href={`mailto:${
-                            benefactor?.email || 'fallback@example.com'
-                          }`}
-                        >
-                          {benefactor?.email || 'fallback@example.com'}
-                        </a>
+                        {benefactor?.email ? (
+                          <a href={`mailto:${benefactor.email}`}>
+                            {benefactor.email}
+                          </a>
+                        ) : (
+                          '------'
+                        )}
                       </p>
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
@@ -112,6 +112,80 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                         {benefactor?.city || '------'}
                       </p>
                     </div>
+                    <div className="relative flex w-[30%] min-w-[350px] items-center">
+                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                        {t('forms.labels.branch')}:
+                      </h5>
+                      <p className="text-sm text-gray-700">
+                        {benefactor?.branches
+                          ?.map((b) => b.name)
+                          .join(', ') || '------'}
+                      </p>
+                    </div>
+                    <div className="relative flex w-[30%] min-w-[350px] items-center">
+                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                        {t('forms.labels.paymentMethod')}:
+                      </h5>
+                      <p className="text-sm text-gray-700">
+                        {benefactor?.payment_methods
+                          ?.map((pm) => pm.name)
+                          .join(', ') || '------'}
+                      </p>
+                    </div>
+                    <div className="relative flex w-[30%] min-w-[350px] items-center">
+                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                        {t('forms.labels.contactPerson')}:
+                      </h5>
+                      <p className="text-sm text-gray-700">
+                        {benefactor?.contact_person || '------'}
+                      </p>
+                    </div>
+                    <div className="relative flex w-[30%] min-w-[350px] items-center">
+                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                        {t('forms.labels.companyRegistration')}:
+                      </h5>
+                      <p className="text-sm text-gray-700">
+                        {benefactor?.company_registration || '------'}
+                      </p>
+                    </div>
+                    <div className="relative flex w-[30%] min-w-[350px] items-center">
+                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                        {t('forms.labels.vatNumber')}:
+                      </h5>
+                      <p className="text-sm text-gray-700">
+                        {benefactor?.vat_number || '------'}
+                      </p>
+                    </div>
+                    <div className="relative flex w-[30%] min-w-[350px] items-center">
+                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                        {t('forms.labels.statementEmail')}:
+                      </h5>
+                      <p className="text-sm text-gray-700">
+                        {benefactor?.statement_email || '------'}
+                      </p>
+                    </div>
+                    <div className="relative flex w-[30%] min-w-[350px] items-center">
+                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                        {t('forms.labels.sendMonthlyStatements')}:
+                      </h5>
+                      <p className="text-sm text-gray-700">
+                        {benefactor?.send_monthly_statements
+                          ? t('yes')
+                          : t('no')}
+                      </p>
+                    </div>
+                    {benefactor?.last_transaction_at && (
+                      <div className="relative flex w-[30%] min-w-[350px] items-center">
+                        <h5 className="h-fit w-[40%] text-sm font-bold">
+                          {t('forms.labels.lastTransaction')}:
+                        </h5>
+                        <p className="text-sm text-gray-700">
+                          {new Date(
+                            benefactor.last_transaction_at
+                          ).toLocaleDateString()}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </motion.div>
               )}

@@ -34,13 +34,11 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 function CustomerDeleteConfirmation({
   customerId,
   customerName,
-  businessId,
   onSuccess,
   onClose,
 }: {
   customerId: string;
   customerName: string;
-  businessId: string;
   onSuccess: () => void;
   onClose: () => void;
 }) {
@@ -52,7 +50,6 @@ function CustomerDeleteConfirmation({
     try {
       const response = await deleteCustomer.mutateAsync({
         customerId,
-        businessId,
       });
       onSuccess();
       toast.success(response?.message || t('customer.success.deleted'));
@@ -87,12 +84,10 @@ function CustomerDeleteConfirmation({
 
 interface CustomerDetailViewProps {
   customerId: string;
-  businessId: string;
 }
 
 export default function CustomerDetailView({
   customerId,
-  businessId,
 }: CustomerDetailViewProps) {
   const t = useTranslations('standalone-invoice');
   const { openModal, closeModal } = useStackedModal();
@@ -101,12 +96,12 @@ export default function CustomerDetailView({
     data: customer,
     isLoading,
     error,
-  } = useCustomer(customerId, businessId);
+  } = useCustomer(customerId);
 
   const handleEdit = () => {
     if (customer) {
       openModal(
-        <CreateCustomerModal businessId={businessId} customer={customer} />,
+        <CreateCustomerModal customer={customer} />,
         { size: '4xl', className: 'max-w-[820px]' }
       );
     }
@@ -118,7 +113,6 @@ export default function CustomerDetailView({
         <CustomerDeleteConfirmation
           customerId={customerId}
           customerName={customer.name}
-          businessId={businessId}
           onSuccess={() => {
             closeModal(); // Close delete confirmation
             closeModal(); // Close detail view

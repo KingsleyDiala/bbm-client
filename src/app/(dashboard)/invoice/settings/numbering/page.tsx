@@ -11,14 +11,14 @@ import PageHeader from '@/app/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text, Title } from '@/components/ui/text';
-import { useAuth } from '@/lib/auth-context';
 import {
   useBusiness,
   useUpdateBusiness,
 } from '@/hooks/api/use-invoice-defaults';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { Loader } from 'rizzui';
-import { PiInfoBold } from 'react-icons/pi';
+import { PiArrowLeftBold, PiInfoBold } from 'react-icons/pi';
+import Link from 'next/link';
 
 const numberingSchema = z.object({
   invoice_prefix: z
@@ -33,11 +33,9 @@ type NumberingFormData = z.infer<typeof numberingSchema>;
 export default function InvoiceNumberingPage() {
   const t = useTranslations('standalone-invoice');
   const tForms = useTranslations('forms');
-  const { user } = useAuth();
-  const businessId = user?.entityId;
   const { showError } = useFeedbackModal();
 
-  const { data: business, isLoading } = useBusiness(businessId || '');
+  const { data: business, isLoading } = useBusiness();
   const updateBusiness = useUpdateBusiness();
 
   const {
@@ -66,13 +64,9 @@ export default function InvoiceNumberingPage() {
   };
 
   const onSubmit = async (data: NumberingFormData) => {
-    if (!businessId) return;
     try {
       const response = await updateBusiness.mutateAsync({
-        businessId,
-        data: {
-          invoice_prefix: data.invoice_prefix.toUpperCase(),
-        },
+        invoice_prefix: data.invoice_prefix.toUpperCase(),
       });
       toast.success(response.message || t('numbering.success.updated'));
     } catch (error) {
@@ -87,17 +81,20 @@ export default function InvoiceNumberingPage() {
     }
   };
 
-  if (!businessId) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader size="lg" />
-      </div>
-    );
-  }
+  const backLink = (
+    <Link
+      href={routes.invoice.settings}
+      className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900"
+    >
+      <PiArrowLeftBold className="h-4 w-4" />
+      {t('settings.title')}
+    </Link>
+  );
 
   if (isLoading) {
     return (
       <>
+        {backLink}
         <PageHeader
           title={pageHeader.title}
           breadcrumb={pageHeader.breadcrumb}
@@ -118,6 +115,7 @@ export default function InvoiceNumberingPage() {
 
   return (
     <>
+      {backLink}
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb} />
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">

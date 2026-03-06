@@ -6,6 +6,7 @@ import { Text, Title } from '@/components/ui/text';
 import { Notification, isDeletionRequestMetadata } from '@/types/notifications';
 import { PiX, PiWarning, PiTrash } from 'react-icons/pi';
 import cn from '@/utils/class-names';
+import { formatDateWithLocale } from '@/utils/format-date-i18n';
 
 type ActionType = 'approve' | 'reject';
 
@@ -15,6 +16,7 @@ interface ConfirmActionModalProps {
   onConfirm: (rejectionReason?: string) => void;
   onCancel: () => void;
   t: (key: string, values?: Record<string, any>) => string;
+  locale: 'de' | 'en';
 }
 
 export default function ConfirmActionModal({
@@ -23,6 +25,7 @@ export default function ConfirmActionModal({
   onConfirm,
   onCancel,
   t,
+  locale,
 }: ConfirmActionModalProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
@@ -99,7 +102,7 @@ export default function ConfirmActionModal({
               {t('confirmModal.requestDate')}:
             </span>
             <span className="ml-2 font-medium text-gray-900">
-              {metadata.requestDate}
+              {formatDateWithLocale(metadata.requestDate, 'dd.MM.yyyy HH:mm', locale)}
             </span>
           </div>
         </div>

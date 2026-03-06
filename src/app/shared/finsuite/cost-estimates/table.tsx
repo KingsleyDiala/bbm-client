@@ -177,7 +177,6 @@ const CostEstimatesTable = ({ className }: CostEstimateTableProps) => {
         />,
         {
           size: 'md',
-          isDismissible: true,
           isOpen: true,
         }
       );

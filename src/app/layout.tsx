@@ -10,6 +10,7 @@ import { inter, lexendDeca } from '@/app/fonts';
 import cn from '@/utils/class-names';
 import AppProviders from './shared/app-providers';
 import LogoutNotificationManager from '@/components/LogoutNotificationManager';
+import WebPushListener from '@/components/WebPushListener';
 import I18nProvider from '@/components/providers/i18n-provider';
 import { getServerSideLocale, getServerSideMessages } from '@/lib/server-i18n';
 import {
@@ -67,6 +68,7 @@ export default async function RootLayout({
                 <ModalStackProvider>
                   <BlockedTransactionProvider>
                     <LogoutNotificationManager />
+                    <WebPushListener />
                     {children}
                     <ModalStackContainer />
                     <Toaster />

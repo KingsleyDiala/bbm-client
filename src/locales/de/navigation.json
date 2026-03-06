@@ -106,7 +106,9 @@
     "finSuite": "FinSuite",
     "masterData": "Stammdaten",
     "drivingSchool": "Fahrschule",
-    "deletionRequests": "Löschungsanfragen"
+    "deletionRequests": "Löschungsanfragen",
+    "leaveRequests": "Urlaubsanträge",
+    "requests": "Anfragen"
   },
 
   "account": {
@@ -242,8 +244,12 @@
     "password": "Passwort",
     "security": "Sicherheit",
     "notifications": "Benachrichtigungseinstellungen",
+    "activityLog": "Aktivitätsprotokoll",
+    "leaveRequests": "Urlaubsanträge",
+    "invoiceSettings": "Rechnungseinstellungen",
     "helpCenter": "Hilfecenter",
     "faqs": "Häufige Fragen",
-    "guides": "Anleitungen"
+    "guides": "Anleitungen",
+    "support": "Support"
   }
 }

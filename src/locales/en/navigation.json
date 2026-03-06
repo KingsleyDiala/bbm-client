@@ -106,7 +106,9 @@
     "finSuite": "FinSuite",
     "masterData": "Master Data",
     "drivingSchool": "Driving School",
-    "deletionRequests": "Deletion Requests"
+    "deletionRequests": "Deletion Requests",
+    "leaveRequests": "Leave Requests",
+    "requests": "Requests"
   },
 
   "account": {
@@ -242,8 +244,12 @@
     "password": "Password",
     "security": "Security",
     "notifications": "Notification Preferences",
+    "activityLog": "Activity Log",
+    "leaveRequests": "Leave Requests",
+    "invoiceSettings": "Invoice Settings",
     "helpCenter": "Help Center",
     "faqs": "FAQs",
-    "guides": "Guides"
+    "guides": "Guides",
+    "support": "Support"
   }
 }

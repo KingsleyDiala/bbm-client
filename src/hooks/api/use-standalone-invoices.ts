@@ -45,7 +45,6 @@ const getSuccessMessage = (
 // ============================================================================
 
 interface UseStandaloneInvoicesOptions {
-  business_id: string;
   page?: number;
   limit?: number;
   status?: StandaloneInvoiceStatus;
@@ -77,7 +76,6 @@ export const useStandaloneInvoices = (
         total: response.data.total,
       };
     },
-    enabled: !!options.business_id,
     placeholderData: (previousData) => previousData,
   });
 };
@@ -85,21 +83,15 @@ export const useStandaloneInvoices = (
 /**
  * Hook to fetch a single standalone invoice
  */
-export const useStandaloneInvoice = (
-  invoiceId: string | undefined,
-  businessId: string
-) => {
+export const useStandaloneInvoice = (invoiceId: string | undefined) => {
   return useQuery<GetInvoiceResponse['data'], Error>({
-    queryKey: [QUERY_KEYS.STANDALONE_INVOICE, invoiceId, businessId],
+    queryKey: [QUERY_KEYS.STANDALONE_INVOICE, invoiceId],
     queryFn: async () => {
       if (!invoiceId) throw new Error('Invoice ID is required');
-      const response = await standaloneInvoiceApiHelper.getById(
-        invoiceId,
-        businessId
-      );
+      const response = await standaloneInvoiceApiHelper.getById(invoiceId);
       return response.data.data;
     },
-    enabled: !!invoiceId && !!businessId,
+    enabled: !!invoiceId,
   });
 };
 
@@ -182,17 +174,8 @@ export const useDeleteStandaloneInvoice = () => {
   const { showError } = useFeedbackModal();
 
   return useMutation({
-    mutationFn: async ({
-      invoiceId,
-      businessId,
-    }: {
-      invoiceId: string;
-      businessId: string;
-    }) => {
-      const response = await standaloneInvoiceApiHelper.delete(
-        invoiceId,
-        businessId
-      );
+    mutationFn: async ({ invoiceId }: { invoiceId: string }) => {
+      const response = await standaloneInvoiceApiHelper.delete(invoiceId);
       return response.data;
     },
     onSuccess: (response) => {
@@ -223,17 +206,9 @@ export const useFinalizeStandaloneInvoice = () => {
   const { showError } = useFeedbackModal();
 
   return useMutation({
-    mutationFn: async ({
-      invoiceId,
-      businessId,
-    }: {
-      invoiceId: string;
-      businessId: string;
-    }) => {
-      const response = await standaloneInvoiceApiHelper.finalize(
-        invoiceId,
-        businessId
-      );
+    mutationFn: async ({ invoiceId }: { invoiceId: string }) => {
+      const response =
+        await standaloneInvoiceApiHelper.finalize(invoiceId);
       return response.data;
     },
     onSuccess: (response, { invoiceId }) => {
@@ -346,16 +321,13 @@ export const useSendStandaloneInvoice = () => {
   return useMutation({
     mutationFn: async ({
       invoiceId,
-      businessId,
       email,
     }: {
       invoiceId: string;
-      businessId: string;
       email?: string;
     }) => {
       const response = await standaloneInvoiceApiHelper.sendEmail(
         invoiceId,
-        businessId,
         email
       );
       return response.data;
@@ -468,16 +440,13 @@ export const useDeleteStandaloneLineItem = () => {
     mutationFn: async ({
       invoiceId,
       lineItemId,
-      businessId,
     }: {
       invoiceId: string;
       lineItemId: string;
-      businessId: string;
     }) => {
       const response = await standaloneInvoiceApiHelper.deleteLineItem(
         invoiceId,
-        lineItemId,
-        businessId
+        lineItemId
       );
       return response.data;
     },
@@ -549,17 +518,9 @@ export const useCreateStripePaymentLink = () => {
   const { showError } = useFeedbackModal();
 
   return useMutation({
-    mutationFn: async ({
-      invoiceId,
-      businessId,
-    }: {
-      invoiceId: string;
-      businessId: string;
-    }) => {
-      const response = await standaloneInvoiceApiHelper.createStripePaymentLink(
-        invoiceId,
-        businessId
-      );
+    mutationFn: async ({ invoiceId }: { invoiceId: string }) => {
+      const response =
+        await standaloneInvoiceApiHelper.createStripePaymentLink(invoiceId);
       return response.data;
     },
     onSuccess: (response, { invoiceId }) => {
@@ -589,17 +550,9 @@ export const useCreatePayPalOrder = () => {
   const { showError } = useFeedbackModal();
 
   return useMutation({
-    mutationFn: async ({
-      invoiceId,
-      businessId,
-    }: {
-      invoiceId: string;
-      businessId: string;
-    }) => {
-      const response = await standaloneInvoiceApiHelper.createPayPalOrder(
-        invoiceId,
-        businessId
-      );
+    mutationFn: async ({ invoiceId }: { invoiceId: string }) => {
+      const response =
+        await standaloneInvoiceApiHelper.createPayPalOrder(invoiceId);
       return response.data;
     },
     onSuccess: (response, { invoiceId }) => {
@@ -634,17 +587,12 @@ export const useDownloadStandaloneInvoicePdf = () => {
   return useMutation({
     mutationFn: async ({
       invoiceId,
-      businessId,
       filename,
     }: {
       invoiceId: string;
-      businessId: string;
       filename?: string;
     }) => {
-      const response = await standaloneInvoiceApiHelper.getPdf(
-        invoiceId,
-        businessId
-      );
+      const response = await standaloneInvoiceApiHelper.getPdf(invoiceId);
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
       let link: HTMLAnchorElement | null = null;
@@ -680,17 +628,8 @@ export const usePrintStandaloneInvoicePdf = () => {
   const { showError } = useFeedbackModal();
 
   return useMutation({
-    mutationFn: async ({
-      invoiceId,
-      businessId,
-    }: {
-      invoiceId: string;
-      businessId: string;
-    }) => {
-      const response = await standaloneInvoiceApiHelper.getPdf(
-        invoiceId,
-        businessId
-      );
+    mutationFn: async ({ invoiceId }: { invoiceId: string }) => {
+      const response = await standaloneInvoiceApiHelper.getPdf(invoiceId);
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
 

@@ -14,7 +14,7 @@ import { de, enUS } from 'date-fns/locale';
 import { CountryInfo } from '@/utils/api/types';
 import { salutationOption } from '../../create-edit/components/form-select-data';
 import AddressAutofillInput from '@/components/form/address-autofill-input';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 registerLocale('de', de);
 registerLocale('en', enUS);
@@ -88,7 +88,7 @@ export default function StepPersonal({
   }, [countries]);
 
   return (
-    <div className={cn('space-y-6', className)}>
+    <div className={cn('flex flex-1 flex-col space-y-6', className)}>
       {/* Section Header */}
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-gray-900">{t('title')}</h3>

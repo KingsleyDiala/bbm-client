@@ -108,13 +108,15 @@ export const useOpenTemplateModal = () => {
         }, [chaptersQuery.data]);
 
         const instructorOptions = React.useMemo(() => {
-          return instructorStore.instructors.map((instructor) => ({
-            name: `${instructor.first_name} ${instructor.last_name}`,
-            id: instructor.id,
-            value: instructor.id,
-            email: instructor.email,
-            avatar: instructor.image?.url || '',
-          }));
+          return instructorStore.instructors
+            .filter((i) => i.status === 'ACTIVE')
+            .map((instructor) => ({
+              name: `${instructor.first_name} ${instructor.last_name}`,
+              id: instructor.id,
+              value: instructor.id,
+              email: instructor.email,
+              avatar: instructor.image?.url || '',
+            }));
         }, [instructorStore.instructors]);
 
         const chapterOptions = React.useMemo(() => {

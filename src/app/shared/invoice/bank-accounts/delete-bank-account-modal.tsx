@@ -10,14 +10,12 @@ import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 
 interface DeleteBankAccountModalProps {
   presetId: string;
-  businessId: string;
   presetName: string;
   onSuccess?: () => void;
 }
 
 export default function DeleteBankAccountModal({
   presetId,
-  businessId,
   presetName,
   onSuccess,
 }: DeleteBankAccountModalProps) {
@@ -30,7 +28,7 @@ export default function DeleteBankAccountModal({
 
   const handleDelete = async () => {
     try {
-      await deletePreset.mutateAsync({ presetId, businessId });
+      await deletePreset.mutateAsync({ presetId });
       toast.success(t('bankAccounts.deleteSuccess'));
       onSuccess?.();
       closeModal();

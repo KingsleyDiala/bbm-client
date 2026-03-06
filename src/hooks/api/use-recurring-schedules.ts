@@ -40,7 +40,6 @@ const getSuccessMessage = (
 // ============================================================================
 
 interface UseRecurringSchedulesOptions {
-  business_id: string;
   page?: number;
   limit?: number;
   status?: RecurringScheduleStatus;
@@ -61,7 +60,6 @@ export const useRecurringSchedules = (
       const response = await recurringApiHelper.getAll(options);
       return response.data.data;
     },
-    enabled: !!options.business_id,
     placeholderData: (previousData) => previousData,
   });
 };
@@ -69,22 +67,15 @@ export const useRecurringSchedules = (
 /**
  * Hook to fetch a single recurring schedule
  */
-export const useRecurringSchedule = (
-  scheduleId: string | undefined,
-  businessId: string
-) => {
+export const useRecurringSchedule = (scheduleId: string | undefined) => {
   return useQuery<GetRecurringScheduleResponse['data'], Error>({
-    queryKey: [
-      QUERY_KEYS.STANDALONE_RECURRING_SCHEDULE,
-      scheduleId,
-      businessId,
-    ],
+    queryKey: [QUERY_KEYS.STANDALONE_RECURRING_SCHEDULE, scheduleId],
     queryFn: async () => {
       if (!scheduleId) throw new Error('Schedule ID is required');
-      const response = await recurringApiHelper.getById(scheduleId, businessId);
+      const response = await recurringApiHelper.getById(scheduleId);
       return response.data.data;
     },
-    enabled: !!scheduleId && !!businessId,
+    enabled: !!scheduleId,
   });
 };
 
@@ -176,14 +167,8 @@ export const useDeleteRecurringSchedule = () => {
   const { showError } = useFeedbackModal();
 
   return useMutation({
-    mutationFn: async ({
-      scheduleId,
-      businessId,
-    }: {
-      scheduleId: string;
-      businessId: string;
-    }) => {
-      const response = await recurringApiHelper.delete(scheduleId, businessId);
+    mutationFn: async ({ scheduleId }: { scheduleId: string }) => {
+      const response = await recurringApiHelper.delete(scheduleId);
       return response.data;
     },
     onSuccess: (response) => {
@@ -219,14 +204,8 @@ export const usePauseRecurringSchedule = () => {
   const { showError } = useFeedbackModal();
 
   return useMutation({
-    mutationFn: async ({
-      scheduleId,
-      businessId,
-    }: {
-      scheduleId: string;
-      businessId: string;
-    }) => {
-      const response = await recurringApiHelper.pause(scheduleId, businessId);
+    mutationFn: async ({ scheduleId }: { scheduleId: string }) => {
+      const response = await recurringApiHelper.pause(scheduleId);
       return response.data;
     },
     onSuccess: (response, { scheduleId }) => {
@@ -258,14 +237,8 @@ export const useResumeRecurringSchedule = () => {
   const { showError } = useFeedbackModal();
 
   return useMutation({
-    mutationFn: async ({
-      scheduleId,
-      businessId,
-    }: {
-      scheduleId: string;
-      businessId: string;
-    }) => {
-      const response = await recurringApiHelper.resume(scheduleId, businessId);
+    mutationFn: async ({ scheduleId }: { scheduleId: string }) => {
+      const response = await recurringApiHelper.resume(scheduleId);
       return response.data;
     },
     onSuccess: (response, { scheduleId }) => {
@@ -300,14 +273,8 @@ export const useCancelRecurringSchedule = () => {
   const { showError } = useFeedbackModal();
 
   return useMutation({
-    mutationFn: async ({
-      scheduleId,
-      businessId,
-    }: {
-      scheduleId: string;
-      businessId: string;
-    }) => {
-      const response = await recurringApiHelper.cancel(scheduleId, businessId);
+    mutationFn: async ({ scheduleId }: { scheduleId: string }) => {
+      const response = await recurringApiHelper.cancel(scheduleId);
       return response.data;
     },
     onSuccess: (response, { scheduleId }) => {
@@ -342,17 +309,9 @@ export const useGenerateInvoiceFromSchedule = () => {
   const { showError } = useFeedbackModal();
 
   return useMutation({
-    mutationFn: async ({
-      scheduleId,
-      businessId,
-    }: {
-      scheduleId: string;
-      businessId: string;
-    }) => {
-      const response = await recurringApiHelper.generateInvoice(
-        scheduleId,
-        businessId
-      );
+    mutationFn: async ({ scheduleId }: { scheduleId: string }) => {
+      const response =
+        await recurringApiHelper.generateInvoice(scheduleId);
       return response.data;
     },
     onSuccess: (response, { scheduleId }) => {
@@ -400,7 +359,6 @@ export const useAddScheduleItem = () => {
     }: {
       scheduleId: string;
       data: {
-        business_id: string;
         product_id?: string;
         description: string;
         quantity: number;
@@ -450,7 +408,6 @@ export const useUpdateScheduleItem = () => {
       scheduleId: string;
       itemId: string;
       data: {
-        business_id: string;
         product_id?: string;
         description?: string;
         quantity?: number;
@@ -499,16 +456,13 @@ export const useDeleteScheduleItem = () => {
     mutationFn: async ({
       scheduleId,
       itemId,
-      businessId,
     }: {
       scheduleId: string;
       itemId: string;
-      businessId: string;
     }) => {
       const response = await recurringApiHelper.deleteItem(
         scheduleId,
-        itemId,
-        businessId
+        itemId
       );
       return response.data;
     },

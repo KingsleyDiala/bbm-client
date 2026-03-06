@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { clearAuthCookies } from '@/utils/proxy-cookies';
 
 // Force dynamic rendering for this route
 export const dynamic = 'force-dynamic';
@@ -51,17 +52,7 @@ export async function POST(_request: NextRequest) {
     });
 
     // Clear all auth-related cookies on the Vercel app domain
-    const authCookieNames = ['accessToken', 'refreshToken', 'deviceId'];
-
-    authCookieNames.forEach((cookieName) => {
-      nextResponse.cookies.set(cookieName, '', {
-        path: '/',
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 0, // Expire immediately
-      });
-    });
+    clearAuthCookies(nextResponse);
 
     return nextResponse;
   } catch (error: any) {
@@ -73,17 +64,7 @@ export async function POST(_request: NextRequest) {
       { status: 200 }
     );
 
-    const authCookieNames = ['accessToken', 'refreshToken', 'deviceId'];
-
-    authCookieNames.forEach((cookieName) => {
-      nextResponse.cookies.set(cookieName, '', {
-        path: '/',
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 0,
-      });
-    });
+    clearAuthCookies(nextResponse);
 
     return nextResponse;
   }

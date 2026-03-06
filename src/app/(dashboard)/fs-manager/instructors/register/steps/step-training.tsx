@@ -6,6 +6,8 @@ import cn from '@/utils/class-names';
 import dynamic from 'next/dynamic';
 import QuillLoader from '@/components/loader/quill-loader';
 import MultiSelect from '@/components/ui/multi-select';
+import { DatePicker } from '@/components/ui/datepicker';
+import { Input } from 'rizzui';
 import type { FullInstructorSchemaType } from '../types';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { TClass } from '@/data/api/helper/fahrschule/class';
@@ -104,6 +106,9 @@ export default function StepTraining({
         .map((branch) => ({
           value: branch.id,
           name: branch.name,
+          description: [branch.address, branch.postcode, branch.city]
+            .filter(Boolean)
+            .join(', '),
         })),
     [branches]
   );
@@ -244,7 +249,7 @@ export default function StepTraining({
   );
 
   return (
-    <div className={cn('space-y-6', className)}>
+    <div className={cn('flex flex-1 flex-col space-y-6', className)}>
       {/* Section Header */}
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-gray-900">{t('title')}</h3>
@@ -343,6 +348,7 @@ export default function StepTraining({
                   name: opt.name,
                   label: opt.name,
                   value: opt.value,
+                  description: opt.description,
                 }))}
                 value={selectedValues}
                 onChange={onChange}
@@ -354,6 +360,58 @@ export default function StepTraining({
               />
             );
           }}
+        />
+
+        {/* Active Since */}
+        <Controller
+          name="training.active_since"
+          control={control}
+          render={({ field: { value, onChange, onBlur } }) => (
+            <DatePicker
+              locale="de"
+              selected={value}
+              inputProps={{ label: t('fields.activeSince') }}
+              placeholderText={tCommon('forms.placeholders.selectDate')}
+              dateFormat="dd.MM.yyyy"
+              onChange={onChange}
+              onBlur={onBlur}
+              isClearable
+            />
+          )}
+        />
+
+        {/* Active Till */}
+        <Controller
+          name="training.active_till"
+          control={control}
+          render={({ field: { value, onChange, onBlur } }) => (
+            <DatePicker
+              locale="de"
+              selected={value}
+              inputProps={{ label: t('fields.activeTill') }}
+              placeholderText={tCommon('forms.placeholders.selectDate')}
+              dateFormat="dd.MM.yyyy"
+              onChange={onChange}
+              onBlur={onBlur}
+              isClearable
+            />
+          )}
+        />
+
+        {/* Also Active At */}
+        <Controller
+          name="training.also_active_at"
+          control={control}
+          render={({ field }) => (
+            <Input
+              {...field}
+              color="primary"
+              label={t('fields.secondaryLocation')}
+              placeholder={t('fields.secondaryLocation')}
+              maxLength={50}
+              error={errors?.training?.also_active_at?.message}
+            />
+          )}
         />
 
         {/* Additional Info */}

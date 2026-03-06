@@ -496,7 +496,7 @@ const ExamView: React.FC<ExamViewProps> = (props) => {
         className="flex max-h-[85vh] min-h-[400px] w-full flex-col overflow-hidden rounded-2xl"
       >
         {renderHeader()}
-        <div className="min-h-0 flex-1 overflow-y-auto">{renderBody()}</div>
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{renderBody()}</div>
         {renderFooter()}
       </form>
     </FormProvider>

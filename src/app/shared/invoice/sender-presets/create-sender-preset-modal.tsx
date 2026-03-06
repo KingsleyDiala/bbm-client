@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { PhoneNumber } from '@/components/ui/phone-input';
 import { Textarea } from '@/components/ui/textarea';
 import { ActionIcon } from '@/components/ui/action-icon';
+import { formatPhoneForApi } from '@/utils/format-phone';
 import {
   useCreateSenderPreset,
   useUpdateSenderPreset,
@@ -30,13 +31,11 @@ interface PresetFormData {
 }
 
 interface CreateSenderPresetModalProps {
-  businessId: string;
   preset?: SenderPreset; // If provided, edit mode
   onSuccess?: () => void;
 }
 
 export default function CreateSenderPresetModal({
-  businessId,
   preset,
   onSuccess,
 }: CreateSenderPresetModalProps) {
@@ -67,24 +66,26 @@ export default function CreateSenderPresetModal({
 
   const onSubmit = async (data: PresetFormData) => {
     try {
+      const formattedPhone = data.phone
+        ? formatPhoneForApi(data.phone) || null
+        : null;
+
       if (isEditMode && preset) {
         await updatePreset.mutateAsync({
           presetId: preset.id,
           data: {
-            business_id: businessId,
             name: data.name,
             sender_name: data.sender_name,
-            phone: data.phone || null,
+            phone: formattedPhone,
             address: data.address,
           },
         });
         toast.success(t('senderPresets.updateSuccess'));
       } else {
         const createData: CreateSenderPresetRequest = {
-          business_id: businessId,
           name: data.name,
           sender_name: data.sender_name,
-          phone: data.phone || null,
+          phone: formattedPhone,
           address: data.address,
         };
         await createPreset.mutateAsync(createData);

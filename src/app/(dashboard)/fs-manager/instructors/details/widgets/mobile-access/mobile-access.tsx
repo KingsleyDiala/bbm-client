@@ -141,7 +141,7 @@ export default function MobileAccess({ instructorId }: MobileAccessProps) {
         }}
         onClose={closeModal}
       />,
-      { size: 'md', isDismissible: true }
+      { size: 'md' }
     );
   }, [openModal, closeModal, t, revokeAllMutation]);
 

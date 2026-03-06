@@ -80,7 +80,7 @@ export default function InstructorRegistrationForm({
 }: InstructorRegistrationFormProps) {
   const tForm = useTranslations('forms');
   const t = useTranslations('common.instructorRegistration');
-  const { openModal, closeModal } = useStackedModal();
+  const { openModal, closeModal, closeAll } = useStackedModal();
   const { showError } = useFeedbackModal();
   const queryClient = useQueryClient();
   const [currentStep, setCurrentStep] = useState<InstructorRegistrationStep>(
@@ -186,6 +186,13 @@ export default function InstructorRegistrationForm({
           classes: defaults.classes,
           vehicles: defaults.vehicles,
           branch_ids: defaults.branch_ids ?? [],
+          active_since: defaults.active_since
+            ? new Date(defaults.active_since as string | Date)
+            : null,
+          active_till: defaults.active_till
+            ? new Date(defaults.active_till as string | Date)
+            : null,
+          also_active_at: defaults.also_active_at ?? '',
           additional_info: defaults.additional_info,
         },
       };
@@ -213,6 +220,9 @@ export default function InstructorRegistrationForm({
         classes: [],
         vehicles: [],
         branch_ids: [],
+        active_since: null,
+        active_till: null,
+        also_active_at: '',
         additional_info: '',
       },
     };
@@ -262,7 +272,7 @@ export default function InstructorRegistrationForm({
           }}
           actionButton={{
             onClick: () => {
-              closeModal();
+              closeAll();
               onCancel?.();
             },
             label: t('form.unsavedChanges.discard'),
@@ -275,7 +285,7 @@ export default function InstructorRegistrationForm({
     } else {
       onCancel?.();
     }
-  }, [isDirty, openModal, closeModal, onCancel, t]);
+  }, [isDirty, openModal, closeModal, closeAll, onCancel, t]);
 
   // Check if current step has all required fields filled
   const isCurrentStepComplete = useCallback(() => {
@@ -328,6 +338,9 @@ export default function InstructorRegistrationForm({
         country: data.personal.country,
         birthday: data.personal.birthday,
         branch_ids: data.training.branch_ids || [],
+        active_since: data.training.active_since || undefined,
+        active_till: data.training.active_till || undefined,
+        also_active_at: data.training.also_active_at || undefined,
         classes: data.training.classes,
         vehicles: data.training.vehicles,
         additional_info: data.training.additional_info,
@@ -464,12 +477,16 @@ export default function InstructorRegistrationForm({
     }),
   };
 
-  // Get selected avatar for review
+  // Get selected avatar for review — check featured avatars first, then fall back to instructor's existing image
   const selectedAvatar = useMemo(() => {
     const imageId = formValues.photo?.image_id;
-    if (!imageId || !avatarsQuery.data) return undefined;
-    return avatarsQuery.data.find((img) => img.id === imageId);
-  }, [formValues.photo?.image_id, avatarsQuery.data]);
+    if (!imageId) return undefined;
+    const featured = avatarsQuery.data?.find((img) => img.id === imageId);
+    if (featured) return featured;
+    // Fall back to instructor's existing image (custom upload, not a featured avatar)
+    if (instructor?.image && instructor.image.id === imageId) return instructor.image;
+    return undefined;
+  }, [formValues.photo?.image_id, avatarsQuery.data, instructor?.image]);
 
   if (isDependenciesError) {
     return (
@@ -584,7 +601,7 @@ export default function InstructorRegistrationForm({
         </div>
 
         {/* Step Content - Scrollable */}
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={currentStep}
@@ -594,7 +611,7 @@ export default function InstructorRegistrationForm({
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, ease: 'easeInOut' }}
-              className=" py-4"
+              className="flex flex-1 flex-col py-4"
             >
               {currentStep === InstructorRegistrationStep.Photo && (
                 <StepPhoto existingImage={instructor?.image} />

@@ -127,7 +127,6 @@ interface AddRecurringItemsProps {
   errors: FieldErrors<RecurringScheduleFormInput>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   t: (key: string, params?: any) => string;
-  businessId: string;
 }
 
 // recurring schedule items component
@@ -138,7 +137,6 @@ export function AddRecurringItems({
   setValue,
   errors,
   t,
-  businessId,
 }: AddRecurringItemsProps) {
   const { fields, append, remove } = useFieldArray({
     control,
@@ -149,7 +147,6 @@ export function AddRecurringItems({
 
   // Fetch products
   const { data: productsData } = useProducts({
-    business_id: businessId,
     limit: 50,
   });
   const products = productsData?.products || [];
@@ -212,7 +209,6 @@ export function AddRecurringItems({
   const handleCreateProduct = (index: number) => {
     openModal(
       <CreateProductModal
-        businessId={businessId}
         onSuccess={(newProduct?: Product) => {
           if (newProduct) {
             // Auto-select the new product

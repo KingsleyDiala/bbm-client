@@ -77,6 +77,29 @@ const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
+ * Best-effort cleanup of the browser push subscription on forced logout.
+ * Unsubscribes from the browser PushManager AND notifies the backend so
+ * it stops attempting delivery to a now-invalid endpoint.
+ */
+async function cleanupPushSubscription(): Promise<void> {
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration('/sw.js');
+    const sub = await reg?.pushManager?.getSubscription();
+    if (sub) {
+      const endpoint = sub.endpoint;
+      await sub.unsubscribe();
+      // Also delete the subscription from the backend (best-effort)
+      const { unsubscribeWebPush } = await import(
+        '@/data/api/helper/web-push'
+      );
+      await unsubscribeWebPush(endpoint).catch(() => {});
+    }
+  } catch {
+    // Ignore — push cleanup must never block the logout flow
+  }
+}
+
+/**
  * Check if error is a race condition (409 with specific error code)
  */
 const isRaceConditionError = (error: AxiosError): boolean => {
@@ -200,6 +223,9 @@ api.interceptors.response.use(
 
         // Force logout - don't try to refresh revoked tokens
         if (typeof window !== 'undefined') {
+          // Clean up web push subscription (best-effort, don't block logout)
+          await cleanupPushSubscription();
+
           // Clear session tracking
           const { clearSessionId } = await import('./request-context');
           clearSessionId();
@@ -226,6 +252,9 @@ api.interceptors.response.use(
       } else {
         // Refresh failed, redirect to login with callback URL
         if (typeof window !== 'undefined') {
+          // Clean up web push subscription (best-effort, don't block redirect)
+          await cleanupPushSubscription();
+
           // Store current URL for redirect after login (improve UX)
           const { storeRedirectUrl, buildSignInUrl } = await import(
             '@/utils/auth-redirect'

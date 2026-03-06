@@ -16,7 +16,26 @@
     "cancellationPolicy": "Cancellation Policy",
     "payments": "Payments",
     "scheduling": "Scheduling",
+    "leaveManagement": "Leave Management",
     "adminUtilities": "Admin Tools"
+  },
+
+  "leaveManagement": {
+    "approvalTitle": "Approval Required by Leave Type",
+    "approvalDescription": "Choose which leave types require administrator approval. Types without approval enabled will be auto-approved.",
+    "types": {
+      "vacation": "Vacation",
+      "vacationDesc": "Regular annual vacation days",
+      "sickLeave": "Sick Leave",
+      "sickLeaveDesc": "Instructor sick leave",
+      "personalDay": "Personal Day",
+      "personalDayDesc": "Personal matters or appointments",
+      "training": "Training",
+      "trainingDesc": "Further training or education",
+      "other": "Other",
+      "otherDesc": "Other absence reasons"
+    },
+    "hint": "Tip: Enable approval for leave types where you want to control scheduling. Sick leave and training are commonly allowed without approval."
   },
 
   "fields": {
@@ -325,6 +344,8 @@
       "hint": "The buffer time is applied before and after each booking. For example, a 15-minute buffer means the vehicle must be free 15 minutes before and after any existing booking."
     }
   },
+
+  "error": "Error",
 
   "messages": {
     "loadError": "Error loading settings",

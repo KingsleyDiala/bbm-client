@@ -4,12 +4,12 @@ import { HeaderCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Tooltip } from '@/components/ui/tooltip';
+import AvatarCard from '@/components/ui/avatar-card';
 import {
   Notification,
   isDeletionRequestMetadata,
 } from '@/types/notifications';
-import { format } from 'date-fns';
-import { de } from 'date-fns/locale';
+import { formatDateWithLocale } from '@/utils/format-date-i18n';
 import { PiCheck, PiX, PiEye } from 'react-icons/pi';
 
 export type DeletionRequestColumnsProps = {
@@ -18,6 +18,7 @@ export type DeletionRequestColumnsProps = {
   onReject: (notification: Notification) => void;
   onView: (notification: Notification) => void;
   t: (key: string, values?: Record<string, any>) => string;
+  locale: 'de' | 'en';
 };
 
 const getUserTypeBadge = (
@@ -33,9 +34,6 @@ const getUserTypeBadge = (
   );
 };
 
-/**
- * Get the resolution status from notification metadata
- */
 function getResolutionStatus(
   row: Notification,
   t: (key: string) => string
@@ -50,9 +48,6 @@ function getResolutionStatus(
   return { label: t('status.pending'), color: 'warning' };
 }
 
-/**
- * Check if a deletion request has been resolved
- */
 function isResolved(row: Notification): boolean {
   const metadata = row.metadata;
   return isDeletionRequestMetadata(metadata) && !!metadata.resolvedAction;
@@ -63,24 +58,24 @@ export const getColumns = ({
   onReject,
   onView,
   t,
+  locale,
 }: DeletionRequestColumnsProps) => [
   {
     title: <HeaderCell title={t('columns.user')} />,
     dataIndex: 'metadata',
     key: 'user',
-    width: 220,
+    width: 300,
     render: (_: any, row: Notification) => {
       const metadata = row.metadata;
       if (!isDeletionRequestMetadata(metadata)) {
         return <span className="text-gray-500">-</span>;
       }
       return (
-        <div className="flex flex-col gap-0.5">
-          <span className="font-medium text-gray-1000">
-            {metadata.userName}
-          </span>
-          <span className="text-xs text-gray-500">{metadata.userEmail}</span>
-        </div>
+        <AvatarCard
+          src=""
+          name={metadata.userName}
+          description={metadata.userEmail}
+        />
       );
     },
   },
@@ -101,10 +96,10 @@ export const getColumns = ({
     title: <HeaderCell title={t('columns.requestDate')} />,
     dataIndex: 'created_at',
     key: 'created_at',
-    width: 150,
+    width: 180,
     render: (value: string) => (
       <span className="text-sm text-gray-700">
-        {format(new Date(value), 'dd.MM.yyyy HH:mm', { locale: de })}
+        {formatDateWithLocale(value, 'dd.MM.yyyy HH:mm', locale)}
       </span>
     ),
   },
@@ -119,7 +114,7 @@ export const getColumns = ({
         return <span className="text-gray-500">-</span>;
       }
       return metadata.reason ? (
-        <span className="line-clamp-2 text-sm text-gray-700">
+        <span className="line-clamp-1 text-sm text-gray-700">
           {metadata.reason}
         </span>
       ) : (
@@ -147,7 +142,7 @@ export const getColumns = ({
     title: <HeaderCell title={t('columns.actions')} className="justify-end" />,
     dataIndex: 'action',
     key: 'action',
-    width: 180,
+    width: 160,
     render: (_: any, row: Notification) => {
       const metadata = row.metadata;
       const canProcess = isDeletionRequestMetadata(metadata);

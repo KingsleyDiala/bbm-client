@@ -157,13 +157,11 @@ interface PresetFormData {
 }
 
 interface CreateBankAccountModalProps {
-  businessId: string;
   preset?: BankAccountPreset; // If provided, edit mode
   onSuccess?: () => void;
 }
 
 export default function CreateBankAccountModal({
-  businessId,
   preset,
   onSuccess,
 }: CreateBankAccountModalProps) {
@@ -214,7 +212,6 @@ export default function CreateBankAccountModal({
         await updatePreset.mutateAsync({
           presetId: preset.id,
           data: {
-            business_id: businessId,
             name: data.name,
             bank_name: data.bank_name,
             iban: cleanedIban,
@@ -225,7 +222,6 @@ export default function CreateBankAccountModal({
         toast.success(t('bankAccounts.updateSuccess'));
       } else {
         const createData: CreateBankAccountPresetRequest = {
-          business_id: businessId,
           name: data.name,
           bank_name: data.bank_name,
           iban: cleanedIban,

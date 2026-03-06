@@ -194,7 +194,7 @@ export default function StudentEditForm({
 }: StudentEditFormProps) {
   const { t } = useFormsTranslation();
   const { t: tCommon } = useCommonTranslation();
-  const { openModal, closeModal } = useStackedModal();
+  const { openModal, closeModal, closeAll } = useStackedModal();
   const [currentStep, setCurrentStep] = useState<RegistrationStep>(
     RegistrationStep.Personal
   );
@@ -366,7 +366,7 @@ export default function StudentEditForm({
           }}
           actionButton={{
             onClick: () => {
-              closeModal();
+              closeAll();
               onCancel?.();
             },
             label: (tCommon as any)('dialogs.buttons.discard'),
@@ -379,7 +379,7 @@ export default function StudentEditForm({
     } else {
       onCancel?.();
     }
-  }, [isDirty, openModal, closeModal, onCancel, tCommon]);
+  }, [isDirty, openModal, closeModal, closeAll, onCancel, tCommon]);
 
   // Check if current step has all required fields filled
   const isCurrentStepComplete = useCallback(() => {
@@ -813,7 +813,7 @@ export default function StudentEditForm({
         </div>
 
         {/* Step Content */}
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={currentStep}
@@ -823,7 +823,7 @@ export default function StudentEditForm({
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, ease: 'easeInOut' }}
-              className="h-full px-1"
+              className="flex flex-1 flex-col px-1"
             >
               {currentStep === RegistrationStep.Personal && (
                 <StepPersonalInfo countries={countries.data} />

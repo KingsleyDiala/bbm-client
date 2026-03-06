@@ -122,7 +122,7 @@ export default function VehicleRegistrationForm({
 }: VehicleRegistrationFormProps) {
   const tForm = useTranslations('forms');
   const { t: tCommon } = useCommonTranslation();
-  const { openModal, closeModal } = useStackedModal();
+  const { openModal, closeModal, closeAll } = useStackedModal();
   const queryClient = useQueryClient();
   const [currentStep, setCurrentStep] = useState<VehicleRegistrationStep>(
     VehicleRegistrationStep.BasicInfo
@@ -307,7 +307,7 @@ export default function VehicleRegistrationForm({
           }}
           actionButton={{
             onClick: () => {
-              closeModal();
+              closeAll();
               onCancel?.();
             },
             label: (tCommon as any)('dialogs.buttons.discard'),
@@ -320,7 +320,7 @@ export default function VehicleRegistrationForm({
     } else {
       onCancel?.();
     }
-  }, [isDirty, openModal, closeModal, onCancel]);
+  }, [isDirty, openModal, closeModal, closeAll, onCancel]);
 
   // Check if current step has all required fields filled
   const isCurrentStepComplete = useCallback(() => {
@@ -352,7 +352,7 @@ export default function VehicleRegistrationForm({
   // Submit mutation
   const submitMutation = useMutation({
     mutationFn: async (data: FullVehicleSchemaType) => {
-      // Flatten the data structure
+      // Flatten the data structure using English keys (matching VehicleDefaultValues format)
       const flatData = {
         name: data.basicInfo.name,
         license_plate: data.basicInfo.license_plate,
@@ -362,7 +362,7 @@ export default function VehicleRegistrationForm({
         year: data.basicInfo.year,
         color: data.basicInfo.color,
         status: data.basicInfo.status,
-        transmission: mapTransmissionToGerman(data.technical.transmission),
+        transmission: data.technical.transmission,
         vin: data.technical.vin,
         chassis_no: data.technical.chassis_no,
         current_millage: data.technical.current_millage,
@@ -380,12 +380,22 @@ export default function VehicleRegistrationForm({
       };
 
       if (vehicle) {
-        // Update existing vehicle
+        // Update existing vehicle — compare in English format to detect actual changes
         const defaultValue = VehicleDefaultValues(vehicle);
-        const updates: Record<string, unknown> = compareObjects(defaultValue, {
-          ...flatData,
-          status: mapStatusToEnum(flatData.status),
-        });
+        const updates: Record<string, unknown> = compareObjects(
+          defaultValue,
+          flatData
+        );
+
+        // Convert to API format before sending
+        if (updates.transmission) {
+          updates.transmission = mapTransmissionToGerman(
+            updates.transmission as string
+          );
+        }
+        if (updates.status) {
+          updates.status = mapStatusToEnum(updates.status as string);
+        }
 
         if (updates.classes) {
           updates.classes = cleanArray(updates.classes as string[]);
@@ -403,9 +413,10 @@ export default function VehicleRegistrationForm({
         const response = await vehicleApi.update(updates);
         return response.data;
       } else {
-        // Create new vehicle
+        // Create new vehicle — convert to API format
         const response = await vehicleApi.create({
           ...flatData,
+          transmission: mapTransmissionToGerman(flatData.transmission),
           status: mapStatusToEnum(flatData.status),
         });
         return response.data;
@@ -596,12 +607,12 @@ export default function VehicleRegistrationForm({
                       className={cn(
                         'flex h-10 w-10 items-center justify-center rounded-full border-2 transition-all duration-300',
                         isActive &&
-                          'border-primary bg-primary text-gray-50 dark:text-gray-800',
+                          'border-primary bg-primary text-gray-0',
                         isCompleted &&
-                          'border-primary bg-primary text-gray-50 dark:text-gray-800',
+                          'border-primary bg-primary text-gray-0',
                         !isActive &&
                           !isCompleted &&
-                          'border-gray-300 bg-gray-50 text-gray-400 dark:bg-gray-30'
+                          'border-gray-300 bg-gray-100 text-gray-400'
                       )}
                     >
                       {isCompleted ? (
@@ -628,7 +639,7 @@ export default function VehicleRegistrationForm({
         </div>
 
         {/* Step Content - Scrollable */}
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={currentStep}
@@ -638,7 +649,7 @@ export default function VehicleRegistrationForm({
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, ease: 'easeInOut' }}
-              className=" py-4"
+              className="flex flex-1 flex-col py-4"
             >
               {currentStep === VehicleRegistrationStep.BasicInfo && (
                 <StepBasicInfo

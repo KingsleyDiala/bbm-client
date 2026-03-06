@@ -92,17 +92,47 @@ export function useSearchLinks(): SearchLinkItem[] {
         href: routes.fsManager.students.index,
         aliases: ['fahrschüler', 'students', 'schüler', 'pupils'],
       },
+      {
+        translationKey: 'search.createStudent',
+        href: routes.fsManager.students.create,
+        aliases: [
+          'fahrschüler anlegen',
+          'create student',
+          'neuer fahrschüler',
+          'new student',
+        ],
+      },
       // Instructors
       {
         translationKey: 'fsManager.instructors',
         href: routes.fsManager.instructors.index,
         aliases: ['fahrlehrer', 'instructors', 'lehrer', 'teachers'],
       },
+      {
+        translationKey: 'search.createInstructor',
+        href: routes.fsManager.instructors.create,
+        aliases: [
+          'fahrlehrer anlegen',
+          'create instructor',
+          'neuer fahrlehrer',
+          'new instructor',
+        ],
+      },
       // Vehicles
       {
         translationKey: 'fsManager.vehicles',
         href: routes.fsManager.vehicles.index,
         aliases: ['fahrzeuge', 'vehicles', 'autos', 'cars'],
+      },
+      {
+        translationKey: 'search.createVehicle',
+        href: routes.fsManager.vehicles.create,
+        aliases: [
+          'fahrzeug anlegen',
+          'create vehicle',
+          'neues fahrzeug',
+          'new vehicle',
+        ],
       },
       // Calendar
       {
@@ -121,6 +151,16 @@ export function useSearchLinks(): SearchLinkItem[] {
         translationKey: 'fsManager.costCarriers',
         href: routes.fsManager.costCarriers.index,
         aliases: ['kostenträger', 'cost carriers', 'benefactors', 'sponsors'],
+      },
+      {
+        translationKey: 'search.createCostCarrier',
+        href: routes.fsManager.costCarriers.create,
+        aliases: [
+          'kostenträger anlegen',
+          'create cost carrier',
+          'neuer kostenträger',
+          'new cost carrier',
+        ],
       },
       // Exam Planner
       {
@@ -159,10 +199,22 @@ export function useSearchLinks(): SearchLinkItem[] {
           'people',
         ],
       },
-      // Deletion Requests
+      // Requests
+      {
+        translationKey: 'search.leaveRequests',
+        href: routes.fsManager.requests.leaveRequests,
+        aliases: [
+          'urlaubsanträge',
+          'leave requests',
+          'urlaub',
+          'leave',
+          'abwesenheit',
+          'absence',
+        ],
+      },
       {
         translationKey: 'search.deletionRequests',
-        href: routes.fsManager.deletionRequests.index,
+        href: routes.fsManager.requests.deletionRequests,
         aliases: [
           'löschungsanfragen',
           'deletion requests',
@@ -327,6 +379,16 @@ export function useSearchLinks(): SearchLinkItem[] {
         href: routes.invoice.products,
         aliases: ['produkte', 'products', 'leistungen', 'services'],
       },
+      {
+        translationKey: 'search.invoiceSettings',
+        href: routes.invoice.settings,
+        aliases: [
+          'rechnungseinstellungen',
+          'invoice settings',
+          'zahlungseinstellungen',
+          'payment settings',
+        ],
+      },
 
       // === FILE MANAGER SECTION ===
       {
@@ -422,7 +484,7 @@ export function useSearchLinks(): SearchLinkItem[] {
       },
       {
         translationKey: 'search.personalInformation',
-        href: routes.account.profileSettings,
+        href: routes.account.personalInformation,
         aliases: [
           'persönliche informationen',
           'personal information',
@@ -487,6 +549,18 @@ export function useSearchLinks(): SearchLinkItem[] {
           'notification preferences',
         ],
       },
+      // Activity Log
+      {
+        translationKey: 'search.activityLog',
+        href: routes.account.activityLog,
+        aliases: [
+          'aktivitätsprotokoll',
+          'activity log',
+          'protokoll',
+          'log',
+          'audit',
+        ],
+      },
 
       // === SETTINGS SECTION ===
       {
@@ -543,6 +617,11 @@ export function useSearchLinks(): SearchLinkItem[] {
         translationKey: 'search.guides',
         href: routes.helpCenter.guides,
         aliases: ['anleitungen', 'guides', 'tutorials', 'anleitung', 'guide'],
+      },
+      {
+        translationKey: 'search.support',
+        href: routes.helpCenter.support,
+        aliases: ['support', 'kontakt', 'contact', 'hilfe', 'help'],
       },
     ];
 

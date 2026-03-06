@@ -13,9 +13,7 @@ import { Empty, EmptyProductBoxIcon } from 'rizzui';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import toast from 'react-hot-toast';
 import { getLocalTimeZone } from '@internationalized/date';
-import ActionConfirmationBody from '../../action-confirmation-body';
-import ActionConfirmationFooter from '../../action-confirmation-footer';
-import { LuArchiveRestore } from 'react-icons/lu';
+import RestoreConfirmationModal from '@/components/ui/restore-confirmation-modal';
 import { useDisclosure } from '@heroui/react';
 import UpdateAvailability from '../availability';
 import { useQuery } from '@tanstack/react-query';
@@ -244,7 +242,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
       try {
         const response = await instructorApi.update(id, {
           archived_at: new Date().toISOString() as unknown as Date,
-          status: 'Archiviert',
+          status: 'ARCHIVED',
         });
         store.updateInstructor(response.data);
         // Filter out the archived instructor from the list
@@ -263,7 +261,7 @@ const InstructorsList: React.FC<IInstructorsList> = ({
       try {
         const response = await instructorApi.update(id, {
           archived_at: null as unknown as Date,
-          status: 'Aktiv',
+          status: 'ACTIVE',
         });
         store.updateInstructor(response.data);
         // Remove the instructor from the list
@@ -323,7 +321,6 @@ const InstructorsList: React.FC<IInstructorsList> = ({
         />,
         {
           size: 'md',
-          isDismissible: true,
         }
       );
     }
@@ -332,29 +329,15 @@ const InstructorsList: React.FC<IInstructorsList> = ({
   const handleConfirmRestore = (id: string) => {
     if (id) {
       openModal(
-        <ActionConfirmationBody
-          heading={t('table.actions.restore')}
-          description={`${t('dialogs.confirmations.continueAction')}\n${t(
-            'dialogs.confirmations.restoreWithId',
-            { id }
-          )}`}
-          icon={<LuArchiveRestore size={'70px'} className="text-warning" />}
-          className="bg-warning-50 bg-opacity-50 p-5"
+        <RestoreConfirmationModal
+          title={t('dialogs.titles.restore')}
+          description={t('dialogs.confirmations.restoreWithId', { id })}
+          itemName={`ID: ${id}`}
+          onConfirm={async () => await onRestoreItem(id)}
+          onClose={closeModal}
         />,
         {
-          noPadding: true,
-          isDismissible: true,
-          isOpen: true,
-          header: <></>,
-          footer: (
-            <ActionConfirmationFooter
-              acceptTitle={t('table.actions.restore')}
-              rejectTitle={t('dialogs.buttons.cancel')}
-              onAccept={() => onRestoreItem(id)}
-              onReject={() => closeModal()}
-              color="warning"
-            />
-          ),
+          size: 'md',
         }
       );
     }
@@ -375,7 +358,6 @@ const InstructorsList: React.FC<IInstructorsList> = ({
         />,
         {
           size: 'md',
-          isDismissible: true,
           isOpen: true,
         }
       );

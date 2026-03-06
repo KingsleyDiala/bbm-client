@@ -1,0 +1,103 @@
+{
+  "pageHeader": {
+    "title": "Urlaubsanträge",
+    "breadcrumbHome": "Startseite",
+    "breadcrumbFsManager": "Fahrschulverwaltung",
+    "breadcrumbCurrent": "Urlaubsanträge"
+  },
+  "columns": {
+    "instructor": "Fahrlehrer",
+    "leaveType": "Art",
+    "dateRange": "Zeitraum",
+    "days": "Tage",
+    "notes": "Anmerkungen",
+    "status": "Status",
+    "createdAt": "Eingereicht am",
+    "resolvedBy": "Bearbeitet von",
+    "actions": "Aktionen"
+  },
+  "leaveType": {
+    "VACATION": "Urlaub",
+    "SICK_LEAVE": "Krankheit",
+    "PERSONAL_DAY": "Persönlicher Tag",
+    "TRAINING": "Fortbildung",
+    "OTHER": "Sonstiges"
+  },
+  "status": {
+    "PENDING": "Ausstehend",
+    "APPROVED": "Genehmigt",
+    "REJECTED": "Abgelehnt",
+    "CANCELLED": "Storniert"
+  },
+  "actions": {
+    "view": "Details anzeigen",
+    "approve": "Genehmigen",
+    "reject": "Ablehnen"
+  },
+  "confirmModal": {
+    "approveTitle": "Antrag genehmigen?",
+    "approveDescription": "Sind Sie sicher, dass Sie diesen Urlaubsantrag genehmigen möchten? Es werden automatisch Abwesenheitseinträge erstellt.",
+    "rejectTitle": "Antrag ablehnen?",
+    "rejectDescription": "Sind Sie sicher, dass Sie diesen Urlaubsantrag ablehnen möchten? Der Fahrlehrer wird benachrichtigt.",
+    "approveWarning": "HINWEIS: Bei Genehmigung wird der Kalender des Fahrlehrers für den angegebenen Zeitraum blockiert. Bestehende Termine werden NICHT automatisch storniert.",
+    "instructor": "Fahrlehrer",
+    "leaveType": "Art",
+    "dateRange": "Zeitraum",
+    "days": "Arbeitstage",
+    "notes": "Anmerkungen",
+    "cancel": "Abbrechen",
+    "confirmApprove": "Ja, genehmigen",
+    "confirmReject": "Ja, ablehnen",
+    "rejectionReasonLabel": "Begründung der Ablehnung",
+    "rejectionReasonPlaceholder": "Bitte geben Sie einen Grund für die Ablehnung an (optional). Der Fahrlehrer wird diesen Grund sehen.",
+    "reviewerNotes": "Anmerkungen",
+    "reviewerNotesPlaceholder": "Optionale Anmerkungen zur Genehmigung"
+  },
+  "viewModal": {
+    "title": "Urlaubsantrag Details",
+    "requestInfo": "Antragsinformationen",
+    "reviewerNotes": "Anmerkungen des Prüfers",
+    "rejectionReason": "Begründung der Ablehnung",
+    "close": "Schließen",
+    "resolvedBy": "Bearbeitet von",
+    "respondedAt": "Bearbeitet am"
+  },
+  "conflicts": {
+    "title": "Terminkonflikte",
+    "description": "Der Fahrlehrer hat {count} Termin(e) im angegebenen Zeitraum. Bei Genehmigung werden diese NICHT automatisch storniert.",
+    "noConflicts": "Keine Terminkonflikte gefunden.",
+    "loading": "Konflikte werden geprüft..."
+  },
+  "toast": {
+    "approveSuccess": "Urlaubsantrag für {instructorName} wurde genehmigt.",
+    "approveError": "Fehler beim Genehmigen des Urlaubsantrags",
+    "rejectSuccess": "Urlaubsantrag für {instructorName} wurde abgelehnt.",
+    "rejectError": "Fehler beim Ablehnen des Urlaubsantrags"
+  },
+  "filter": {
+    "showAll": "Alle anzeigen",
+    "showPending": "Nur ausstehende",
+    "statusPlaceholder": "Status wählen",
+    "leaveTypePlaceholder": "Art wählen",
+    "instructorPlaceholder": "Fahrlehrer wählen",
+    "approverPlaceholder": "Bearbeiter wählen",
+    "requestDateLabel": "Antragsdatum",
+    "dateRangeLabel": "Urlaubszeitraum"
+  },
+  "refresh": "Aktualisieren",
+  "pendingCount": "ausstehend",
+  "noNotesProvided": "Keine Anmerkungen",
+  "infoCard": {
+    "title": "Urlaubsverwaltung",
+    "description": "Hier sehen Sie alle Urlaubsanträge der Fahrlehrer. Genehmigen oder lehnen Sie Anträge ab. Bei Genehmigung wird der Kalender des Fahrlehrers automatisch blockiert."
+  },
+  "emptyState": {
+    "title": "Keine Urlaubsanträge",
+    "description": "Derzeit liegen keine Urlaubsanträge vor. Neue Anträge werden hier angezeigt, sobald Fahrlehrer Urlaub beantragen."
+  },
+  "error": "Fehler",
+  "widget": {
+    "title": "Urlaubsanträge",
+    "noLeaveRequests": "Keine Urlaubsanträge gefunden"
+  }
+}

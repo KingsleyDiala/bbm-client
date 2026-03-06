@@ -116,7 +116,6 @@ interface CreateInvoiceProps {
   record?: InvoiceFormInput;
   /** Customer data from the invoice (used when editing to handle deleted customers) */
   invoiceCustomer?: StandaloneInvoiceCustomer;
-  businessId: string;
   showPreview?: boolean;
   onTogglePreview?: () => void;
   onLoadingChange?: (isLoading: boolean) => void;
@@ -135,7 +134,6 @@ export default function CreateInvoice({
   id,
   record,
   invoiceCustomer,
-  businessId,
   showPreview = false,
   onTogglePreview,
   onLoadingChange,
@@ -221,22 +219,21 @@ export default function CreateInvoice({
 
   // Fetch customers
   const { data: customersData, isLoading: isLoadingCustomers } = useCustomers({
-    business_id: businessId,
     limit: 50,
   });
   const customers = customersData?.customers || [];
 
   // Fetch sender options (company settings + custom presets)
   const { data: senderOptions = [], isLoading: isLoadingSenderOptions } =
-    useSenderOptions(businessId);
+    useSenderOptions();
 
   // Fetch bank account options (company settings + custom presets)
   const { data: bankAccountOptions = [], isLoading: isLoadingBankOptions } =
-    useBankAccountOptions(businessId);
+    useBankAccountOptions();
 
   // Fetch invoice defaults (default customer notes and payment terms)
   const { data: invoiceDefaults, isLoading: isLoadingDefaults } =
-    useInvoiceDefaults(businessId);
+    useInvoiceDefaults();
 
   // Combined loading state for all required data
   const isDataLoading =
@@ -394,7 +391,7 @@ export default function CreateInvoice({
         // Create a minimal Customer object for display purposes
         const deletedCustomer: Customer = {
           id: invoiceCustomer.id,
-          business_id: businessId,
+          business_id: '',
           name: invoiceCustomer.name,
           email: invoiceCustomer.email || '',
           customer_type: CustomerType.INDIVIDUAL,
@@ -426,7 +423,6 @@ export default function CreateInvoice({
     customers,
     selectedCustomer,
     invoiceCustomer,
-    businessId,
   ]);
 
   // Actual submission logic (called directly or from review modal)
@@ -440,7 +436,6 @@ export default function CreateInvoice({
         await updateInvoiceMutation.mutateAsync({
           invoiceId: id,
           data: {
-            business_id: businessId,
             customer_id: data.customerId,
             issue_date: data.createDate.toISOString(),
             due_date: data.dueDate.toISOString(),
@@ -457,7 +452,6 @@ export default function CreateInvoice({
       } else {
         // Create new invoice
         const response = await createInvoiceMutation.mutateAsync({
-          business_id: businessId,
           customer_id: data.customerId,
           issue_date: data.createDate.toISOString(),
           due_date: data.dueDate.toISOString(),
@@ -502,7 +496,6 @@ export default function CreateInvoice({
             try {
               await sendEmailMutation.mutateAsync({
                 invoiceId,
-                businessId,
               });
             } catch {
               // Continue even if email fails - invoice was created
@@ -515,8 +508,7 @@ export default function CreateInvoice({
             try {
               await downloadPdfMutation.mutateAsync({
                 invoiceId,
-                businessId,
-                filename: `Rechnung-${invoiceNumber}.pdf`,
+                filename: `${t('pdfFilenamePrefix')}${invoiceNumber}.pdf`,
               });
             } catch {
               // Continue even if download fails - invoice was created
@@ -645,7 +637,6 @@ export default function CreateInvoice({
   const handleCreateCustomer = () => {
     openModal(
       <CreateCustomerModal
-        businessId={businessId}
         onSuccess={(newCustomer?: Customer) => {
           if (newCustomer) {
             setSelectedCustomer(newCustomer);
@@ -1149,7 +1140,6 @@ export default function CreateInvoice({
                       setValue={setValue}
                       errors={errors}
                       t={t}
-                      businessId={businessId}
                       disabled={isLimitedEdit}
                     />
                   </div>

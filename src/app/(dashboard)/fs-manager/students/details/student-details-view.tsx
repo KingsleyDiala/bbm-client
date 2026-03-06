@@ -13,17 +13,20 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 // StudentDetailsView is now the default export for dynamic import
 export default function StudentDetailsView(props: {
   student?: TStudent;
+  studentId?: string;
   onClose?: VoidFunction;
 }) {
   const { showError } = useFeedbackModal();
   const { t } = useCommonTranslation();
 
+  const id = props.student?.id || props.studentId;
+
   // Fetch the student from database
   // Uses QUERY_KEYS.STUDENT for consistent cache invalidation
   const studentQuery = useQuery({
-    queryKey: [QUERY_KEYS.STUDENT, props.student?.id ?? ''],
-    queryFn: () => studentApi.getOne(props.student?.id ?? ''),
-    enabled: !!props.student?.id,
+    queryKey: [QUERY_KEYS.STUDENT, id ?? ''],
+    queryFn: () => studentApi.getOne(id!),
+    enabled: !!id,
   });
 
   // Handle error (v5 pattern) - use ref to prevent duplicate toasts

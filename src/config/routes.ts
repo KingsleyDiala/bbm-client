@@ -57,6 +57,8 @@ export const routes = {
         index: '/fs-manager/finsuite/documents',
         create: '/fs-manager/finsuite/documents/create',
         update: (id: string) => `/fs-manager/finsuite/documents/${id}/edit`,
+        designer: (id: string) =>
+          `/fs-manager/finsuite/documents/designer/${id}`,
       },
       documentConfig: {
         index: '/fs-manager/finsuite/document-config',
@@ -115,8 +117,10 @@ export const routes = {
         index: '/fs-manager/master-data/company',
       },
     },
-    deletionRequests: {
-      index: '/fs-manager/deletion-requests',
+    requests: {
+      index: '/fs-manager/requests',
+      deletionRequests: '/fs-manager/requests/deletion-requests',
+      leaveRequests: '/fs-manager/requests/leave-requests',
     },
   },
   contacts: {
@@ -184,6 +188,7 @@ export const routes = {
     index: '/point-of-sale',
   },
   eventCalendar: '/event-calendar',
+  notifications: '/notifications',
   rolesPermissions: '/roles-permissions',
   invoice: {
     home: '/invoice',

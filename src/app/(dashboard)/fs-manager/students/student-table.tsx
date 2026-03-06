@@ -462,7 +462,6 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
           />,
           {
             size: 'md',
-            isDismissible: true,
           }
         );
       }
@@ -488,7 +487,6 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
           />,
           {
             size: 'md',
-            isDismissible: true,
           }
         );
       }
@@ -515,7 +513,6 @@ const StudentsList: React.FC<IStudentList> = ({ students, ...props }) => {
           />,
           {
             size: 'md',
-            isDismissible: true,
             isOpen: true,
           }
         );

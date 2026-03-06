@@ -7,22 +7,25 @@ import PageHeader from '@/app/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Password } from '@/components/ui/password';
-import { Switch } from '@/components/ui/switch';
+import SwitchComponent from '@/components/ui/switch-component';
 import Select from '@/components/ui/select';
 import { Title } from '@/components/ui/text';
-import { useAuth } from '@/lib/auth-context';
 import {
   usePaymentSettings,
   useUpdatePaymentSettings,
   useTestStripeConnection,
   useTestPayPalConnection,
 } from '@/hooks/api/use-branding';
-import { PiCheckCircleBold } from 'react-icons/pi';
+import { PiArrowLeftBold, PiCheckCircleBold } from 'react-icons/pi';
+import Link from 'next/link';
 
-const PAYPAL_MODE_OPTIONS = [
-  { value: 'sandbox', name: 'Sandbox (Test)' },
-  { value: 'live', name: 'Live (Produktion)' },
-];
+function usePayPalModeOptions() {
+  const t = useTranslations('standalone-invoice');
+  return [
+    { value: 'sandbox', name: t('payments.paypal.modes.sandbox') },
+    { value: 'live', name: t('payments.paypal.modes.live') },
+  ];
+}
 
 interface PaymentFormData {
   stripe_enabled: boolean;
@@ -38,10 +41,8 @@ interface PaymentFormData {
 
 export default function PaymentSettingsPage() {
   const t = useTranslations('standalone-invoice');
-  const { user } = useAuth();
-  const businessId = user?.entityId;
-
-  const { data: settings } = usePaymentSettings(businessId || '');
+  const paypalModeOptions = usePayPalModeOptions();
+  const { data: settings } = usePaymentSettings();
   const updateSettings = useUpdatePaymentSettings();
   const testStripe = useTestStripeConnection();
   const testPayPal = useTestPayPalConnection();
@@ -90,10 +91,7 @@ export default function PaymentSettingsPage() {
   };
 
   const onSubmit = async (data: PaymentFormData) => {
-    if (!businessId) return;
-
     const payload: Record<string, unknown> = {
-      business_id: businessId,
       stripe_enabled: data.stripe_enabled,
       paypal_enabled: data.paypal_enabled,
       bank_transfer_enabled: data.bank_transfer_enabled,
@@ -117,12 +115,15 @@ export default function PaymentSettingsPage() {
     await updateSettings.mutateAsync(payload as any);
   };
 
-  if (!businessId) {
-    return <div>{t('loading')}</div>;
-  }
-
   return (
     <>
+      <Link
+        href={routes.invoice.settings}
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900"
+      >
+        <PiArrowLeftBold className="h-4 w-4" />
+        {t('settings.title')}
+      </Link>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb} />
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
@@ -144,10 +145,9 @@ export default function PaymentSettingsPage() {
               name="stripe_enabled"
               control={control}
               render={({ field }) => (
-                <Switch
-                  checked={field.value}
+                <SwitchComponent
+                  isSelected={field.value}
                   onChange={field.onChange}
-                  label={t('payments.stripe.enabled')}
                 />
               )}
             />
@@ -160,6 +160,7 @@ export default function PaymentSettingsPage() {
                 control={control}
                 render={({ field }) => (
                   <Input
+                    color="primary"
                     label={t('payments.stripe.publishableKey')}
                     placeholder="pk_live_..."
                     {...field}
@@ -171,6 +172,7 @@ export default function PaymentSettingsPage() {
                 control={control}
                 render={({ field }) => (
                   <Password
+                    color="primary"
                     label={t('payments.stripe.secretKey')}
                     placeholder={
                       settings?.has_stripe_secret
@@ -185,7 +187,7 @@ export default function PaymentSettingsPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => testStripe.mutate(businessId)}
+                onClick={() => testStripe.mutate({ stripeSecretKey: watch('stripe_secret_key') })}
                 isLoading={testStripe.isPending}
               >
                 {t('payments.stripe.testConnection')}
@@ -212,10 +214,9 @@ export default function PaymentSettingsPage() {
               name="paypal_enabled"
               control={control}
               render={({ field }) => (
-                <Switch
-                  checked={field.value}
+                <SwitchComponent
+                  isSelected={field.value}
                   onChange={field.onChange}
-                  label={t('payments.paypal.enabled')}
                 />
               )}
             />
@@ -228,6 +229,7 @@ export default function PaymentSettingsPage() {
                 control={control}
                 render={({ field }) => (
                   <Input
+                    color="primary"
                     label={t('payments.paypal.clientId')}
                     placeholder="Client ID..."
                     {...field}
@@ -239,6 +241,7 @@ export default function PaymentSettingsPage() {
                 control={control}
                 render={({ field }) => (
                   <Password
+                    color="primary"
                     label={t('payments.paypal.secret')}
                     placeholder={
                       settings?.has_paypal_secret
@@ -254,8 +257,9 @@ export default function PaymentSettingsPage() {
                 control={control}
                 render={({ field }) => (
                   <Select
+                    color="primary"
                     label={t('payments.paypal.mode')}
-                    options={PAYPAL_MODE_OPTIONS}
+                    options={paypalModeOptions}
                     value={field.value}
                     onChange={(option: any) => field.onChange(option.value)}
                   />
@@ -265,7 +269,7 @@ export default function PaymentSettingsPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => testPayPal.mutate(businessId)}
+                onClick={() => testPayPal.mutate({ paypalClientId: watch('paypal_client_id'), paypalSecret: watch('paypal_secret'), paypalMode: watch('paypal_mode') })}
                 isLoading={testPayPal.isPending}
               >
                 {t('payments.paypal.testConnection')}
@@ -284,10 +288,9 @@ export default function PaymentSettingsPage() {
               name="bank_transfer_enabled"
               control={control}
               render={({ field }) => (
-                <Switch
-                  checked={field.value}
+                <SwitchComponent
+                  isSelected={field.value}
                   onChange={field.onChange}
-                  label={t('payments.bankTransfer.enabled')}
                 />
               )}
             />
@@ -301,6 +304,7 @@ export default function PaymentSettingsPage() {
             control={control}
             render={({ field }) => (
               <Input
+                color="primary"
                 type="number"
                 label={t('payments.linkExpiry')}
                 min={1}
@@ -315,6 +319,7 @@ export default function PaymentSettingsPage() {
         {/* Submit Button */}
         <div className="flex justify-end">
           <Button
+            color="primary"
             type="submit"
             isLoading={updateSettings.isPending}
             disabled={!isDirty}

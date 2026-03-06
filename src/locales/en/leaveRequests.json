@@ -1,0 +1,103 @@
+{
+  "pageHeader": {
+    "title": "Leave Requests",
+    "breadcrumbHome": "Home",
+    "breadcrumbFsManager": "School Management",
+    "breadcrumbCurrent": "Leave Requests"
+  },
+  "columns": {
+    "instructor": "Instructor",
+    "leaveType": "Type",
+    "dateRange": "Date Range",
+    "days": "Days",
+    "notes": "Notes",
+    "status": "Status",
+    "createdAt": "Submitted",
+    "resolvedBy": "Resolved By",
+    "actions": "Actions"
+  },
+  "leaveType": {
+    "VACATION": "Vacation",
+    "SICK_LEAVE": "Sick Leave",
+    "PERSONAL_DAY": "Personal Day",
+    "TRAINING": "Training",
+    "OTHER": "Other"
+  },
+  "status": {
+    "PENDING": "Pending",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected",
+    "CANCELLED": "Cancelled"
+  },
+  "actions": {
+    "view": "View Details",
+    "approve": "Approve",
+    "reject": "Reject"
+  },
+  "confirmModal": {
+    "approveTitle": "Approve Request?",
+    "approveDescription": "Are you sure you want to approve this leave request? Availability overrides will be created automatically.",
+    "rejectTitle": "Reject Request?",
+    "rejectDescription": "Are you sure you want to reject this leave request? The instructor will be notified.",
+    "approveWarning": "NOTE: Upon approval, the instructor's calendar will be blocked for the specified period. Existing appointments will NOT be automatically cancelled.",
+    "instructor": "Instructor",
+    "leaveType": "Type",
+    "dateRange": "Date Range",
+    "days": "Business Days",
+    "notes": "Notes",
+    "cancel": "Cancel",
+    "confirmApprove": "Yes, Approve",
+    "confirmReject": "Yes, Reject",
+    "rejectionReasonLabel": "Reason for Rejection",
+    "rejectionReasonPlaceholder": "Please provide a reason for rejecting this request (optional). The instructor will see this reason.",
+    "reviewerNotes": "Notes",
+    "reviewerNotesPlaceholder": "Optional notes for the approval"
+  },
+  "viewModal": {
+    "title": "Leave Request Details",
+    "requestInfo": "Request Information",
+    "reviewerNotes": "Reviewer Notes",
+    "rejectionReason": "Rejection Reason",
+    "close": "Close",
+    "resolvedBy": "Resolved By",
+    "respondedAt": "Responded"
+  },
+  "conflicts": {
+    "title": "Appointment Conflicts",
+    "description": "The instructor has {count} appointment(s) in the specified period. These will NOT be automatically cancelled upon approval.",
+    "noConflicts": "No appointment conflicts found.",
+    "loading": "Checking for conflicts..."
+  },
+  "toast": {
+    "approveSuccess": "Leave request for {instructorName} has been approved.",
+    "approveError": "Error approving leave request",
+    "rejectSuccess": "Leave request for {instructorName} has been rejected.",
+    "rejectError": "Error rejecting leave request"
+  },
+  "filter": {
+    "showAll": "Show All",
+    "showPending": "Pending Only",
+    "statusPlaceholder": "Select Status",
+    "leaveTypePlaceholder": "Select Type",
+    "instructorPlaceholder": "Select Instructor",
+    "approverPlaceholder": "Select Approver",
+    "requestDateLabel": "Request Date",
+    "dateRangeLabel": "Leave Period"
+  },
+  "refresh": "Refresh",
+  "pendingCount": "pending",
+  "noNotesProvided": "No notes provided",
+  "infoCard": {
+    "title": "Leave Management",
+    "description": "View and manage instructor leave requests. Approve or reject requests. Upon approval, the instructor's calendar will be automatically blocked."
+  },
+  "emptyState": {
+    "title": "No Leave Requests",
+    "description": "There are currently no leave requests. New requests will appear here when instructors submit leave requests."
+  },
+  "error": "Error",
+  "widget": {
+    "title": "Leave Requests",
+    "noLeaveRequests": "No leave requests found"
+  }
+}

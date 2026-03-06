@@ -494,8 +494,10 @@
       "middleName": "Middle Name",
       "email": "Email",
       "phone": "Phone",
+      "telephoneOffice": "Office Phone (optional)",
       "mobile": "Mobile",
       "address": "Address",
+      "additionalAddress": "Additional Address (optional)",
       "street": "Street",
       "streetNumber": "House Number",
       "postalCode": "Postal Code",
@@ -666,7 +668,13 @@
       "accountBalance": "Account Balance",
       "toPay": "To Pay",
       "paid": "Paid",
-      "balanceAmount": "Balance"
+      "balanceAmount": "Balance",
+      "contactPerson": "Contact Person",
+      "companyRegistration": "Company Registration",
+      "vatNumber": "VAT Number",
+      "sendMonthlyStatements": "Send Monthly Statements",
+      "statementEmail": "Statement Email",
+      "lastTransaction": "Last Transaction"
     },
     "placeholders": {
       "enterFirstName": "Enter first name",
@@ -675,12 +683,14 @@
       "enterEmail": "Enter email address",
       "enterPhone": "Enter phone number",
       "enterAddress": "Enter address",
+      "enterAdditionalAddress": "Enter additional address",
       "enterStreet": "Enter street",
       "enterPostalCode": "Enter postal code",
       "enterCity": "Enter city",
       "enterCountry": "Enter country",
       "enterBirthPlace": "Enter place of birth",
       "enterDescription": "Enter description",
+      "enterAdditionalInfo": "Enter additional information",
       "enterNotes": "Enter notes",
       "enterComments": "Enter comments",
       "enterName": "Enter name",
@@ -735,7 +745,11 @@
       "enterEventName": "Enter a name of event",
       "enterEventDescription": "Enter your event description",
       "enterEventLocation": "Enter your location",
-      "selectInstructorFirst": "Select an instructor first"
+      "selectInstructorFirst": "Select an instructor first",
+      "enterContactPerson": "Enter contact person",
+      "enterCompanyRegistration": "Enter company registration",
+      "enterVatNumber": "Enter VAT number",
+      "enterStatementEmail": "Enter statement email"
     },
     "sections": {
       "personalInfo": "Personal Information",
@@ -750,7 +764,21 @@
       "additionalInfo": "Additional Information",
       "security": "Security",
       "preferences": "Preferences",
-      "media": "Media"
+      "media": "Media",
+      "businessDetails": "Business Details",
+      "statementSettings": "Statement Settings"
+    },
+    "benefactorSteps": {
+      "general": "General",
+      "address": "Address",
+      "business": "Business"
+    },
+    "benefactorWizard": {
+      "back": "Back",
+      "next": "Next",
+      "save": "Save",
+      "update": "Update",
+      "saving": "Saving..."
     },
     "descriptions": {
       "personalInfo": "Add the required personal information here",
@@ -1047,7 +1075,21 @@
     "sessionExpiring": "Your session will expire in {{minutes}} minutes",
     "sessionExpired": "Your session has expired - Please sign in again"
   },
-  "notifications": "Notifications",
+  "notifications": {
+    "label": "Notifications",
+    "viewAction": "View",
+    "error": "Error",
+    "errors": {
+      "markAsRead": "Failed to mark notification as read",
+      "markAllAsRead": "Failed to mark all notifications as read",
+      "archive": "Failed to archive notification",
+      "delete": "Failed to delete notification",
+      "deleteAll": "Failed to delete all notifications"
+    },
+    "success": {
+      "deleteAll": "All notifications deleted"
+    }
+  },
   "notificationSystem": {
     "failedToLoad": "Failed to load notifications",
     "noNotifications": "No notifications",
@@ -1062,6 +1104,12 @@
       "allMarkedAsRead": "All notifications marked as read",
       "allDeleted": "All notifications deleted"
     },
+    "filterAll": "All",
+    "filterUnread": "Unread",
+    "filterRead": "Read",
+    "deleteAll": "Delete All",
+    "deleteAllConfirmTitle": "Delete All Notifications",
+    "deleteAllConfirmDescription": "Are you sure you want to delete all notifications? This action cannot be undone.",
     "priority": {
       "low": "Low",
       "normal": "Normal",
@@ -1080,8 +1128,21 @@
       "warning": "Warning",
       "success": "Success",
       "error": "Error",
-      "info": "Info"
-    }
+      "info": "Info",
+      "securityAlert": "Security"
+    },
+    "pageSubtitle": "Stay updated with your latest activities and messages",
+    "searchPlaceholder": "Search notifications...",
+    "columns": {
+      "notification": "Notification",
+      "type": "Type",
+      "time": "Time",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "allTypes": "All Types",
+    "unread": "Unread",
+    "read": "Read"
   },
   "networkStatus": {
     "title": "Network Status",
@@ -1399,6 +1460,7 @@
   "userLoadError": "Error loading user data",
   "all": "All",
   "unread": "Unread",
+  "markAsRead": "Mark as read",
   "markAllAsRead": "Mark all as read",
   "viewAll": "View all",
   "today": "Today",
@@ -1552,6 +1614,78 @@
       "assignment": "Assignment",
       "review": "Review"
     }
+  },
+  "vehicleForm": {
+    "sections": {
+      "basicInfo": "Basic Information",
+      "basicInfoDesc": "Enter the basic vehicle data",
+      "technical": "Technical Data",
+      "technicalDesc": "Enter the technical details of the vehicle",
+      "datesFinancial": "Dates & Finances",
+      "datesFinancialDesc": "Enter important dates and financial data",
+      "assignment": "Assignment",
+      "assignmentDesc": "Assign the vehicle to classes and instructors",
+      "review": "Summary",
+      "reviewDesc": "Review the entered data before saving"
+    },
+    "labels": {
+      "vehicleName": "Vehicle Name",
+      "licensePlate": "License Plate",
+      "brand": "Brand",
+      "model": "Model",
+      "vehicleType": "Vehicle Type",
+      "year": "Year",
+      "color": "Color",
+      "status": "Status",
+      "transmission": "Transmission",
+      "fuelType": "Fuel Type",
+      "vin": "VIN",
+      "chassisNo": "Chassis Number",
+      "currentMileage": "Current Mileage",
+      "seats": "Seats",
+      "registrationDate": "Registration Date",
+      "nextInspection": "Next Inspection",
+      "insuranceExpiry": "Insurance Expiry",
+      "purchaseDate": "Purchase Date",
+      "purchasePrice": "Purchase Price",
+      "classes": "Classes",
+      "instructors": "Instructors",
+      "branches": "Branches",
+      "maintenanceNotes": "Maintenance Notes"
+    },
+    "placeholders": {
+      "vehicleName": "Enter vehicle name",
+      "licensePlate": "Enter license plate",
+      "brand": "Select brand",
+      "model": "e.g. C-Class",
+      "year": "Select year",
+      "color": "Select color",
+      "colorSearch": "Search color",
+      "fuelType": "Select fuel type",
+      "fuelTypeSearch": "Search fuel type",
+      "vin": "17-digit Vehicle Identification Number",
+      "chassisNo": "Enter chassis number",
+      "mileage": "Enter mileage",
+      "selectDate": "Select date",
+      "classes": "Select class",
+      "instructors": "Select instructor",
+      "branches": "Select branch"
+    },
+    "vehicleTypes": {
+      "sedan": "Sedan",
+      "suv": "SUV",
+      "coupe": "Coupé",
+      "convertible": "Convertible",
+      "hatchback": "Hatchback",
+      "wagon": "Wagon",
+      "van": "Van",
+      "truck": "Truck",
+      "motorcycle": "Motorcycle"
+    },
+    "optional": "(optional)",
+    "required": "*",
+    "edit": "Edit",
+    "saving": "Saving..."
   },
   "vehicleStatus": {
     "aktiv": "Active",
@@ -2027,7 +2161,8 @@
     "theoryClass": "Theory Class",
     "theoryClasses": "Theory Classes",
     "complianceDocument": "Compliance Document",
-    "complianceDocuments": "Compliance Documents"
+    "complianceDocuments": "Compliance Documents",
+    "costCarrier": "Cost Carrier"
   },
   "accountStatus": {
     "active": "Account active",
@@ -2061,6 +2196,7 @@
         "created": "Instructor successfully created",
         "updated": "Instructor successfully updated"
       },
+      "error": "Error",
       "errors": {
         "emailExists": "Email address already taken",
         "emailAlreadyExists": "Email already exists",
@@ -2118,6 +2254,9 @@
           "vehiclesPlaceholder": "Select vehicles",
           "vehiclesDescription": "Select the vehicles this instructor is authorized to use",
           "branch": "Branch",
+          "activeSince": "Active Since",
+          "activeTill": "Active Till",
+          "secondaryLocation": "Also Active At",
           "additionalInfo": "Additional Information (optional)",
           "additionalInfoPlaceholder": "Enter additional information"
         }
@@ -2150,7 +2289,10 @@
           "birthday": "Date of Birth",
           "branch": "Branch",
           "classes": "Classes",
-          "vehicles": "Vehicles"
+          "vehicles": "Vehicles",
+          "activeSince": "Active Since",
+          "activeTill": "Active Till",
+          "secondaryLocation": "Also Active At"
         }
       }
     }
@@ -2645,6 +2787,34 @@
             "reset": "Reset"
           }
         }
+      },
+      "designer": {
+        "title": "Template Designer",
+        "subtitle": "Visual template editor with live preview",
+        "save": "Save",
+        "saveConfig": "Save Config",
+        "savedSuccessfully": "Template saved successfully",
+        "saveFailed": "Failed to save template",
+        "preview": "Preview",
+        "togglePreview": "Toggle preview panel",
+        "toggleConfig": "Toggle configuration panel",
+        "pdfPreview": "Generate PDF preview (exact output)",
+        "refreshPreview": "Refresh preview",
+        "generatePreview": "Generate Preview",
+        "generatePdfPreview": "Generate PDF Preview",
+        "previewFailed": "Failed to generate preview",
+        "generatingPdf": "Generating PDF preview...",
+        "generatingHtml": "Generating HTML preview...",
+        "clickToPreview": "Click to generate an HTML preview",
+        "clickToPdfPreview": "Click to generate an exact PDF preview",
+        "editorPlaceholder": "Start designing your document template...",
+        "unsaved": "Unsaved",
+        "unsavedChangesWarning": "You have unsaved changes. Are you sure you want to leave?",
+        "backToTemplates": "Back to templates",
+        "templateNotFound": "Template not found",
+        "configuration": "Configuration",
+        "openDesigner": "Open Designer",
+        "openDesignerDesc": "Edit template with live preview"
       }
     },
     "documentTypes": {
@@ -3090,7 +3260,21 @@
           "none": "None",
           "inapp": "In-App",
           "email": "Email",
-          "both": "Both"
+          "push": "Push"
+        },
+        "browserPush": {
+          "title": "Browser Notifications",
+          "description": "Receive push notifications directly in your browser",
+          "enable": "Enable browser push",
+          "disable": "Disable browser push",
+          "active": "Active",
+          "blocked": "Blocked by browser",
+          "blockedHelp": "Please allow notifications in your browser settings",
+          "notSupported": "Not supported",
+          "notSupportedHelp": "Your browser does not support push notifications",
+          "foregroundToggle": "Show when tab is active",
+          "foregroundDescription": "Show browser notifications even when the page is in the foreground",
+          "subscribeError": "Failed to enable browser notifications. Please try again."
         },
         "channels": {
           "title": "Notification Channels",
@@ -3948,11 +4132,17 @@
       "address": "Address",
       "postcode": "Postcode",
       "city": "City",
-      "branch": "Branch",
+      "branch": "Branch(es)",
+      "paymentMethod": "Payment Method(s)",
       "status": "Status",
       "toPay": "To Pay",
       "paid": "Paid",
       "balance": "Balance",
+      "contactPerson": "Contact Person",
+      "companyRegistration": "Company Reg.",
+      "vatNumber": "VAT Number",
+      "statementEmail": "Statement Email",
+      "sendMonthlyStatements": "Monthly Statements",
       "createdAt": "Created at"
     }
   },

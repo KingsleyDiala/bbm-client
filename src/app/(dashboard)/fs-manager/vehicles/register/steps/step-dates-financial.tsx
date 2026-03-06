@@ -7,6 +7,7 @@ import { DatePicker } from '@/components/ui/datepicker';
 import MoneyInput from '@/components/ui/money-input';
 import { registerLocale } from 'react-datepicker';
 import { de, enUS } from 'date-fns/locale';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 registerLocale('de', de);
 registerLocale('en', enUS);
@@ -18,20 +19,24 @@ interface StepDatesFinancialProps {
 export default function StepDatesFinancial({
   className,
 }: StepDatesFinancialProps) {
+  const { t } = useCommonTranslation();
   const {
     control,
     formState: { errors },
   } = useFormContext<FullVehicleSchemaType>();
 
+  const opt = t('vehicleForm.optional');
+  const datePlaceholder = t('vehicleForm.placeholders.selectDate');
+
   return (
-    <div className={cn('space-y-6', className)}>
+    <div className={cn('flex flex-1 flex-col space-y-6', className)}>
       {/* Section Header */}
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-gray-900">
-          Termine & Finanzen
+          {t('vehicleForm.sections.datesFinancial')}
         </h3>
         <p className="mt-1 text-sm text-gray-500">
-          Geben Sie wichtige Termine und finanzielle Daten ein
+          {t('vehicleForm.sections.datesFinancialDesc')}
         </p>
       </div>
 
@@ -46,10 +51,10 @@ export default function StepDatesFinancial({
               locale={'de'}
               selected={value ? new Date(value) : null}
               inputProps={{
-                label: 'Zulassungsdatum (optional)',
+                label: `${t('vehicleForm.labels.registrationDate')} ${opt}`,
                 labelClassName: 'text-sm font-medium',
               }}
-              placeholderText="Datum auswählen"
+              placeholderText={datePlaceholder}
               dateFormat="dd.MM.yyyy"
               onChange={(date) =>
                 onChange(
@@ -79,10 +84,10 @@ export default function StepDatesFinancial({
               locale={'de'}
               selected={value ? new Date(value) : null}
               inputProps={{
-                label: 'Nächste HU (optional)',
+                label: `${t('vehicleForm.labels.nextInspection')} ${opt}`,
                 labelClassName: 'text-sm font-medium',
               }}
-              placeholderText="Datum auswählen"
+              placeholderText={datePlaceholder}
               dateFormat="dd.MM.yyyy"
               onChange={(date) =>
                 onChange(
@@ -112,10 +117,10 @@ export default function StepDatesFinancial({
               locale={'de'}
               selected={value ? new Date(value) : null}
               inputProps={{
-                label: 'Versicherungsablauf (optional)',
+                label: `${t('vehicleForm.labels.insuranceExpiry')} ${opt}`,
                 labelClassName: 'text-sm font-medium',
               }}
-              placeholderText="Datum auswählen"
+              placeholderText={datePlaceholder}
               dateFormat="dd.MM.yyyy"
               onChange={(date) =>
                 onChange(
@@ -145,10 +150,10 @@ export default function StepDatesFinancial({
               locale={'de'}
               selected={value ? new Date(value) : null}
               inputProps={{
-                label: 'Kaufdatum (optional)',
+                label: `${t('vehicleForm.labels.purchaseDate')} ${opt}`,
                 labelClassName: 'text-sm font-medium',
               }}
-              placeholderText="Datum auswählen"
+              placeholderText={datePlaceholder}
               dateFormat="dd.MM.yyyy"
               onChange={(date) =>
                 onChange(
@@ -175,7 +180,7 @@ export default function StepDatesFinancial({
           control={control}
           render={({ field: { value, onChange, onBlur } }) => (
             <MoneyInput
-              label="Kaufpreis (optional)"
+              label={`${t('vehicleForm.labels.purchasePrice')} ${opt}`}
               value={value ? parseFloat(value) : undefined}
               onValueChange={(val) => onChange(val?.toString() || '')}
               onBlur={onBlur}

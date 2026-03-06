@@ -8,18 +8,19 @@ import PageHeader from '@/app/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Text, Title } from '@/components/ui/text';
 import { ActionIcon } from '@/components/ui/action-icon';
-import { useAuth } from '@/lib/auth-context';
 import {
   useSenderPresets,
   useSetDefaultSenderPreset,
 } from '@/hooks/api/use-sender-presets';
 import { SenderPreset } from '@/data/api/helper/standalone/sender-preset-data';
 import {
+  PiArrowLeftBold,
   PiPlusBold,
   PiStarBold,
   PiStarFill,
   PiBuildings,
 } from 'react-icons/pi';
+import Link from 'next/link';
 import { LuPencil } from 'react-icons/lu';
 import DeleteIcon from '@/components/icons/delete';
 import { Tooltip } from '@/components/ui/tooltip';
@@ -34,14 +35,10 @@ import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 export default function SenderPresetsPage() {
   const t = useTranslations('standalone-invoice');
   const commonT = useTranslations('common');
-  const { user } = useAuth();
-  const businessId = user?.entityId || '';
   const { openModal } = useStackedModal();
   const { showError } = useFeedbackModal();
 
-  const { data: presets = [], isLoading } = useSenderPresets({
-    business_id: businessId,
-  });
+  const { data: presets = [], isLoading } = useSenderPresets();
   const setDefaultPreset = useSetDefaultSenderPreset();
   const [settingDefaultId, setSettingDefaultId] = useState<string | null>(null);
 
@@ -56,14 +53,14 @@ export default function SenderPresetsPage() {
   };
 
   const handleOpenCreateModal = () => {
-    openModal(<CreateSenderPresetModal businessId={businessId} />, {
+    openModal(<CreateSenderPresetModal />, {
       size: 'xl',
     });
   };
 
   const handleOpenEditModal = (preset: SenderPreset) => {
     openModal(
-      <CreateSenderPresetModal businessId={businessId} preset={preset} />,
+      <CreateSenderPresetModal preset={preset} />,
       { size: 'xl' }
     );
   };
@@ -72,7 +69,6 @@ export default function SenderPresetsPage() {
     openModal(
       <DeleteSenderPresetModal
         presetId={preset.id}
-        businessId={businessId}
         presetName={preset.name}
       />,
       { size: 'sm' }
@@ -82,7 +78,7 @@ export default function SenderPresetsPage() {
   const handleSetDefault = async (presetId: string) => {
     setSettingDefaultId(presetId);
     try {
-      await setDefaultPreset.mutateAsync({ presetId, businessId });
+      await setDefaultPreset.mutateAsync({ presetId });
       toast.success(t('senderPresets.setDefaultSuccess'));
     } catch {
       showError(t('senderPresets.error'), { title: commonT('error') });
@@ -91,12 +87,15 @@ export default function SenderPresetsPage() {
     }
   };
 
-  if (!businessId) {
-    return <div>{t('loading')}</div>;
-  }
-
   return (
     <>
+      <Link
+        href={routes.invoice.settings}
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900"
+      >
+        <PiArrowLeftBold className="h-4 w-4" />
+        {t('settings.title')}
+      </Link>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
         <Button color="primary" onClick={handleOpenCreateModal}>
           <PiPlusBold className="me-2 h-4 w-4" />

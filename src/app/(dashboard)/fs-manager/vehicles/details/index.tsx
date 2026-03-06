@@ -1,9 +1,8 @@
 'use client';
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
-import { usePathname, useParams } from 'next/navigation';
+import { usePathname, useParams, useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
-import useVehicleStore from 'store/fs-manager/vehicle-store';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import vehicleApi from '@/data/api/fs-manager/vehicles-api';
 import { useQuery } from '@tanstack/react-query';
@@ -14,34 +13,41 @@ import VehicleDetailsBody from './components/body';
 import Footer from './components/footer';
 
 const VehicleDetailView = () => {
-  const { openModal } = useStackedModal();
+  const { openModal, closeModal } = useStackedModal();
   const [shouldOpenModal, setShouldOpenModal] = useState(false);
   const pathname = usePathname();
   const params = useParams();
-  const store = useVehicleStore();
+  const router = useRouter();
+  const vehicleId = params?.id?.[0] as string | undefined;
 
   useEffect(() => {
-    const vehicle = store.getVehicle(params?.id?.[0]);
     if (
-      !!vehicle &&
-      (pathname as string) ===
-        routes.fsManager.vehicles.details(params?.id?.[0])
+      vehicleId &&
+      (pathname as string) === routes.fsManager.vehicles.details(vehicleId)
     ) {
       setShouldOpenModal(true);
     } else {
       setShouldOpenModal(false);
     }
-  }, [pathname, store.vehicles]);
+  }, [pathname, vehicleId]);
+
+  const handleClose = useCallback(() => {
+    closeModal();
+    router.push(routes.fsManager.vehicles.index);
+  }, [closeModal, router]);
 
   useEffect(() => {
-    if (shouldOpenModal) {
-      openModal(<VehicleView />, {
-        size: '5xl',
-        className: 'max-w-[1710px]',
-        isDismissible: false,
-      });
+    if (shouldOpenModal && vehicleId) {
+      openModal(
+        <VehicleView vehicleId={vehicleId} onClose={handleClose} />,
+        {
+          size: '5xl',
+          className: 'max-w-[1710px]',
+          isDismissible: false,
+        }
+      );
     }
-  }, [shouldOpenModal]);
+  }, [shouldOpenModal, vehicleId]);
 
   return null;
 };
@@ -50,20 +56,24 @@ export default VehicleDetailView;
 
 export function VehicleView(props: {
   vehicle?: TVehicle;
+  vehicleId?: string;
   onClose?: VoidFunction;
 }) {
   const { t } = useCommonTranslation();
   const { showError } = useFeedbackModal();
   const hasShownErrorRef = useRef(false);
 
+  // Derive ID from either the vehicle object or the explicit vehicleId prop
+  const id = props.vehicle?.id || props.vehicleId;
+
   // Fetch the vehicle from database
   const vehicleQuery = useQuery({
-    queryKey: ['vehicle', props.vehicle?.id ?? ''],
+    queryKey: ['vehicle', id ?? ''],
     queryFn: async () => {
-      const response = await vehicleApi.getOne(props.vehicle?.id ?? '');
+      const response = await vehicleApi.getOne(id!);
       return response;
     },
-    enabled: !!props.vehicle?.id,
+    enabled: !!id,
     staleTime: 30_000,
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,

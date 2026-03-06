@@ -23,13 +23,15 @@ const InstructorSelector: React.FC<InstructorSelectorProps> = () => {
   // Data is already in store from SelectorComponent
   // No API call needed here anymore
 
-  const instructorOptions = store.instructors.map((instructor) => ({
-    name: `${instructor.first_name} ${instructor.last_name}`,
-    id: instructor.id,
-    email: instructor.email,
-    avatar: instructor.image?.url as string,
-    key: instructor.id,
-  }));
+  const instructorOptions = store.instructors
+    .filter((instructor) => instructor.status === 'ACTIVE')
+    .map((instructor) => ({
+      name: `${instructor.first_name} ${instructor.last_name}`,
+      id: instructor.id,
+      email: instructor.email,
+      avatar: instructor.image?.url as string,
+      key: instructor.id,
+    }));
 
   const handleSelectionChange = (id: string | undefined) => {
     if (id && id !== '') {

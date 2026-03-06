@@ -11,8 +11,8 @@ import { format } from 'date-fns';
 import { de, enUS } from 'date-fns/locale';
 import { PiPencilSimple, PiUser } from 'react-icons/pi';
 import { Button } from '@/components/ui/button';
-import Image from 'next/image';
 import { TFile } from '@/data/api/helper/fahrschule/upload';
+import { useMemo, useEffect } from 'react';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
@@ -104,7 +104,7 @@ export default function StepReview({
   };
 
   // Format date for display
-  const formatDate = (date: Date | undefined): string => {
+  const formatDate = (date: Date | null | undefined): string => {
     if (!date) return '';
     try {
       return format(date, 'dd.MM.yyyy', {
@@ -119,21 +119,23 @@ export default function StepReview({
     onGoToStep(step as InstructorRegistrationStep);
   };
 
-  // Get image preview URL
-  const getImagePreview = (): string | null => {
-    if (uploadedImage) {
-      return URL.createObjectURL(uploadedImage);
-    }
-    if (selectedAvatar) {
-      return selectedAvatar.url;
-    }
-    return null;
-  };
+  // Create a stable blob URL for uploaded images (avoids memory leaks)
+  const blobUrl = useMemo(
+    () => (uploadedImage ? URL.createObjectURL(uploadedImage) : null),
+    [uploadedImage]
+  );
 
-  const imagePreview = getImagePreview();
+  // Revoke blob URL on unmount or when it changes
+  useEffect(() => {
+    return () => {
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+    };
+  }, [blobUrl]);
+
+  const imagePreview = blobUrl || selectedAvatar?.url || null;
 
   return (
-    <div className={cn('space-y-6', className)}>
+    <div className={cn('flex flex-1 flex-col space-y-6', className)}>
       {/* Section Header */}
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-gray-900">{t('title')}</h3>
@@ -152,11 +154,11 @@ export default function StepReview({
           <div className="flex items-center gap-4">
             {imagePreview ? (
               <div className="relative h-20 w-20 overflow-hidden rounded-full border-2 border-gray-200">
-                <Image
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
                   src={imagePreview}
                   alt={t('sections.instructorPhoto')}
-                  fill
-                  className="object-cover"
+                  className="h-full w-full object-cover"
                 />
               </div>
             ) : (
@@ -253,6 +255,18 @@ export default function StepReview({
                     .join(', ') || undefined
                 : undefined
             }
+          />
+          <ReviewField
+            label={t('fields.activeSince')}
+            value={formatDate(formData.training?.active_since)}
+          />
+          <ReviewField
+            label={t('fields.activeTill')}
+            value={formatDate(formData.training?.active_till)}
+          />
+          <ReviewField
+            label={t('fields.secondaryLocation')}
+            value={formData.training?.also_active_at}
           />
           {formData.training?.additional_info && (
             <div className="col-span-full mt-2">

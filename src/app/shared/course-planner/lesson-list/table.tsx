@@ -14,6 +14,7 @@ import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { TTrainingCourse } from '@/data/api/helper/fahrschule/course';
 import { getLocalTimeZone } from '@internationalized/date';
 import AlertComponent from '@/components/alert';
+import RestoreConfirmationModal from '@/components/ui/restore-confirmation-modal';
 import { useMutation } from '@tanstack/react-query';
 import useTrainingCourseStore from 'store/fs-manager/course-planner';
 import { LessonStatus, TLesson } from '@/data/api/helper/fahrschule/lesson';
@@ -263,7 +264,6 @@ export default function LessonTable(props: LessonTableProps) {
         />,
         {
           size: 'md',
-          isDismissible: true,
         }
       );
     },
@@ -300,28 +300,25 @@ export default function LessonTable(props: LessonTableProps) {
   const restorePrompt = useCallback(
     (props: { course_id: string; lesson_id: string }) => {
       openModal(
-        <AlertComponent
+        <RestoreConfirmationModal
           title={t('dialogs.titles.restoreLesson')}
           description={t('dialogs.confirmations.restoreLessonDescription')}
-          actionButton={{
-            isLoading: restoreMutation.isPending,
-            isDisabled: restoreMutation.isPending,
-            label: t('dialogs.buttons.continue'),
-            onClick: async () =>
-              await restoreMutation.mutateAsync({
-                course_id: props.course_id,
-                lesson_id: props.lesson_id,
-              }),
-          }}
-          cancelButton={{
-            label: t('dialogs.buttons.cancel'),
-            onClick: () => closeModal(),
-          }}
+          itemName={`ID: ${props.lesson_id}`}
+          onConfirm={async () =>
+            await restoreMutation.mutateAsync({
+              course_id: props.course_id,
+              lesson_id: props.lesson_id,
+            })
+          }
+          onClose={closeModal}
+          isLoading={restoreMutation.isPending}
         />,
-        {}
+        {
+          size: 'md',
+        }
       );
     },
-    []
+    [openModal, closeModal, restoreMutation, t]
   );
 
   const onCancelItem = useCallback(

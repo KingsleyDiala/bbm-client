@@ -40,9 +40,16 @@ function getBenefactorExportColumns(
     { key: 'postcode', header: t('benefactorExport.columns.postcode') },
     { key: 'city', header: t('benefactorExport.columns.city') },
     {
-      key: 'branch',
+      key: 'branches',
       header: t('benefactorExport.columns.branch'),
-      formatter: (val: any) => val?.name ?? '',
+      formatter: (val: any) =>
+        Array.isArray(val) ? val.map((b: any) => b.name).join(', ') : '',
+    },
+    {
+      key: 'payment_methods',
+      header: t('benefactorExport.columns.paymentMethod'),
+      formatter: (val: any) =>
+        Array.isArray(val) ? val.map((pm: any) => pm.name).join(', ') : '',
     },
     { key: 'status', header: t('benefactorExport.columns.status') },
     {
@@ -62,6 +69,27 @@ function getBenefactorExportColumns(
       header: t('benefactorExport.columns.balance'),
       formatter: (val: any) =>
         val !== null && val !== undefined ? Number(val).toFixed(2) : '',
+    },
+    {
+      key: 'contact_person',
+      header: t('benefactorExport.columns.contactPerson'),
+    },
+    {
+      key: 'company_registration',
+      header: t('benefactorExport.columns.companyRegistration'),
+    },
+    {
+      key: 'vat_number',
+      header: t('benefactorExport.columns.vatNumber'),
+    },
+    {
+      key: 'statement_email',
+      header: t('benefactorExport.columns.statementEmail'),
+    },
+    {
+      key: 'send_monthly_statements',
+      header: t('benefactorExport.columns.sendMonthlyStatements'),
+      formatter: (val: any) => (val ? 'Ja' : 'Nein'),
     },
     {
       key: 'created_at',

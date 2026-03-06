@@ -52,6 +52,7 @@
     "invalidDate": "Invalid date",
     "futureDate": "Date must be in the future",
     "pastDate": "Date must be in the past",
+    "activeTillBeforeActiveSince": "Active till must be after active since",
     "minValue": "Minimum {min} required",
     "maxValue": "Maximum {max} allowed",
     "invalidUrl": "Invalid URL",

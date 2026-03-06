@@ -14,6 +14,7 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import { useCustomModal } from '../../modal-views/use-custom-modal';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
+import RestoreConfirmationModal from '@/components/ui/restore-confirmation-modal';
 import usePriceListStore, {
   TPriceListItem,
 } from 'store/fs-manager/finsuite/price-list-store';
@@ -82,7 +83,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
     try {
       const response = await priceListItemApi.update(id, {
         archived_at: new Date(),
-        status: 'Archiviert',
+        status: 'ARCHIVED',
       });
       store.updatePriceListItem(response.data);
       toast.success(tCommon('toast.success.archived'));
@@ -106,7 +107,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
     try {
       const response = await priceListItemApi.update(id, {
         archived_at: null,
-        status: 'Aktiv',
+        status: 'ACTIVE',
       });
       store.updatePriceListItem(response.data);
       toast.success(tCommon('toast.success.restored'));
@@ -124,6 +125,21 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
         });
       }
     }
+  };
+
+  const handleConfirmRestore = (id: string) => {
+    openStackedModal(
+      <RestoreConfirmationModal
+        title={tCommon('dialogs.titles.restore')}
+        description={tCommon('dialogs.confirmations.restoreWithId', { id })}
+        itemName={`ID: ${id}`}
+        onConfirm={async () => await onRestoreItem(id)}
+        onClose={closeStackedModal}
+      />,
+      {
+        size: 'md',
+      }
+    );
   };
 
   const handleConfirmDelete = (item: TPriceListItem) => {
@@ -277,7 +293,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
         onArchiveItem: canUpdate ? onArchiveItem : undefined,
         onEditItem: canUpdate ? onEditItem : undefined,
         onDeleteItem: canDelete ? handleConfirmDelete : undefined,
-        onRestoreItem: canUpdate ? onRestoreItem : undefined,
+        onRestoreItem: canUpdate ? handleConfirmRestore : undefined,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -290,7 +306,7 @@ const PriceListItemTable = ({ className }: { className?: string }) => {
       onEditItem,
       handleRowSelect,
       handleSelectAll,
-      onRestoreItem,
+      handleConfirmRestore,
       canUpdate,
       canDelete,
     ]

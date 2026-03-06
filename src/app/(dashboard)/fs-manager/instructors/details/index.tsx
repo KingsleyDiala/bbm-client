@@ -1,9 +1,8 @@
 'use client';
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
-import { usePathname, useParams } from 'next/navigation';
+import { usePathname, useParams, useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
-import useInstructorStore from 'store/fs-manager/instructors';
 import { TInstructor } from 'store/fs-manager/types';
 import instructorApi from '@/data/api/fs-manager/instructor-api';
 import { useQuery } from '@tanstack/react-query';
@@ -14,34 +13,42 @@ import InstructorDetailsBody from './components/body';
 import Footer from './components/footer';
 
 const InstructorDetailView = () => {
-  const { openModal } = useStackedModal();
+  const { openModal, closeModal } = useStackedModal();
   const [shouldOpenModal, setShouldOpenModal] = useState(false);
   const pathname = usePathname();
   const params = useParams();
-  const store = useInstructorStore();
+  const router = useRouter();
+  const instructorId = params?.id?.[0] as string | undefined;
 
   useEffect(() => {
-    const instructor = store.getInstructor(params?.id?.[0]);
     if (
-      !!instructor &&
+      instructorId &&
       (pathname as string) ===
-        routes.fsManager.instructors.details(params?.id?.[0])
+        routes.fsManager.instructors.details(instructorId)
     ) {
       setShouldOpenModal(true);
     } else {
       setShouldOpenModal(false);
     }
-  }, [pathname, store.instructors]);
+  }, [pathname, instructorId]);
+
+  const handleClose = useCallback(() => {
+    closeModal();
+    router.push(routes.fsManager.instructors.index);
+  }, [closeModal, router]);
 
   useEffect(() => {
-    if (shouldOpenModal) {
-      openModal(<InstructorView />, {
-        size: '5xl',
-        className: 'max-w-[1710px]',
-        isDismissible: false,
-      });
+    if (shouldOpenModal && instructorId) {
+      openModal(
+        <InstructorView instructorId={instructorId} onClose={handleClose} />,
+        {
+          size: '5xl',
+          className: 'max-w-[1710px]',
+          isDismissible: false,
+        }
+      );
     }
-  }, [shouldOpenModal]);
+  }, [shouldOpenModal, instructorId]);
 
   return null;
 };
@@ -50,24 +57,27 @@ export default InstructorDetailView;
 
 export function InstructorView(props: {
   instructor?: TInstructor;
+  instructorId?: string;
   onClose?: VoidFunction;
 }) {
   const { t } = useCommonTranslation();
   const { showError } = useFeedbackModal();
   const hasShownErrorRef = useRef(false);
 
+  const id = props.instructor?.id || props.instructorId;
+
   // Fetch the instructor from database
   const instructorQuery = useQuery({
-    queryKey: ['instructor', props.instructor?.id ?? ''],
+    queryKey: ['instructor', id ?? ''],
     queryFn: async () => {
-      const response = await instructorApi.fetch(props.instructor?.id ?? '');
+      const response = await instructorApi.fetch(id!);
       // Since we're passing an id, fetch returns a single instructor
       return {
         ...response,
         data: response.data as TInstructor,
       };
     },
-    enabled: !!props.instructor?.id,
+    enabled: !!id,
   });
 
   // Handle error with useEffect (TanStack Query v5 pattern)

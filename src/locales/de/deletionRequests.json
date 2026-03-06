@@ -65,7 +65,10 @@
   },
   "filter": {
     "showAll": "Alle anzeigen",
-    "showPending": "Nur ausstehende"
+    "showPending": "Nur ausstehende",
+    "statusPlaceholder": "Status wählen",
+    "userTypePlaceholder": "Kontotyp wählen",
+    "requestDateLabel": "Anfragedatum"
   },
   "refresh": "Aktualisieren",
   "pendingCount": "ausstehend",

@@ -79,7 +79,6 @@ const ClassTable = ({
       />,
       {
         size: 'md',
-        isDismissible: true,
         isOpen: true,
       }
     );

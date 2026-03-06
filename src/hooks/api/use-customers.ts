@@ -13,7 +13,6 @@ import {
 // ============================================================================
 
 interface UseCustomersOptions {
-  business_id: string;
   page?: number;
   limit?: number;
   search?: string;
@@ -33,7 +32,6 @@ export const useCustomers = (options: UseCustomersOptions) => {
       const response = await customerApiHelper.getAll(options);
       return response.data.data;
     },
-    enabled: !!options.business_id,
     placeholderData: (previousData) => previousData,
   });
 };
@@ -41,36 +39,30 @@ export const useCustomers = (options: UseCustomersOptions) => {
 /**
  * Hook to fetch a single customer
  */
-export const useCustomer = (
-  customerId: string | undefined,
-  businessId: string
-) => {
+export const useCustomer = (customerId: string | undefined) => {
   return useQuery<GetCustomerResponse['data'], Error>({
-    queryKey: [QUERY_KEYS.STANDALONE_CUSTOMER, customerId, businessId],
+    queryKey: [QUERY_KEYS.STANDALONE_CUSTOMER, customerId],
     queryFn: async () => {
       if (!customerId) throw new Error('Customer ID is required');
-      const response = await customerApiHelper.getById(customerId, businessId);
+      const response = await customerApiHelper.getById(customerId);
       return response.data.data;
     },
-    enabled: !!customerId && !!businessId,
+    enabled: !!customerId,
   });
 };
 
 /**
  * Hook to fetch customer stats
  */
-export const useCustomerStats = (
-  customerId: string | undefined,
-  businessId: string
-) => {
+export const useCustomerStats = (customerId: string | undefined) => {
   return useQuery({
     queryKey: [QUERY_KEYS.STANDALONE_CUSTOMER, customerId, 'stats'],
     queryFn: async () => {
       if (!customerId) throw new Error('Customer ID is required');
-      const response = await customerApiHelper.getStats(customerId, businessId);
+      const response = await customerApiHelper.getStats(customerId);
       return response.data.data;
     },
-    enabled: !!customerId && !!businessId,
+    enabled: !!customerId,
   });
 };
 
@@ -137,12 +129,10 @@ export const useDeleteCustomer = () => {
   return useMutation({
     mutationFn: async ({
       customerId,
-      businessId,
     }: {
       customerId: string | string[];
-      businessId: string;
     }) => {
-      const response = await customerApiHelper.delete(customerId, businessId);
+      const response = await customerApiHelper.delete(customerId);
       return response.data;
     },
     onSuccess: () => {
@@ -162,16 +152,13 @@ export const useImportCustomerFromStudent = () => {
 
   return useMutation({
     mutationFn: async ({
-      businessId,
       studentId,
       includeAddress,
     }: {
-      businessId: string;
       studentId: string;
       includeAddress?: boolean;
     }) => {
       const response = await customerApiHelper.importFromStudent({
-        business_id: businessId,
         student_id: studentId,
         include_address: includeAddress,
       });
@@ -194,16 +181,13 @@ export const useImportCustomerFromBenefactor = () => {
 
   return useMutation({
     mutationFn: async ({
-      businessId,
       benefactorId,
       includeAddress,
     }: {
-      businessId: string;
       benefactorId: string;
       includeAddress?: boolean;
     }) => {
       const response = await customerApiHelper.importFromBenefactor({
-        business_id: businessId,
         benefactor_id: benefactorId,
         include_address: includeAddress,
       });

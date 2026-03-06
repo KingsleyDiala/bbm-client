@@ -39,7 +39,6 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 
 interface RecurringViewModalContentProps {
   scheduleId: string;
-  businessId: string;
   onClose: () => void;
 }
 
@@ -67,14 +66,13 @@ const formatDate = (date: string | null | undefined): string => {
 
 function RecurringViewModalContent({
   scheduleId,
-  businessId,
   onClose,
 }: RecurringViewModalContentProps) {
   const t = useTranslations('standalone-invoice');
   const { closeModal } = useStackedModal();
   const router = useRouter();
 
-  const { data, isLoading } = useRecurringSchedule(scheduleId, businessId);
+  const { data, isLoading } = useRecurringSchedule(scheduleId);
   const schedule = data;
 
   const pauseSchedule = usePauseRecurringSchedule();
@@ -84,23 +82,20 @@ function RecurringViewModalContent({
   const handlePause = useCallback(async () => {
     await pauseSchedule.mutateAsync({
       scheduleId,
-      businessId,
     });
-  }, [pauseSchedule, scheduleId, businessId]);
+  }, [pauseSchedule, scheduleId]);
 
   const handleResume = useCallback(async () => {
     await resumeSchedule.mutateAsync({
       scheduleId,
-      businessId,
     });
-  }, [resumeSchedule, scheduleId, businessId]);
+  }, [resumeSchedule, scheduleId]);
 
   const handleGenerate = useCallback(async () => {
     await generateInvoice.mutateAsync({
       scheduleId,
-      businessId,
     });
-  }, [generateInvoice, scheduleId, businessId]);
+  }, [generateInvoice, scheduleId]);
 
   const handleEdit = useCallback(() => {
     closeModal();
@@ -454,11 +449,10 @@ export const useRecurringViewModal = () => {
   const { openModal, closeModal } = useStackedModal();
 
   const openRecurringView = useCallback(
-    (scheduleId: string, businessId: string, onClose?: () => void) => {
+    (scheduleId: string, onClose?: () => void) => {
       openModal(
         <RecurringViewModalContent
           scheduleId={scheduleId}
-          businessId={businessId}
           onClose={onClose || (() => {})}
         />,
         {

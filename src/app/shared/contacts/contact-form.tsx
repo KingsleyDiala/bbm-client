@@ -44,6 +44,7 @@ import type {
 } from '@/data/api/helper/fahrschule/contact';
 import cn from '@/utils/class-names';
 import CheckboxComponent from '@/components/ui/checkbox-component';
+import { formatPhoneForApi } from '@/utils/format-phone';
 
 // Form schema factory with translated messages
 const createContactFormSchema = (t: (key: string) => string) =>
@@ -291,7 +292,7 @@ export default function ContactForm({
     const phones: TContactPhoneInput[] = data.phones
       .filter((p) => p.phone.trim() !== '')
       .map((p) => ({
-        phone: p.phone,
+        phone: formatPhoneForApi(p.phone),
         label: p.label as ContactPhoneLabel,
         is_primary: p.is_primary,
       }));

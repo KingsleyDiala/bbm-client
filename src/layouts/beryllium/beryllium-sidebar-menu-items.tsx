@@ -99,8 +99,8 @@ export function useBerylliumMenuItems(): BerylliumMenuItem[] {
           badge: '',
         },
         {
-          name: t('fsManager.deletionRequests'),
-          href: routes.fsManager.deletionRequests.index,
+          name: t('fsManager.requests' as any),
+          href: routes.fsManager.requests.index,
           badge: '',
         },
       ],

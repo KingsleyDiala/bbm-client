@@ -95,7 +95,6 @@ const TrainingHoursTable = ({
         />,
         {
           size: 'md',
-          isDismissible: true,
         }
       );
     },
@@ -126,7 +125,6 @@ const TrainingHoursTable = ({
         />,
         {
           size: 'md',
-          isDismissible: true,
           isOpen: true,
         }
       );

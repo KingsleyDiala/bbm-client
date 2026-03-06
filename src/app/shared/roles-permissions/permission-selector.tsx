@@ -178,10 +178,26 @@ export default function PermissionSelector({
     }
   };
 
+  // Save and restore scroll position across re-renders caused by AnimatePresence
+  const savedScrollLeft = useRef(0);
+
+  // Persist scroll position before state change triggers re-render
   const handleCategoryChange = (index: number) => {
+    const container = tabsContainerRef.current;
+    if (container) {
+      savedScrollLeft.current = container.scrollLeft;
+    }
     setDirection(index > activeCategory ? 1 : -1);
     setActiveCategory(index);
   };
+
+  // Restore scroll position after re-render
+  useEffect(() => {
+    const container = tabsContainerRef.current;
+    if (container && savedScrollLeft.current > 0) {
+      container.scrollLeft = savedScrollLeft.current;
+    }
+  }, [activeCategory]);
 
   const handleTogglePermission = (permissionId: string) => {
     if (readOnly) return;

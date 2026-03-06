@@ -94,7 +94,6 @@ export interface RecurringScheduleWithRelations
 // ============================================================================
 
 export interface CreateRecurringScheduleRequest {
-  business_id: string;
   customer_id: string;
   name: string;
   description?: string;
@@ -121,7 +120,6 @@ export interface CreateRecurringScheduleRequest {
 }
 
 export interface UpdateRecurringScheduleRequest {
-  business_id: string;
   customer_id?: string;
   name?: string;
   description?: string;
@@ -180,10 +178,9 @@ const BASE_URL = '/standalone/recurring';
 
 export const recurringApiHelper = {
   /**
-   * Get all recurring schedules for a business
+   * Get all recurring schedules for the business
    */
   getAll: async (params: {
-    business_id: string;
     page?: number;
     limit?: number;
     status?: RecurringScheduleStatus;
@@ -198,12 +195,9 @@ export const recurringApiHelper = {
    * Get a single recurring schedule by ID
    */
   getById: async (
-    scheduleId: string,
-    businessId: string
+    scheduleId: string
   ): Promise<AxiosResponse<GetRecurringScheduleResponse>> => {
-    return apiClient.get(`${BASE_URL}/${scheduleId}`, {
-      params: { business_id: businessId },
-    });
+    return apiClient.get(`${BASE_URL}/${scheduleId}`);
   },
 
   /**
@@ -229,60 +223,45 @@ export const recurringApiHelper = {
    * Delete a recurring schedule (soft delete)
    */
   delete: async (
-    scheduleId: string,
-    businessId: string
+    scheduleId: string
   ): Promise<AxiosResponse<ApiResponse<null>>> => {
-    return apiClient.delete(`${BASE_URL}/${scheduleId}`, {
-      data: { business_id: businessId },
-    });
+    return apiClient.delete(`${BASE_URL}/${scheduleId}`);
   },
 
   /**
    * Pause a recurring schedule
    */
   pause: async (
-    scheduleId: string,
-    businessId: string
+    scheduleId: string
   ): Promise<AxiosResponse<ApiResponse<RecurringSchedule>>> => {
-    return apiClient.post(`${BASE_URL}/${scheduleId}/pause`, {
-      business_id: businessId,
-    });
+    return apiClient.post(`${BASE_URL}/${scheduleId}/pause`);
   },
 
   /**
    * Resume a paused recurring schedule
    */
   resume: async (
-    scheduleId: string,
-    businessId: string
+    scheduleId: string
   ): Promise<AxiosResponse<ApiResponse<RecurringSchedule>>> => {
-    return apiClient.post(`${BASE_URL}/${scheduleId}/resume`, {
-      business_id: businessId,
-    });
+    return apiClient.post(`${BASE_URL}/${scheduleId}/resume`);
   },
 
   /**
    * Cancel a recurring schedule
    */
   cancel: async (
-    scheduleId: string,
-    businessId: string
+    scheduleId: string
   ): Promise<AxiosResponse<ApiResponse<RecurringSchedule>>> => {
-    return apiClient.post(`${BASE_URL}/${scheduleId}/cancel`, {
-      business_id: businessId,
-    });
+    return apiClient.post(`${BASE_URL}/${scheduleId}/cancel`);
   },
 
   /**
    * Manually generate invoice from schedule
    */
   generateInvoice: async (
-    scheduleId: string,
-    businessId: string
+    scheduleId: string
   ): Promise<AxiosResponse<GenerateInvoiceResponse>> => {
-    return apiClient.post(`${BASE_URL}/${scheduleId}/generate`, {
-      business_id: businessId,
-    });
+    return apiClient.post(`${BASE_URL}/${scheduleId}/generate`);
   },
 
   /**
@@ -290,7 +269,6 @@ export const recurringApiHelper = {
    */
   getGeneratedInvoices: async (
     scheduleId: string,
-    businessId: string,
     params?: {
       page?: number;
       limit?: number;
@@ -299,7 +277,7 @@ export const recurringApiHelper = {
     AxiosResponse<ApiResponse<{ invoices: unknown[]; total: number }>>
   > => {
     return apiClient.get(`${BASE_URL}/${scheduleId}/invoices`, {
-      params: { business_id: businessId, ...params },
+      params,
     });
   },
 
@@ -313,7 +291,6 @@ export const recurringApiHelper = {
   addItem: async (
     scheduleId: string,
     data: {
-      business_id: string;
       product_id?: string;
       description: string;
       quantity: number;
@@ -333,7 +310,6 @@ export const recurringApiHelper = {
     scheduleId: string,
     itemId: string,
     data: {
-      business_id: string;
       product_id?: string;
       description?: string;
       quantity?: number;
@@ -351,12 +327,9 @@ export const recurringApiHelper = {
    */
   deleteItem: async (
     scheduleId: string,
-    itemId: string,
-    businessId: string
+    itemId: string
   ): Promise<AxiosResponse<ApiResponse<null>>> => {
-    return apiClient.delete(`${BASE_URL}/${scheduleId}/items/${itemId}`, {
-      data: { business_id: businessId },
-    });
+    return apiClient.delete(`${BASE_URL}/${scheduleId}/items/${itemId}`);
   },
 };
 

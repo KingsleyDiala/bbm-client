@@ -30,6 +30,7 @@ import { getCourseProtectionStatus } from '@/utils/lesson-protection';
 import { useAlert } from '@/hooks/use-alert';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import ArchiveConfirmationModal from '@/components/ui/archive-confirmation-modal';
+import RestoreConfirmationModal from '@/components/ui/restore-confirmation-modal';
 import CourseExportModal from './export-modal';
 import { Button } from '@/components/ui/button';
 import { PiArrowLineUpBold } from 'react-icons/pi';
@@ -324,7 +325,6 @@ export default function CourseTable() {
         />,
         {
           size: 'md',
-          isDismissible: true,
         }
       );
     },
@@ -378,16 +378,21 @@ export default function CourseTable() {
   );
 
   const handleConfirmRestore = useCallback(
-    async (id: string) => {
-      confirmationModal({
-        title: t('dialogs.titles.restore'),
-        description: t('dialogs.confirmations.restoreWithId', { id }),
-        onConfirm: async () => await onRestoreItem(id),
-        confirmColor: 'warning',
-        confirmLabel: t('dialogs.buttons.restore'),
-      });
+    (id: string) => {
+      openModal(
+        <RestoreConfirmationModal
+          title={t('dialogs.titles.restore')}
+          description={t('dialogs.confirmations.restoreWithId', { id })}
+          itemName={`ID: ${id}`}
+          onConfirm={async () => await onRestoreItem(id)}
+          onClose={closeModal}
+        />,
+        {
+          size: 'md',
+        }
+      );
     },
-    [confirmationModal, onRestoreItem, t]
+    [openModal, closeModal, onRestoreItem, t]
   );
 
   const onAddLesson = React.useCallback(

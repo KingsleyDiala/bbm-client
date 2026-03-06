@@ -50,13 +50,11 @@ const STEPS: {
 ];
 
 interface CategoryWizardModalProps {
-  businessId: string;
   category?: ProductCategory; // If provided, edit mode
   onSuccess?: () => void;
 }
 
 export default function CreateCategoryModal({
-  businessId,
   category,
   onSuccess,
 }: CategoryWizardModalProps) {
@@ -72,7 +70,7 @@ export default function CreateCategoryModal({
   const [isAnimating, setIsAnimating] = useState(false);
 
   // Fetch categories for parent selection
-  const { data: categoriesData } = useProductCategories(businessId);
+  const { data: categoriesData } = useProductCategories();
   const categories = categoriesData?.categories || [];
 
   // Filter out current category from parent options (can't be own parent)
@@ -212,7 +210,6 @@ export default function CreateCategoryModal({
         response = await updateCategoryMutation.mutateAsync({
           categoryId: category.id,
           data: {
-            business_id: businessId,
             name: data.name,
             description: data.description || undefined,
             parent_id: data.parent_id || undefined,
@@ -220,7 +217,6 @@ export default function CreateCategoryModal({
         });
       } else {
         response = await createCategoryMutation.mutateAsync({
-          business_id: businessId,
           name: data.name,
           description: data.description || undefined,
           parent_id: data.parent_id || undefined,

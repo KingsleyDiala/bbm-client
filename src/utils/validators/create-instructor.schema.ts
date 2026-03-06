@@ -51,6 +51,14 @@ export const createInstructorFormSchema = (
       .min(new Date('1900-01-01T23:00:00.000Z'))
       .or(z.string().min(1, { message: t('validation.required') })),
     branch_ids: z.array(z.string()).optional(),
+    active_since: z.date().optional().nullable(),
+    active_till: z.date().optional().nullable(),
+    also_active_at: z
+      .string()
+      .max(50, {
+        message: t('validation.maxLength', { maxLength: 50 }),
+      })
+      .optional(),
 
     // Training Info
     classes: z.array(z.string()).min(1, { message: t('validation.required') }),
@@ -68,7 +76,18 @@ export const createInstructorFormSchema = (
         message: t('validation.invalidFormat'),
       })
       .optional(),
-  });
+  }).refine(
+    (data) => {
+      if (data.active_since && data.active_till) {
+        return data.active_till >= data.active_since;
+      }
+      return true;
+    },
+    {
+      message: t('validation.activeTillBeforeActiveSince'),
+      path: ['active_till'],
+    }
+  );
 
 export type CreateInstructorInput = z.infer<
   ReturnType<typeof createInstructorFormSchema>

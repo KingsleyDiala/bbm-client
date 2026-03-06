@@ -15,13 +15,11 @@ import { useStackedModal } from '../modal-views/modal-stack';
 
 interface SendEmailModalProps {
   invoice: StandaloneInvoiceWithRelations;
-  businessId: string;
   onSuccess?: () => void;
 }
 
 export default function SendEmailModal({
   invoice,
-  businessId,
   onSuccess,
 }: SendEmailModalProps) {
   const t = useTranslations('standalone-invoice');
@@ -54,7 +52,6 @@ export default function SendEmailModal({
     sendEmailMutation.mutate(
       {
         invoiceId: invoice.id,
-        businessId,
         email: email.trim(),
       },
       {
