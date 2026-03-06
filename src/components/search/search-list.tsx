@@ -139,7 +139,7 @@ export default function SearchList({ onClose }: { onClose?: () => void }) {
           ) : (
             <Title
               as="h6"
-              className="mb-5 px-3 font-semibold dark:text-gray-700"
+              className="mb-5 px-3 font-semibold"
             >
               {t('search.quickLinks')}
             </Title>
@@ -160,7 +160,7 @@ export default function SearchList({ onClose }: { onClose?: () => void }) {
                   </span>
 
                   <span className="ms-3 grid gap-0.5">
-                    <span className="font-medium capitalize text-gray-900 dark:text-gray-700">
+                    <span className="font-medium capitalize text-gray-900">
                       {item.name}
                     </span>
                     <span className="text-gray-500">{item.href}</span>
@@ -170,7 +170,7 @@ export default function SearchList({ onClose }: { onClose?: () => void }) {
                 <Title
                   as="h6"
                   className={cn(
-                    'mb-1 px-3 text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-500',
+                    'mb-1 px-3 text-xs font-semibold uppercase tracking-widest text-gray-500',
                     index !== 0 && 'mt-6 4xl:mt-7'
                   )}
                 >

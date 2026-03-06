@@ -16,13 +16,10 @@ import { Button } from '@/components/ui/button';
 import PageHeader from '@/app/shared/page-header';
 import RecurringTable from '@/app/shared/standalone/recurring/recurring-table';
 import { PiPlusBold } from 'react-icons/pi';
-import { useAuth } from '@/lib/auth-context';
+
 
 function RecurringInvoicesPage_DISABLED() {
   const t = useTranslations('standalone-invoice');
-  const { user } = useAuth();
-  const businessId = user?.entityId;
-
   const pageHeader = {
     title: t('recurring.title'),
     breadcrumb: [
@@ -40,10 +37,6 @@ function RecurringInvoicesPage_DISABLED() {
     ],
   };
 
-  if (!businessId) {
-    return <div>{t('loading')}</div>;
-  }
-
   return (
     <>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
@@ -60,7 +53,7 @@ function RecurringInvoicesPage_DISABLED() {
         </div>
       </PageHeader>
 
-      <RecurringTable businessId={businessId} />
+      <RecurringTable />
     </>
   );
 }

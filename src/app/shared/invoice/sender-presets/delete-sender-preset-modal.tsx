@@ -10,14 +10,12 @@ import DeleteConfirmationModal from '@/components/ui/delete-confirmation-modal';
 
 interface DeleteSenderPresetModalProps {
   presetId: string;
-  businessId: string;
   presetName: string;
   onSuccess?: () => void;
 }
 
 export default function DeleteSenderPresetModal({
   presetId,
-  businessId,
   presetName,
   onSuccess,
 }: DeleteSenderPresetModalProps) {
@@ -30,7 +28,7 @@ export default function DeleteSenderPresetModal({
 
   const handleDelete = async () => {
     try {
-      await deletePreset.mutateAsync({ presetId, businessId });
+      await deletePreset.mutateAsync({ presetId });
       toast.success(t('senderPresets.deleteSuccess'));
       onSuccess?.();
       closeModal();

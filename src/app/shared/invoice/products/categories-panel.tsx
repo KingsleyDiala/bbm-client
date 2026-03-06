@@ -34,12 +34,10 @@ import { AxiosError } from 'axios';
 // Delete confirmation component that requires typing "delete"
 function DeleteCategoryConfirmation({
   category,
-  businessId,
   onSuccess,
   onClose,
 }: {
   category: ProductCategory;
-  businessId: string;
   onSuccess: () => void;
   onClose: () => void;
 }) {
@@ -58,7 +56,6 @@ function DeleteCategoryConfirmation({
     try {
       const response = await deleteCategoryMutation.mutateAsync({
         categoryId: category.id,
-        businessId,
       });
       toast.success(response?.message || t('category.success.deleted'));
       onSuccess();
@@ -139,11 +136,7 @@ function DeleteCategoryConfirmation({
   );
 }
 
-interface CategoriesPanelProps {
-  businessId: string;
-}
-
-export default function CategoriesPanel({ businessId }: CategoriesPanelProps) {
+export default function CategoriesPanel() {
   const t = useTranslations('standalone-invoice');
   const tForms = useTranslations('forms');
   const { openModal, closeModal } = useStackedModal();
@@ -152,7 +145,7 @@ export default function CategoriesPanel({ businessId }: CategoriesPanelProps) {
     new Set()
   );
 
-  const { data: categoriesData, isLoading } = useProductCategories(businessId);
+  const { data: categoriesData, isLoading } = useProductCategories();
   const categories = categoriesData?.categories || [];
 
   // Filter categories by search term
@@ -180,7 +173,7 @@ export default function CategoriesPanel({ businessId }: CategoriesPanelProps) {
   };
 
   const handleCreateCategory = () => {
-    openModal(<CreateCategoryModal businessId={businessId} />, {
+    openModal(<CreateCategoryModal />, {
       size: 'lg',
       className: 'max-w-[600px]',
     });
@@ -188,7 +181,7 @@ export default function CategoriesPanel({ businessId }: CategoriesPanelProps) {
 
   const handleEditCategory = (category: ProductCategory) => {
     openModal(
-      <CreateCategoryModal businessId={businessId} category={category} />,
+      <CreateCategoryModal category={category} />,
       {
         size: 'lg',
         className: 'max-w-[600px]',
@@ -200,7 +193,6 @@ export default function CategoriesPanel({ businessId }: CategoriesPanelProps) {
     openModal(
       <DeleteCategoryConfirmation
         category={category}
-        businessId={businessId}
         onSuccess={() => {}}
         onClose={closeModal}
       />,

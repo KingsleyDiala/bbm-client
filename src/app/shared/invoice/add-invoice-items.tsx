@@ -126,7 +126,6 @@ interface AddInvoiceItemsProps {
   errors: FieldErrors<InvoiceFormInput>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   t: (key: string, params?: any) => string;
-  businessId: string;
   /** When true, line items cannot be modified (for SENT/OVERDUE invoices) */
   disabled?: boolean;
 }
@@ -139,7 +138,6 @@ export function AddInvoiceItems({
   setValue,
   errors,
   t,
-  businessId,
   disabled = false,
 }: AddInvoiceItemsProps) {
   const { fields, append, remove } = useFieldArray({
@@ -151,7 +149,6 @@ export function AddInvoiceItems({
 
   // Fetch products
   const { data: productsData } = useProducts({
-    business_id: businessId,
     limit: 50,
   });
   const products = productsData?.products || [];
@@ -214,7 +211,6 @@ export function AddInvoiceItems({
   const handleCreateProduct = (index: number) => {
     openModal(
       <CreateProductModal
-        businessId={businessId}
         onSuccess={(newProduct?: Product) => {
           if (newProduct) {
             // Auto-select the new product

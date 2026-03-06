@@ -601,7 +601,7 @@ export default function InstructorRegistrationForm({
         </div>
 
         {/* Step Content - Scrollable */}
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={currentStep}
@@ -611,7 +611,7 @@ export default function InstructorRegistrationForm({
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, ease: 'easeInOut' }}
-              className=" py-4"
+              className="flex flex-1 flex-col py-4"
             >
               {currentStep === InstructorRegistrationStep.Photo && (
                 <StepPhoto existingImage={instructor?.image} />

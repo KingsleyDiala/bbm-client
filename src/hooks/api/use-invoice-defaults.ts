@@ -11,9 +11,8 @@ import {
 
 export const businessQueryKeys = {
   all: ['business'] as const,
-  byId: (id: string) => [...businessQueryKeys.all, id] as const,
-  invoiceDefaults: (id: string) =>
-    [...businessQueryKeys.byId(id), 'invoice-defaults'] as const,
+  current: ['business', 'current'] as const,
+  invoiceDefaults: ['business', 'current', 'invoice-defaults'] as const,
 };
 
 // ============================================================
@@ -23,11 +22,10 @@ export const businessQueryKeys = {
 /**
  * Hook to fetch business data
  */
-export function useBusiness(businessId: string) {
+export function useBusiness() {
   return useQuery({
-    queryKey: businessQueryKeys.byId(businessId),
-    queryFn: () => businessApiHelper.getById(businessId),
-    enabled: !!businessId,
+    queryKey: businessQueryKeys.current,
+    queryFn: () => businessApiHelper.getCurrent(),
     select: (response) => response.data,
   });
 }
@@ -35,11 +33,10 @@ export function useBusiness(businessId: string) {
 /**
  * Hook to fetch invoice defaults
  */
-export function useInvoiceDefaults(businessId: string) {
+export function useInvoiceDefaults() {
   return useQuery({
-    queryKey: businessQueryKeys.invoiceDefaults(businessId),
-    queryFn: () => businessApiHelper.getInvoiceDefaults(businessId),
-    enabled: !!businessId,
+    queryKey: businessQueryKeys.invoiceDefaults,
+    queryFn: () => businessApiHelper.getInvoiceDefaults(),
   });
 }
 
@@ -50,20 +47,14 @@ export function useUpdateInvoiceDefaults() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      businessId,
-      data,
-    }: {
-      businessId: string;
-      data: InvoiceDefaultsData;
-    }) => businessApiHelper.updateInvoiceDefaults(businessId, data),
-    onSuccess: (_, variables) => {
-      // Invalidate both the business query and invoice defaults query
+    mutationFn: (data: InvoiceDefaultsData) =>
+      businessApiHelper.updateInvoiceDefaults(data),
+    onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: businessQueryKeys.byId(variables.businessId),
+        queryKey: businessQueryKeys.current,
       });
       queryClient.invalidateQueries({
-        queryKey: businessQueryKeys.invoiceDefaults(variables.businessId),
+        queryKey: businessQueryKeys.invoiceDefaults,
       });
     },
   });
@@ -76,18 +67,14 @@ export function useUpdateBusiness() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      businessId,
-      data,
-    }: {
-      businessId: string;
+    mutationFn: (
       data: Partial<
         Omit<Business, 'id' | 'created_at' | 'updated_at' | 'invoice_sequence'>
-      >;
-    }) => businessApiHelper.update(businessId, data),
-    onSuccess: (_, variables) => {
+      >
+    ) => businessApiHelper.update(data),
+    onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: businessQueryKeys.byId(variables.businessId),
+        queryKey: businessQueryKeys.current,
       });
     },
   });

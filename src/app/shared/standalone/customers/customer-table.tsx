@@ -50,11 +50,9 @@ interface CustomerFilters {
 // Wrapper component that handles delete mutation with proper loading state
 function CustomerDeleteConfirmation({
   customer,
-  businessId,
   onClose,
 }: {
   customer: CustomerWithStats;
-  businessId: string;
   onClose: () => void;
 }) {
   const t = useTranslations('standalone-invoice');
@@ -65,7 +63,6 @@ function CustomerDeleteConfirmation({
     try {
       const response = await deleteCustomer.mutateAsync({
         customerId: customer.id,
-        businessId,
       });
       onClose();
       toast.success(response?.message || t('customer.success.deleted'));
@@ -102,13 +99,11 @@ function CustomerDeleteConfirmation({
 function BulkDeleteConfirmation({
   customerIds,
   customerNames,
-  businessId,
   onSuccess,
   onClose,
 }: {
   customerIds: string[];
   customerNames: string[];
-  businessId: string;
   onSuccess: () => void;
   onClose: () => void;
 }) {
@@ -122,7 +117,6 @@ function BulkDeleteConfirmation({
       // Delete all selected customers (API supports bulk delete)
       const response = await deleteCustomer.mutateAsync({
         customerId: customerIds,
-        businessId,
       });
       onSuccess();
       toast.success(
@@ -333,11 +327,7 @@ function CustomerTableFooter({
   );
 }
 
-interface CustomerTableProps {
-  businessId: string;
-}
-
-export default function CustomerTable({ businessId }: CustomerTableProps) {
+export default function CustomerTable() {
   const t = useTranslations('standalone-invoice');
   const { openModal, closeModal } = useStackedModal();
   const [pageSize, setPageSize] = useState(10);
@@ -384,7 +374,6 @@ export default function CustomerTable({ businessId }: CustomerTableProps) {
   }, [filters]);
 
   const { data, isLoading } = useCustomers({
-    business_id: businessId,
     page: currentPage,
     limit: pageSize,
     search: search || undefined,
@@ -425,7 +414,6 @@ export default function CustomerTable({ businessId }: CustomerTableProps) {
       <BulkDeleteConfirmation
         customerIds={selectedRowKeys}
         customerNames={customerNames}
-        businessId={businessId}
         onSuccess={() => {
           setSelectedRowKeys([]);
           closeModal();
@@ -434,40 +422,39 @@ export default function CustomerTable({ businessId }: CustomerTableProps) {
       />,
       { size: 'sm' }
     );
-  }, [customers, selectedRowKeys, businessId, openModal, closeModal]);
+  }, [customers, selectedRowKeys, openModal, closeModal]);
 
   const handleDeleteClick = useCallback(
     (customer: CustomerWithStats) => {
       openModal(
         <CustomerDeleteConfirmation
           customer={customer}
-          businessId={businessId}
           onClose={closeModal}
         />,
         { size: 'sm' }
       );
     },
-    [openModal, closeModal, businessId]
+    [openModal, closeModal]
   );
 
   const handleEdit = useCallback(
     (customer: CustomerWithStats) => {
       openModal(
-        <CreateCustomerModal businessId={businessId} customer={customer} />,
+        <CreateCustomerModal customer={customer} />,
         { size: '4xl', className: 'max-w-[820px]' }
       );
     },
-    [businessId, openModal]
+    [openModal]
   );
 
   const handleView = useCallback(
     (customerId: string) => {
       openModal(
-        <CustomerDetailView customerId={customerId} businessId={businessId} />,
+        <CustomerDetailView customerId={customerId} />,
         { size: '4xl', className: 'max-w-[900px]' }
       );
     },
-    [businessId, openModal]
+    [openModal]
   );
 
   const columns = React.useMemo(

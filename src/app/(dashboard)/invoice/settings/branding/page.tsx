@@ -9,7 +9,6 @@ import PageHeader from '@/app/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Text, Title } from '@/components/ui/text';
-import { useAuth } from '@/lib/auth-context';
 import {
   useBranding,
   useUpdateBranding,
@@ -18,7 +17,8 @@ import {
 } from '@/hooks/api/use-branding';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { DEFAULT_BRANDING } from '@/data/api/helper/standalone/branding-data';
-import { PiUploadBold, PiTrashBold } from 'react-icons/pi';
+import { PiArrowLeftBold, PiUploadBold, PiTrashBold } from 'react-icons/pi';
+import Link from 'next/link';
 import cn from '@/utils/class-names';
 
 interface BrandingFormData {
@@ -35,13 +35,11 @@ interface BrandingFormData {
 export default function BrandingSettingsPage() {
   const t = useTranslations('standalone-invoice');
   const tForms = useTranslations('forms');
-  const { user } = useAuth();
-  const businessId = user?.entityId;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const { showSuccess, showError } = useFeedbackModal();
 
-  const { data: branding } = useBranding(businessId || '');
+  const { data: branding } = useBranding();
   const updateBranding = useUpdateBranding();
   const uploadLogo = useUploadLogo();
   const removeLogo = useRemoveLogo();
@@ -88,12 +86,8 @@ export default function BrandingSettingsPage() {
   };
 
   const onSubmit = async (data: BrandingFormData) => {
-    if (!businessId) return;
     try {
-      const response = await updateBranding.mutateAsync({
-        business_id: businessId,
-        ...data,
-      });
+      const response = await updateBranding.mutateAsync(data);
       showSuccess(response.message || t('branding.success.updated'), {
         title: t('branding.title'),
         primaryButtonText: tForms('close'),
@@ -114,7 +108,7 @@ export default function BrandingSettingsPage() {
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = event.target.files?.[0];
-    if (!file || !businessId) return;
+    if (!file) return;
 
     // Create preview
     const reader = new FileReader();
@@ -122,7 +116,7 @@ export default function BrandingSettingsPage() {
     reader.readAsDataURL(file);
 
     try {
-      const response = await uploadLogo.mutateAsync({ businessId, file });
+      const response = await uploadLogo.mutateAsync({ file });
       showSuccess(response.message || t('branding.success.logoUploaded'), {
         title: t('branding.logo'),
         primaryButtonText: tForms('close'),
@@ -142,9 +136,8 @@ export default function BrandingSettingsPage() {
   };
 
   const handleRemoveLogo = async () => {
-    if (!businessId) return;
     try {
-      const response = await removeLogo.mutateAsync(businessId);
+      const response = await removeLogo.mutateAsync();
       setPreviewUrl(null);
       showSuccess(response.message || t('branding.success.logoRemoved'), {
         title: t('branding.logo'),
@@ -163,12 +156,15 @@ export default function BrandingSettingsPage() {
     }
   };
 
-  if (!businessId) {
-    return <div>{t('loading')}</div>;
-  }
-
   return (
     <>
+      <Link
+        href={routes.invoice.settings}
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900"
+      >
+        <PiArrowLeftBold className="h-4 w-4" />
+        {t('settings.title')}
+      </Link>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb} />
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">

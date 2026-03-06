@@ -91,7 +91,9 @@
     "Email Admin": "Email Admin",
     "email_admin": "Email Admin",
     "Email Templates": "Email Templates",
-    "email_templates": "Email Templates"
+    "email_templates": "Email Templates",
+    "Leave Management": "Leave Management",
+    "leave_management": "Leave Management"
   },
   "permissionNames": {
     "CREATE_USERS": "Create Users",
@@ -147,6 +149,7 @@
     "READ_VEHICLES": "View Vehicles",
     "UPDATE_VEHICLES": "Edit Vehicles",
     "DELETE_VEHICLES": "Delete Vehicles",
+    "MANAGE_VEHICLE_ISSUES": "Manage Vehicle Issues",
 
     "CREATE_REPORTS": "Create Reports",
     "READ_REPORTS": "View Reports",
@@ -188,7 +191,8 @@
     "MANAGE_EMAIL_ACCOUNTS": "Manage Email Accounts",
     "MANAGE_EMAIL_TEMPLATES": "Manage Email Templates",
 
-    "MANAGE_INSTRUCTOR_MOBILE_ACCESS": "Manage Instructor Mobile Access"
+    "MANAGE_INSTRUCTOR_MOBILE_ACCESS": "Manage Instructor Mobile Access",
+    "APPROVE_LEAVE_REQUESTS": "Approve Leave Requests"
   },
   "permissionDescriptions": {
     "CREATE_USERS": "Create new user accounts",
@@ -244,6 +248,7 @@
     "READ_VEHICLES": "View vehicle data",
     "UPDATE_VEHICLES": "Edit vehicle information",
     "DELETE_VEHICLES": "Remove vehicles",
+    "MANAGE_VEHICLE_ISSUES": "Report and manage vehicle issues and maintenance",
 
     "CREATE_REPORTS": "Create reports",
     "READ_REPORTS": "View reports",
@@ -285,7 +290,8 @@
     "MANAGE_EMAIL_ACCOUNTS": "Manage email account configurations",
     "MANAGE_EMAIL_TEMPLATES": "Manage email templates",
 
-    "MANAGE_INSTRUCTOR_MOBILE_ACCESS": "Control instructor access to the mobile app"
+    "MANAGE_INSTRUCTOR_MOBILE_ACCESS": "Control instructor access to the mobile app",
+    "APPROVE_LEAVE_REQUESTS": "Approve or reject leave requests"
   },
   "confirmDelete": {
     "title": "Delete Role",

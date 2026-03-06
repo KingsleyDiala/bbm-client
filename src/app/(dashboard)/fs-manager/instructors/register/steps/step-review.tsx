@@ -104,7 +104,7 @@ export default function StepReview({
   };
 
   // Format date for display
-  const formatDate = (date: Date | undefined): string => {
+  const formatDate = (date: Date | null | undefined): string => {
     if (!date) return '';
     try {
       return format(date, 'dd.MM.yyyy', {
@@ -135,7 +135,7 @@ export default function StepReview({
   const imagePreview = blobUrl || selectedAvatar?.url || null;
 
   return (
-    <div className={cn('space-y-6', className)}>
+    <div className={cn('flex flex-1 flex-col space-y-6', className)}>
       {/* Section Header */}
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-gray-900">{t('title')}</h3>

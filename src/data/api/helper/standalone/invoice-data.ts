@@ -158,7 +158,6 @@ export interface StandaloneInvoiceWithRelations
 // ============================================================================
 
 export interface CreateStandaloneInvoiceRequest {
-  business_id: string;
   customer_id: string;
   invoice_type?: StandaloneInvoiceType;
   currency?: string;
@@ -188,7 +187,6 @@ export interface CreateStandaloneInvoiceRequest {
 }
 
 export interface UpdateStandaloneInvoiceRequest {
-  business_id: string;
   customer_id?: string;
   issue_date?: string;
   due_date?: string;
@@ -200,12 +198,10 @@ export interface UpdateStandaloneInvoiceRequest {
 }
 
 export interface VoidInvoiceRequest {
-  business_id: string;
   reason: string;
 }
 
 export interface CreateCreditNoteRequest {
-  business_id: string;
   reason: string;
   line_items?: {
     product_id?: string;
@@ -217,7 +213,6 @@ export interface CreateCreditNoteRequest {
 }
 
 export interface RecordPaymentRequest {
-  business_id: string;
   amount: number;
   payment_method: string;
   payment_reference?: string;
@@ -269,7 +264,6 @@ export type RecordPaymentResponse = ApiResponse<{
 }>;
 
 export interface MarkPaidRequest {
-  business_id: string;
   payment_method: string;
   payment_reference?: string;
   amount?: number;
@@ -289,7 +283,6 @@ export type CreatePaymentLinkResponse = ApiResponse<PaymentLinkResult>;
 // ============================================================================
 
 export interface AddLineItemRequest {
-  business_id: string;
   product_id?: string;
   description: string;
   quantity: number;
@@ -300,7 +293,6 @@ export interface AddLineItemRequest {
 }
 
 export interface UpdateLineItemRequest {
-  business_id: string;
   product_id?: string;
   description?: string;
   quantity?: number;
@@ -327,10 +319,9 @@ export const standaloneInvoiceApiHelper = {
   // ============================================================================
 
   /**
-   * Get all invoices for a business
+   * Get all invoices for the business
    */
   getAll: async (params: {
-    business_id: string;
     page?: number;
     limit?: number;
     status?: StandaloneInvoiceStatus;
@@ -347,12 +338,9 @@ export const standaloneInvoiceApiHelper = {
    * Get a single invoice by ID
    */
   getById: async (
-    invoiceId: string,
-    businessId: string
+    invoiceId: string
   ): Promise<AxiosResponse<GetInvoiceResponse>> => {
-    return apiClient.get(`${BASE_URL}/${invoiceId}`, {
-      params: { business_id: businessId },
-    });
+    return apiClient.get(`${BASE_URL}/${invoiceId}`);
   },
 
   /**
@@ -378,12 +366,9 @@ export const standaloneInvoiceApiHelper = {
    * Delete an invoice (DRAFT only)
    */
   delete: async (
-    invoiceId: string,
-    businessId: string
+    invoiceId: string
   ): Promise<AxiosResponse<ApiResponse<null>>> => {
-    return apiClient.delete(`${BASE_URL}/${invoiceId}`, {
-      data: { business_id: businessId },
-    });
+    return apiClient.delete(`${BASE_URL}/${invoiceId}`);
   },
 
   // ============================================================================
@@ -419,14 +404,10 @@ export const standaloneInvoiceApiHelper = {
    */
   deleteLineItem: async (
     invoiceId: string,
-    lineItemId: string,
-    businessId: string
+    lineItemId: string
   ): Promise<AxiosResponse<ApiResponse<{ invoice: StandaloneInvoice }>>> => {
     return apiClient.delete(
-      `${BASE_URL}/${invoiceId}/line-items/${lineItemId}`,
-      {
-        data: { business_id: businessId },
-      }
+      `${BASE_URL}/${invoiceId}/line-items/${lineItemId}`
     );
   },
 
@@ -438,24 +419,18 @@ export const standaloneInvoiceApiHelper = {
    * Finalize invoice (DRAFT -> SENT)
    */
   finalize: async (
-    invoiceId: string,
-    businessId: string
+    invoiceId: string
   ): Promise<AxiosResponse<FinalizeInvoiceResponse>> => {
-    return apiClient.post(`${BASE_URL}/${invoiceId}/finalize`, {
-      business_id: businessId,
-    });
+    return apiClient.post(`${BASE_URL}/${invoiceId}/finalize`);
   },
 
   /**
    * Mark invoice as viewed
    */
   markViewed: async (
-    invoiceId: string,
-    businessId: string
+    invoiceId: string
   ): Promise<AxiosResponse<ApiResponse<StandaloneInvoice>>> => {
-    return apiClient.post(`${BASE_URL}/${invoiceId}/mark-viewed`, {
-      business_id: businessId,
-    });
+    return apiClient.post(`${BASE_URL}/${invoiceId}/mark-viewed`);
   },
 
   /**
@@ -495,29 +470,20 @@ export const standaloneInvoiceApiHelper = {
   /**
    * Get invoice PDF
    */
-  getPdf: async (
-    invoiceId: string,
-    businessId: string
-  ): Promise<AxiosResponse<Blob>> => {
+  getPdf: async (invoiceId: string): Promise<AxiosResponse<Blob>> => {
     return apiClient.get(`${BASE_URL}/${invoiceId}/pdf`, {
-      params: { business_id: businessId },
       responseType: 'blob',
     });
   },
 
   /**
    * Send invoice by email
-   * @param invoiceId - The invoice ID
-   * @param businessId - The business ID
-   * @param email - Optional custom email address (if not provided, sends to customer's email)
    */
   sendEmail: async (
     invoiceId: string,
-    businessId: string,
     email?: string
   ): Promise<AxiosResponse<ApiResponse<{ emailSent: boolean }>>> => {
     return apiClient.post(`${BASE_URL}/${invoiceId}/send`, {
-      business_id: businessId,
       ...(email && { email }),
     });
   },
@@ -540,8 +506,7 @@ export const standaloneInvoiceApiHelper = {
    * Get payment status
    */
   getPaymentStatus: async (
-    invoiceId: string,
-    businessId: string
+    invoiceId: string
   ): Promise<
     AxiosResponse<
       ApiResponse<{
@@ -553,37 +518,29 @@ export const standaloneInvoiceApiHelper = {
       }>
     >
   > => {
-    return apiClient.get(`${BASE_URL}/${invoiceId}/payment-status`, {
-      params: { business_id: businessId },
-    });
+    return apiClient.get(`${BASE_URL}/${invoiceId}/payment-status`);
   },
 
   /**
    * Create Stripe payment link
    */
   createStripePaymentLink: async (
-    invoiceId: string,
-    businessId: string
+    invoiceId: string
   ): Promise<AxiosResponse<CreatePaymentLinkResponse>> => {
-    return apiClient.post(`${BASE_URL}/${invoiceId}/stripe/create-link`, {
-      business_id: businessId,
-    });
+    return apiClient.post(`${BASE_URL}/${invoiceId}/stripe/create-link`);
   },
 
   /**
    * Create PayPal order
    */
   createPayPalOrder: async (
-    invoiceId: string,
-    businessId: string
+    invoiceId: string
   ): Promise<
     AxiosResponse<
       ApiResponse<{ orderId: string; approvalUrl: string; expiresAt: string }>
     >
   > => {
-    return apiClient.post(`${BASE_URL}/${invoiceId}/paypal/create-order`, {
-      business_id: businessId,
-    });
+    return apiClient.post(`${BASE_URL}/${invoiceId}/paypal/create-order`);
   },
 };
 

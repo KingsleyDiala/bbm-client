@@ -34,14 +34,12 @@ const filterState: IFilterState = {
 
 interface InvoiceTableProps {
   data: StandaloneInvoiceWithRelations[];
-  businessId: string;
   isLoading?: boolean;
   isError?: boolean;
 }
 
 export default function InvoiceTable({
   data = [],
-  businessId,
   isLoading: externalLoading = false,
   isError: _isError = false,
 }: InvoiceTableProps) {
@@ -160,7 +158,6 @@ export default function InvoiceTable({
       openModal(
         <DeleteInvoiceModal
           invoiceId={id}
-          businessId={businessId}
           invoiceNumber={
             invoice.invoice_number_formatted || `INV-${id.slice(0, 8)}`
           }
@@ -171,7 +168,7 @@ export default function InvoiceTable({
         { size: 'sm' }
       );
     },
-    [data, businessId, openModal, handleDelete]
+    [data, openModal, handleDelete]
   );
 
   // Combine external loading state with table loading state

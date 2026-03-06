@@ -8,18 +8,11 @@ import PageHeader from '@/app/shared/page-header';
 import InvoiceTable from '@/app/shared/invoice/invoice-list/table';
 import { PiPlusBold } from 'react-icons/pi';
 import ExportButton from '@/app/shared/export-button';
-import { useAuth } from '@/lib/auth-context';
 import { useStandaloneInvoices } from '@/hooks/api/use-standalone-invoices';
-import { Loader } from 'rizzui';
 
 export default function InvoiceListPage() {
   const t = useTranslations('standalone-invoice');
-  const { user } = useAuth();
-  const businessId = user?.entityId || '';
-
-  const { data, isLoading, isError } = useStandaloneInvoices({
-    business_id: businessId,
-  });
+  const { data, isLoading, isError } = useStandaloneInvoices({});
 
   const invoices = data?.invoices || [];
 
@@ -39,14 +32,6 @@ export default function InvoiceListPage() {
       },
     ],
   };
-
-  if (!businessId) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader size="lg" />
-      </div>
-    );
-  }
 
   return (
     <>
@@ -70,7 +55,6 @@ export default function InvoiceListPage() {
 
       <InvoiceTable
         data={invoices}
-        businessId={businessId}
         isLoading={isLoading}
         isError={isError}
       />

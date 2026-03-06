@@ -35,13 +35,11 @@ import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 function ProductDeleteConfirmation({
   productId,
   productName,
-  businessId,
   onSuccess,
   onClose,
 }: {
   productId: string;
   productName: string;
-  businessId: string;
   onSuccess: () => void;
   onClose: () => void;
 }) {
@@ -53,7 +51,6 @@ function ProductDeleteConfirmation({
     try {
       const response = await deleteProduct.mutateAsync({
         productId,
-        businessId,
       });
       onSuccess();
       toast.success(response?.message || t('product.success.deleted'));
@@ -88,22 +85,20 @@ function ProductDeleteConfirmation({
 
 interface ProductDetailViewProps {
   productId: string;
-  businessId: string;
 }
 
 export default function ProductDetailView({
   productId,
-  businessId,
 }: ProductDetailViewProps) {
   const t = useTranslations('standalone-invoice');
   const { openModal, closeModal } = useStackedModal();
 
-  const { data: product, isLoading, error } = useProduct(productId, businessId);
+  const { data: product, isLoading, error } = useProduct(productId);
 
   const handleEdit = () => {
     if (product) {
       openModal(
-        <CreateProductModal businessId={businessId} product={product} />,
+        <CreateProductModal product={product} />,
         { size: '4xl', className: 'max-w-[820px]' }
       );
     }
@@ -115,7 +110,6 @@ export default function ProductDetailView({
         <ProductDeleteConfirmation
           productId={productId}
           productName={product.name}
-          businessId={businessId}
           onSuccess={() => {
             closeModal(); // Close delete confirmation
             closeModal(); // Close detail view

@@ -19,7 +19,6 @@ import PageHeader from '@/app/shared/page-header';
 import CreateRecurring, {
   RECURRING_FORM_ID,
 } from '@/app/shared/standalone/recurring/create-recurring';
-import { useAuth } from '@/lib/auth-context';
 import { useRecurringSchedule } from '@/hooks/api/use-recurring-schedules';
 import { RecurringScheduleFormInput } from '@/utils/validators/create-recurring.schema';
 import Spinner from '@/components/ui/spinner';
@@ -30,8 +29,6 @@ function EditRecurringSchedulePage_DISABLED() {
   const t = useTranslations('standalone-invoice');
   const router = useRouter();
   const params = useParams();
-  const { user } = useAuth();
-  const businessId = user?.entityId;
   const scheduleId = params?.id as string;
 
   const [showPreview, setShowPreview] = useState(false);
@@ -44,7 +41,7 @@ function EditRecurringSchedulePage_DISABLED() {
     data: schedule,
     isLoading,
     error,
-  } = useRecurringSchedule(scheduleId, businessId || '');
+  } = useRecurringSchedule(scheduleId);
 
   const handleTogglePreview = useCallback(() => {
     setShowPreview((prev) => !prev);
@@ -128,7 +125,7 @@ function EditRecurringSchedulePage_DISABLED() {
   }, [schedule]);
 
   // Show loading state
-  if (!businessId || isLoading || !schedule) {
+  if (isLoading || !schedule) {
     return (
       <div className="flex h-64 items-center justify-center">
         <Loader size="lg" />
@@ -184,7 +181,6 @@ function EditRecurringSchedulePage_DISABLED() {
         id={scheduleId}
         record={scheduleData}
         scheduleCustomer={schedule?.customer}
-        businessId={businessId}
         showPreview={showPreview}
         onTogglePreview={handleTogglePreview}
         onLoadingChange={handleLoadingChange}

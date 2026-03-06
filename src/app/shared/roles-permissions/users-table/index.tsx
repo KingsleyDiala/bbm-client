@@ -41,11 +41,12 @@ export default function UsersTable() {
   const { openModal, closeModal } = useStackedModal();
   const { showError } = useFeedbackModal();
   const queryClient = useQueryClient();
-  const { can, entity } = useAuth();
+  const { can, entity, isRole } = useAuth();
 
   const canCreate = can.createUsers();
   const canUpdate = can.updateUsers();
   const canDelete = can.deleteUsers();
+  const isSuperAdmin = isRole.superAdmin();
   const usersQuery = useQuery({
     queryKey: [QUERY_KEYS.USERS],
     queryFn: () => userApi.getAll(),
@@ -191,6 +192,7 @@ export default function UsersTable() {
         canUpdate,
         canDelete,
         currentUserId: entity.id ?? undefined,
+        isSuperAdmin,
       }),
     [
       tableDataSource,
@@ -206,6 +208,7 @@ export default function UsersTable() {
       canUpdate,
       canDelete,
       entity.id,
+      isSuperAdmin,
     ]
   );
 

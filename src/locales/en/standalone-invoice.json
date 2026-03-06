@@ -29,6 +29,7 @@
   "configured": "Configured",
   "noLogo": "No Logo",
   "download": "Download",
+  "pdfFilenamePrefix": "Invoice-",
   "uploadFile": "Upload File",
   "addInvoice": "Add Invoice",
   "invoiceList": "Invoice List",

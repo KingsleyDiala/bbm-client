@@ -2,8 +2,6 @@
 
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { PiPlusBold } from 'react-icons/pi';
-import { Button } from '@/components/ui/button';
 import {
   DocumentTemplateFilters,
   CreateDocumentTemplateData,
@@ -13,7 +11,6 @@ import {
 } from '@/types/document-templates';
 import DocumentTemplateTable from './document-templates/table';
 import CreateEditDocumentTemplateModal from './document-templates/create-edit-modal';
-import { useAuth } from '@/hooks/use-auth';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import HorizontalFormBlockWrapper from './horiozontal-block';
@@ -28,42 +25,10 @@ interface DocumentTemplateViewProps {
 
 const DocumentTemplatesView = ({ className }: DocumentTemplateViewProps) => {
   const [filters] = useState<DocumentTemplateFilters>({});
-  const { can } = useAuth();
   const { t } = useCommonTranslation();
   const { openModal, closeModal } = useStackedModal();
   const queryClient = useQueryClient();
   const router = useRouter();
-
-  const canCreate = can.createDocumentTemplate();
-
-  const handleCreateTemplate = async (
-    data: CreateDocumentTemplateData | UpdateDocumentTemplateData,
-    status?: TDocumentTemplateStatus
-  ) => {
-    try {
-      const { documentTemplatesApi } = await import(
-        '@/data/api/fs-manager/finSuite/document-templates-api'
-      );
-      await documentTemplatesApi.create(data as CreateDocumentTemplateData);
-
-      // Refresh template
-      queryClient.invalidateQueries({
-        queryKey: [QUERY_KEYS.DOCUMENT_TEMPLATES],
-      });
-
-      // Show appropriate success message based on status
-      const isDraft = status === TDocumentTemplateStatus.DRAFT;
-      const successMessage = isDraft
-        ? t('table.documentTemplates.savedAsDraftSuccessfully')
-        : t('table.documentTemplates.createdSuccessfully');
-
-      toast.success(successMessage);
-
-      closeModal();
-    } catch (error) {
-      throw error;
-    }
-  };
 
   const handleUpdateTemplate = async (
     templateId: string,
@@ -91,20 +56,6 @@ const DocumentTemplatesView = ({ className }: DocumentTemplateViewProps) => {
     } catch (error) {
       throw error;
     }
-  };
-
-  const openCreateModal = () => {
-    openModal(
-      <CreateEditDocumentTemplateModal
-        onClose={closeModal}
-        onSubmit={handleCreateTemplate}
-        mode="create"
-      />,
-      {
-        size: '5xl',
-        className: 'max-w-[1400px]',
-      }
-    );
   };
 
   const handleDesign = useCallback(

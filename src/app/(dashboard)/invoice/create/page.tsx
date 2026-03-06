@@ -4,19 +4,15 @@ import { useState, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { PiEye, PiEyeSlash, PiClipboardText } from 'react-icons/pi';
 import { routes } from '@/config/routes';
-import { useAuth } from '@/lib/auth-context';
 import PageHeader from '@/app/shared/page-header';
 import { Button } from '@/components/ui/button';
 import CreateInvoice, {
   INVOICE_FORM_ID,
 } from '@/app/shared/invoice/create-invoice';
-import { Loader } from 'rizzui';
 import cn from '@/utils/class-names';
 
 export default function InvoiceCreatePage() {
   const t = useTranslations('standalone-invoice');
-  const { user } = useAuth();
-  const businessId = user?.entityId;
   const [showPreview, setShowPreview] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFormValid, setIsFormValid] = useState(false);
@@ -55,14 +51,6 @@ export default function InvoiceCreatePage() {
     ],
   };
 
-  if (!businessId) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader size="lg" />
-      </div>
-    );
-  }
-
   return (
     <>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
@@ -99,7 +87,6 @@ export default function InvoiceCreatePage() {
       </PageHeader>
 
       <CreateInvoice
-        businessId={businessId}
         showPreview={showPreview}
         onTogglePreview={handleTogglePreview}
         onLoadingChange={handleLoadingChange}

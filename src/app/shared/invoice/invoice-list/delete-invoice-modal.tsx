@@ -9,14 +9,12 @@ import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 
 interface DeleteInvoiceModalProps {
   invoiceId: string;
-  businessId: string;
   invoiceNumber: string;
   onSuccess?: () => void;
 }
 
 export default function DeleteInvoiceModal({
   invoiceId,
-  businessId,
   invoiceNumber,
   onSuccess,
 }: DeleteInvoiceModalProps) {
@@ -28,7 +26,7 @@ export default function DeleteInvoiceModal({
 
   const handleDelete = async () => {
     try {
-      await deleteInvoice.mutateAsync({ invoiceId, businessId });
+      await deleteInvoice.mutateAsync({ invoiceId });
       onSuccess?.();
       closeModal();
     } catch (error: unknown) {

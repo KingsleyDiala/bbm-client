@@ -94,7 +94,7 @@ export default function TemplateConfigPanel({
       const parsed = JSON.parse(templateVariables || '{}');
       const original = JSON.stringify(template.template_variables || {});
       if (JSON.stringify(parsed) !== original) {
-        changes.template_variables = parsed;
+        changes.template_variables = parsed as Record<string, any>;
         hasChanges = true;
       }
     } catch {

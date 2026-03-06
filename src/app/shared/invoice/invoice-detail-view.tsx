@@ -15,25 +15,20 @@ import cn from '@/utils/class-names';
 
 interface InvoiceDetailViewProps {
   invoice: StandaloneInvoiceWithRelations;
-  businessId: string;
   className?: string;
 }
 
 export default function InvoiceDetailView({
   invoice,
-  businessId,
   className,
 }: InvoiceDetailViewProps) {
   // Fetch sender options to get the logo URL
   const { data: senderOptionsData } = useQuery({
-    queryKey: [QUERY_KEYS.STANDALONE_SENDER_OPTIONS, businessId],
+    queryKey: [QUERY_KEYS.STANDALONE_SENDER_OPTIONS],
     queryFn: async () => {
-      const response = await senderPresetApiHelper.getOptions({
-        business_id: businessId,
-      });
+      const response = await senderPresetApiHelper.getOptions();
       return response.data.data;
     },
-    enabled: !!businessId,
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 
@@ -57,7 +52,7 @@ export default function InvoiceDetailView({
   }, [senderPreset, senderOptionsData]);
 
   // Fetch bank account options to display QR code
-  const { data: bankAccountOptions = [] } = useBankAccountOptions(businessId);
+  const { data: bankAccountOptions = [] } = useBankAccountOptions();
 
   // Find the bank account used for this invoice
   const bankAccount = useMemo(() => {

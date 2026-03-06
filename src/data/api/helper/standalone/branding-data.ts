@@ -46,7 +46,6 @@ export interface PaymentSettings {
 // ============================================================================
 
 export interface UpdateBrandingRequest {
-  business_id: string;
   primary_color?: string;
   secondary_color?: string;
   accent_color?: string;
@@ -58,7 +57,6 @@ export interface UpdateBrandingRequest {
 }
 
 export interface UpdatePaymentSettingsRequest {
-  business_id: string;
   stripe_enabled?: boolean;
   stripe_publishable_key?: string;
   stripe_secret_key?: string;
@@ -100,18 +98,14 @@ export const brandingApiHelper = {
   // ============================================================================
 
   /**
-   * Get branding for a business
+   * Get branding for the business
    */
-  getBranding: async (
-    businessId: string
-  ): Promise<AxiosResponse<GetBrandingResponse>> => {
-    return apiClient.get(BASE_URL, {
-      params: { business_id: businessId },
-    });
+  getBranding: async (): Promise<AxiosResponse<GetBrandingResponse>> => {
+    return apiClient.get(BASE_URL);
   },
 
   /**
-   * Update branding for a business
+   * Update branding for the business
    */
   updateBranding: async (
     data: UpdateBrandingRequest
@@ -123,11 +117,9 @@ export const brandingApiHelper = {
    * Upload logo
    */
   uploadLogo: async (
-    businessId: string,
     file: File
   ): Promise<AxiosResponse<UpdateBrandingResponse>> => {
     const formData = new FormData();
-    formData.append('business_id', businessId);
     formData.append('logo', file);
 
     return apiClient.post(`${BASE_URL}/logo`, formData, {
@@ -140,12 +132,8 @@ export const brandingApiHelper = {
   /**
    * Remove logo
    */
-  removeLogo: async (
-    businessId: string
-  ): Promise<AxiosResponse<UpdateBrandingResponse>> => {
-    return apiClient.delete(`${BASE_URL}/logo`, {
-      data: { business_id: businessId },
-    });
+  removeLogo: async (): Promise<AxiosResponse<UpdateBrandingResponse>> => {
+    return apiClient.delete(`${BASE_URL}/logo`);
   },
 
   // ============================================================================
@@ -153,18 +141,16 @@ export const brandingApiHelper = {
   // ============================================================================
 
   /**
-   * Get payment settings for a business
+   * Get payment settings for the business
    */
-  getPaymentSettings: async (
-    businessId: string
-  ): Promise<AxiosResponse<GetPaymentSettingsResponse>> => {
-    return apiClient.get(`${BASE_URL}/payment-settings`, {
-      params: { business_id: businessId },
-    });
+  getPaymentSettings: async (): Promise<
+    AxiosResponse<GetPaymentSettingsResponse>
+  > => {
+    return apiClient.get(`${BASE_URL}/payment-settings`);
   },
 
   /**
-   * Update payment settings for a business
+   * Update payment settings for the business
    */
   updatePaymentSettings: async (
     data: UpdatePaymentSettingsRequest
@@ -176,12 +162,12 @@ export const brandingApiHelper = {
    * Test Stripe connection
    */
   testStripeConnection: async (
-    businessId: string
+    stripeSecretKey?: string
   ): Promise<
     AxiosResponse<ApiResponse<{ connected: boolean; accountId?: string }>>
   > => {
     return apiClient.post(`${BASE_URL}/payment-settings/test-stripe`, {
-      business_id: businessId,
+      ...(stripeSecretKey && { stripe_secret_key: stripeSecretKey }),
     });
   },
 
@@ -189,10 +175,14 @@ export const brandingApiHelper = {
    * Test PayPal connection
    */
   testPayPalConnection: async (
-    businessId: string
+    paypalClientId?: string,
+    paypalSecret?: string,
+    paypalMode?: string
   ): Promise<AxiosResponse<ApiResponse<{ connected: boolean }>>> => {
     return apiClient.post(`${BASE_URL}/payment-settings/test-paypal`, {
-      business_id: businessId,
+      ...(paypalClientId && { paypal_client_id: paypalClientId }),
+      ...(paypalSecret && { paypal_secret: paypalSecret }),
+      ...(paypalMode && { paypal_mode: paypalMode }),
     });
   },
 };

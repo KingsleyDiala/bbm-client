@@ -32,13 +32,11 @@ const paymentMethodOptions: SelectOption[] = [
 
 interface MarkPaidModalProps {
   invoice: StandaloneInvoiceWithRelations;
-  businessId: string;
   onSuccess?: () => void;
 }
 
 export default function MarkPaidModal({
   invoice,
-  businessId,
   onSuccess,
 }: MarkPaidModalProps) {
   const t = useTranslations('standalone-invoice');
@@ -72,7 +70,6 @@ export default function MarkPaidModal({
     setIsLoading(true);
     try {
       const response = await standaloneInvoiceApiHelper.markPaid(invoice.id, {
-        business_id: businessId,
         payment_method: paymentMethod,
         payment_reference: paymentReference || undefined,
         amount: amountNum,

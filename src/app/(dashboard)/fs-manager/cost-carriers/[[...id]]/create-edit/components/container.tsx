@@ -40,6 +40,7 @@ import paymentMethodApi from '@/data/api/fs-manager/stammdaten/payment-method-ap
 import usePaymentMethodStore from 'store/fs-manager/master-data/payment-methods-store';
 import { cleanObject } from '@/utils/clean-object';
 import compareObjects from '@/utils/compare-objects';
+import { formatPhoneForApi } from '@/utils/format-phone';
 import { useQueryClient } from '@tanstack/react-query';
 import { LoadingSpinner } from '@/components/ui/file-upload/upload-zone';
 import FetchingError from '@/components/errors/content-fetching';
@@ -219,6 +220,10 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
 
     setIsLoading(true);
     try {
+      // Format phone numbers from PhoneNumber component (react-phone-input-2 strips the + prefix)
+      if (data.telephone) data.telephone = formatPhoneForApi(data.telephone);
+      if (data.telephone_office) data.telephone_office = formatPhoneForApi(data.telephone_office);
+
       if (!benefactor) {
         const response = await benefactorApi.create(cleanObject(data));
         benefactorStore.addBenefactor(response.data);
@@ -228,7 +233,7 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
         toast.success(t('operations.benefactor.createSuccess'));
       } else {
         const defaultValues = BenefactorDefaultValues(EditBenefactor);
-        const updates = compareObjects(defaultValues, data);
+        const updates = compareObjects(defaultValues, data as typeof defaultValues);
         const response = await benefactorApi.update(
           cleanObject(updates),
           benefactor.id
@@ -414,7 +419,7 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
         </div>
 
         {/* Step Content - Scrollable */}
-        <div className="min-h-0 flex-1 overflow-y-auto px-1 py-4">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-1 py-4">
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={currentStep}
@@ -424,6 +429,7 @@ const BenefactorContainerView: React.FC<ContainerProps> = ({
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, ease: 'easeInOut' }}
+              className="flex flex-1 flex-col"
             >
               {currentStep === BenefactorFormStep.General && (
                 <StepGeneral

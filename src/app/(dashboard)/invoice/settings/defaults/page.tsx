@@ -9,11 +9,12 @@ import PageHeader from '@/app/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Text, Title } from '@/components/ui/text';
-import { useAuth } from '@/lib/auth-context';
+import Link from 'next/link';
 import {
   useInvoiceDefaults,
   useUpdateInvoiceDefaults,
 } from '@/hooks/api/use-invoice-defaults';
+import { PiArrowLeftBold } from 'react-icons/pi';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { Loader } from 'rizzui';
 
@@ -25,11 +26,9 @@ interface DefaultsFormData {
 export default function InvoiceDefaultsPage() {
   const t = useTranslations('standalone-invoice');
   const tForms = useTranslations('forms');
-  const { user } = useAuth();
-  const businessId = user?.entityId;
   const { showError } = useFeedbackModal();
 
-  const { data: defaults, isLoading } = useInvoiceDefaults(businessId || '');
+  const { data: defaults, isLoading } = useInvoiceDefaults();
   const updateDefaults = useUpdateInvoiceDefaults();
 
   const {
@@ -58,14 +57,10 @@ export default function InvoiceDefaultsPage() {
   };
 
   const onSubmit = async (data: DefaultsFormData) => {
-    if (!businessId) return;
     try {
       const response = await updateDefaults.mutateAsync({
-        businessId,
-        data: {
-          default_customer_notes: data.default_customer_notes || null,
-          default_payment_terms: data.default_payment_terms || null,
-        },
+        default_customer_notes: data.default_customer_notes || null,
+        default_payment_terms: data.default_payment_terms || null,
       });
       toast.success(response.message || t('defaults.success.updated'));
     } catch (error) {
@@ -80,17 +75,20 @@ export default function InvoiceDefaultsPage() {
     }
   };
 
-  if (!businessId) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader size="lg" />
-      </div>
-    );
-  }
+  const backLink = (
+    <Link
+      href={routes.invoice.settings}
+      className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900"
+    >
+      <PiArrowLeftBold className="h-4 w-4" />
+      {t('settings.title')}
+    </Link>
+  );
 
   if (isLoading) {
     return (
       <>
+        {backLink}
         <PageHeader
           title={pageHeader.title}
           breadcrumb={pageHeader.breadcrumb}
@@ -104,6 +102,7 @@ export default function InvoiceDefaultsPage() {
 
   return (
     <>
+      {backLink}
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb} />
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">

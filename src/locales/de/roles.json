@@ -91,7 +91,9 @@
     "Email Admin": "E-Mail-Verwaltung",
     "email_admin": "E-Mail-Verwaltung",
     "Email Templates": "E-Mail-Vorlagen",
-    "email_templates": "E-Mail-Vorlagen"
+    "email_templates": "E-Mail-Vorlagen",
+    "Leave Management": "Urlaubsverwaltung",
+    "leave_management": "Urlaubsverwaltung"
   },
   "permissionNames": {
     "CREATE_USERS": "Benutzer erstellen",
@@ -147,6 +149,7 @@
     "READ_VEHICLES": "Fahrzeuge anzeigen",
     "UPDATE_VEHICLES": "Fahrzeuge bearbeiten",
     "DELETE_VEHICLES": "Fahrzeuge löschen",
+    "MANAGE_VEHICLE_ISSUES": "Fahrzeugprobleme verwalten",
 
     "CREATE_REPORTS": "Berichte erstellen",
     "READ_REPORTS": "Berichte anzeigen",
@@ -188,7 +191,8 @@
     "MANAGE_EMAIL_ACCOUNTS": "E-Mail-Konten verwalten",
     "MANAGE_EMAIL_TEMPLATES": "E-Mail-Vorlagen verwalten",
 
-    "MANAGE_INSTRUCTOR_MOBILE_ACCESS": "Fahrlehrer-Mobilzugang verwalten"
+    "MANAGE_INSTRUCTOR_MOBILE_ACCESS": "Fahrlehrer-Mobilzugang verwalten",
+    "APPROVE_LEAVE_REQUESTS": "Urlaubsanträge genehmigen"
   },
   "permissionDescriptions": {
     "CREATE_USERS": "Neue Benutzerkonten erstellen",
@@ -244,6 +248,7 @@
     "READ_VEHICLES": "Fahrzeugdaten einsehen",
     "UPDATE_VEHICLES": "Fahrzeuginformationen bearbeiten",
     "DELETE_VEHICLES": "Fahrzeuge entfernen",
+    "MANAGE_VEHICLE_ISSUES": "Fahrzeugprobleme und Wartung melden und verwalten",
 
     "CREATE_REPORTS": "Berichte erstellen",
     "READ_REPORTS": "Berichte einsehen",
@@ -285,7 +290,8 @@
     "MANAGE_EMAIL_ACCOUNTS": "E-Mail-Kontokonfigurationen verwalten",
     "MANAGE_EMAIL_TEMPLATES": "E-Mail-Vorlagen verwalten",
 
-    "MANAGE_INSTRUCTOR_MOBILE_ACCESS": "Fahrlehrer-Zugang zur mobilen App steuern"
+    "MANAGE_INSTRUCTOR_MOBILE_ACCESS": "Fahrlehrer-Zugang zur mobilen App steuern",
+    "APPROVE_LEAVE_REQUESTS": "Urlaubsanträge genehmigen oder ablehnen"
   },
   "confirmDelete": {
     "title": "Rolle löschen",

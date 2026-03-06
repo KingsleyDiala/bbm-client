@@ -6,15 +6,12 @@ import { Button } from '@/components/ui/button';
 import PageHeader from '@/app/shared/page-header';
 import CustomerTable from '@/app/shared/standalone/customers/customer-table';
 import { PiPlusBold } from 'react-icons/pi';
-import { useAuth } from '@/lib/auth-context';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import CreateCustomerModal from '@/app/shared/invoice/customers/create-customer-modal';
 
 export default function CustomersPage() {
   const t = useTranslations('standalone-invoice');
-  const { user } = useAuth();
   const { openModal } = useStackedModal();
-  const businessId = user?.entityId;
 
   const pageHeader = {
     title: t('customer.title'),
@@ -34,17 +31,11 @@ export default function CustomersPage() {
   };
 
   const handleCreateCustomer = () => {
-    if (businessId) {
-      openModal(<CreateCustomerModal businessId={businessId} />, {
-        size: '4xl',
-        className: 'max-w-[820px]',
-      });
-    }
+    openModal(<CreateCustomerModal />, {
+      size: '4xl',
+      className: 'max-w-[820px]',
+    });
   };
-
-  if (!businessId) {
-    return <div>{t('loading')}</div>;
-  }
 
   return (
     <>
@@ -61,7 +52,7 @@ export default function CustomersPage() {
         </div>
       </PageHeader>
 
-      <CustomerTable businessId={businessId} />
+      <CustomerTable />
     </>
   );
 }

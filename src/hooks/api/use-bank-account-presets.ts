@@ -12,23 +12,16 @@ import {
 // BANK ACCOUNT PRESET QUERY HOOKS
 // ============================================================================
 
-interface UseBankAccountPresetsOptions {
-  business_id: string;
-}
-
 /**
- * Hook to fetch all bank account presets for a business
+ * Hook to fetch all bank account presets for the business
  */
-export const useBankAccountPresets = (
-  options: UseBankAccountPresetsOptions
-) => {
+export const useBankAccountPresets = () => {
   return useQuery<BankAccountPreset[], Error>({
-    queryKey: [QUERY_KEYS.STANDALONE_BANK_ACCOUNT_PRESETS, options],
+    queryKey: [QUERY_KEYS.STANDALONE_BANK_ACCOUNT_PRESETS],
     queryFn: async () => {
-      const response = await bankAccountPresetApiHelper.getAll(options);
+      const response = await bankAccountPresetApiHelper.getAll();
       return response.data.data;
     },
-    enabled: !!options.business_id,
   });
 };
 
@@ -36,38 +29,28 @@ export const useBankAccountPresets = (
  * Hook to fetch all bank account options (company + presets) for dropdown
  * This is the main hook to use in the invoice form
  */
-export const useBankAccountOptions = (businessId: string | undefined) => {
+export const useBankAccountOptions = () => {
   return useQuery<BankAccountOption[], Error>({
-    queryKey: [QUERY_KEYS.STANDALONE_BANK_ACCOUNT_OPTIONS, businessId],
+    queryKey: [QUERY_KEYS.STANDALONE_BANK_ACCOUNT_OPTIONS],
     queryFn: async () => {
-      if (!businessId) throw new Error('Business ID is required');
-      const response = await bankAccountPresetApiHelper.getOptions({
-        business_id: businessId,
-      });
+      const response = await bankAccountPresetApiHelper.getOptions();
       return response.data.data;
     },
-    enabled: !!businessId,
   });
 };
 
 /**
  * Hook to fetch a single bank account preset
  */
-export const useBankAccountPreset = (
-  presetId: string | undefined,
-  businessId: string
-) => {
+export const useBankAccountPreset = (presetId: string | undefined) => {
   return useQuery<BankAccountPreset, Error>({
-    queryKey: [QUERY_KEYS.STANDALONE_BANK_ACCOUNT_PRESET, presetId, businessId],
+    queryKey: [QUERY_KEYS.STANDALONE_BANK_ACCOUNT_PRESET, presetId],
     queryFn: async () => {
       if (!presetId) throw new Error('Preset ID is required');
-      const response = await bankAccountPresetApiHelper.getById(
-        presetId,
-        businessId
-      );
+      const response = await bankAccountPresetApiHelper.getById(presetId);
       return response.data.data;
     },
-    enabled: !!presetId && !!businessId,
+    enabled: !!presetId,
   });
 };
 
@@ -138,17 +121,8 @@ export const useDeleteBankAccountPreset = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({
-      presetId,
-      businessId,
-    }: {
-      presetId: string;
-      businessId: string;
-    }) => {
-      const response = await bankAccountPresetApiHelper.delete(
-        presetId,
-        businessId
-      );
+    mutationFn: async ({ presetId }: { presetId: string }) => {
+      const response = await bankAccountPresetApiHelper.delete(presetId);
       return response.data;
     },
     onSuccess: async () => {
@@ -172,17 +146,8 @@ export const useSetDefaultBankAccountPreset = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({
-      presetId,
-      businessId,
-    }: {
-      presetId: string;
-      businessId: string;
-    }) => {
-      const response = await bankAccountPresetApiHelper.setDefault(
-        presetId,
-        businessId
-      );
+    mutationFn: async ({ presetId }: { presetId: string }) => {
+      const response = await bankAccountPresetApiHelper.setDefault(presetId);
       return response.data;
     },
     onSuccess: () => {

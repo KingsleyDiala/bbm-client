@@ -42,7 +42,6 @@ export interface BankAccountOption {
 // ============================================================================
 
 export interface CreateBankAccountPresetRequest {
-  business_id: string;
   name: string;
   bank_name: string;
   iban: string;
@@ -52,9 +51,7 @@ export interface CreateBankAccountPresetRequest {
 }
 
 export interface UpdateBankAccountPresetRequest
-  extends Partial<Omit<CreateBankAccountPresetRequest, 'business_id'>> {
-  business_id: string;
-}
+  extends Partial<CreateBankAccountPresetRequest> {}
 
 // ============================================================================
 // RESPONSE TYPES
@@ -84,33 +81,30 @@ const BASE_URL = '/standalone/bank-account-presets';
 
 export const bankAccountPresetApiHelper = {
   /**
-   * Get all bank account presets for a business
+   * Get all bank account presets for the business
    */
-  getAll: async (params: {
-    business_id: string;
-  }): Promise<AxiosResponse<ListBankAccountPresetsResponse>> => {
-    return apiClient.get(BASE_URL, { params });
+  getAll: async (): Promise<
+    AxiosResponse<ListBankAccountPresetsResponse>
+  > => {
+    return apiClient.get(BASE_URL);
   },
 
   /**
    * Get all bank account options (company settings + custom presets) for dropdown
    */
-  getOptions: async (params: {
-    business_id: string;
-  }): Promise<AxiosResponse<ListBankAccountOptionsResponse>> => {
-    return apiClient.get(`${BASE_URL}/options`, { params });
+  getOptions: async (): Promise<
+    AxiosResponse<ListBankAccountOptionsResponse>
+  > => {
+    return apiClient.get(`${BASE_URL}/options`);
   },
 
   /**
    * Get a single bank account preset by ID
    */
   getById: async (
-    presetId: string,
-    businessId: string
+    presetId: string
   ): Promise<AxiosResponse<GetBankAccountPresetResponse>> => {
-    return apiClient.get(`${BASE_URL}/${presetId}`, {
-      params: { business_id: businessId },
-    });
+    return apiClient.get(`${BASE_URL}/${presetId}`);
   },
 
   /**
@@ -136,23 +130,17 @@ export const bankAccountPresetApiHelper = {
    * Soft delete a bank account preset
    */
   delete: async (
-    presetId: string,
-    businessId: string
+    presetId: string
   ): Promise<AxiosResponse<ApiResponse<null>>> => {
-    return apiClient.delete(`${BASE_URL}/${presetId}`, {
-      params: { business_id: businessId },
-    });
+    return apiClient.delete(`${BASE_URL}/${presetId}`);
   },
 
   /**
    * Set a preset as the default
    */
   setDefault: async (
-    presetId: string,
-    businessId: string
+    presetId: string
   ): Promise<AxiosResponse<UpdateBankAccountPresetResponse>> => {
-    return apiClient.post(`${BASE_URL}/${presetId}/default`, {
-      business_id: businessId,
-    });
+    return apiClient.post(`${BASE_URL}/${presetId}/default`);
   },
 };

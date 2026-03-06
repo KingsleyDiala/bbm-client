@@ -14,6 +14,7 @@ import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import userApi from '@/data/api/general/user-api';
 import { TUser } from '@/data/api/helper/user';
 import { QUERY_KEYS } from '@/config/query-config';
+import useAuth from '@/hooks/use-auth';
 
 interface RemoveUsersFromRoleProps {
   roleId: string;
@@ -40,6 +41,7 @@ export default function RemoveUsersFromRole({
   const { showError } = useFeedbackModal();
   const unassignRoleMutation = useUnassignRole();
   const queryClient = useQueryClient();
+  const { entity } = useAuth();
 
   const [selectedUserIds, setSelectedUserIds] = useState<(string | number)[]>(
     []
@@ -74,16 +76,19 @@ export default function RemoveUsersFromRole({
     });
 
     // Map to MultiSelect options - use account ID as value (not user ID)
-    return usersWithRole.map((user: TUser) => {
-      const primaryAccount = user.accounts?.find((acc) => !acc.deleted_at);
-      return {
-        value: primaryAccount!.id, // Use account ID for role unassignment
-        name: `${user.first_name} ${user.last_name}`,
-        email: user.email || undefined,
-        avatar: user.image?.url || undefined,
-      };
-    });
-  }, [usersQuery.data, roleId]);
+    // Filter out the current user so they can't remove a role from themselves
+    return usersWithRole
+      .filter((user: TUser) => entity?.id && user.id !== entity.id)
+      .map((user: TUser) => {
+        const primaryAccount = user.accounts?.find((acc) => !acc.deleted_at);
+        return {
+          value: primaryAccount!.id, // Use account ID for role unassignment
+          name: `${user.first_name} ${user.last_name}`,
+          email: user.email || undefined,
+          avatar: user.image?.url || undefined,
+        };
+      });
+  }, [usersQuery.data, roleId, entity.id]);
 
   const handleSelectionChange = useCallback((values: (string | number)[]) => {
     setSelectedUserIds(values);
@@ -130,7 +135,7 @@ export default function RemoveUsersFromRole({
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-100 text-red-600">
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-100 text-red-600 dark:bg-red-950/30 dark:text-red-400">
             <PiUserMinusBold className="h-5 w-5" />
           </span>
           <div>
