@@ -12,21 +12,16 @@ import {
 // SENDER PRESET QUERY HOOKS
 // ============================================================================
 
-interface UseSenderPresetsOptions {
-  business_id: string;
-}
-
 /**
- * Hook to fetch all sender presets for a business
+ * Hook to fetch all sender presets for the business
  */
-export const useSenderPresets = (options: UseSenderPresetsOptions) => {
+export const useSenderPresets = () => {
   return useQuery<SenderPreset[], Error>({
-    queryKey: [QUERY_KEYS.STANDALONE_SENDER_PRESETS, options],
+    queryKey: [QUERY_KEYS.STANDALONE_SENDER_PRESETS],
     queryFn: async () => {
-      const response = await senderPresetApiHelper.getAll(options);
+      const response = await senderPresetApiHelper.getAll();
       return response.data.data;
     },
-    enabled: !!options.business_id,
   });
 };
 
@@ -34,38 +29,28 @@ export const useSenderPresets = (options: UseSenderPresetsOptions) => {
  * Hook to fetch all sender options (company + presets) for dropdown
  * This is the main hook to use in the invoice form
  */
-export const useSenderOptions = (businessId: string | undefined) => {
+export const useSenderOptions = () => {
   return useQuery<SenderOption[], Error>({
-    queryKey: [QUERY_KEYS.STANDALONE_SENDER_OPTIONS, businessId],
+    queryKey: [QUERY_KEYS.STANDALONE_SENDER_OPTIONS],
     queryFn: async () => {
-      if (!businessId) throw new Error('Business ID is required');
-      const response = await senderPresetApiHelper.getOptions({
-        business_id: businessId,
-      });
+      const response = await senderPresetApiHelper.getOptions();
       return response.data.data;
     },
-    enabled: !!businessId,
   });
 };
 
 /**
  * Hook to fetch a single sender preset
  */
-export const useSenderPreset = (
-  presetId: string | undefined,
-  businessId: string
-) => {
+export const useSenderPreset = (presetId: string | undefined) => {
   return useQuery<SenderPreset, Error>({
-    queryKey: [QUERY_KEYS.STANDALONE_SENDER_PRESET, presetId, businessId],
+    queryKey: [QUERY_KEYS.STANDALONE_SENDER_PRESET, presetId],
     queryFn: async () => {
       if (!presetId) throw new Error('Preset ID is required');
-      const response = await senderPresetApiHelper.getById(
-        presetId,
-        businessId
-      );
+      const response = await senderPresetApiHelper.getById(presetId);
       return response.data.data;
     },
-    enabled: !!presetId && !!businessId,
+    enabled: !!presetId,
   });
 };
 
@@ -136,14 +121,8 @@ export const useDeleteSenderPreset = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({
-      presetId,
-      businessId,
-    }: {
-      presetId: string;
-      businessId: string;
-    }) => {
-      const response = await senderPresetApiHelper.delete(presetId, businessId);
+    mutationFn: async ({ presetId }: { presetId: string }) => {
+      const response = await senderPresetApiHelper.delete(presetId);
       return response.data;
     },
     onSuccess: async () => {
@@ -167,17 +146,8 @@ export const useSetDefaultSenderPreset = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({
-      presetId,
-      businessId,
-    }: {
-      presetId: string;
-      businessId: string;
-    }) => {
-      const response = await senderPresetApiHelper.setDefault(
-        presetId,
-        businessId
-      );
+    mutationFn: async ({ presetId }: { presetId: string }) => {
+      const response = await senderPresetApiHelper.setDefault(presetId);
       return response.data;
     },
     onSuccess: () => {

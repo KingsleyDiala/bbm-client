@@ -215,7 +215,6 @@ interface CreateRecurringProps {
     company_name: string | null;
     email: string | null;
   };
-  businessId: string;
   showPreview?: boolean;
   onTogglePreview?: () => void;
   onLoadingChange?: (isLoading: boolean) => void;
@@ -230,7 +229,6 @@ export default function CreateRecurring({
   id,
   record,
   scheduleCustomer,
-  businessId,
   showPreview = false,
   onTogglePreview,
   onLoadingChange,
@@ -264,21 +262,19 @@ export default function CreateRecurring({
   const isEditMode = !!id;
 
   // Fetch data
-  const { data: customersData, isLoading: loadingCustomers } = useCustomers({
-    business_id: businessId,
-  });
+  const { data: customersData, isLoading: loadingCustomers } = useCustomers({});
   const customers = customersData?.customers || [];
 
   const { data: senderPresetsData, isLoading: loadingSenders } =
-    useSenderOptions(businessId);
+    useSenderOptions();
   const senderPresets = senderPresetsData || [];
   const defaultSender =
     senderPresets.find((p) => p.is_default) || senderPresets[0] || null;
 
   const { data: bankAccountOptions = [], isLoading: loadingBankAccounts } =
-    useBankAccountOptions(businessId);
+    useBankAccountOptions();
 
-  const { data: defaults } = useInvoiceDefaults(businessId);
+  const { data: defaults } = useInvoiceDefaults();
 
   // Combined loading state for all required data
   const isDataLoading =
@@ -369,7 +365,7 @@ export default function CreateRecurring({
         // Create a minimal Customer object for display purposes
         const deletedCustomer: Customer = {
           id: scheduleCustomer.id,
-          business_id: businessId,
+          business_id: '',
           name: scheduleCustomer.display_name,
           email: scheduleCustomer.email || '',
           customer_type: CustomerType.INDIVIDUAL,
@@ -401,7 +397,6 @@ export default function CreateRecurring({
     customers,
     selectedCustomer,
     scheduleCustomer,
-    businessId,
   ]);
 
   // Recurrence pattern presets - map directly to backend enum
@@ -513,7 +508,6 @@ export default function CreateRecurring({
   const handleCreateCustomer = () => {
     openModal(
       <CreateCustomerModal
-        businessId={businessId}
         onSuccess={(newCustomer?: Customer) => {
           if (newCustomer) {
             setSelectedCustomer(newCustomer);
@@ -557,7 +551,6 @@ export default function CreateRecurring({
 
     try {
       const payload = {
-        business_id: businessId,
         customer_id: data.customerId,
         name: data.name,
         frequency: data.frequency,
@@ -1239,7 +1232,6 @@ export default function CreateRecurring({
                       setValue={setValue}
                       errors={errors}
                       t={t}
-                      businessId={businessId}
                     />
                   </div>
                 </div>

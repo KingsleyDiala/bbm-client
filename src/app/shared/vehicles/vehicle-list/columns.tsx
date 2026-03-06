@@ -30,6 +30,30 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 
 // Dynamically import heavy subcomponents for performance
 
+function TransmissionCell({
+  value,
+  isArchived,
+}: {
+  value: string;
+  isArchived: boolean;
+}) {
+  const { t } = useCommonTranslation();
+  const lower = value?.toLowerCase();
+  const translated =
+    lower === 'schaltung' || lower === 'manual'
+      ? t('vehicleTransmissions.manual')
+      : lower === 'automatik' || lower === 'automatic'
+      ? t('vehicleTransmissions.automatic')
+      : value;
+  return (
+    <Text
+      className={cn('font-medium text-gray-700', isArchived && 'opacity-50')}
+    >
+      {translated}
+    </Text>
+  );
+}
+
 function StatusBadge({ status }: { status: string }) {
   const { t } = useCommonTranslation();
 
@@ -458,25 +482,9 @@ export const getColumns = ({
       onHeaderCell: () => onHeaderCellClick('transmission'),
       key: 'transmission',
       width: 130,
-      render: (value: string, row: TVehicle) => {
-        const lower = value?.toLowerCase();
-        const translated =
-          lower === 'schaltung' || lower === 'manual'
-            ? t('vehicleTransmissions.manual')
-            : lower === 'automatik' || lower === 'automatic'
-            ? t('vehicleTransmissions.automatic')
-            : value;
-        return (
-          <Text
-            className={cn(
-              'font-medium text-gray-700',
-              row.archived_at && 'opacity-50'
-            )}
-          >
-            {translated}
-          </Text>
-        );
-      },
+      render: (value: string, row: TVehicle) => (
+        <TransmissionCell value={value} isArchived={!!row.archived_at} />
+      ),
     },
     {
       title: <HeaderCell title={t('forms.labels.currentMileage')} sortable />,

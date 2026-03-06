@@ -651,7 +651,7 @@ export default function StudentRegistrationForm({
         </div>
 
         {/* Step Content */}
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={currentStep}
@@ -661,7 +661,7 @@ export default function StudentRegistrationForm({
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, ease: 'easeInOut' }}
-              className="h-full px-1"
+              className="flex flex-1 flex-col px-1"
             >
               {currentStep === RegistrationStep.Personal && (
                 <StepPersonalInfo countries={countries.data} />

@@ -69,7 +69,6 @@ export interface ProductWithStats extends Product {
 // ============================================================================
 
 export interface CreateProductRequest {
-  business_id: string;
   category_id?: string;
   name: string;
   description?: string;
@@ -81,12 +80,10 @@ export interface CreateProductRequest {
 }
 
 export interface UpdateProductRequest extends Partial<CreateProductRequest> {
-  business_id: string;
   status?: ProductStatus;
 }
 
 export interface CreateCategoryRequest {
-  business_id: string;
   name: string;
   description?: string;
   parent_id?: string;
@@ -94,7 +91,6 @@ export interface CreateCategoryRequest {
 }
 
 export interface UpdateCategoryRequest extends Partial<CreateCategoryRequest> {
-  business_id: string;
   is_active?: boolean;
 }
 
@@ -140,10 +136,9 @@ const BASE_URL = '/standalone/products';
 
 export const productApiHelper = {
   /**
-   * Get all products for a business
+   * Get all products for the business
    */
   getAll: async (params: {
-    business_id: string;
     page?: number;
     limit?: number;
     search?: string;
@@ -160,12 +155,9 @@ export const productApiHelper = {
    * Get a single product by ID
    */
   getById: async (
-    productId: string,
-    businessId: string
+    productId: string
   ): Promise<AxiosResponse<GetProductResponse>> => {
-    return apiClient.get(`${BASE_URL}/${productId}`, {
-      params: { business_id: businessId },
-    });
+    return apiClient.get(`${BASE_URL}/${productId}`);
   },
 
   /**
@@ -191,20 +183,18 @@ export const productApiHelper = {
    * Soft delete products (supports single or multiple)
    */
   delete: async (
-    productIds: string | string[],
-    businessId: string
+    productIds: string | string[]
   ): Promise<AxiosResponse<ApiResponse<null>>> => {
     const ids = Array.isArray(productIds) ? productIds : [productIds];
     return apiClient.delete(BASE_URL, {
-      data: { ids, business_id: businessId },
+      data: { ids },
     });
   },
 
   /**
-   * Get all categories for a business
+   * Get all categories for the business
    */
-  getCategories: async (params: {
-    business_id: string;
+  getCategories: async (params?: {
     include_children?: boolean;
   }): Promise<AxiosResponse<ListCategoriesResponse>> => {
     return apiClient.get(`${BASE_URL}/categories`, { params });
@@ -214,12 +204,9 @@ export const productApiHelper = {
    * Get a single category by ID
    */
   getCategoryById: async (
-    categoryId: string,
-    businessId: string
+    categoryId: string
   ): Promise<AxiosResponse<GetCategoryResponse>> => {
-    return apiClient.get(`${BASE_URL}/categories/${categoryId}`, {
-      params: { business_id: businessId },
-    });
+    return apiClient.get(`${BASE_URL}/categories/${categoryId}`);
   },
 
   /**
@@ -245,12 +232,9 @@ export const productApiHelper = {
    * Soft delete a category
    */
   deleteCategory: async (
-    categoryId: string,
-    businessId: string
+    categoryId: string
   ): Promise<AxiosResponse<ApiResponse<null>>> => {
-    return apiClient.delete(`${BASE_URL}/categories/${categoryId}`, {
-      params: { business_id: businessId },
-    });
+    return apiClient.delete(`${BASE_URL}/categories/${categoryId}`);
   },
 };
 

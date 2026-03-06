@@ -54,11 +54,7 @@ const DropdownMenuComponent = dynamic(
 const iconClasses =
   'text-xl text-default-500 pointer-events-none flex-shrink-0';
 
-interface RecurringTableProps {
-  businessId: string;
-}
-
-export default function RecurringTable({ businessId }: RecurringTableProps) {
+export default function RecurringTable() {
   const t = useTranslations('standalone-invoice');
   const router = useRouter();
   const { openRecurringView } = useRecurringViewModal();
@@ -75,7 +71,6 @@ export default function RecurringTable({ businessId }: RecurringTableProps) {
   });
 
   const { data, isLoading } = useRecurringSchedules({
-    business_id: businessId,
     page: currentPage,
     limit: 1000, // Fetch all for client-side filtering
     search: search || undefined,
@@ -129,30 +124,30 @@ export default function RecurringTable({ businessId }: RecurringTableProps) {
 
   const handleDelete = useCallback(
     async (scheduleId: string) => {
-      await deleteSchedule.mutateAsync({ scheduleId, businessId });
+      await deleteSchedule.mutateAsync({ scheduleId });
     },
-    [deleteSchedule, businessId]
+    [deleteSchedule]
   );
 
   const handlePause = useCallback(
     async (scheduleId: string) => {
-      await pauseSchedule.mutateAsync({ scheduleId, businessId });
+      await pauseSchedule.mutateAsync({ scheduleId });
     },
-    [pauseSchedule, businessId]
+    [pauseSchedule]
   );
 
   const handleResume = useCallback(
     async (scheduleId: string) => {
-      await resumeSchedule.mutateAsync({ scheduleId, businessId });
+      await resumeSchedule.mutateAsync({ scheduleId });
     },
-    [resumeSchedule, businessId]
+    [resumeSchedule]
   );
 
   const handleGenerate = useCallback(
     async (scheduleId: string) => {
-      await generateInvoice.mutateAsync({ scheduleId, businessId });
+      await generateInvoice.mutateAsync({ scheduleId });
     },
-    [generateInvoice, businessId]
+    [generateInvoice]
   );
 
   const updateFilter = useCallback(
@@ -421,7 +416,7 @@ export default function RecurringTable({ businessId }: RecurringTableProps) {
                 <ActionIcon
                   size="sm"
                   variant="outline"
-                  onClick={() => openRecurringView(id, businessId)}
+                  onClick={() => openRecurringView(id)}
                   className="hover:!border-primary hover:text-primary"
                 >
                   <PiEyeBold className="h-4 w-4" />
@@ -466,7 +461,6 @@ export default function RecurringTable({ businessId }: RecurringTableProps) {
       selectedRowKeys,
       schedules,
       openRecurringView,
-      businessId,
     ]
   );
 

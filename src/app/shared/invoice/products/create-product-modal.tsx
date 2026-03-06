@@ -74,13 +74,11 @@ const STEPS: {
 ];
 
 interface ProductWizardModalProps {
-  businessId: string;
   product?: Product; // If provided, edit mode
   onSuccess?: (product?: Product) => void;
 }
 
 export default function CreateProductModal({
-  businessId,
   product,
   onSuccess,
 }: ProductWizardModalProps) {
@@ -97,7 +95,7 @@ export default function CreateProductModal({
   const contentRef = useRef<HTMLDivElement>(null);
 
   // Fetch categories
-  const { data: categoriesData } = useProductCategories(businessId);
+  const { data: categoriesData } = useProductCategories();
   const categories = categoriesData?.categories || [];
 
   // Create schema with translations
@@ -255,7 +253,6 @@ export default function CreateProductModal({
       if (isEditMode && product) {
         // Update includes status
         const updateData = {
-          business_id: businessId,
           name: data.name,
           product_type: data.product_type as ProductType,
           unit_price: data.unit_price,
@@ -273,7 +270,6 @@ export default function CreateProductModal({
       } else {
         // Create does NOT include status
         const createData = {
-          business_id: businessId,
           name: data.name,
           product_type: data.product_type as ProductType,
           unit_price: data.unit_price,

@@ -18,7 +18,6 @@ import {
 // ============================================================================
 
 interface UseProductsOptions {
-  business_id: string;
   page?: number;
   limit?: number;
   search?: string;
@@ -39,7 +38,6 @@ export const useProducts = (options: UseProductsOptions) => {
       const response = await productApiHelper.getAll(options);
       return response.data.data;
     },
-    enabled: !!options.business_id,
     placeholderData: (previousData) => previousData,
   });
 };
@@ -47,38 +45,30 @@ export const useProducts = (options: UseProductsOptions) => {
 /**
  * Hook to fetch a single product
  */
-export const useProduct = (
-  productId: string | undefined,
-  businessId: string
-) => {
+export const useProduct = (productId: string | undefined) => {
   return useQuery<GetProductResponse['data'], Error>({
-    queryKey: [QUERY_KEYS.STANDALONE_PRODUCT, productId, businessId],
+    queryKey: [QUERY_KEYS.STANDALONE_PRODUCT, productId],
     queryFn: async () => {
       if (!productId) throw new Error('Product ID is required');
-      const response = await productApiHelper.getById(productId, businessId);
+      const response = await productApiHelper.getById(productId);
       return response.data.data;
     },
-    enabled: !!productId && !!businessId,
+    enabled: !!productId,
   });
 };
 
 /**
  * Hook to fetch product categories
  */
-export const useProductCategories = (
-  businessId: string,
-  includeChildren: boolean = true
-) => {
+export const useProductCategories = (includeChildren: boolean = true) => {
   return useQuery<ListCategoriesResponse['data'], Error>({
-    queryKey: [QUERY_KEYS.STANDALONE_CATEGORIES, businessId, includeChildren],
+    queryKey: [QUERY_KEYS.STANDALONE_CATEGORIES, includeChildren],
     queryFn: async () => {
       const response = await productApiHelper.getCategories({
-        business_id: businessId,
         include_children: includeChildren,
       });
       return response.data.data;
     },
-    enabled: !!businessId,
   });
 };
 
@@ -145,12 +135,10 @@ export const useDeleteProduct = () => {
   return useMutation({
     mutationFn: async ({
       productId,
-      businessId,
     }: {
       productId: string | string[];
-      businessId: string;
     }) => {
-      const response = await productApiHelper.delete(productId, businessId);
+      const response = await productApiHelper.delete(productId);
       return response.data;
     },
     onSuccess: async () => {
@@ -221,17 +209,8 @@ export const useDeleteCategory = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({
-      categoryId,
-      businessId,
-    }: {
-      categoryId: string;
-      businessId: string;
-    }) => {
-      const response = await productApiHelper.deleteCategory(
-        categoryId,
-        businessId
-      );
+    mutationFn: async ({ categoryId }: { categoryId: string }) => {
+      const response = await productApiHelper.deleteCategory(categoryId);
       return response.data;
     },
     onSuccess: () => {

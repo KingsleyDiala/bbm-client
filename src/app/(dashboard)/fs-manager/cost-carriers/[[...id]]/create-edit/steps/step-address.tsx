@@ -17,7 +17,7 @@ export default function StepAddress() {
   } = useFormContext<addBenefactorInput>();
 
   return (
-    <div className="grid grid-cols-1 gap-x-4 gap-y-6 text-gray-700 md:grid-cols-2">
+    <div className="grid flex-1 grid-cols-1 gap-x-4 gap-y-6 text-gray-700 md:grid-cols-2">
       <Controller
         name="telephone"
         control={control}

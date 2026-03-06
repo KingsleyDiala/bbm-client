@@ -34,7 +34,7 @@ export default function SearchTrigger({
       <span className="placeholder-text hidden text-sm text-gray-600 group-hover:text-gray-900 xl:inline-flex">
         {t('search')}...
       </span>
-      <span className="search-command ms-auto hidden items-center !bg-primary text-sm text-gray-100 dark:text-gray-900 lg:flex lg:rounded-md lg:px-1.5 lg:py-1 lg:text-xs lg:font-semibold  xl:justify-normal">
+      <span className="search-command ms-auto hidden items-center !bg-primary text-sm text-gray-0 lg:flex lg:rounded-md lg:px-1.5 lg:py-1 lg:text-xs lg:font-semibold xl:justify-normal">
         {os === 'macos' ? (
           <PiCommand strokeWidth={1.3} className="h-[15px] w-[15px]" />
         ) : (

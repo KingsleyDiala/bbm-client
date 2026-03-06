@@ -70,13 +70,11 @@ const EDIT_STEPS: {
 ];
 
 interface CustomerWizardModalProps {
-  businessId: string;
   customer?: Customer; // If provided, edit mode
   onSuccess?: (customer?: Customer) => void;
 }
 
 export default function CreateCustomerModal({
-  businessId,
   customer,
   onSuccess,
 }: CustomerWizardModalProps) {
@@ -377,7 +375,7 @@ export default function CreateCustomerModal({
 
       // Prepare data for API - map frontend fields to backend expected fields
       // Backend expects: name, email, phone, address, city, postcode, country, contact_person, vat_number, notes, contact_id
-      // IMPORTANT: business_id is only required for CREATE, not UPDATE (backend explicitly omits it from UpdateCustomerInput)
+      // Backend resolves business_id automatically via middleware
       const baseCustomerData = {
         customer_type:
           CustomerType[data.customer_type as keyof typeof CustomerType],
@@ -406,15 +404,12 @@ export default function CreateCustomerModal({
 
       let response;
       if (isEditMode && customer) {
-        // Update: Don't include business_id (customer cannot change business)
         response = await updateCustomerMutation.mutateAsync({
           customerId: customer.id,
           data: baseCustomerData,
         });
       } else {
-        // Create: Include business_id
         response = await createCustomerMutation.mutateAsync({
-          business_id: businessId,
           ...baseCustomerData,
         });
       }

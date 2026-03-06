@@ -30,7 +30,18 @@ function getVehicleExportColumns(t: (key: any) => string): ExportColumn[] {
     { key: 'brand', header: t('vehicleExport.columns.brand') },
     { key: 'model', header: t('vehicleExport.columns.model') },
     { key: 'license_plate', header: t('vehicleExport.columns.licensePlate') },
-    { key: 'transmission', header: t('vehicleExport.columns.transmission') },
+    {
+      key: 'transmission',
+      header: t('vehicleExport.columns.transmission'),
+      formatter: (val: any) => {
+        const lower = (val as string)?.toLowerCase();
+        if (lower === 'schaltung' || lower === 'manual')
+          return t('vehicleTransmissions.manual');
+        if (lower === 'automatik' || lower === 'automatic')
+          return t('vehicleTransmissions.automatic');
+        return val;
+      },
+    },
     {
       key: 'classes',
       header: t('vehicleExport.columns.classes'),

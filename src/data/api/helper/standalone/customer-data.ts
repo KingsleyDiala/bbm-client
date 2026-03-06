@@ -65,7 +65,6 @@ export interface CustomerWithStats extends Customer {
 // ============================================================================
 
 export interface CreateCustomerRequest {
-  business_id: string;
   customer_type?: CustomerType;
   name: string;
   email: string;
@@ -86,18 +85,16 @@ export interface LinkContactRequest {
 }
 
 export interface UpdateCustomerRequest
-  extends Partial<Omit<CreateCustomerRequest, 'business_id'>> {
+  extends Partial<CreateCustomerRequest> {
   status?: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
 }
 
 export interface ImportFromStudentRequest {
-  business_id: string;
   student_id: string;
   include_address?: boolean;
 }
 
 export interface ImportFromBenefactorRequest {
-  business_id: string;
   benefactor_id: string;
   include_address?: boolean;
 }
@@ -138,10 +135,9 @@ const BASE_URL = '/standalone/customers';
 
 export const customerApiHelper = {
   /**
-   * Get all customers for a business
+   * Get all customers for the business
    */
   getAll: async (params: {
-    business_id: string;
     page?: number;
     limit?: number;
     search?: string;
@@ -157,12 +153,9 @@ export const customerApiHelper = {
    * Get a single customer by ID
    */
   getById: async (
-    customerId: string,
-    businessId: string
+    customerId: string
   ): Promise<AxiosResponse<GetCustomerResponse>> => {
-    return apiClient.get(`${BASE_URL}/${customerId}`, {
-      params: { business_id: businessId },
-    });
+    return apiClient.get(`${BASE_URL}/${customerId}`);
   },
 
   /**
@@ -188,8 +181,7 @@ export const customerApiHelper = {
    * Soft delete customers (supports single or multiple)
    */
   delete: async (
-    customerIds: string | string[],
-    _businessId?: string // kept for backward compatibility
+    customerIds: string | string[]
   ): Promise<AxiosResponse<ApiResponse<null>>> => {
     const ids = Array.isArray(customerIds) ? customerIds : [customerIds];
     return apiClient.delete(BASE_URL, {
@@ -220,7 +212,6 @@ export const customerApiHelper = {
    */
   getInvoices: async (
     customerId: string,
-    businessId: string,
     params?: {
       page?: number;
       limit?: number;
@@ -230,7 +221,7 @@ export const customerApiHelper = {
     AxiosResponse<ApiResponse<{ invoices: unknown[]; total: number }>>
   > => {
     return apiClient.get(`${BASE_URL}/${customerId}/invoices`, {
-      params: { business_id: businessId, ...params },
+      params,
     });
   },
 
@@ -238,8 +229,7 @@ export const customerApiHelper = {
    * Get customer stats (total invoiced, paid, balance)
    */
   getStats: async (
-    customerId: string,
-    businessId: string
+    customerId: string
   ): Promise<
     AxiosResponse<
       ApiResponse<{
@@ -250,9 +240,7 @@ export const customerApiHelper = {
       }>
     >
   > => {
-    return apiClient.get(`${BASE_URL}/${customerId}/stats`, {
-      params: { business_id: businessId },
-    });
+    return apiClient.get(`${BASE_URL}/${customerId}/stats`);
   },
 
   /**

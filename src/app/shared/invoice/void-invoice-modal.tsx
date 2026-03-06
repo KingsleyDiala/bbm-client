@@ -23,14 +23,12 @@ import { formatCurrencyValue } from '@/utils/format-currency';
 
 interface VoidInvoiceModalProps {
   invoice: StandaloneInvoiceWithRelations;
-  businessId: string;
   redirectAfterVoid?: boolean;
   onSuccess?: () => void;
 }
 
 export default function VoidInvoiceModal({
   invoice,
-  businessId,
   redirectAfterVoid = false,
   onSuccess,
 }: VoidInvoiceModalProps) {
@@ -54,7 +52,6 @@ export default function VoidInvoiceModal({
     setIsLoading(true);
     try {
       const response = await standaloneInvoiceApiHelper.void(invoice.id, {
-        business_id: businessId,
         reason: reason.trim(),
       });
 

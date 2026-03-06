@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { PiEye, PiEyeSlash, PiFloppyDisk } from 'react-icons/pi';
 import { routes } from '@/config/routes';
-import { useAuth } from '@/lib/auth-context';
 import { useStandaloneInvoice } from '@/hooks/api/use-standalone-invoices';
 import PageHeader from '@/app/shared/page-header';
 import CreateInvoice, {
@@ -22,9 +21,6 @@ export default function InvoiceEditPage({
 }) {
   const t = useTranslations('standalone-invoice');
   const router = useRouter();
-  const { user } = useAuth();
-  const businessId = user?.entityId;
-
   const [showPreview, setShowPreview] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFormValid, setIsFormValid] = useState(false);
@@ -34,7 +30,7 @@ export default function InvoiceEditPage({
     data: invoice,
     isLoading,
     error,
-  } = useStandaloneInvoice(params.id, businessId || '');
+  } = useStandaloneInvoice(params.id);
 
   // Redirect PAID/VOID invoices to detail page - they cannot be edited
   useEffect(() => {
@@ -109,7 +105,7 @@ export default function InvoiceEditPage({
     };
   }, [invoice]);
 
-  if (!businessId || isLoading) {
+  if (isLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
         <Loader size="lg" />
@@ -164,7 +160,6 @@ export default function InvoiceEditPage({
         id={params.id}
         record={invoiceData}
         invoiceCustomer={invoice?.customer}
-        businessId={businessId}
         showPreview={showPreview}
         onTogglePreview={handleTogglePreview}
         onLoadingChange={handleLoadingChange}

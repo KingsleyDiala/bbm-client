@@ -244,8 +244,12 @@
     "password": "Password",
     "security": "Security",
     "notifications": "Notification Preferences",
+    "activityLog": "Activity Log",
+    "leaveRequests": "Leave Requests",
+    "invoiceSettings": "Invoice Settings",
     "helpCenter": "Help Center",
     "faqs": "FAQs",
-    "guides": "Guides"
+    "guides": "Guides",
+    "support": "Support"
   }
 }

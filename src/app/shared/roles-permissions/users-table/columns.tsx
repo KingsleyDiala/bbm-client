@@ -157,6 +157,7 @@ type Columns = {
   canUpdate: boolean;
   canDelete: boolean;
   currentUserId?: string;
+  isSuperAdmin?: boolean;
 };
 
 export const getColumns = ({
@@ -172,8 +173,24 @@ export const getColumns = ({
   canUpdate,
   canDelete,
   currentUserId,
+  isSuperAdmin,
 }: Columns) => {
   const hasActions = canUpdate || canDelete;
+
+  /**
+   * Check if a user row can be deleted:
+   * - Cannot delete yourself
+   * - Cannot delete a SUPER_ADMIN unless you are also a SUPER_ADMIN
+   */
+  const canDeleteUser = (user: TUser) => {
+    if (!canDelete) return false;
+    if (user.id === currentUserId) return false;
+    const userIsSuperAdmin = user.roles?.some(
+      (r) => r.role?.name === 'SUPER_ADMIN'
+    );
+    if (userIsSuperAdmin && !isSuperAdmin) return false;
+    return true;
+  };
 
   return [
     // Checkbox column — only show if user can delete (bulk operations)
@@ -193,16 +210,23 @@ export const getColumns = ({
             dataIndex: 'checked',
             key: 'checked',
             width: 50,
-            render: (_: any, row: TUser) => (
-              <div className="inline-flex ps-4">
-                <CheckboxComponent
-                  className="cursor-pointer"
-                  checked={checkedItems.includes(row.id)}
-                  value={checkedItems.includes(row.id)}
-                  {...(onChecked && { onChange: () => onChecked(row.id) })}
-                />
-              </div>
-            ),
+            render: (_: any, row: TUser) => {
+              const deletable = canDeleteUser(row);
+              return (
+                <div className="inline-flex ps-4">
+                  {deletable ? (
+                    <CheckboxComponent
+                      className="cursor-pointer"
+                      checked={checkedItems.includes(row.id)}
+                      value={checkedItems.includes(row.id)}
+                      {...(onChecked && { onChange: () => onChecked(row.id) })}
+                    />
+                  ) : (
+                    <div className="h-4 w-4" />
+                  )}
+                </div>
+              );
+            },
           },
         ]
       : []),
@@ -337,7 +361,7 @@ export const getColumns = ({
                     </ActionIcon>
                   </Tooltip>
                 )}
-                {canDelete && (
+                {canDeleteUser(user) && (
                   <Tooltip
                     size="sm"
                     content={() => t('columns.deleteTooltip')}

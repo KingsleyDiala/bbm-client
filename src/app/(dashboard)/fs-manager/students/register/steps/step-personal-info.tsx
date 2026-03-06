@@ -270,7 +270,7 @@ export default function StepPersonalInfo({
   }, [emailValue, validateEmailWithApi, dirtyFields.personal?.email]);
 
   return (
-    <div className={cn('space-y-6', className)}>
+    <div className={cn('flex flex-1 flex-col space-y-6', className)}>
       {/* Section Header */}
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-gray-900">

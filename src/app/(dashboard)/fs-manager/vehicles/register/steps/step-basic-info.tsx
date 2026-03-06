@@ -81,18 +81,19 @@ export default function StepBasicInfo({
     };
   }, [debouncedPlate, excludeVehicleId, t]);
 
+  const opt = t('vehicleForm.optional');
+  const req = t('vehicleForm.required');
+
   // Vehicle type options
-  const vehicleTypeOptions = [
-    { name: 'Limousine', value: 'Sedan' },
-    { name: 'SUV', value: 'Suv' },
-    { name: 'Coupé', value: 'Coupe' },
-    { name: 'Cabrio', value: 'Convertible' },
-    { name: 'Schrägheck', value: 'Hatchback' },
-    { name: 'Kombi', value: 'Wagon' },
-    { name: 'Van', value: 'Van' },
-    { name: 'Lkw', value: 'Truck' },
-    { name: 'Motorrad', value: 'Motorcycle' },
-  ];
+  const vehicleTypeKeys = [
+    'sedan', 'suv', 'coupe', 'convertible', 'hatchback',
+    'wagon', 'van', 'truck', 'motorcycle',
+  ] as const;
+
+  const vehicleTypeOptions = vehicleTypeKeys.map((key) => ({
+    name: t(`vehicleForm.vehicleTypes.${key}`),
+    value: key,
+  }));
 
   // Year options
   const currentYear = new Date().getFullYear();
@@ -101,14 +102,14 @@ export default function StepBasicInfo({
   );
 
   return (
-    <div className={cn('space-y-6', className)}>
+    <div className={cn('flex flex-1 flex-col space-y-6', className)}>
       {/* Section Header */}
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-gray-900">
-          Grundinformationen
+          {t('vehicleForm.sections.basicInfo')}
         </h3>
         <p className="mt-1 text-sm text-gray-500">
-          Geben Sie die grundlegenden Fahrzeugdaten ein
+          {t('vehicleForm.sections.basicInfoDesc')}
         </p>
       </div>
 
@@ -124,8 +125,8 @@ export default function StepBasicInfo({
               autoComplete="off"
               type="text"
               color="primary"
-              label="Fahrzeugname *"
-              placeholder="Name des Fahrzeugs eingeben"
+              label={`${t('vehicleForm.labels.vehicleName')} ${req}`}
+              placeholder={t('vehicleForm.placeholders.vehicleName')}
               className="col-span-full"
               onChange={onChange}
               value={value}
@@ -141,8 +142,8 @@ export default function StepBasicInfo({
           autoComplete="off"
           color="primary"
           type="text"
-          label="Kennzeichen *"
-          placeholder="Kennzeichen eingeben"
+          label={`${t('vehicleForm.labels.licensePlate')} ${req}`}
+          placeholder={t('vehicleForm.placeholders.licensePlate')}
           className="col-span-full"
           {...register('basicInfo.license_plate')}
           onBlur={() => trigger('basicInfo.license_plate')}
@@ -162,8 +163,8 @@ export default function StepBasicInfo({
           render={({ field: { onChange, value, onBlur } }) => (
             <MultiSelect
               onBlur={onBlur}
-              label="Marke (optional)"
-              placeholder="Marke auswählen"
+              label={`${t('vehicleForm.labels.brand')} ${opt}`}
+              placeholder={t('vehicleForm.placeholders.brand')}
               options={utils.brandOptions.map((opt) => ({
                 name: opt.name,
                 label: opt.name,
@@ -183,8 +184,8 @@ export default function StepBasicInfo({
           maxLength={50}
           autoComplete="off"
           type="text"
-          label="Modell (optional)"
-          placeholder="z.B. C-Klasse"
+          label={`${t('vehicleForm.labels.model')} ${opt}`}
+          placeholder={t('vehicleForm.placeholders.model')}
           color="primary"
           {...register('basicInfo.model')}
           onBlur={() => trigger('basicInfo.model')}
@@ -199,7 +200,7 @@ export default function StepBasicInfo({
             <SelectDropdown
               returnType="string"
               name="vehicle_type"
-              label="Fahrzeugtyp (optional)"
+              label={`${t('vehicleForm.labels.vehicleType')} ${opt}`}
               options={vehicleTypeOptions}
               selectedKeys={value ? [value] : []}
               value={value}
@@ -216,8 +217,8 @@ export default function StepBasicInfo({
           render={({ field: { value, onChange, onBlur } }) => (
             <MultiSelect
               onBlur={onBlur}
-              label="Baujahr (optional)"
-              placeholder="Jahr auswählen"
+              label={`${t('vehicleForm.labels.year')} ${opt}`}
+              placeholder={t('vehicleForm.placeholders.year')}
               options={years.map((year) => ({
                 name: year,
                 label: year,
@@ -238,13 +239,13 @@ export default function StepBasicInfo({
           control={control}
           render={({ field: { value, onChange } }) => (
             <MultiSelect
-              label="Farbe (optional)"
+              label={`${t('vehicleForm.labels.color')} ${opt}`}
               options={utils.colorOptions}
               value={value ? [value] : []}
               onChange={(selected) => onChange(selected[0] || '')}
               onClear={() => onChange('')}
-              placeholder="Farbe auswählen"
-              searchPlaceholder="Farbe suchen"
+              placeholder={t('vehicleForm.placeholders.color')}
+              searchPlaceholder={t('vehicleForm.placeholders.colorSearch')}
               clearable
               searchable
               error={errors?.basicInfo?.color?.message}
@@ -261,7 +262,7 @@ export default function StepBasicInfo({
               <SelectDropdown
                 returnType="string"
                 name="status"
-                label="Status *"
+                label={`${t('vehicleForm.labels.status')} ${req}`}
                 options={utils.statusOptions}
                 selectedKeys={value ? [value] : []}
                 value={value}

@@ -59,24 +59,21 @@ const STANDALONE_BASE_URL = '/standalone';
 
 export const businessApiHelper = {
   /**
-   * Get business by ID
+   * Get the current (single-tenant) business
    */
-  getById: async (businessId: string): Promise<GetBusinessResponse> => {
+  getCurrent: async (): Promise<GetBusinessResponse> => {
     const response = await apiClient.get<GetBusinessResponse>(
-      `${STANDALONE_BASE_URL}/businesses/${businessId}`
+      `${STANDALONE_BASE_URL}/businesses/current`
     );
     return response.data;
   },
 
   /**
-   * Update business settings
+   * Update business settings (uses current business)
    */
-  update: async (
-    businessId: string,
-    data: UpdateBusinessRequest
-  ): Promise<UpdateBusinessResponse> => {
+  update: async (data: UpdateBusinessRequest): Promise<UpdateBusinessResponse> => {
     const response = await apiClient.patch<UpdateBusinessResponse>(
-      `${STANDALONE_BASE_URL}/businesses/${businessId}`,
+      `${STANDALONE_BASE_URL}/businesses/current`,
       data
     );
     return response.data;
@@ -85,10 +82,8 @@ export const businessApiHelper = {
   /**
    * Get invoice defaults (convenience method)
    */
-  getInvoiceDefaults: async (
-    businessId: string
-  ): Promise<InvoiceDefaultsData> => {
-    const response = await businessApiHelper.getById(businessId);
+  getInvoiceDefaults: async (): Promise<InvoiceDefaultsData> => {
+    const response = await businessApiHelper.getCurrent();
     return {
       default_customer_notes: response.data.default_customer_notes,
       default_payment_terms: response.data.default_payment_terms,
@@ -99,9 +94,8 @@ export const businessApiHelper = {
    * Update invoice defaults (convenience method)
    */
   updateInvoiceDefaults: async (
-    businessId: string,
     data: InvoiceDefaultsData
   ): Promise<UpdateBusinessResponse> => {
-    return businessApiHelper.update(businessId, data);
+    return businessApiHelper.update(data);
   },
 };

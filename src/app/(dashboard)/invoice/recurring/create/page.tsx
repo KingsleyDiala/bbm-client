@@ -18,14 +18,10 @@ import PageHeader from '@/app/shared/page-header';
 import CreateRecurring, {
   RECURRING_FORM_ID,
 } from '@/app/shared/standalone/recurring/create-recurring';
-import { useAuth } from '@/lib/auth-context';
 import cn from '@/utils/class-names';
 
 function CreateRecurringSchedulePage_DISABLED() {
   const t = useTranslations('standalone-invoice');
-  const { user } = useAuth();
-  const businessId = user?.entityId;
-
   const [showPreview, setShowPreview] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isFormValid, setIsFormValid] = useState(false);
@@ -55,10 +51,6 @@ function CreateRecurringSchedulePage_DISABLED() {
       },
     ],
   };
-
-  if (!businessId) {
-    return <div>{t('loading')}</div>;
-  }
 
   return (
     <>
@@ -95,7 +87,6 @@ function CreateRecurringSchedulePage_DISABLED() {
       </PageHeader>
 
       <CreateRecurring
-        businessId={businessId}
         showPreview={showPreview}
         onTogglePreview={handleTogglePreview}
         onLoadingChange={setIsSubmitting}

@@ -18,7 +18,6 @@ import PageHeader from '@/app/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Popover } from '@/components/ui/popover';
 import { routes } from '@/config/routes';
-import { useAuth } from '@/lib/auth-context';
 import {
   useStandaloneInvoice,
   useDownloadStandaloneInvoicePdf,
@@ -38,8 +37,6 @@ export default function InvoiceDetailsPage({
 }) {
   const t = useTranslations('standalone-invoice');
   const router = useRouter();
-  const { user } = useAuth();
-  const businessId = user?.entityId || '';
   const { openModal } = useStackedModal();
 
   // Fetch invoice data
@@ -47,7 +44,7 @@ export default function InvoiceDetailsPage({
     data: invoice,
     isLoading,
     error,
-  } = useStandaloneInvoice(params.id, businessId);
+  } = useStandaloneInvoice(params.id);
 
   // Mutations
   const downloadPdfMutation = useDownloadStandaloneInvoicePdf();
@@ -59,8 +56,7 @@ export default function InvoiceDetailsPage({
     if (!invoice) return;
     downloadPdfMutation.mutate({
       invoiceId: invoice.id,
-      businessId,
-      filename: `Rechnung-${
+      filename: `${t('pdfFilenamePrefix')}${
         invoice.invoice_number_formatted || invoice.id
       }.pdf`,
     });
@@ -70,7 +66,6 @@ export default function InvoiceDetailsPage({
     if (!invoice) return;
     printPdfMutation.mutate({
       invoiceId: invoice.id,
-      businessId,
     });
   };
 
@@ -78,7 +73,6 @@ export default function InvoiceDetailsPage({
     if (!invoice) return;
     sendEmailMutation.mutate({
       invoiceId: invoice.id,
-      businessId,
     });
   };
 
@@ -115,7 +109,7 @@ export default function InvoiceDetailsPage({
     invoice && ['DRAFT', 'SENT', 'OVERDUE', 'PARTIAL'].includes(invoice.status);
 
   // Loading state
-  if (!businessId || isLoading) {
+  if (isLoading) {
     return (
       <div className="flex h-64 items-center justify-center">
         <Loader size="lg" />
@@ -202,7 +196,6 @@ export default function InvoiceDetailsPage({
                       openModal(
                         <SendEmailModal
                           invoice={invoice}
-                          businessId={businessId}
                         />,
                         { size: 'lg' }
                       );
@@ -244,7 +237,7 @@ export default function InvoiceDetailsPage({
               variant="outline"
               onClick={() =>
                 openModal(
-                  <MarkPaidModal invoice={invoice} businessId={businessId} />,
+                  <MarkPaidModal invoice={invoice} />,
                   { size: 'lg' }
                 )
               }
@@ -263,7 +256,6 @@ export default function InvoiceDetailsPage({
                 openModal(
                   <VoidInvoiceModal
                     invoice={invoice}
-                    businessId={businessId}
                   />,
                   { size: 'xl' }
                 )
@@ -299,7 +291,7 @@ export default function InvoiceDetailsPage({
       </PageHeader>
 
       {/* Invoice Detail View */}
-      <InvoiceDetailView invoice={invoice} businessId={businessId} />
+      <InvoiceDetailView invoice={invoice} />
     </>
   );
 }

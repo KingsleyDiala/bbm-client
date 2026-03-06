@@ -40,28 +40,26 @@ const getSuccessMessage = (
 /**
  * Hook to fetch branding settings
  */
-export const useBranding = (businessId: string) => {
+export const useBranding = () => {
   return useQuery<GetBrandingResponse['data'], Error>({
-    queryKey: [QUERY_KEYS.STANDALONE_BRANDING, businessId],
+    queryKey: [QUERY_KEYS.STANDALONE_BRANDING],
     queryFn: async () => {
-      const response = await brandingApiHelper.getBranding(businessId);
+      const response = await brandingApiHelper.getBranding();
       return response.data.data;
     },
-    enabled: !!businessId,
   });
 };
 
 /**
  * Hook to fetch payment settings
  */
-export const usePaymentSettings = (businessId: string) => {
+export const usePaymentSettings = () => {
   return useQuery<GetPaymentSettingsResponse['data'], Error>({
-    queryKey: [QUERY_KEYS.STANDALONE_PAYMENT_SETTINGS, businessId],
+    queryKey: [QUERY_KEYS.STANDALONE_PAYMENT_SETTINGS],
     queryFn: async () => {
-      const response = await brandingApiHelper.getPaymentSettings(businessId);
+      const response = await brandingApiHelper.getPaymentSettings();
       return response.data.data;
     },
-    enabled: !!businessId,
   });
 };
 
@@ -81,9 +79,9 @@ export const useUpdateBranding = () => {
       const response = await brandingApiHelper.updateBranding(data);
       return response.data;
     },
-    onSuccess: (_response, { business_id }) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: [QUERY_KEYS.STANDALONE_BRANDING, business_id],
+        queryKey: [QUERY_KEYS.STANDALONE_BRANDING],
       });
     },
   });
@@ -97,19 +95,13 @@ export const useUploadLogo = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({
-      businessId,
-      file,
-    }: {
-      businessId: string;
-      file: File;
-    }) => {
-      const response = await brandingApiHelper.uploadLogo(businessId, file);
+    mutationFn: async ({ file }: { file: File }) => {
+      const response = await brandingApiHelper.uploadLogo(file);
       return response.data;
     },
-    onSuccess: (_response, { businessId }) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: [QUERY_KEYS.STANDALONE_BRANDING, businessId],
+        queryKey: [QUERY_KEYS.STANDALONE_BRANDING],
       });
     },
   });
@@ -123,13 +115,13 @@ export const useRemoveLogo = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (businessId: string) => {
-      const response = await brandingApiHelper.removeLogo(businessId);
+    mutationFn: async () => {
+      const response = await brandingApiHelper.removeLogo();
       return response.data;
     },
-    onSuccess: (_response, businessId) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: [QUERY_KEYS.STANDALONE_BRANDING, businessId],
+        queryKey: [QUERY_KEYS.STANDALONE_BRANDING],
       });
     },
   });
@@ -153,14 +145,14 @@ export const useUpdatePaymentSettings = () => {
       const response = await brandingApiHelper.updatePaymentSettings(data);
       return response.data;
     },
-    onSuccess: (response, { business_id }) => {
+    onSuccess: (response) => {
       const message = getSuccessMessage(
         response,
         t('payments.success.updated')
       );
       toast.success(message);
       queryClient.invalidateQueries({
-        queryKey: [QUERY_KEYS.STANDALONE_PAYMENT_SETTINGS, business_id],
+        queryKey: [QUERY_KEYS.STANDALONE_PAYMENT_SETTINGS],
       });
     },
     onError: (error) => {
@@ -179,8 +171,13 @@ export const useTestStripeConnection = () => {
   const { showError } = useFeedbackModal();
 
   return useMutation({
-    mutationFn: async (businessId: string) => {
-      const response = await brandingApiHelper.testStripeConnection(businessId);
+    mutationFn: async ({
+      stripeSecretKey,
+    }: {
+      stripeSecretKey?: string;
+    }) => {
+      const response =
+        await brandingApiHelper.testStripeConnection(stripeSecretKey);
       return response.data;
     },
     onSuccess: (response) => {
@@ -212,8 +209,20 @@ export const useTestPayPalConnection = () => {
   const { showError } = useFeedbackModal();
 
   return useMutation({
-    mutationFn: async (businessId: string) => {
-      const response = await brandingApiHelper.testPayPalConnection(businessId);
+    mutationFn: async ({
+      paypalClientId,
+      paypalSecret,
+      paypalMode,
+    }: {
+      paypalClientId?: string;
+      paypalSecret?: string;
+      paypalMode?: string;
+    }) => {
+      const response = await brandingApiHelper.testPayPalConnection(
+        paypalClientId,
+        paypalSecret,
+        paypalMode
+      );
       return response.data;
     },
     onSuccess: (response) => {

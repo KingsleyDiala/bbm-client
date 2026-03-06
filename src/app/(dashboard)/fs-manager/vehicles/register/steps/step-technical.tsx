@@ -8,6 +8,7 @@ import SelectLoader from '@/components/loader/select-loader';
 import type { FullVehicleSchemaType, VehicleFormUtils } from '../types';
 import MultiSelect from '@/components/ui/multi-select';
 import QuantityInput from '@/components/ui/quantity-input';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const SelectDropdown = dynamic(
   () => import('@/components/ui/select-dropdown'),
@@ -26,6 +27,7 @@ export default function StepTechnical({
   className,
   utils,
 }: StepTechnicalProps) {
+  const { t } = useCommonTranslation();
   const {
     register,
     control,
@@ -33,15 +35,18 @@ export default function StepTechnical({
     formState: { errors },
   } = useFormContext<FullVehicleSchemaType>();
 
+  const opt = t('vehicleForm.optional');
+  const req = t('vehicleForm.required');
+
   return (
-    <div className={cn('space-y-6', className)}>
+    <div className={cn('flex flex-1 flex-col space-y-6', className)}>
       {/* Section Header */}
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-gray-900">
-          Technische Daten
+          {t('vehicleForm.sections.technical')}
         </h3>
         <p className="mt-1 text-sm text-gray-500">
-          Geben Sie die technischen Details des Fahrzeugs ein
+          {t('vehicleForm.sections.technicalDesc')}
         </p>
       </div>
 
@@ -55,7 +60,7 @@ export default function StepTechnical({
             <SelectDropdown
               returnType="string"
               name="transmission"
-              label="Getriebe *"
+              label={`${t('vehicleForm.labels.transmission')} ${req}`}
               options={utils.transmissionOptions}
               selectedKeys={value ? [value] : []}
               value={value}
@@ -71,17 +76,17 @@ export default function StepTechnical({
           control={control}
           render={({ field: { value, onChange } }) => (
             <MultiSelect
-              label="Kraftstoffart (optional)"
-              options={utils.fuelTypeOptions.map((opt) => ({
-                name: opt.name,
-                label: opt.name,
-                value: opt.value,
+              label={`${t('vehicleForm.labels.fuelType')} ${opt}`}
+              options={utils.fuelTypeOptions.map((o) => ({
+                name: o.name,
+                label: o.name,
+                value: o.value,
               }))}
               value={value ? [value] : []}
               onChange={(selected) => onChange(selected[0] || '')}
               onClear={() => onChange('')}
-              placeholder="Kraftstoffart auswählen"
-              searchPlaceholder="Kraftstoffart suchen"
+              placeholder={t('vehicleForm.placeholders.fuelType')}
+              searchPlaceholder={t('vehicleForm.placeholders.fuelTypeSearch')}
               clearable
               searchable
               error={errors?.technical?.fuel_type?.message}
@@ -94,8 +99,8 @@ export default function StepTechnical({
           maxLength={17}
           autoComplete="off"
           type="text"
-          label="FIN (optional)"
-          placeholder="17-stellige Fahrzeug-Identifizierungsnummer"
+          label={`${t('vehicleForm.labels.vin')} ${opt}`}
+          placeholder={t('vehicleForm.placeholders.vin')}
           color="primary"
           {...register('technical.vin')}
           onBlur={() => trigger('technical.vin')}
@@ -105,8 +110,8 @@ export default function StepTechnical({
         {/* Chassis Number - Optional */}
         <Input
           maxLength={20}
-          label="Fahrgestellnummer (optional)"
-          placeholder="Fahrgestellnummer eingeben"
+          label={`${t('vehicleForm.labels.chassisNo')} ${opt}`}
+          placeholder={t('vehicleForm.placeholders.chassisNo')}
           {...register('technical.chassis_no')}
           onBlur={() => trigger('technical.chassis_no')}
           type="number"
@@ -118,8 +123,8 @@ export default function StepTechnical({
         {/* Current Mileage - Optional */}
         <Input
           maxLength={20}
-          label="Aktueller Kilometerstand (optional)"
-          placeholder="Kilometerstand eingeben"
+          label={`${t('vehicleForm.labels.currentMileage')} ${opt}`}
+          placeholder={t('vehicleForm.placeholders.mileage')}
           {...register('technical.current_millage')}
           onBlur={() => trigger('technical.current_millage')}
           type="number"
@@ -135,7 +140,7 @@ export default function StepTechnical({
           render={({ field: { value, onChange, onBlur } }) => (
             <QuantityInput
               name="seats"
-              label="Sitzplätze (optional)"
+              label={`${t('vehicleForm.labels.seats')} ${opt}`}
               defaultValue={value ? Number(value) : 1}
               min={1}
               minDecrement={1}

@@ -6,16 +6,13 @@ import { Button } from '@/components/ui/button';
 import PageHeader from '@/app/shared/page-header';
 import ProductTable from '@/app/shared/standalone/products/product-table';
 import { PiPlusBold, PiFolders } from 'react-icons/pi';
-import { useAuth } from '@/lib/auth-context';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import CreateProductModal from '@/app/shared/invoice/products/create-product-modal';
 import CategoriesPanel from '@/app/shared/invoice/products/categories-panel';
 
 export default function ProductsPage() {
   const t = useTranslations('standalone-invoice');
-  const { user } = useAuth();
   const { openModal } = useStackedModal();
-  const businessId = user?.entityId;
 
   const pageHeader = {
     title: t('product.title'),
@@ -35,26 +32,18 @@ export default function ProductsPage() {
   };
 
   const handleCreateProduct = () => {
-    if (businessId) {
-      openModal(<CreateProductModal businessId={businessId} />, {
-        size: '4xl',
-        className: 'max-w-[820px]',
-      });
-    }
+    openModal(<CreateProductModal />, {
+      size: '4xl',
+      className: 'max-w-[820px]',
+    });
   };
 
   const handleOpenCategories = () => {
-    if (businessId) {
-      openModal(<CategoriesPanel businessId={businessId} />, {
-        size: 'lg',
-        className: 'max-w-[600px]',
-      });
-    }
+    openModal(<CategoriesPanel />, {
+      size: 'lg',
+      className: 'max-w-[600px]',
+    });
   };
-
-  if (!businessId) {
-    return <div>{t('loading')}</div>;
-  }
 
   return (
     <>
@@ -79,7 +68,7 @@ export default function ProductsPage() {
         </div>
       </PageHeader>
 
-      <ProductTable businessId={businessId} />
+      <ProductTable />
     </>
   );
 }
