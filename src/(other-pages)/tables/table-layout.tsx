@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { PiPlusBold } from 'react-icons/pi';
 import React, { useCallback } from 'react';
 import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import useStudentStore from 'store/fs-manager/students';
 import { parseISO } from 'date-fns';
 import { format } from 'date-fns';
@@ -14,6 +16,9 @@ import { de } from 'date-fns/locale';
 import { useTranslations } from 'next-intl';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { routes } from '@/config/routes';
+import { QUERY_KEYS } from '@/config/query-config';
+import type { TStudent } from 'store/fs-manager/types';
 
 // Dynamic import for student registration form
 const StudentRegistrationForm = dynamic(
@@ -33,19 +38,36 @@ export default function TableLayout({
 }: React.PropsWithChildren<TableLayoutProps>) {
   const studentStore = useStudentStore();
   const t = useTranslations('dashboard');
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const { canCreate } = useEntityPermissions('students');
   const { openModal, closeModal } = useStackedModal();
+
+  // Handle successful student registration
+  const handleRegistrationSuccess = useCallback(
+    (student: TStudent) => {
+      closeModal();
+      // Invalidate the students query so the table refreshes when they return
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.STUDENTS] });
+      // Navigate to the newly created student's detail page
+      router.push(routes.fsManager.students.details(student.id));
+    },
+    [closeModal, queryClient, router]
+  );
 
   // Open the student registration form in a modal
   const handleOpenCreateModal = useCallback(() => {
     openModal(
-      <StudentRegistrationForm onSuccess={closeModal} onCancel={closeModal} />,
+      <StudentRegistrationForm
+        onSuccess={handleRegistrationSuccess}
+        onCancel={closeModal}
+      />,
       {
         size: '5xl',
         className: 'max-w-[1710px]',
       }
     );
-  }, [openModal, closeModal]);
+  }, [openModal, closeModal, handleRegistrationSuccess]);
 
   const data: any[] = React.useMemo(() => {
     return props.data

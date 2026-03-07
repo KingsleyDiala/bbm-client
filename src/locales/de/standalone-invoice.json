@@ -143,7 +143,8 @@
     "confirmDelete": "Möchten Sie die Rechnung #{id} wirklich löschen?",
     "resend": "Erneut senden",
     "invoice": "Rechnung",
-    "invoices": "Rechnungen"
+    "invoices": "Rechnungen",
+    "export": "Exportieren"
   },
 
   "filter": {
@@ -641,6 +642,16 @@
     }
   },
 
+  "emailOverride": {
+    "title": "E-Mail-Umleitung",
+    "description": "Alle ausgehenden E-Mails werden an diese Adresse umgeleitet. Nutzlich zum Testen.",
+    "enabled": "E-Mail-Umleitung aktiviert",
+    "address": "Umleitungs-E-Mail-Adresse",
+    "addressPlaceholder": "z.B. test@beispiel.de",
+    "warning": "E-Mail-Umleitung aktiv",
+    "warningDescription": "Alle E-Mails werden an {email} umgeleitet statt an die eigentlichen Empfanger."
+  },
+
   "payments": {
     "title": "Zahlungseinstellungen",
     "subtitle": "Konfigurieren Sie Ihre Zahlungsmethoden",
@@ -649,6 +660,8 @@
       "enabled": "Stripe aktiviert",
       "publishableKey": "Publishable Key",
       "secretKey": "Secret Key",
+      "webhookSecret": "Webhook Secret",
+      "webhookSecretHelper": "Aus Stripe Dashboard → Developers → Webhooks. Webhook-URL: {url}/api/v1/standalone/stripe/webhooks",
       "testConnection": "Verbindung testen"
     },
     "paypal": {
@@ -668,6 +681,7 @@
       "enabled": "Banküberweisung aktiviert"
     },
     "linkExpiry": "Zahlungslink-Gültigkeit (Stunden)",
+    "linkExpiryHelper": "Maximal 24 Stunden (Stripe-Begrenzung)",
     "success": {
       "updated": "Zahlungseinstellungen erfolgreich aktualisiert",
       "stripeConnected": "Stripe erfolgreich verbunden",
@@ -885,5 +899,36 @@
     "errors": {
       "updateFailed": "Fehler beim Speichern der Standardwerte"
     }
+  },
+  "comingSoon": "Kommt bald",
+  "paymentPages": {
+    "success": {
+      "title": "Zahlung erfolgreich",
+      "message": "Vielen Dank! Ihre Zahlung wurde erfolgreich verarbeitet.",
+      "closeWindow": "Sie können dieses Fenster jetzt schließen.",
+      "reference": "Referenz"
+    },
+    "cancel": {
+      "title": "Zahlung abgebrochen",
+      "message": "Ihre Zahlung wurde abgebrochen. Es wurde kein Betrag belastet.",
+      "retryHint": "Sie können die Zahlung jederzeit über den Link in der E-Mail erneut durchführen."
+    }
+  },
+  "paymentLink": {
+    "active": "Zahlungslink aktiv",
+    "expired": "Zahlungslink abgelaufen",
+    "expiresAt": "Gültig bis {date}",
+    "copied": "Link kopiert!",
+    "copyFailed": "Link konnte nicht kopiert werden",
+    "copyLink": "Link kopieren",
+    "resend": "Zahlungslink erneut senden",
+    "resendSuccess": "Neuer Zahlungslink an Kunden gesendet",
+    "resendFailed": "Zahlungslink konnte nicht erneut gesendet werden",
+    "resendDescription": "Der aktuelle Link wird ungültig, ein neuer wird generiert und per E-Mail an den Kunden gesendet.",
+    "resendExpiredDescription": "Der vorherige Zahlungslink ist abgelaufen. Ein neuer Link wird generiert und per E-Mail an den Kunden gesendet.",
+    "resendWarning": "Dieser Link wurde bereits {count} Mal erneut gesendet. Bitte überprüfen Sie, ob die E-Mail-Adresse des Kunden korrekt ist und die E-Mails ankommen.",
+    "resendConfirm": "Link erneut senden",
+    "resendCount": "{count} Mal erneut gesendet",
+    "noCustomerEmail": "Kunde hat keine E-Mail-Adresse"
   }
 }

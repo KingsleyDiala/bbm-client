@@ -349,7 +349,7 @@ export const getColumns = ({
     render: (value: string | undefined) => {
       return (
         <Text className="font-medium text-gray-800 dark:text-gray-800">
-          +{value}
+          {value}
         </Text>
       );
     },

@@ -38,6 +38,7 @@ export default function InvoiceListPage() {
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
         <div className="mt-4 flex items-center gap-3 @lg:mt-0">
           <ExportButton
+            disabled
             data={invoices}
             fileName="invoice_data"
             header={`ID,${t('form.name')},${t('table.email')},${t(

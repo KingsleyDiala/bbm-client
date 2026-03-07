@@ -346,6 +346,41 @@ export const useSendStandaloneInvoice = () => {
   });
 };
 
+/**
+ * Hook to resend payment link for an invoice
+ */
+export const useResendPaymentLink = () => {
+  const t = useTranslations('standalone-invoice');
+  const tCommon = useTranslations('common');
+  const queryClient = useQueryClient();
+  const { showError } = useFeedbackModal();
+
+  return useMutation({
+    mutationFn: async (invoiceId: string) => {
+      const response =
+        await standaloneInvoiceApiHelper.resendPaymentLink(invoiceId);
+      return response.data;
+    },
+    onSuccess: (response, invoiceId) => {
+      const message = getSuccessMessage(
+        response,
+        t('paymentLink.resendSuccess')
+      );
+      toast.success(message);
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STANDALONE_INVOICE, invoiceId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.STANDALONE_INVOICES],
+      });
+    },
+    onError: (error) => {
+      const message = getErrorMessage(error, t('paymentLink.resendFailed'));
+      showError(message, { title: tCommon('error') });
+    },
+  });
+};
+
 // ============================================================================
 // LINE ITEM MUTATIONS
 // ============================================================================

@@ -109,9 +109,14 @@ export interface StandaloneInvoice {
   pdf_file_id: string | null;
   // Sender information
   sender_preset_id: string | null;
+  bank_account_preset_id: string | null;
   sender_name: string | null;
   sender_phone: string | null;
   sender_address: string | null;
+  // Payment link
+  payment_link_url: string | null;
+  payment_link_expires_at: string | null;
+  payment_link_resend_count: number;
   created_at: string;
   updated_at: string;
 }
@@ -541,6 +546,19 @@ export const standaloneInvoiceApiHelper = {
     >
   > => {
     return apiClient.post(`${BASE_URL}/${invoiceId}/paypal/create-order`);
+  },
+
+  /**
+   * Resend payment link (invalidates old link, creates new one, emails customer)
+   */
+  resendPaymentLink: async (
+    invoiceId: string
+  ): Promise<
+    AxiosResponse<
+      ApiResponse<{ url: string; expiresAt: string; resendCount: number }>
+    >
+  > => {
+    return apiClient.post(`${BASE_URL}/${invoiceId}/resend-payment-link`);
   },
 };
 

@@ -35,6 +35,7 @@ import {
   PiCreditCardBold,
   PiCalendarCheckBold,
   PiCalendarBlankBold,
+  PiWarningBold,
 } from 'react-icons/pi';
 import StripeSettingsTab from './stripe-settings-tab';
 import HorizontalFormBlockWrapper from './horiozontal-block';
@@ -318,6 +319,9 @@ export default function CompanySettingsView({
           leave_approval_other: approvalTypes.includes('OTHER'),
         };
       })(),
+      // Email Override
+      email_override_enabled: settingsData?.email_override_enabled ?? false,
+      email_override_address: settingsData?.email_override_address || '',
     }),
     []
   );
@@ -343,7 +347,7 @@ export default function CompanySettingsView({
 
     // Check if field is a boolean field (opening hours, toggles)
     const isBooleanField = (field: string) =>
-      field.endsWith('_is_open') || field === 'vehicle_buffer_enabled';
+      field.endsWith('_is_open') || field === 'vehicle_buffer_enabled' || field === 'email_override_enabled';
 
     // Compare each field and only include changed ones
     const fieldsToCheck: (keyof CompanySettingsFormData)[] = [
@@ -398,6 +402,9 @@ export default function CompanySettingsView({
       // Vehicle Buffer
       'vehicle_buffer_enabled',
       'vehicle_buffer_minutes',
+      // Email Override
+      'email_override_enabled',
+      'email_override_address',
     ];
 
     for (const field of fieldsToCheck) {
@@ -572,6 +579,72 @@ export default function CompanySettingsView({
           )}
         />
       </div>
+
+      {/* Email Override Section */}
+      <div className="mt-8 rounded-lg border border-gray-200 bg-gray-50 p-6">
+        <Title as="h4" className="mb-1 text-base font-semibold">
+          {t('emailOverride.title')}
+        </Title>
+        <Text className="mb-6 text-sm text-gray-500">
+          {t('emailOverride.description')}
+        </Text>
+
+        {/* Warning Banner - shown when override is active */}
+        {emailOverrideEnabled && emailOverrideAddress && (
+          <div className="mb-6 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/30">
+            <PiWarningBold className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500 dark:text-amber-400" />
+            <div>
+              <Text className="font-medium text-amber-700 dark:text-amber-300">
+                {t('emailOverride.warning')}
+              </Text>
+              <Text className="mt-0.5 text-sm text-amber-600 dark:text-amber-400">
+                {t('emailOverride.warningDescription', { email: emailOverrideAddress })}
+              </Text>
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-col gap-6">
+          {/* Toggle */}
+          <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-0 p-4">
+            <div>
+              <Text className="font-medium text-gray-900">
+                {t('emailOverride.enabled')}
+              </Text>
+            </div>
+            <Controller
+              name="email_override_enabled"
+              control={control}
+              render={({ field: { onChange, value } }) => (
+                <SwitchComponent
+                  isSelected={value as boolean}
+                  onChange={onChange}
+                />
+              )}
+            />
+          </div>
+
+          {/* Email input - only shown when enabled */}
+          {emailOverrideEnabled && (
+            <div className="rounded-lg border border-gray-200 bg-gray-0 p-4">
+              <Controller
+                name="email_override_address"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    color="primary"
+                    type="email"
+                    label={t('emailOverride.address')}
+                    placeholder={t('emailOverride.addressPlaceholder')}
+                    error={errors.email_override_address?.message}
+                  />
+                )}
+              />
+            </div>
+          )}
+        </div>
+      </div>
     </>
   );
 
@@ -675,6 +748,8 @@ export default function CompanySettingsView({
   );
 
   const bufferEnabled = watch('vehicle_buffer_enabled');
+  const emailOverrideEnabled = watch('email_override_enabled');
+  const emailOverrideAddress = watch('email_override_address');
 
   const renderScheduling = () => (
     <>

@@ -345,6 +345,17 @@
     }
   },
 
+  "emailOverride": {
+    "title": "E-Mail-Umleitung",
+    "description": "Alle ausgehenden E-Mails werden an diese Adresse umgeleitet. Nutzlich zum Testen.",
+    "enabled": "E-Mail-Umleitung aktiviert",
+    "address": "Umleitungs-E-Mail-Adresse",
+    "addressPlaceholder": "z.B. test@beispiel.de",
+    "warning": "E-Mail-Umleitung aktiv",
+    "warningDescription": "Alle E-Mails werden an {email} umgeleitet statt an die eigentlichen Empfanger.",
+    "validationRequired": "E-Mail-Adresse ist erforderlich wenn Umleitung aktiviert ist"
+  },
+
   "error": "Fehler",
 
   "messages": {

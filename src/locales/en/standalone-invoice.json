@@ -144,7 +144,8 @@
     "confirmDelete": "Are you sure you want to delete this #{id} invoice?",
     "resend": "Re-send",
     "invoice": "Invoice",
-    "invoices": "Invoices"
+    "invoices": "Invoices",
+    "export": "Export"
   },
 
   "filter": {
@@ -648,6 +649,16 @@
     }
   },
 
+  "emailOverride": {
+    "title": "Email Redirect",
+    "description": "All outgoing emails will be redirected to this address. Useful for testing.",
+    "enabled": "Email redirect enabled",
+    "address": "Redirect email address",
+    "addressPlaceholder": "e.g. test@example.com",
+    "warning": "Email redirect active",
+    "warningDescription": "All emails are being redirected to {email} instead of the actual recipients."
+  },
+
   "payments": {
     "title": "Payment Settings",
     "subtitle": "Configure your payment methods",
@@ -656,6 +667,8 @@
       "enabled": "Stripe Enabled",
       "publishableKey": "Publishable Key",
       "secretKey": "Secret Key",
+      "webhookSecret": "Webhook Secret",
+      "webhookSecretHelper": "From Stripe Dashboard → Developers → Webhooks. Webhook URL: {url}/api/v1/standalone/stripe/webhooks",
       "testConnection": "Test Connection"
     },
     "paypal": {
@@ -675,6 +688,7 @@
       "enabled": "Bank Transfer Enabled"
     },
     "linkExpiry": "Payment Link Expiry (hours)",
+    "linkExpiryHelper": "Maximum 24 hours (Stripe limitation)",
     "success": {
       "updated": "Payment settings updated successfully",
       "stripeConnected": "Stripe connected successfully",
@@ -892,5 +906,36 @@
     "errors": {
       "updateFailed": "Failed to save defaults"
     }
+  },
+  "comingSoon": "Coming soon",
+  "paymentPages": {
+    "success": {
+      "title": "Payment successful",
+      "message": "Thank you! Your payment has been processed successfully.",
+      "closeWindow": "You can now close this window.",
+      "reference": "Reference"
+    },
+    "cancel": {
+      "title": "Payment cancelled",
+      "message": "Your payment was cancelled. No amount has been charged.",
+      "retryHint": "You can retry the payment at any time using the link in the email."
+    }
+  },
+  "paymentLink": {
+    "active": "Payment link active",
+    "expired": "Payment link expired",
+    "expiresAt": "Valid until {date}",
+    "copied": "Link copied!",
+    "copyFailed": "Failed to copy link",
+    "copyLink": "Copy link",
+    "resend": "Resend payment link",
+    "resendSuccess": "New payment link sent to customer",
+    "resendFailed": "Failed to resend payment link",
+    "resendDescription": "This will invalidate the current link, generate a new one, and email it to the customer.",
+    "resendExpiredDescription": "The previous payment link has expired. Generate a new one and email it to the customer.",
+    "resendWarning": "This link has already been resent {count} times. Please verify that the customer's email address is correct and that they are receiving the emails.",
+    "resendConfirm": "Resend link",
+    "resendCount": "Resent {count} times",
+    "noCustomerEmail": "Customer has no email address"
   }
 }

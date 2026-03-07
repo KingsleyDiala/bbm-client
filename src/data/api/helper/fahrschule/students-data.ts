@@ -86,6 +86,20 @@ const studentApiHelper = {
     );
     return response;
   },
+  regenerateDocuments: async (
+    studentId: string,
+    templateIds: string[]
+  ): Promise<AxiosResponse<any>> => {
+    const response = await accountApi.post(
+      `/fahrschule/students/${studentId}/documents/generate`,
+      {
+        templateIds,
+        forceRegenerate: true,
+        skipExisting: false,
+      }
+    );
+    return response;
+  },
   signDocument: async (
     studentId: string,
     documentId: string,
