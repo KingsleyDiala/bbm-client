@@ -200,7 +200,11 @@ export function AddInvoiceItems({
         setValue(`items.${index}.price`, product.unit_price || 0, {
           shouldValidate: true,
         });
-        setValue(`items.${index}.taxRate`, product.tax_rate || 19, {
+        // Product stores tax_rate as decimal (0.19), form uses percentage (19)
+        const productTaxPercent = product.tax_rate
+          ? Math.round(product.tax_rate * 100)
+          : 19;
+        setValue(`items.${index}.taxRate`, productTaxPercent, {
           shouldValidate: true,
         });
       }
@@ -228,7 +232,11 @@ export function AddInvoiceItems({
             setValue(`items.${index}.price`, newProduct.unit_price || 0, {
               shouldValidate: true,
             });
-            setValue(`items.${index}.taxRate`, newProduct.tax_rate || 19, {
+            // Product stores tax_rate as decimal (0.19), form uses percentage (19)
+            const newProductTaxPercent = newProduct.tax_rate
+              ? Math.round(newProduct.tax_rate * 100)
+              : 19;
+            setValue(`items.${index}.taxRate`, newProductTaxPercent, {
               shouldValidate: true,
             });
           }
@@ -439,18 +447,22 @@ export function AddInvoiceItems({
                   {formatCurrency(calculateSubTotal())}
                 </Text>
               </Text>
-              <Text className="flex items-center justify-between">
-                {t('shipping')}:{' '}
-                <Text as="span" className="font-medium text-red">
-                  {shippingCost ? formatCurrency(shippingCost) : '--'}
+              {shippingCost > 0 && (
+                <Text className="flex items-center justify-between">
+                  {t('shipping')}:{' '}
+                  <Text as="span" className="font-medium text-red">
+                    {formatCurrency(shippingCost)}
+                  </Text>
                 </Text>
-              </Text>
-              <Text className="flex items-center justify-between">
-                {t('discount')}:{' '}
-                <Text as="span" className="font-medium text-gray-700">
-                  {discount ? formatCurrency(discount) : '--'}
+              )}
+              {discount > 0 && (
+                <Text className="flex items-center justify-between">
+                  {t('discount')}:{' '}
+                  <Text as="span" className="font-medium text-gray-700">
+                    {formatCurrency(discount)}
+                  </Text>
                 </Text>
-              </Text>
+              )}
               <Text className="flex items-center justify-between">
                 {t('taxes')}:{' '}
                 <Text as="span" className="font-medium text-red">

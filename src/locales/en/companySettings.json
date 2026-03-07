@@ -345,6 +345,17 @@
     }
   },
 
+  "emailOverride": {
+    "title": "Email Redirect",
+    "description": "All outgoing emails will be redirected to this address. Useful for testing.",
+    "enabled": "Email redirect enabled",
+    "address": "Redirect email address",
+    "addressPlaceholder": "e.g. test@example.com",
+    "warning": "Email redirect active",
+    "warningDescription": "All emails are being redirected to {email} instead of the actual recipients.",
+    "validationRequired": "Email address is required when redirect is enabled"
+  },
+
   "error": "Error",
 
   "messages": {

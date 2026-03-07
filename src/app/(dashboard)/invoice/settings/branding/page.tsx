@@ -17,9 +17,11 @@ import {
 } from '@/hooks/api/use-branding';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
 import { DEFAULT_BRANDING } from '@/data/api/helper/standalone/branding-data';
-import { PiArrowLeftBold, PiUploadBold, PiTrashBold } from 'react-icons/pi';
+import { PiArrowLeftBold, PiUploadBold, PiTrashBold, PiWarningBold } from 'react-icons/pi';
 import Link from 'next/link';
 import cn from '@/utils/class-names';
+import { Input } from '@/components/ui/input';
+import SwitchComponent from '@/components/ui/switch-component';
 
 interface BrandingFormData {
   primary_color: string;
@@ -30,6 +32,8 @@ interface BrandingFormData {
   invoice_terms_text: string;
   invoice_payment_instructions: string;
   email_signature: string;
+  email_override_enabled: boolean;
+  email_override_address: string;
 }
 
 export default function BrandingSettingsPage() {
@@ -47,6 +51,7 @@ export default function BrandingSettingsPage() {
   const {
     control,
     handleSubmit,
+    watch,
     formState: { isDirty },
   } = useForm<BrandingFormData>({
     defaultValues: {
@@ -60,6 +65,8 @@ export default function BrandingSettingsPage() {
       invoice_payment_instructions:
         branding?.invoice_payment_instructions || '',
       email_signature: branding?.email_signature || '',
+      email_override_enabled: branding?.email_override_enabled || false,
+      email_override_address: branding?.email_override_address || '',
     },
     values: {
       primary_color: branding?.primary_color || DEFAULT_BRANDING.primary_color,
@@ -72,8 +79,13 @@ export default function BrandingSettingsPage() {
       invoice_payment_instructions:
         branding?.invoice_payment_instructions || '',
       email_signature: branding?.email_signature || '',
+      email_override_enabled: branding?.email_override_enabled || false,
+      email_override_address: branding?.email_override_address || '',
     },
   });
+
+  const emailOverrideEnabled = watch('email_override_enabled');
+  const emailOverrideAddress = watch('email_override_address');
 
   const pageHeader = {
     title: t('branding.title'),
@@ -360,6 +372,66 @@ export default function BrandingSettingsPage() {
                 />
               )}
             />
+          </div>
+        </div>
+
+        {/* Email Override Section */}
+        <div className="rounded-lg border border-gray-200 bg-gray-0 p-6">
+          <Title as="h3" className="mb-1 text-lg font-semibold">
+            {t('emailOverride.title')}
+          </Title>
+          <Text className="mb-4 text-sm text-gray-500">
+            {t('emailOverride.description')}
+          </Text>
+
+          {/* Warning Banner - shown when override is active */}
+          {emailOverrideEnabled && emailOverrideAddress && (
+            <div className="mb-4 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/30">
+              <PiWarningBold className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500 dark:text-amber-400" />
+              <div>
+                <Text className="font-medium text-amber-700 dark:text-amber-300">
+                  {t('emailOverride.warning')}
+                </Text>
+                <Text className="mt-0.5 text-sm text-amber-600 dark:text-amber-400">
+                  {t('emailOverride.warningDescription', { email: emailOverrideAddress })}
+                </Text>
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-col gap-4">
+            {/* Toggle */}
+            <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-4">
+              <Text className="font-medium text-gray-900">
+                {t('emailOverride.enabled')}
+              </Text>
+              <Controller
+                name="email_override_enabled"
+                control={control}
+                render={({ field: { onChange, value } }) => (
+                  <SwitchComponent
+                    isSelected={value}
+                    onChange={onChange}
+                  />
+                )}
+              />
+            </div>
+
+            {/* Email input - only shown when enabled */}
+            {emailOverrideEnabled && (
+              <Controller
+                name="email_override_address"
+                control={control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    type="email"
+                    label={t('emailOverride.address')}
+                    placeholder={t('emailOverride.addressPlaceholder')}
+                  />
+                )}
+              />
+            )}
           </div>
         </div>
 

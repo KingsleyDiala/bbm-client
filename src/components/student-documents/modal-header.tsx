@@ -8,34 +8,20 @@ import { TStudent } from 'store/fs-manager/types';
 import { useTranslations } from 'next-intl';
 import DocumentGenerationControls from './document-generation-controls';
 
-interface TDocumentType {
-  value: string;
-  label: string;
-  description: string;
-  template_id?: string;
-  is_active?: boolean;
-}
-
 interface ModalHeaderProps {
   student: TStudent;
-  missingDocumentTypes: TDocumentType[];
-  generatingDocuments: Set<string>;
-  isAutoGenerating: boolean;
+  isGenerating: boolean;
   documentsNeedingSignature: number;
   onClose: () => void;
-  onGenerateDocument: (documentType: TDocumentType) => void;
-  onAutoGenerateAll: () => void;
+  onOpenGenerationModal: () => void;
 }
 
 const ModalHeader: React.FC<ModalHeaderProps> = ({
   student,
-  missingDocumentTypes,
-  generatingDocuments,
-  isAutoGenerating,
+  isGenerating,
   documentsNeedingSignature,
   onClose,
-  onGenerateDocument,
-  onAutoGenerateAll,
+  onOpenGenerationModal,
 }) => {
   const t = useTranslations('forms');
   const tCommon = useTranslations('common');
@@ -75,11 +61,8 @@ const ModalHeader: React.FC<ModalHeaderProps> = ({
       </div>
       <div className="flex items-center gap-3">
         <DocumentGenerationControls
-          missingDocumentTypes={missingDocumentTypes}
-          generatingDocuments={generatingDocuments}
-          isAutoGenerating={isAutoGenerating}
-          onGenerateDocument={onGenerateDocument}
-          onAutoGenerateAll={onAutoGenerateAll}
+          isGenerating={isGenerating}
+          onOpenGenerationModal={onOpenGenerationModal}
         />
         <Button
           variant="outline"

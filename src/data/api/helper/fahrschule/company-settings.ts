@@ -118,6 +118,9 @@ export type TCompanySettings = {
   vehicle_buffer_minutes?: number;
   // Leave Management
   leave_types_requiring_approval?: string | null; // JSON array of BlockReason values
+  // Email Override
+  email_override_enabled?: boolean;
+  email_override_address?: string | null;
   // Security Settings
   two_factor_enforcement?: 'OPTIONAL' | 'REQUIRED_ALL' | null;
   // Timestamps
