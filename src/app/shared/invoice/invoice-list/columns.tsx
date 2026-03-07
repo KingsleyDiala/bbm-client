@@ -164,7 +164,7 @@ export const getColumns = ({
     title: <HeaderCell title={t('table.customer')} />,
     dataIndex: 'customer',
     key: 'customer',
-    width: 250,
+    width: 350,
     render: (_: string, row: StandaloneInvoiceWithRelations) => {
       const customerName = row.customer?.name || '-';
       const customerEmail = row.customer?.email || '';

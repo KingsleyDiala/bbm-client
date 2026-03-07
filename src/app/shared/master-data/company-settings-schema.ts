@@ -256,7 +256,27 @@ export const createCompanySettingsSchema = (t: TranslationFn) =>
     leave_approval_personal_day: z.boolean().optional(),
     leave_approval_training: z.boolean().optional(),
     leave_approval_other: z.boolean().optional(),
-  });
+    // Email Override
+    email_override_enabled: z.boolean().optional(),
+    email_override_address: z
+      .string()
+      .max(100)
+      .refine(isValidEmail, { message: t('validation.invalidEmail') })
+      .optional()
+      .or(z.literal('')),
+  })
+  .refine(
+    (data) => {
+      if (data.email_override_enabled && (!data.email_override_address || data.email_override_address === '')) {
+        return false;
+      }
+      return true;
+    },
+    {
+      message: t('emailOverride.validationRequired'),
+      path: ['email_override_address'],
+    }
+  );
 
 // Type for the schema
 export type CompanySettingsFormData = z.infer<
@@ -322,4 +342,7 @@ export const companySettingsDefaultValues: CompanySettingsFormData = {
   leave_approval_personal_day: true,
   leave_approval_training: false,
   leave_approval_other: false,
+  // Email Override
+  email_override_enabled: false,
+  email_override_address: '',
 };

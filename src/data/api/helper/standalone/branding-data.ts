@@ -17,6 +17,8 @@ export interface BusinessBranding {
   invoice_terms_text: string | null;
   invoice_payment_instructions: string | null;
   email_signature: string | null;
+  email_override_enabled: boolean;
+  email_override_address: string | null;
   created_at: string;
   updated_at: string;
   logo_file?: {
@@ -33,6 +35,7 @@ export interface PaymentSettings {
   stripe_enabled: boolean;
   stripe_publishable_key: string | null;
   has_stripe_secret: boolean;
+  has_stripe_webhook_secret: boolean;
   paypal_enabled: boolean;
   paypal_client_id: string | null;
   has_paypal_secret: boolean;
@@ -54,12 +57,15 @@ export interface UpdateBrandingRequest {
   invoice_terms_text?: string;
   invoice_payment_instructions?: string;
   email_signature?: string;
+  email_override_enabled?: boolean;
+  email_override_address?: string;
 }
 
 export interface UpdatePaymentSettingsRequest {
   stripe_enabled?: boolean;
   stripe_publishable_key?: string;
   stripe_secret_key?: string;
+  stripe_webhook_secret?: string;
   paypal_enabled?: boolean;
   paypal_client_id?: string;
   paypal_secret?: string;

@@ -5,11 +5,11 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { SubmitHandler, Controller, UseFormSetValue } from 'react-hook-form';
 import { AxiosError } from 'axios';
-import { PiUserPlus, PiUser, PiBuildings, PiBankBold } from 'react-icons/pi';
+import toast from 'react-hot-toast';
+import { PiUserPlus, PiUser, PiBuildings, PiBankBold, PiInfoBold, PiWarningBold } from 'react-icons/pi';
 import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Alert } from '@/components/ui/alert';
 import { PhoneNumber } from '@/components/ui/phone-input';
 import { DatePicker } from '@/components/ui/datepicker';
 import SelectDropdown from '@/components/ui/select-dropdown';
@@ -116,6 +116,10 @@ interface CreateInvoiceProps {
   record?: InvoiceFormInput;
   /** Customer data from the invoice (used when editing to handle deleted customers) */
   invoiceCustomer?: StandaloneInvoiceCustomer;
+  /** Initial sender preset ID (for edit mode) */
+  initialSenderPresetId?: string | null;
+  /** Initial bank account preset ID (for edit mode) */
+  initialBankAccountPresetId?: string | null;
   showPreview?: boolean;
   onTogglePreview?: () => void;
   onLoadingChange?: (isLoading: boolean) => void;
@@ -134,6 +138,8 @@ export default function CreateInvoice({
   id,
   record,
   invoiceCustomer,
+  initialSenderPresetId,
+  initialBankAccountPresetId,
   showPreview = false,
   onTogglePreview,
   onLoadingChange,
@@ -345,13 +351,30 @@ export default function CreateInvoice({
     setSelectedBankAccount(account || null);
   }, [selectedBankAccountId, bankAccountOptions]);
 
-  // Initialize with default bank account (uses computed defaultBankAccount)
+  // Initialize bank account: use invoice's bank account in edit mode, otherwise default
   useEffect(() => {
-    if (defaultBankAccount && !selectedBankAccountId) {
+    if (selectedBankAccountId) return; // Already initialized
+    if (isEditMode && initialBankAccountPresetId && bankAccountOptions.length > 0) {
+      const account = bankAccountOptions.find((o) => o.id === initialBankAccountPresetId);
+      if (account) {
+        setSelectedBankAccountId(account.id);
+        setSelectedBankAccount(account);
+        return;
+      }
+    }
+    if (isEditMode && !initialBankAccountPresetId && bankAccountOptions.length > 0) {
+      const companyAccount = bankAccountOptions.find((o) => o.type === 'company');
+      if (companyAccount) {
+        setSelectedBankAccountId(companyAccount.id);
+        setSelectedBankAccount(companyAccount);
+        return;
+      }
+    }
+    if (defaultBankAccount) {
       setSelectedBankAccountId(defaultBankAccount.id);
       setSelectedBankAccount(defaultBankAccount);
     }
-  }, [defaultBankAccount, selectedBankAccountId]);
+  }, [defaultBankAccount, selectedBankAccountId, isEditMode, initialBankAccountPresetId, bankAccountOptions]);
 
   // Update selected preset when preset ID changes
   useEffect(() => {
@@ -365,13 +388,31 @@ export default function CreateInvoice({
     }
   }, [selectedPresetId, senderOptions]);
 
-  // Initialize with default sender (uses computed defaultSender)
+  // Initialize sender: use invoice's sender preset in edit mode, otherwise default sender
   useEffect(() => {
-    if (defaultSender && !selectedPresetId) {
+    if (selectedPresetId) return; // Already initialized
+    if (isEditMode && initialSenderPresetId && senderOptions.length > 0) {
+      const preset = senderOptions.find((o) => o.id === initialSenderPresetId);
+      if (preset) {
+        setSelectedPresetId(preset.id);
+        setSelectedPreset(preset);
+        return;
+      }
+    }
+    // Fall back: if invoice had no preset (used company), select company
+    if (isEditMode && !initialSenderPresetId && senderOptions.length > 0) {
+      const companyOption = senderOptions.find((o) => o.type === 'company');
+      if (companyOption) {
+        setSelectedPresetId(companyOption.id);
+        setSelectedPreset(companyOption);
+        return;
+      }
+    }
+    if (defaultSender) {
       setSelectedPresetId(defaultSender.id);
       setSelectedPreset(defaultSender);
     }
-  }, [defaultSender, selectedPresetId]);
+  }, [defaultSender, selectedPresetId, isEditMode, initialSenderPresetId, senderOptions]);
 
   // Initialize selected customer when editing (sync form customerId with selectedCustomer state)
   // Also handles deleted customers by using the invoice's embedded customer data
@@ -517,13 +558,8 @@ export default function CreateInvoice({
           }
         }
 
-        showSuccess(response.message || t('success.created'), {
-          title: t('createInvoice'),
-          primaryButtonText: tForms('close'),
-          onPrimaryClick: () => {
-            router.push(routes.invoice.home);
-          },
-        });
+        toast.success(response.message || t('success.created'));
+        router.push(routes.invoice.home);
 
         // Reset form
         setReset({
@@ -737,24 +773,36 @@ export default function CreateInvoice({
 
             {/* Limited Edit Mode Alert */}
             {isLimitedEdit && (
-              <Alert color="info" variant="flat" className="mb-6">
-                <span className="font-medium">
-                  {t('form.limitedEditTitle')}
-                </span>
-                <br />
-                {t('form.limitedEditDescription')}
-              </Alert>
+              <div className="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950/30">
+                <div className="flex items-start gap-3">
+                  <PiInfoBold className="mt-0.5 h-5 w-5 flex-shrink-0 text-blue-600 dark:text-blue-400" />
+                  <div>
+                    <p className="font-medium text-blue-900 dark:text-blue-100">
+                      {t('form.limitedEditTitle')}
+                    </p>
+                    <p className="mt-1 text-sm text-blue-700 dark:text-blue-300">
+                      {t('form.limitedEditDescription')}
+                    </p>
+                  </div>
+                </div>
+              </div>
             )}
 
             {/* Deleted Customer Warning */}
             {isCustomerDeleted && (
-              <Alert color="warning" variant="flat" className="mb-6">
-                <span className="font-medium">
-                  {t('form.customerDeletedTitle')}
-                </span>
-                <br />
-                {t('form.customerDeletedDescription')}
-              </Alert>
+              <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/30">
+                <div className="flex items-start gap-3">
+                  <PiWarningBold className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-600 dark:text-amber-400" />
+                  <div>
+                    <p className="font-medium text-amber-900 dark:text-amber-100">
+                      {t('form.customerDeletedTitle')}
+                    </p>
+                    <p className="mt-1 text-sm text-amber-700 dark:text-amber-300">
+                      {t('form.customerDeletedDescription')}
+                    </p>
+                  </div>
+                </div>
+              </div>
             )}
 
             <div

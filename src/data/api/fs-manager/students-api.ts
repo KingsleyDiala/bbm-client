@@ -66,6 +66,13 @@ const autoGenerateAllDocuments = (
   return studentApiHelper.autoGenerateAllDocuments(studentId, documentTypes);
 };
 
+const regenerateDocuments = (
+  studentId: string,
+  templateIds: string[]
+): Promise<AxiosResponse<any>> => {
+  return studentApiHelper.regenerateDocuments(studentId, templateIds);
+};
+
 const signDocument = (
   studentId: string,
   documentId: string,
@@ -105,6 +112,7 @@ const studentApi = {
   getDocuments,
   generateDocument,
   autoGenerateAllDocuments,
+  regenerateDocuments,
   signDocument,
   getSignatureStatus,
 };

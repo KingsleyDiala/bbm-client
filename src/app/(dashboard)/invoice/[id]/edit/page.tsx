@@ -3,8 +3,9 @@
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { PiEye, PiEyeSlash, PiFloppyDisk } from 'react-icons/pi';
+import { PiArrowLeftBold, PiEye, PiEyeSlash, PiFloppyDisk } from 'react-icons/pi';
 import { routes } from '@/config/routes';
+import Link from 'next/link';
 import { useStandaloneInvoice } from '@/hooks/api/use-standalone-invoices';
 import PageHeader from '@/app/shared/page-header';
 import CreateInvoice, {
@@ -78,9 +79,9 @@ export default function InvoiceEditPage({
 
     return {
       customerId: invoice.customer_id || '',
-      fromName: invoice.business?.name || '',
-      fromAddress: '', // Business address not stored on invoice
-      fromPhone: '', // Business phone not stored on invoice
+      fromName: invoice.sender_name || invoice.business?.name || '',
+      fromAddress: invoice.sender_address || '',
+      fromPhone: invoice.sender_phone || '',
       invoiceNumber: String(invoice.invoice_number || ''),
       createDate: invoice.issue_date
         ? new Date(invoice.issue_date)
@@ -90,18 +91,25 @@ export default function InvoiceEditPage({
       notes: invoice.notes || '',
       internalNotes: invoice.internal_notes || '',
       paymentTerms: invoice.payment_terms || '',
-      shipping: 0, // Shipping not stored separately, included in line items
+      shipping: 0,
       discount: invoice.discount_amount || 0,
-      taxes: 19, // Tax rate determined per line item
-      items: (invoice.line_items || []).map((item) => ({
-        productId: item.product_id || '',
-        item: item.description || '',
-        description: item.description || '',
-        quantity: item.quantity || 1,
-        price: item.unit_price || 0,
-        taxRate: item.tax_rate || 19,
-        discountPercent: item.discount_percent || 0,
-      })),
+      taxes: 19,
+      items: (invoice.line_items || []).map((item) => {
+        // DB stores tax_rate as decimal (0.19), form expects percentage (19)
+        let taxPercent = item.tax_rate || 19;
+        if (taxPercent > 0 && taxPercent < 1) {
+          taxPercent = Math.round(taxPercent * 100);
+        }
+        return {
+          productId: item.product_id || '',
+          item: item.description || '',
+          description: item.description || '',
+          quantity: item.quantity || 1,
+          price: item.unit_price || 0,
+          taxRate: taxPercent,
+          discountPercent: item.discount_percent || 0,
+        };
+      }),
     };
   }, [invoice]);
 
@@ -123,6 +131,13 @@ export default function InvoiceEditPage({
 
   return (
     <>
+      <Link
+        href={`${routes.invoice.home}/${params.id}`}
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900"
+      >
+        <PiArrowLeftBold className="h-4 w-4" />
+        {t('backToList')}
+      </Link>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
         <div className="mt-4 flex items-center gap-3 @lg:mt-0">
           <Button
@@ -160,6 +175,8 @@ export default function InvoiceEditPage({
         id={params.id}
         record={invoiceData}
         invoiceCustomer={invoice?.customer}
+        initialSenderPresetId={invoice?.sender_preset_id || null}
+        initialBankAccountPresetId={invoice?.bank_account_preset_id || null}
         showPreview={showPreview}
         onTogglePreview={handleTogglePreview}
         onLoadingChange={handleLoadingChange}
