@@ -34,6 +34,9 @@ export const ROW_PER_PAGE_OPTIONS = [
   },
 ];
 
+// Language options — ISO 639-1 codes (use with translation keys)
+export const LANGUAGE_CODES = ['DE', 'EN', 'TR', 'AR', 'RU', 'EL', 'FR', 'BG', 'PL', 'RO', 'SR', 'HR', 'ES', 'IT', 'FA', 'KU', 'PT', 'UK'] as const;
+
 export const ROLES = {
   Administrator: 'Administrator',
   Manager: 'Manager',

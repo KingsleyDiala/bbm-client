@@ -100,7 +100,7 @@ export default function TableLayout({
             issue_type: student.issue_type?.replace(/,/g, '') || '',
             price_list: student.price_list?.name?.replace(/,/g, '') || '',
             price_list_id: student.price_list_id?.replace(/,/g, '') || '',
-            language: student.language?.replace(/,/g, '') || '',
+            languages: student.languages?.join('; ') || '',
             citizenship: student.citizenship?.replace(/,/g, '') || '',
             country: student.country?.replace(/,/g, '') || '',
             application_date: student.application_date

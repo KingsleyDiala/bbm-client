@@ -69,34 +69,15 @@ const getTitleOptions = (t: FormsTranslationFn) => [
   { value: 'Prof. Dr.', name: 'Prof. Dr.', label: 'Prof. Dr.' },
 ];
 
-// Language options
-const getLanguageOptions = (t: FormsTranslationFn) => [
-  {
-    value: 'Deutsch',
-    name: t('studentRegistration.options.language.german'),
-    label: t('studentRegistration.options.language.german'),
-  },
-  {
-    value: 'Englisch',
-    name: t('studentRegistration.options.language.english'),
-    label: t('studentRegistration.options.language.english'),
-  },
-  {
-    value: 'Türkisch',
-    name: t('studentRegistration.options.language.turkish'),
-    label: t('studentRegistration.options.language.turkish'),
-  },
-  {
-    value: 'Arabisch',
-    name: t('studentRegistration.options.language.arabic'),
-    label: t('studentRegistration.options.language.arabic'),
-  },
-  {
-    value: 'Russisch',
-    name: t('studentRegistration.options.language.russian'),
-    label: t('studentRegistration.options.language.russian'),
-  },
-];
+// Language options — ISO 639-1 codes mapped to translated labels
+import { LANGUAGE_CODES } from '@/config/constants';
+
+const getLanguageOptions = (t: FormsTranslationFn) =>
+  LANGUAGE_CODES.map((code) => ({
+    value: code,
+    name: t(`studentRegistration.options.language.${code}` as any),
+    label: t(`studentRegistration.options.language.${code}` as any),
+  }));
 
 // Guardian relationship options
 const getGuardianRelationshipOptions = (t: FormsTranslationFn) => [
@@ -417,19 +398,22 @@ export default function StepPersonalInfo({
           error={errors.personal?.place_of_birth?.message}
         />
 
-        {/* Language - REQUIRED */}
+        {/* Languages - REQUIRED (multi-select) */}
         <Controller
-          name="personal.language"
+          name="personal.languages"
           control={control}
-          render={({ field: { onChange, value } }) => (
-            <SelectDropdown
-              returnType="string"
-              name="language"
+          render={({ field: { onChange, value, onBlur } }) => (
+            <MultiSelect
               options={languageOptions}
-              value={value}
-              onChange={onChange}
+              value={value || []}
+              onChange={(selectedValues) => onChange(selectedValues)}
+              onBlur={onBlur}
               label={`${t('studentRegistration.labels.language')} *`}
-              errorMessage={errors.personal?.language?.message}
+              error={errors.personal?.languages?.message}
+              multiple
+              searchable
+              clearable
+              withChips
             />
           )}
         />

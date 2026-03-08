@@ -264,17 +264,12 @@ const InstructorDetailHeader = (props: {
         {hasAnyActionPermission && dropdownButtons.length > 0 && (
           <ButtonGroupComponent
             menuClassName="max-w-[400px]"
-            mainButton={
-              canManageBookings
-                ? {
-                    onClick: handleBookAppointment,
-                    label: t('studentEntries.bookDriveAppointment'),
-                  }
-                : {
-                    onClick: dropdownButtons[0].onClick,
-                    label: dropdownButtons[0].label,
-                  }
-            }
+            mainButton={{
+              onClick: canManageBookings
+                ? handleBookAppointment
+                : dropdownButtons[0].onClick,
+              label: t('forms.buttons.actions'),
+            }}
             dropdownButtons={dropdownButtons}
           />
         )}

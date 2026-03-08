@@ -130,7 +130,7 @@ export interface PersonalInfoData {
   telephone: string;
   place_of_birth: string;
   citizenship: string;
-  language: string;
+  languages: string[];
   // Optional fields
   title?: string;
   middle_name?: string;
@@ -286,10 +286,9 @@ export const createPersonalInfoSchema = (
         .string({ required_error: t('validation.required') })
         .min(2, { message: t('validation.minLength', { minLength: 2 }) })
         .max(100, { message: t('validation.maxLength', { maxLength: 100 }) }),
-      language: z
-        .string({ required_error: t('validation.required') })
-        .min(2, { message: t('validation.minLength', { minLength: 2 }) })
-        .max(30, { message: t('validation.maxLength', { maxLength: 30 }) }),
+      languages: z
+        .array(z.string())
+        .min(1, { message: t('validation.required') }),
       // Optional fields
       title: z
         .string()

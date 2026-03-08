@@ -853,7 +853,8 @@
       "unassignVehicle": "Unassign Vehicle",
       "availability": "Availability",
       "refresh": "Refresh",
-      "close": "Close"
+      "close": "Close",
+      "actions": "Actions"
     },
     "validation": {
       "required": "This field is required",

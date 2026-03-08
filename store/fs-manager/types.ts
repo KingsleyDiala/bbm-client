@@ -67,6 +67,7 @@ export type TInstructor = {
   salutation: string;
   classes: TClass[];
   additional_info?: string;
+  languages?: string[];
   image?: TFile;
   availability: TAvailability[];
   branches: TBranch[];
@@ -93,7 +94,7 @@ export type TStudent = {
   issue_type: string;
   price_list?: TPriceList;
   price_list_id: string;
-  language?: string;
+  languages?: string[];
   citizenship?: string;
   country?: string;
   application_date?: string;

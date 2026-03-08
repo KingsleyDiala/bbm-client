@@ -856,7 +856,7 @@ const StudentDetailHeader = (props: {
                 menuClassName="max-w-[400px]"
                 mainButton={{
                   onClick: openNewStudentEntryView,
-                  label: tCommon('forms.buttons.add'),
+                  label: tCommon('forms.buttons.actions'),
                   startContent: <PiPlusBold />,
                 }}
                 dropdownButtons={dropdownButtons}

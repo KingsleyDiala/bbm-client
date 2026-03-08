@@ -160,18 +160,18 @@ export default function FilterElement({
             onChange={(data) => updateFilter('balance', data, 'range')}
           />
 
+          {/* PRICE TO PAY  */}
+          <PriceField
+            label={t('benefactorTable.columns.toPay')}
+            value={filters['to_pay']}
+            onChange={(data) => updateFilter('to_pay', data, 'range')}
+          />
+
           {/* PRICE PAID  */}
           <PriceField
             label={t('benefactorTable.columns.paid')}
             value={filters['paid']}
             onChange={(data) => updateFilter('paid', data, 'range')}
-          />
-
-          {/* PRICE TOTAL  */}
-          <PriceField
-            label={t('benefactorTable.columns.toPay')}
-            value={filters['total']}
-            onChange={(data) => updateFilter('total', data, 'range')}
           />
           {/* FILTER DATA BY BRANCH */}
 
@@ -198,18 +198,18 @@ export default function FilterElement({
           onChange={(data) => updateFilter('balance', data, 'range')}
         />
 
+        {/* PRICE TO PAY  */}
+        <PriceField
+          label={t('benefactorTable.columns.toPay')}
+          value={filters['to_pay']}
+          onChange={(data) => updateFilter('to_pay', data, 'range')}
+        />
+
         {/* PRICE PAID  */}
         <PriceField
           label={t('benefactorTable.columns.paid')}
           value={filters['paid']}
           onChange={(data) => updateFilter('paid', data, 'range')}
-        />
-
-        {/* PRICE TOTAL  */}
-        <PriceField
-          label={t('benefactorTable.columns.toPay')}
-          value={filters['total']}
-          onChange={(data) => updateFilter('total', data, 'range')}
         />
         {/* FILTER DATA BY BRANCH */}
         <Select

@@ -67,10 +67,9 @@ export const createStudentFormSchema = (
       .string()
       .min(2, { message: t('validation.minLength', { minLength: 2 }) })
       .max(25, { message: t('validation.maxLength', { maxLength: 25 }) }),
-    language: z
-      .string()
-      .max(30, { message: t('validation.maxLength', { maxLength: 30 }) })
-      .min(2, { message: t('validation.minLength', { minLength: 2 }) }),
+    languages: z
+      .array(z.string())
+      .min(1, { message: t('validation.required') }),
     extra_personal_info: z
       .string()
       .max(5000, {

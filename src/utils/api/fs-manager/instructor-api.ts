@@ -49,7 +49,7 @@ export interface InstructorModel {
   issueType: string;
   course: string;
   priceList: string;
-  language: string;
+  languages: string[];
   citizenship: string;
   info: string;
   visualAid: boolean;

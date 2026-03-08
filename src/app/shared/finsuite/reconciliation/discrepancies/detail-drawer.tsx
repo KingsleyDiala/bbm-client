@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useCallback } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -17,12 +18,15 @@ import {
   PiBuildingsDuotone,
   PiReceiptDuotone,
   PiCalendarDuotone,
+  PiCopySimple,
+  PiCheck,
 } from 'react-icons/pi';
 import {
   FinancialDiscrepancy,
   DiscrepancyEntityType,
   DiscrepancyStatus,
 } from '@/types/reconciliation';
+import cn from '@/utils/class-names';
 
 // ============================================================================
 // TYPES
@@ -96,6 +100,20 @@ export default function DiscrepancyDetailDrawer({
   const locale = useLocale();
   const dateLocale = locale === 'de' ? de : enUS;
 
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyId = useCallback(async () => {
+    if (!discrepancy) return;
+    try {
+      await navigator.clipboard.writeText(discrepancy.id);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API unavailable (e.g., non-HTTPS or denied permissions)
+      console.warn('Clipboard API not available');
+    }
+  }, [discrepancy]);
+
   const canResolve =
     discrepancy?.status === DiscrepancyStatus.PENDING ||
     discrepancy?.status === DiscrepancyStatus.UNDER_REVIEW;
@@ -121,9 +139,27 @@ export default function DiscrepancyDetailDrawer({
                 <Title as="h5" className="font-semibold">
                   {t('detail.title')}
                 </Title>
-                <Text className="text-sm text-gray-500">
-                  ID: {discrepancy.id.substring(0, 8)}...
-                </Text>
+                <button
+                  onClick={handleCopyId}
+                  className="flex items-center gap-1.5 text-sm text-gray-500 transition-colors hover:text-gray-700"
+                  title={discrepancy.id}
+                >
+                  <span>ID: {discrepancy.id.substring(0, 8)}...</span>
+                  <span
+                    className={cn(
+                      'inline-flex transition-all duration-200',
+                      copied
+                        ? 'scale-110 text-green-500'
+                        : 'scale-100 text-gray-400'
+                    )}
+                  >
+                    {copied ? (
+                      <PiCheck className="h-3.5 w-3.5" />
+                    ) : (
+                      <PiCopySimple className="h-3.5 w-3.5" />
+                    )}
+                  </span>
+                </button>
               </div>
             </div>
             <ActionIcon variant="text" onClick={onClose}>
@@ -483,16 +519,26 @@ export default function DiscrepancyDetailDrawer({
               </div>
 
               {/* Resolution Info */}
-              {discrepancy.resolved_by && (
+              {(discrepancy.resolved_by || discrepancy.resolution_notes) && (
                 <div className="rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-700 dark:bg-green-950/30">
-                  <Text className="mb-2 font-medium text-green-700 dark:text-green-100">
-                    {t('detail.resolvedBy')}
-                  </Text>
-                  <Text className="text-gray-600">
-                    {discrepancy.resolved_by.email}
-                  </Text>
+                  {discrepancy.resolved_by && (
+                    <>
+                      <Text className="mb-2 font-medium text-green-700 dark:text-green-100">
+                        {t('detail.resolvedBy')}
+                      </Text>
+                      <Text className="text-gray-600">
+                        {discrepancy.resolved_by.email}
+                      </Text>
+                    </>
+                  )}
                   {discrepancy.resolution_notes && (
-                    <div className="mt-2 border-t border-green-200 pt-2">
+                    <div className={cn(discrepancy.resolved_by && 'mt-2 border-t border-green-200 pt-2 dark:border-green-700')}>
+                      <Text className={cn(
+                        'font-medium text-green-700 dark:text-green-100',
+                        discrepancy.resolved_by ? 'hidden' : 'mb-2'
+                      )}>
+                        {t('detail.resolution')}
+                      </Text>
                       <Text className="text-sm text-gray-600">
                         {discrepancy.resolution_notes}
                       </Text>
