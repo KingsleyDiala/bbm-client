@@ -610,6 +610,8 @@
       "keyNumberType": "Schlüsselzahl-Typ",
       "renewalExpiryDate": "Ablaufdatum des aktuellen Führerscheins",
       "profQualType": "BKrFQG-Typ",
+      "upgradeQualifiesShort": "Qualifiziert für Kurzausbildung",
+      "modulesCompleted": "Module absolviert",
       "trainingType": "Ausbildungsart",
       "hoursCompleted": "Absolvierte Stunden"
     },

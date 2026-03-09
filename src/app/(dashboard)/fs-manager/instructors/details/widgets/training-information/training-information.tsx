@@ -9,6 +9,7 @@ import { useCommonTranslation } from '@/hooks/use-translation';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
 import { Badge } from '@/components/ui/badge';
 import { getClassIcon } from '@/app/shared/master-data/classes-template/columns';
+import { SidebarField } from '@/components/ui/sidebar-field';
 
 interface TrainingInformationProps {
   instructor: TInstructor | undefined;
@@ -37,13 +38,13 @@ const TrainingInformation: React.FC<TrainingInformationProps> = ({
   }, [instructor?.classes]);
 
   return (
-    <div className="w-full overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-50 dark:text-gray-800">
+    <div className="w-full overflow-hidden rounded-lg bg-gray-100">
       <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
             <Disclosure.Button
               onClick={toggleDisclosure}
-              className="flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring dark:bg-gray-100 dark:text-gray-800"
+              className="flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring"
             >
               <h2>{t('forms.labels.trainingInformation')}</h2>
               <PiCaretUpBold
@@ -60,27 +61,27 @@ const TrainingInformation: React.FC<TrainingInformationProps> = ({
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
                 >
-                  <div className="relative flex flex-wrap justify-between gap-4 px-5 py-6">
-                    {/* License Classes — full width */}
-                    <div className="w-full">
-                      <h5 className="mb-3 text-sm font-bold">
-                        {t('forms.labels.licenseClasses')}:
+                  <div className="flex flex-col divide-y divide-gray-200 px-5">
+                    {/* License Classes */}
+                    <div className="py-3">
+                      <h5 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        {t('forms.labels.licenseClasses')}
                       </h5>
                       {groupedClasses.size > 0 ? (
-                        <div className="flex flex-col gap-3">
+                        <div className="flex flex-col gap-2.5">
                           {Array.from(groupedClasses.entries()).map(
                             ([category, classes]) => (
                               <div
                                 key={category}
                                 className="flex items-start gap-2"
                               >
-                                <div className="flex items-center gap-1.5 pt-0.5 [&_svg]:h-5 [&_svg]:w-5">
+                                <div className="flex items-center gap-1.5 pt-0.5 [&_svg]:h-4 [&_svg]:w-4">
                                   {getClassIcon(category as any)}
                                   <span className="text-xs font-medium text-gray-600">
                                     {category}
                                   </span>
                                 </div>
-                                <div className="flex flex-wrap gap-1.5">
+                                <div className="flex flex-wrap gap-1">
                                   {classes.map((cls) => (
                                     <Badge
                                       key={cls.id}
@@ -106,58 +107,38 @@ const TrainingInformation: React.FC<TrainingInformationProps> = ({
                     </div>
 
                     {/* Active Since */}
-                    <div className="relative grid min-h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center">
-                      <h5 className="h-fit text-sm font-bold">
-                        {t('forms.labels.activeSince')}:
-                      </h5>
-                      <p className="col-span-2 text-sm text-gray-700">
-                        {formatDate(instructor?.active_since)}
-                      </p>
-                    </div>
+                    <SidebarField
+                      label={t('forms.labels.activeSince')}
+                      value={formatDate(instructor?.active_since)}
+                    />
 
                     {/* Active Till */}
-                    <div className="relative grid min-h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center">
-                      <h5 className="h-fit text-sm font-bold">
-                        {t('forms.labels.activeTill')}:
-                      </h5>
-                      <p className="col-span-2 text-sm text-gray-700">
-                        {instructor?.active_till
+                    <SidebarField
+                      label={t('forms.labels.activeTill')}
+                      value={
+                        instructor?.active_till
                           ? formatDate(instructor.active_till)
-                          : '------'}
-                      </p>
-                    </div>
+                          : '------'
+                      }
+                    />
 
                     {/* Branches */}
-                    <div className="relative grid min-h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center">
-                      <h5 className="h-fit text-sm font-bold">
-                        {t('forms.labels.branch')}:
-                      </h5>
-                      <p
-                        className="col-span-2 truncate text-sm text-gray-700"
-                        title={
-                          instructor?.branches?.length
-                            ? instructor.branches.map((b) => b.name).join(', ')
-                            : '------'
-                        }
-                      >
-                        {instructor?.branches?.length
-                          ? instructor.branches.map((b) => b.name).join(', ')
-                          : '------'}
-                      </p>
-                    </div>
+                    <SidebarField
+                      label={t('forms.labels.branch')}
+                      value={
+                        instructor?.branches?.length
+                          ? instructor.branches
+                              .map((b) => b.name)
+                              .join(', ')
+                          : '------'
+                      }
+                    />
 
                     {/* Secondary Location */}
-                    <div className="relative grid min-h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center">
-                      <h5 className="h-fit text-sm font-bold">
-                        {t('forms.labels.secondaryLocation')}:
-                      </h5>
-                      <p
-                        className="col-span-2 truncate text-sm text-gray-700"
-                        title={instructor?.also_active_at || '------'}
-                      >
-                        {instructor?.also_active_at || '------'}
-                      </p>
-                    </div>
+                    <SidebarField
+                      label={t('forms.labels.secondaryLocation')}
+                      value={instructor?.also_active_at || '------'}
+                    />
                   </div>
                 </motion.div>
               )}

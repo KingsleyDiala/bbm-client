@@ -177,6 +177,7 @@ export default function InstructorRegistrationForm({
           postcode: defaults.postcode,
           city: defaults.city,
           country: defaults.country,
+          languages: defaults.languages ?? [],
           birthday:
             defaults.birthday instanceof Date
               ? defaults.birthday
@@ -214,6 +215,7 @@ export default function InstructorRegistrationForm({
         postcode: '',
         city: '',
         country: '',
+        languages: [],
         birthday: new Date(2000, 0, 1),
       },
       training: {
@@ -336,6 +338,7 @@ export default function InstructorRegistrationForm({
         postcode: data.personal.postcode,
         city: data.personal.city,
         country: data.personal.country,
+        languages: data.personal.languages || [],
         birthday: data.personal.birthday,
         branch_ids: data.training.branch_ids || [],
         active_since: data.training.active_since || undefined,

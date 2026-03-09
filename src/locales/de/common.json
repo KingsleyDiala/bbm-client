@@ -3286,9 +3286,13 @@
           "blockedHelp": "Bitte erlauben Sie Benachrichtigungen in Ihren Browser-Einstellungen",
           "notSupported": "Nicht unterstützt",
           "notSupportedHelp": "Ihr Browser unterstützt keine Push-Benachrichtigungen",
+          "serverNotConfigured": "Nicht konfiguriert",
           "foregroundToggle": "Auch bei aktivem Tab anzeigen",
           "foregroundDescription": "Browser-Benachrichtigungen anzeigen, auch wenn die Seite aktiv ist",
-          "subscribeError": "Browser-Benachrichtigungen konnten nicht aktiviert werden. Bitte erneut versuchen."
+          "subscribeError": "Browser-Benachrichtigungen konnten nicht aktiviert werden. Bitte erneut versuchen.",
+          "errorVapidNotAvailable": "Push-Benachrichtigungen sind auf diesem Server nicht konfiguriert. Bitte kontaktieren Sie Ihren Administrator.",
+          "errorSwNotRegistered": "Service Worker konnte nicht registriert werden. Versuchen Sie, die Seite neu zu laden.",
+          "errorPushFailed": "Browser-Push-Abonnement fehlgeschlagen. Bitte versuchen Sie es erneut."
         },
         "channels": {
           "title": "Benachrichtigungskanäle",

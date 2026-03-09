@@ -9,6 +9,7 @@ import { formatDate } from '@/utils/format-date';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
 import { Badge } from '@/components/ui/badge';
 import { getClassIcon } from '@/app/shared/master-data/classes-template/columns';
+import { SidebarField } from '@/components/ui/sidebar-field';
 
 const ISSUE_TYPE_KEYS: Record<string, string> = {
   FIRST_ISSUE: 'firstIssue',
@@ -87,27 +88,27 @@ const TrainingInformation: React.FC<TrainingInformationProps> = ({
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
                 >
-                  <div className="relative flex flex-wrap justify-between gap-6 px-5 py-6">
-                    {/* License Classes — full width */}
-                    <div className="w-full">
-                      <h5 className="mb-3 text-sm font-bold">
-                        {t('forms.labels.licenseClasses')}:
+                  <div className="flex flex-col divide-y divide-gray-200 px-5">
+                    {/* License Classes */}
+                    <div className="py-3">
+                      <h5 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        {t('forms.labels.licenseClasses')}
                       </h5>
                       {groupedClasses.size > 0 ? (
-                        <div className="flex flex-col gap-3">
+                        <div className="flex flex-col gap-2.5">
                           {Array.from(groupedClasses.entries()).map(
                             ([category, classes]) => (
                               <div
                                 key={category}
                                 className="flex items-start gap-2"
                               >
-                                <div className="flex items-center gap-1.5 pt-0.5 [&_svg]:h-5 [&_svg]:w-5">
+                                <div className="flex items-center gap-1.5 pt-0.5 [&_svg]:h-4 [&_svg]:w-4">
                                   {getClassIcon(category as any)}
                                   <span className="text-xs font-medium text-gray-600">
                                     {category}
                                   </span>
                                 </div>
-                                <div className="flex flex-wrap gap-1.5">
+                                <div className="flex flex-wrap gap-1">
                                   {classes.map((cls) => (
                                     <Badge
                                       key={cls.id}
@@ -133,63 +134,38 @@ const TrainingInformation: React.FC<TrainingInformationProps> = ({
                     </div>
 
                     {/* Issue Type */}
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">
-                        {t('forms.labels.issuance')}:
-                      </h5>
-                      <p className="text-sm text-gray-700">{issueTypeLabel}</p>
-                    </div>
+                    <SidebarField
+                      label={t('forms.labels.issuance')}
+                      value={issueTypeLabel}
+                    />
 
                     {/* Branch */}
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">
-                        {t('forms.labels.branch')}:
-                      </h5>
-                      <p
-                        className="truncate text-sm text-gray-700"
-                        title={student?.branch?.name || '------'}
-                      >
-                        {student?.branch?.name || '------'}
-                      </p>
-                    </div>
+                    <SidebarField
+                      label={t('forms.labels.branch')}
+                      value={student?.branch?.name || '------'}
+                    />
 
                     {/* Price List */}
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">
-                        {t('forms.labels.priceList')}:
-                      </h5>
-                      <p
-                        className="truncate text-sm text-gray-700"
-                        title={student?.price_list?.name || '------'}
-                      >
-                        {student?.price_list?.name || '------'}
-                      </p>
-                    </div>
+                    <SidebarField
+                      label={t('forms.labels.priceList')}
+                      value={student?.price_list?.name || '------'}
+                    />
 
                     {/* Assigned Instructors */}
-                    <div className="relative flex w-[30%] min-w-[350px] items-start">
-                      <h5 className="h-fit w-[40%] pt-0.5 text-sm font-bold">
-                        {t('forms.labels.assignedInstructors')}:
-                      </h5>
-                      <p
-                        className="break-words text-sm text-gray-700"
-                        title={instructorNames}
-                      >
-                        {instructorNames}
-                      </p>
-                    </div>
+                    <SidebarField
+                      label={t('forms.labels.assignedInstructors')}
+                      value={instructorNames}
+                    />
 
                     {/* Application Date */}
-                    <div className="relative flex w-[30%] min-w-[350px] items-center">
-                      <h5 className="h-fit w-[40%] text-sm font-bold">
-                        {t('forms.labels.applicationDate')}:
-                      </h5>
-                      <p className="text-sm text-gray-700">
-                        {student?.application_date
+                    <SidebarField
+                      label={t('forms.labels.applicationDate')}
+                      value={
+                        student?.application_date
                           ? formatDate(new Date(student.application_date))
-                          : '------'}
-                      </p>
-                    </div>
+                          : '------'
+                      }
+                    />
                   </div>
                 </motion.div>
               )}

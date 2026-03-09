@@ -3273,9 +3273,13 @@
           "blockedHelp": "Please allow notifications in your browser settings",
           "notSupported": "Not supported",
           "notSupportedHelp": "Your browser does not support push notifications",
+          "serverNotConfigured": "Not configured",
           "foregroundToggle": "Show when tab is active",
           "foregroundDescription": "Show browser notifications even when the page is in the foreground",
-          "subscribeError": "Failed to enable browser notifications. Please try again."
+          "subscribeError": "Failed to enable browser notifications. Please try again.",
+          "errorVapidNotAvailable": "Push notifications are not configured on this server. Please contact your administrator.",
+          "errorSwNotRegistered": "Service worker could not be registered. Try refreshing the page.",
+          "errorPushFailed": "Browser push subscription failed. Please try again."
         },
         "channels": {
           "title": "Notification Channels",

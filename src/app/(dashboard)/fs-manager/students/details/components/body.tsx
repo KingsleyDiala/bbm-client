@@ -17,6 +17,8 @@ import ComplianceDocuments from '../widgets/compliance-documents';
 import StudentDocuments from '../widgets/student-documents';
 import LicenseApplications from '../widgets/license-applications';
 import BenefactorCoverage from '../widgets/benefactor-coverage';
+import GuardianInformation from '../widgets/guardian-information/guardian-information';
+import IssueTypeDetails from '../widgets/issue-type-details/issue-type-details';
 import { DetailViewBodySkeleton } from '@/components/ui/detail-view-skeletons';
 
 const StudentDetailsBody = (props: {
@@ -63,6 +65,7 @@ const StudentDetailsBody = (props: {
             <div className="flex flex-col items-center gap-5">
               <ProfileCard student={student} />
               <Balance student={student} />
+              <TrainingInformation student={student} />
             </div>
           </SimpleBar>
         </div>
@@ -75,11 +78,13 @@ const StudentDetailsBody = (props: {
             <div className="mb-5 mt-5 flex h-fit w-full flex-col items-start gap-5 md:flex-row xl:mb-0 xl:hidden">
               <ProfileCard student={student} />
               <Balance className="w-full min-w-5" student={student} />
+              <TrainingInformation student={student} />
             </div>
             {/* Disclosure panels */}
             <div className="flex h-fit w-full flex-col items-center gap-5 pb-3 transition-all duration-200 ease-in-out">
               <PersonalInformation student={student} />
-              <TrainingInformation student={student} />
+              <GuardianInformation student={student} />
+              <IssueTypeDetails student={student} />
               <Training student={student} />
               <Appointment student={student} />
               <Payments student={student} />

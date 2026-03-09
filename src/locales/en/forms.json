@@ -609,6 +609,8 @@
       "keyNumberType": "Key Number Type",
       "renewalExpiryDate": "Current License Expiry Date",
       "profQualType": "Qualification Type",
+      "upgradeQualifiesShort": "Qualifies for Short Training",
+      "modulesCompleted": "Modules Completed",
       "trainingType": "Training Type",
       "hoursCompleted": "Hours Completed"
     },
