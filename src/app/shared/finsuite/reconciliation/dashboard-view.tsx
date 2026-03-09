@@ -108,15 +108,15 @@ function ReconciliationProgress({
 }) {
   const t = useTranslations('reconciliation');
   return (
-    <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
+    <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950/30">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Loader size="sm" />
           <div>
-            <Text className="font-medium text-gray-900">
+            <Text className="font-medium text-gray-900 dark:text-blue-100">
               {t('progress.running')}
             </Text>
-            <Text className="text-sm text-gray-600">
+            <Text className="text-sm text-gray-600 dark:text-blue-300">
               {progress.entitiesChecked} {t('runs.entitiesChecked')} •{' '}
               {progress.discrepanciesFound} {t('runs.discrepanciesFound')}
             </Text>
@@ -133,12 +133,12 @@ function ReconciliationProgress({
       </div>
       <div className="mt-3">
         <div className="flex items-center justify-between text-sm">
-          <span className="text-gray-600">{t('progress.percentComplete')}</span>
-          <span className="font-medium">{progress.percentComplete}%</span>
+          <span className="text-gray-600 dark:text-blue-300">{t('progress.percentComplete')}</span>
+          <span className="font-medium dark:text-blue-100">{progress.percentComplete}%</span>
         </div>
-        <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-blue-100">
+        <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-blue-100 dark:bg-blue-900">
           <div
-            className="h-full rounded-full bg-blue-500 transition-all duration-300"
+            className="h-full rounded-full bg-blue-500 transition-all duration-300 dark:bg-blue-400"
             style={{ width: `${progress.percentComplete}%` }}
           />
         </div>

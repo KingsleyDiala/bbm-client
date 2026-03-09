@@ -4,8 +4,9 @@ import { Disclosure } from '@headlessui/react';
 import type { TInstructor } from 'store/fs-manager/types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { formatDate } from '@/utils/format-date';
-import { useCommonTranslation } from '@/hooks/use-translation';
+import { useCommonTranslation, useFormsTranslation } from '@/hooks/use-translation';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
+import { translateGender } from '@/utils/translate-gender';
 
 interface PersonalInformationProps {
   instructor: TInstructor | undefined;
@@ -15,6 +16,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
   instructor,
 }) => {
   const { t } = useCommonTranslation();
+  const { t: tForms } = useFormsTranslation();
   const { isOpen, toggleDisclosure } = useDisclosureState('instructor-detail-view', 'personal-information', true);
 
   return (
@@ -158,6 +160,42 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                         title={instructor?.country || '------'}
                       >
                         {instructor?.country || '------'}
+                      </p>
+                    </div>
+
+                    {/* Salutation */}
+                    <div className="relative grid min-h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center">
+                      <h5 className="h-fit text-sm font-bold">
+                        {t('forms.labels.salutation')}:
+                      </h5>
+                      <p className="col-span-2 truncate text-sm text-gray-700">
+                        {instructor?.salutation || '------'}
+                      </p>
+                    </div>
+
+                    {/* Gender */}
+                    <div className="relative grid min-h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center">
+                      <h5 className="h-fit text-sm font-bold">
+                        {t('forms.labels.gender')}:
+                      </h5>
+                      <p className="col-span-2 truncate text-sm text-gray-700">
+                        {translateGender(instructor?.gender, t)}
+                      </p>
+                    </div>
+
+                    {/* Languages */}
+                    <div className="relative grid min-h-[40px] w-[32%] min-w-[350px] grid-cols-3 items-center">
+                      <h5 className="h-fit text-sm font-bold">
+                        {t('forms.labels.language')}:
+                      </h5>
+                      <p className="col-span-2 text-sm text-gray-700">
+                        {instructor?.languages?.length
+                          ? instructor.languages
+                              .map((code: string) =>
+                                tForms(`studentRegistration.options.language.${code}` as any)
+                              )
+                              .join(', ')
+                          : '------'}
                       </p>
                     </div>
 

@@ -185,7 +185,7 @@ const BenefactorDetailHeader = (props: BenefactorDetailHeaderProps) => {
                 menuClassName="max-w-[400px]"
                 mainButton={{
                   onClick: openPayment,
-                  label: tCommon('forms.buttons.recordPayment'),
+                  label: tCommon('forms.buttons.actions'),
                   startContent: <PiPlusBold />,
                 }}
                 dropdownButtons={dropdownButtons}

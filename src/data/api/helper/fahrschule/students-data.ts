@@ -232,7 +232,7 @@ export type StudentCreateInput = {
   registered_at?: string | null;
   salutation?: string;
   issue_type?: string;
-  language?: string;
+  languages?: string[];
   citizenship?: string;
   visual_aid?: boolean;
   deleted_at?: string | null;

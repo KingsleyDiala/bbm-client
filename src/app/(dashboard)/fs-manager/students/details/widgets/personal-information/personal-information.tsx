@@ -6,7 +6,8 @@ import { Disclosure } from '@headlessui/react';
 import type { TStudent } from 'store/fs-manager/types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
-import { useCommonTranslation } from '@/hooks/use-translation';
+import { useCommonTranslation, useFormsTranslation } from '@/hooks/use-translation';
+import { translateGender } from '@/utils/translate-gender';
 
 interface PersonalInformationProps {
   student: TStudent | undefined;
@@ -16,6 +17,7 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
   student,
 }) => {
   const { t } = useCommonTranslation();
+  const { t: tForms } = useFormsTranslation();
   const disclosureName = 'personal-information';
   const localStorageKey = 'student-detail-view';
 
@@ -81,6 +83,33 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                         title={student?.last_name || '------'}
                       >
                         {student?.last_name || '------'}
+                      </p>
+                    </div>
+                    {/* Title */}
+                    <div className="relative flex w-[30%] min-w-[350px] items-center">
+                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                        {t('forms.labels.title')}:
+                      </h5>
+                      <p className="truncate text-sm text-gray-700">
+                        {student?.title || '------'}
+                      </p>
+                    </div>
+                    {/* Salutation */}
+                    <div className="relative flex w-[30%] min-w-[350px] items-center">
+                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                        {t('forms.labels.salutation')}:
+                      </h5>
+                      <p className="truncate text-sm text-gray-700">
+                        {student?.salutation || '------'}
+                      </p>
+                    </div>
+                    {/* Gender */}
+                    <div className="relative flex w-[30%] min-w-[350px] items-center">
+                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                        {t('forms.labels.gender')}:
+                      </h5>
+                      <p className="truncate text-sm text-gray-700">
+                        {translateGender(student?.gender, t)}
                       </p>
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
@@ -172,12 +201,27 @@ const PersonalInformation: React.FC<PersonalInformationProps> = ({
                         {student?.country || '------'}
                       </p>
                     </div>
+                    {/* Citizenship */}
+                    <div className="relative flex w-[30%] min-w-[350px] items-center">
+                      <h5 className="h-fit w-[40%] text-sm font-bold">
+                        {t('forms.labels.nationality')}:
+                      </h5>
+                      <p className="truncate text-sm text-gray-700">
+                        {student?.citizenship || '------'}
+                      </p>
+                    </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">
                       <h5 className="h-fit w-[40%] text-sm font-bold">
                         {t('forms.labels.language')}:
                       </h5>
                       <p className="text-sm text-gray-700">
-                        {student?.language || '------'}
+                        {student?.languages?.length
+                          ? student.languages
+                              .map((code: string) =>
+                                tForms(`studentRegistration.options.language.${code}` as any)
+                              )
+                              .join(', ')
+                          : '------'}
                       </p>
                     </div>
                     <div className="relative flex w-[30%] min-w-[350px] items-center">

@@ -285,13 +285,13 @@ export const getColumns = ({
   },
   {
     title: <HeaderCell title={t('benefactorTable.columns.paid')} sortable />,
-    dataIndex: 'total',
-    onHeaderCell: () => onHeaderCellClick('total'),
-    key: 'total',
+    dataIndex: 'paid',
+    onHeaderCell: () => onHeaderCellClick('paid'),
+    key: 'paid',
     width: 120,
-    render: (_: string, row: TBenefactor) => (
+    render: (value: string, row: TBenefactor) => (
       <div className={cn({ 'opacity-40': !!row.archived_at })}>
-        {getBalanceBadge((row.total ?? 0).toString(), true)}
+        {getBalanceBadge(value, true)}
       </div>
     ),
   },

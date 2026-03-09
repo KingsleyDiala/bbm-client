@@ -16,7 +16,7 @@ export function defaultValues(student?: CreateStudentInput) {
     country: student?.country ?? '',
     birthday: student?.birthday ? new Date(student.birthday) : undefined,
     placeOfBirth: student?.place_of_birth ?? '',
-    language: student?.language ?? '',
+    languages: student?.languages ?? [],
     extraPersonalInfo: student?.extra_personal_info ?? '',
 
     // Training Info

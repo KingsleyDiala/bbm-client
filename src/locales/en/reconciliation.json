@@ -99,6 +99,7 @@
     "detectedAt": "Detected at",
     "resolvedAt": "Resolved at",
     "resolvedBy": "Resolved by",
+    "resolution": "Resolution",
     "reconciliationRun": "Reconciliation Run",
     "editDiscrepancy": "Edit Discrepancy",
     "description": "Description",

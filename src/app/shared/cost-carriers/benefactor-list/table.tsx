@@ -43,8 +43,8 @@ const filterState: IFilterState = {
   status: { type: 'array', value: ['Aktiv', 'Entwurf'] },
   branch: { type: 'array', value: [] },
   balance: { type: 'range', value: ['', ''] },
+  to_pay: { type: 'range', value: ['', ''] },
   paid: { type: 'range', value: ['', ''] },
-  total: { type: 'range', value: ['', ''] },
 };
 
 export default function CourseTable() {
@@ -137,33 +137,31 @@ export default function CourseTable() {
       }
 
       // Filter by paid, including negative numbers and ranges spanning negative to positive
-      if (filters.paid?.value.length === 2 && item.to_pay) {
-        const [start, end] = filters.paid.value;
+      if (filters.to_pay?.value.length === 2 && item.to_pay) {
+        const [start, end] = filters.to_pay.value;
         if (start && end) {
-          // Ensure both start and end are defined
           if (
             Number.parseFloat(item.to_pay.toString()) <
               Number.parseFloat(start.toString()) ||
             Number.parseFloat(item.to_pay.toString()) >
               Number.parseFloat(end.toString())
           ) {
-            return false; // Exclude items outside the specified range
+            return false;
           }
         }
       }
 
-      // Filter by total, including negative numbers and ranges spanning negative to positive
-      if (filters.total?.value.length === 2 && item.total) {
-        const [start, end] = filters.total.value;
+      // Filter by paid amount
+      if (filters.paid?.value.length === 2 && item.paid) {
+        const [start, end] = filters.paid.value;
         if (start && end) {
-          // Ensure both start and end are defined
           if (
-            Number.parseFloat(item.total.toString()) <
+            Number.parseFloat(item.paid.toString()) <
               Number.parseFloat(start.toString()) ||
-            Number.parseFloat(item.total.toString()) >
+            Number.parseFloat(item.paid.toString()) >
               Number.parseFloat(end.toString())
           ) {
-            return false; // Exclude items outside the specified range
+            return false;
           }
         }
       }

@@ -41,6 +41,20 @@ const CreateUpdateComplianceDocument = dynamic(
     import('@/app/shared/compliance-documents/modal/create-update-document'),
   { ssr: false }
 );
+const StudentDocumentsModal = dynamic(
+  () => import('@/components/student-documents/student-documents-modal'),
+  { ssr: false }
+);
+const CreditLimitModal = dynamic(() => import('../credit-limit-modal'), {
+  ssr: false,
+});
+const AusbildungsnachweisModal = dynamic(
+  () => import('../ausbildungsnachweis-modal'),
+  { ssr: false }
+);
+const ExcuseLetterModal = dynamic(() => import('../excuse-letter-modal'), {
+  ssr: false,
+});
 const ReapplyModal = dynamic(() => import('../reapply-modal'), { ssr: false });
 import { TStudent } from 'store/fs-manager/types';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -137,6 +151,48 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
     );
   }, [closeModal, openModal, props.student]);
 
+  const openDocuments = useCallback(() => {
+    openModal(
+      <StudentDocumentsModal student={props.student} onClose={closeModal} />,
+      {
+        size: '5xl',
+        className: 'max-w-[1200px]',
+      }
+    );
+  }, [closeModal, openModal, props.student]);
+
+  const openCreditLimit = useCallback(() => {
+    openModal(
+      <CreditLimitModal student={props.student} onClose={closeModal} />,
+      {
+        size: 'lg',
+        className: 'max-w-md',
+      }
+    );
+  }, [closeModal, openModal, props.student]);
+
+  const openAusbildungsnachweis = useCallback(() => {
+    openModal(
+      <AusbildungsnachweisModal
+        student={props.student}
+        onClose={closeModal}
+      />,
+      {
+        size: 'lg',
+        className: 'max-w-lg',
+      }
+    );
+  }, [closeModal, openModal, props.student]);
+
+  const openExcuseLetter = useCallback(() => {
+    openModal(
+      <ExcuseLetterModal student={props.student} onClose={closeModal} />,
+      {
+        size: '2xl',
+      }
+    );
+  }, [closeModal, openModal, props.student]);
+
   const openReapply = useCallback(() => {
     if (!props.student) return;
     openModal(
@@ -224,6 +280,22 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
             ? openComplianceDocument()
             : addQuery('newComplianceDocEntry', 'true', { replaceAll: true }),
       },
+      {
+        name: t('studentDocuments.title' as any),
+        callback: () => props.student && openDocuments(),
+      },
+      {
+        name: tCredit('creditLimit.title'),
+        callback: () => props.student && openCreditLimit(),
+      },
+      {
+        name: t('ausbildungsnachweis.title' as any),
+        callback: () => props.student && openAusbildungsnachweis(),
+      },
+      {
+        name: t('excuseLetter.title' as any),
+        callback: () => props.student && openExcuseLetter(),
+      },
     ];
 
     // Add reapply button if there are reapplyable expired applications
@@ -239,6 +311,7 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
     return baseButtons;
   }, [
     t,
+    tCredit,
     props.student,
     openExam,
     openPayment,
@@ -246,6 +319,10 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
     openTheoryClasses,
     openClassManagement,
     openComplianceDocument,
+    openDocuments,
+    openCreditLimit,
+    openAusbildungsnachweis,
+    openExcuseLetter,
     openReapply,
     addQuery,
     isBookingRestricted,
@@ -296,7 +373,7 @@ const NewStudentEntryView: React.FC<ViewProps> = (props) => {
           {isCheckingEligibility ? (
             // Skeleton loading state while checking eligibility
             <>
-              {[...Array(6)].map((_, index) => (
+              {[...Array(10)].map((_, index) => (
                 <div
                   key={index}
                   className="h-10 w-full animate-pulse rounded-md bg-gray-200 dark:bg-gray-700"

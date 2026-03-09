@@ -82,7 +82,7 @@ const VehicleDetailHeader = (props: {
           menuClassName="max-w-[400px]"
           mainButton={{
             onClick: handleAddMaintenance,
-            label: t('vehicleDetails.addMaintenanceLog'),
+            label: t('forms.buttons.actions'),
             startContent: <PiPlusBold />,
           }}
           dropdownButtons={[

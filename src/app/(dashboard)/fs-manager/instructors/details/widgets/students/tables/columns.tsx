@@ -173,11 +173,15 @@ export const getColumns = ({ translate, ...props }: Columns) => {
     },
     {
       title: <HeaderCell title={translate('language')} />,
-      dataIndex: 'language',
-      key: 'language',
-      width: 120,
-      render: (value: any) => {
-        return <Text className="font-medium text-gray-700">{value}</Text>;
+      dataIndex: 'languages',
+      key: 'languages',
+      width: 150,
+      render: (value: string[]) => {
+        return (
+          <Text className="font-medium text-gray-700">
+            {value?.length ? value.join(', ') : '-'}
+          </Text>
+        );
       },
     },
     {

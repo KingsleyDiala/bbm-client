@@ -108,21 +108,6 @@ function getEditDefaultValues(student: TStudent): FullRegistrationSchemaType {
     Mrs: 'Mrs',
   };
 
-  // Map language codes to German display names (matching form options)
-  const languageMap: Record<string, string> = {
-    de: 'Deutsch',
-    en: 'Englisch',
-    tr: 'Türkisch',
-    ar: 'Arabisch',
-    ru: 'Russisch',
-    // Also support already-mapped values
-    Deutsch: 'Deutsch',
-    Englisch: 'Englisch',
-    Türkisch: 'Türkisch',
-    Arabisch: 'Arabisch',
-    Russisch: 'Russisch',
-  };
-
   return {
     personal: {
       first_name: student.first_name || '',
@@ -136,8 +121,7 @@ function getEditDefaultValues(student: TStudent): FullRegistrationSchemaType {
       middle_name: student.middle_name || '',
       place_of_birth: student.place_of_birth || '',
       citizenship: student.citizenship || '',
-      language:
-        languageMap[student.language || ''] || student.language || 'Deutsch',
+      languages: student.languages?.length ? student.languages : ['DE'],
       visual_aid: student.visual_aid || false,
       extra_personal_info: student.extra_personal_info || '',
       // Guardian information (for minors)
@@ -394,8 +378,8 @@ export default function StudentEditForm({
           formValues.personal?.salutation?.trim() &&
           formValues.personal?.place_of_birth?.trim() &&
           formValues.personal?.citizenship?.trim() &&
-          formValues.personal?.language &&
-          formValues.personal.language.trim().length > 0
+          formValues.personal?.languages &&
+          formValues.personal.languages.length > 0
         );
       case RegistrationStep.Address:
         return !!(
@@ -436,7 +420,7 @@ export default function StudentEditForm({
         salutation: data.personal.salutation,
         title: data.personal.title,
         middle_name: data.personal.middle_name,
-        language: data.personal.language,
+        languages: data.personal.languages,
         place_of_birth: data.personal.place_of_birth,
         citizenship: data.personal.citizenship,
         visual_aid: data.personal.visual_aid,
@@ -486,7 +470,7 @@ export default function StudentEditForm({
         salutation: student.salutation,
         title: student.title,
         middle_name: student.middle_name,
-        language: student.language,
+        languages: student.languages,
         place_of_birth: student.place_of_birth,
         citizenship: student.citizenship,
         visual_aid: student.visual_aid,
@@ -600,7 +584,7 @@ export default function StudentEditForm({
           'personal.salutation',
           'personal.place_of_birth',
           'personal.citizenship',
-          'personal.language',
+          'personal.languages',
         ]),
       [RegistrationStep.Address]: () =>
         trigger([

@@ -246,8 +246,10 @@ export default function PaymentCollectionModal({
   // Success state - show success view without footer
   if (state.processResult) {
     return (
-      <div className="flex min-h-[400px] w-full flex-col p-6">
-        <ConfirmationStep />
+      <div className="flex w-full flex-col items-center p-6">
+        <div className="w-full max-w-sm">
+          <ConfirmationStep />
+        </div>
       </div>
     );
   }

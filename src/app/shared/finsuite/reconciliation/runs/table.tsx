@@ -453,6 +453,7 @@ export default function ReconciliationRunsTable({ className }: RunsTableProps) {
             <Text className="text-gray-500">{t('runs.description')}</Text>
           </div>
           <Button
+            color="primary"
             onClick={() => triggerReconciliation()}
             disabled={isTriggering || !!progress}
             className="gap-2"

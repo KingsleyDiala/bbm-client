@@ -864,7 +864,8 @@
       "unassignVehicle": "Fahrzeug entfernen",
       "availability": "Verfügbarkeit",
       "refresh": "Aktualisieren",
-      "close": "Schließen"
+      "close": "Schließen",
+      "actions": "Aktionen"
     },
     "validation": {
       "required": "Dieses Feld ist erforderlich",

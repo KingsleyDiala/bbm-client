@@ -356,7 +356,15 @@ export default function StepReview({
             />
             <SummaryItem
               label={t('studentRegistration.labels.language')}
-              value={formData.personal?.language || '-'}
+              value={
+                formData.personal?.languages?.length
+                  ? formData.personal.languages
+                      .map((code: string) =>
+                        t(`studentRegistration.options.language.${code}` as any)
+                      )
+                      .join(', ')
+                  : '-'
+              }
             />
           </SummaryGrid>
         </SummaryCard>

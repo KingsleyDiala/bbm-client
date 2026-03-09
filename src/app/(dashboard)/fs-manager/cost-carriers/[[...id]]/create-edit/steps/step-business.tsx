@@ -3,7 +3,7 @@
 import React from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
+import SwitchComponent from '@/components/ui/switch-component';
 import { useCommonTranslation } from '@/hooks/use-translation';
 import type { addBenefactorInput } from '@/utils/validators/kostentraeger-schema';
 
@@ -76,13 +76,16 @@ export default function StepBusiness() {
       <Controller
         control={control}
         name="send_monthly_statements"
-        render={({ field: { onChange, value } }) => (
-          <div className="flex items-center gap-3">
-            <Switch id="send-monthly-statements" checked={value ?? false} onChange={onChange} />
-            <label htmlFor="send-monthly-statements" className="text-sm text-gray-700">
-              {t('forms.labels.sendMonthlyStatements')}
-            </label>
-          </div>
+        render={({ field: { value, onChange, onBlur } }) => (
+          <SwitchComponent
+            name="send_monthly_statements"
+            value={value}
+            onChange={onChange}
+            defaultSelected={value ?? false}
+            onBlur={onBlur}
+          >
+            {t('forms.labels.sendMonthlyStatements')}
+          </SwitchComponent>
         )}
       />
     </div>
