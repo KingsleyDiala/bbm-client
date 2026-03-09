@@ -99,6 +99,7 @@
     "detectedAt": "Erkannt am",
     "resolvedAt": "Gelöst am",
     "resolvedBy": "Gelöst von",
+    "resolution": "Lösung",
     "reconciliationRun": "Abstimmungslauf",
     "editDiscrepancy": "Diskrepanz bearbeiten",
     "description": "Beschreibung",

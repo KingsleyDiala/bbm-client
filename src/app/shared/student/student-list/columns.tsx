@@ -370,14 +370,14 @@ export const getColumns = ({
   },
   {
     title: <HeaderCell title={t('table.columns.language')} />,
-    dataIndex: 'language',
-    key: 'language',
+    dataIndex: 'languages',
+    key: 'languages',
     width: 150,
     hidden: true,
-    render: (value: any) => {
+    render: (value: string[]) => {
       return (
         <Text className="font-medium text-gray-700 dark:text-gray-600">
-          {value}
+          {value?.length ? value.join(', ') : '-'}
         </Text>
       );
     },

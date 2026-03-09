@@ -57,7 +57,7 @@ export const reconciliationApiHelper = {
 
     const response = await accountApi.get(
       '/fahrschule/reconciliation/discrepancies',
-      { params }
+      params
     );
     return response.data;
   },
@@ -127,9 +127,10 @@ export const reconciliationApiHelper = {
     if (options?.pageSize) params.pageSize = options.pageSize;
     if (options?.status) params.status = options.status;
 
-    const response = await accountApi.get('/fahrschule/reconciliation/runs', {
-      params,
-    });
+    const response = await accountApi.get(
+      '/fahrschule/reconciliation/runs',
+      params
+    );
     return response.data;
   },
 
@@ -202,7 +203,7 @@ export const reconciliationApiHelper = {
 
     const response = await accountApi.get(
       `/fahrschule/reconciliation/ledger/${entityType}/${entityId}`,
-      { params }
+      params
     );
     return response.data;
   },

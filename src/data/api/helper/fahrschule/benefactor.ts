@@ -53,7 +53,6 @@ export type TBenefactor = {
   balance: number;
   to_pay: number;
   paid: number;
-  total?: number;
   credit_transactions: TCreditTransaction[];
   payment_methods: StudentPaymentMethod[];
   created_at: Date;

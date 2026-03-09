@@ -222,7 +222,7 @@ export default function StudentRegistrationForm({
         middle_name: '',
         place_of_birth: '',
         citizenship: '',
-        language: 'de',
+        languages: ['DE'],
         visual_aid: false,
         extra_personal_info: '',
         // Guardian information (for minors)
@@ -320,8 +320,8 @@ export default function StudentRegistrationForm({
           formValues.personal?.salutation?.trim() &&
           formValues.personal?.place_of_birth?.trim() &&
           formValues.personal?.citizenship?.trim() &&
-          formValues.personal?.language &&
-          formValues.personal.language.trim().length > 0
+          formValues.personal?.languages &&
+          formValues.personal.languages.length > 0
         );
       case RegistrationStep.Address:
         return !!(
@@ -364,7 +364,7 @@ export default function StudentRegistrationForm({
         salutation: data.personal.salutation,
         title: data.personal.title,
         middle_name: data.personal.middle_name,
-        language: data.personal.language,
+        languages: data.personal.languages,
         place_of_birth: data.personal.place_of_birth,
         citizenship: data.personal.citizenship,
         visual_aid: data.personal.visual_aid,
@@ -445,7 +445,7 @@ export default function StudentRegistrationForm({
           'personal.salutation',
           'personal.place_of_birth',
           'personal.citizenship',
-          'personal.language',
+          'personal.languages',
         ]),
       [RegistrationStep.Address]: () =>
         trigger([

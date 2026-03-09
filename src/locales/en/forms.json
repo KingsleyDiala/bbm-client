@@ -553,7 +553,7 @@
       "dateOfBirth": "Date of Birth",
       "placeOfBirth": "Place of Birth",
       "citizenship": "Citizenship",
-      "language": "Language",
+      "language": "Languages",
       "visualAid": "Visual Aid Required",
       "street": "Street",
       "houseNumber": "House No.",
@@ -753,11 +753,24 @@
         "none": "No Title"
       },
       "language": {
-        "german": "German",
-        "english": "English",
-        "turkish": "Turkish",
-        "arabic": "Arabic",
-        "russian": "Russian"
+        "DE": "German",
+        "EN": "English",
+        "TR": "Turkish",
+        "AR": "Arabic",
+        "RU": "Russian",
+        "EL": "Greek",
+        "FR": "French",
+        "BG": "Bulgarian",
+        "PL": "Polish",
+        "RO": "Romanian",
+        "SR": "Serbian",
+        "HR": "Croatian",
+        "ES": "Spanish",
+        "IT": "Italian",
+        "FA": "Persian",
+        "KU": "Kurdish",
+        "PT": "Portuguese",
+        "UK": "Ukrainian"
       },
       "issueType": {
         "firstIssue": "First Issue",

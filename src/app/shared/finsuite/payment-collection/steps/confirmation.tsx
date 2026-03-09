@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useAtomValue } from 'jotai';
 import { useTranslations } from 'next-intl';
 import { Button, Badge, Loader } from 'rizzui';
@@ -103,15 +103,15 @@ export default function ConfirmationStep() {
   // Show success result
   if (state.processResult) {
     return (
-      <div className="w-full space-y-6">
-        <div className="rounded-lg border border-green-200 bg-green-50 p-8 text-center dark:border-green-900 dark:bg-green-950/50">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
-            <PiCheckCircle className="h-8 w-8 text-green-600" />
+      <div className="w-full space-y-4">
+        <div className="rounded-lg border border-green-200 bg-green-50 p-6 text-center dark:border-green-900 dark:bg-green-950/50">
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-green-100">
+            <PiCheckCircle className="h-7 w-7 text-green-600" />
           </div>
-          <h2 className="text-xl font-semibold text-green-900">
+          <h2 className="text-lg font-semibold text-green-900">
             {t('result.title')}
           </h2>
-          <div className="mt-4 space-y-2">
+          <div className="mt-3 space-y-1">
             <p className="text-sm text-green-700 dark:text-green-500">
               {t('result.paymentNumber')}:{' '}
               <strong>{state.processResult.paymentNumber}</strong>
@@ -198,7 +198,7 @@ export default function ConfirmationStep() {
                 className="flex items-center justify-between rounded border border-gray-100 bg-gray-50 px-3 py-2"
               >
                 <span className="text-sm text-gray-700">
-                  {invoice.invoiceNumber}
+                  {invoice.invoiceNumberFormatted}
                 </span>
                 <span className="font-medium text-gray-900">
                   {Number(invoice.balanceDue).toFixed(2)} €

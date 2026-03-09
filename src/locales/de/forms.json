@@ -554,7 +554,7 @@
       "dateOfBirth": "Geburtsdatum",
       "placeOfBirth": "Geburtsort",
       "citizenship": "Staatsangehörigkeit",
-      "language": "Sprache",
+      "language": "Sprachen",
       "visualAid": "Sehhilfe erforderlich",
       "street": "Straße",
       "houseNumber": "Hausnr.",
@@ -754,11 +754,24 @@
         "none": "Kein Titel"
       },
       "language": {
-        "german": "Deutsch",
-        "english": "Englisch",
-        "turkish": "Türkisch",
-        "arabic": "Arabisch",
-        "russian": "Russisch"
+        "DE": "Deutsch",
+        "EN": "Englisch",
+        "TR": "Türkisch",
+        "AR": "Arabisch",
+        "RU": "Russisch",
+        "EL": "Griechisch",
+        "FR": "Französisch",
+        "BG": "Bulgarisch",
+        "PL": "Polnisch",
+        "RO": "Rumänisch",
+        "SR": "Serbisch",
+        "HR": "Kroatisch",
+        "ES": "Spanisch",
+        "IT": "Italienisch",
+        "FA": "Persisch",
+        "KU": "Kurdisch",
+        "PT": "Portugiesisch",
+        "UK": "Ukrainisch"
       },
       "issueType": {
         "firstIssue": "Erstausfertigung",

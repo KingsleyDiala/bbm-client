@@ -177,12 +177,14 @@ export const getColumns = (props: Columns) => [
   },
   {
     title: <HeaderCell title={props.t('forms.labels.language')} />,
-    dataIndex: 'language',
-    key: 'language',
-    width: 100,
-    render: (value: any) => {
+    dataIndex: 'languages',
+    key: 'languages',
+    width: 120,
+    render: (value: string[]) => {
       return (
-        <Text className="font-medium text-gray-700">{value}</Text>
+        <Text className="font-medium text-gray-700">
+          {value?.length ? value.join(', ') : '-'}
+        </Text>
       );
     },
   },
