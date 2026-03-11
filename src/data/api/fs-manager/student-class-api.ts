@@ -3,13 +3,23 @@ import apiClient from '@/lib/api-client';
 
 // Types matching backend response schemas
 
+export type TrainingProgressStatus =
+  | 'PREREQUISITE_PENDING'
+  | 'NOT_STARTED'
+  | 'IN_PROGRESS'
+  | 'READY_FOR_EXAM'
+  | 'EXAM_SCHEDULED'
+  | 'COMPLETED'
+  | 'ARCHIVED';
+
 // Training progress as returned by backend
 export type TrainingProgress = {
   id: string;
   class_id: string;
-  type: string; // e.g., "THEORY", "PRACTICE", "SPECIAL"
+  type: string; // e.g., "THEORY", "PRACTICAL", "SPECIAL_HIGHWAY"
   mandatory_hours: number;
   completed_hours: number;
+  status?: TrainingProgressStatus;
 };
 
 // Class with training progress as returned by GET endpoint

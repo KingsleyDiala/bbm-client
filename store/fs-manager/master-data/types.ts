@@ -34,11 +34,22 @@ export interface TrainingAppointmentType {
   archivedAt?: string;
 }
 
+export type TrainingProgressStatus =
+  | 'PREREQUISITE_PENDING'
+  | 'NOT_STARTED'
+  | 'IN_PROGRESS'
+  | 'READY_FOR_EXAM'
+  | 'EXAM_SCHEDULED'
+  | 'COMPLETED'
+  | 'ARCHIVED';
+
 export interface TrainingProgressType {
   id: string;
   name: string;
+  type: string;
   mandatory_hours: number;
   completed_hours: number;
+  status?: TrainingProgressStatus;
   created_at: string;
   deleted_at?: string;
   class: ClassType;
