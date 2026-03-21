@@ -357,13 +357,13 @@ const RegulatoryStatus: React.FC<RegulatoryStatusProps> = ({ student }) => {
   );
 
   return (
-    <div className="w-full rounded-lg bg-gray-100 dark:bg-gray-900">
+    <div className="w-full rounded-lg bg-gray-100 transition-all duration-200 ease-in-out dark:bg-gray-50 dark:text-gray-800">
       <Disclosure defaultOpen={isOpen}>
         {({ open }) => (
           <>
             <Disclosure.Button
               onClick={toggleDisclosure}
-              className="flex w-full items-center justify-between rounded-lg border-b bg-gray-200 dark:bg-gray-800 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring"
+              className="flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring dark:bg-gray-100 dark:text-gray-800"
             >
               <h2>{t('regulatory.title')}</h2>
               <PiCaretUpBold
@@ -391,7 +391,7 @@ const RegulatoryStatus: React.FC<RegulatoryStatusProps> = ({ student }) => {
                         selectedIndex={selectedTabIndex}
                         onChange={(index) => setSelectedTabIndex(index)}
                       >
-                        <Tab.List className="flex space-x-1 rounded-lg bg-gray-300 dark:bg-gray-700 p-1">
+                        <Tab.List className="flex space-x-1 rounded-lg bg-gray-300 p-1">
                           {Object.entries(categories).map(([classId, categoryName]) => (
                             <Tab
                               key={classId}
@@ -399,8 +399,8 @@ const RegulatoryStatus: React.FC<RegulatoryStatusProps> = ({ student }) => {
                                 cn(
                                   'w-full rounded-md py-2.5 text-sm font-medium leading-5 sm:max-w-[50%]',
                                   selected
-                                    ? 'rounded-md bg-primary text-gray-100 shadow'
-                                    : 'hover:bg-gray-0/[0.40] hover:text-gray-900'
+                                    ? 'rounded-md bg-primary text-gray-100 shadow dark:text-gray-900 dark:hover:!text-gray-900'
+                                    : 'hover:bg-white/[0.40] hover:text-gray-900 dark:hover:bg-white/[0.12] dark:hover:text-white'
                                 )
                               }
                             >

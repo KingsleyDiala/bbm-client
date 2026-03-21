@@ -2490,7 +2490,9 @@
       "copyIdDesc": "Termin-ID in die Zwischenablage kopieren",
       "idCopied": "ID in die Zwischenablage kopiert",
       "generateExcuseLetter": "Entschuldigungsschreiben erstellen",
-      "generateExcuseLetterDesc": "Ein Entschuldigungsschreiben für diesen Termin generieren"
+      "generateExcuseLetterDesc": "Ein Entschuldigungsschreiben für diesen Termin generieren",
+      "viewAdkRatings": "ADK-Bewertungen anzeigen",
+      "viewAdkRatingsDesc": "Die erfassten ADK-Bewertungen für diesen Termin anzeigen"
     },
     "exams": {
       "date": "Datum",
@@ -4583,5 +4585,97 @@
     "vehicleRemovedClassMismatch": "Fahrzeug \"{vehicle}\" wurde entfernt, da es nicht mehr zu den ausgewählten Klassen passt",
     "continueAssignment": "Fortfahren",
     "cancelAssignment": "Abbrechen"
+  },
+  "adk": {
+    "title": "Ausbildungsdiagrammkarte",
+    "stages": {
+      "BASIC": "Grundstufe",
+      "INTERMEDIATE": "Aufbaustufe",
+      "ADVANCED": "Leistungsstufe",
+      "SPECIAL_DRIVES": "Sonderfahrten",
+      "EXAM_PREPARATION": "Reife-/Teststufe",
+      "BASIC_DRIVING_TASKS": "Grundfahraufgaben"
+    },
+    "average": "Durchschnitt",
+    "practiced": "Geübt",
+    "timesPracticed": "{count}x geübt",
+    "noRatingsYet": "Noch keine ADK-Bewertungen vorhanden",
+    "errorLoading": "Fehler beim Laden der ADK-Daten",
+    "downloadPdf": "ADK als PDF herunterladen",
+    "pdf": {
+      "title": "ADK als PDF herunterladen",
+      "description": "Wählen Sie eine Führerscheinklasse aus, um die Ausbildungsdiagrammkarte als PDF herunterzuladen.",
+      "download": "PDF herunterladen",
+      "downloading": "Wird heruntergeladen...",
+      "error": "Fehler beim Generieren der ADK"
+    },
+    "gfaLabel": "GFA",
+    "grundfahraufgaben": "Grundfahraufgaben",
+    "allPassed": "Alle bestanden",
+    "notAllPassed": "Noch nicht alle bestanden",
+    "curriculum": {
+      "title": "ADK-Lehrplan",
+      "description": "Offizielle Lehrplanthemen nach §5 FahrschAusbO sowie benutzerdefinierte Themen verwalten.",
+      "stage": "Stufe",
+      "topicNumber": "Nr.",
+      "nameDe": "Name (DE)",
+      "nameEn": "Name (EN)",
+      "type": "Typ",
+      "official": "Offiziell",
+      "custom": "Benutzerdefiniert",
+      "classes": "Klassen",
+      "allClasses": "Alle Klassen",
+      "isGrundfahraufgabe": "Grundfahraufgabe",
+      "topics": "Themen",
+      "addTopic": "Thema hinzufügen",
+      "createTopic": "Thema erstellen",
+      "editTopic": "Thema bearbeiten",
+      "deleteTopic": "Thema löschen",
+      "deleteTitle": "Thema löschen",
+      "deleteDescription": "Sind Sie sicher, dass Sie diese Themen löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "deleteConfirm": "Möchten Sie dieses Thema wirklich löschen?",
+      "officialCannotDelete": "Offizielle Themen können nicht gelöscht werden",
+      "officialCannotEdit": "Offizielle Themen können nicht bearbeitet werden",
+      "createSuccess": "Thema erfolgreich erstellt",
+      "updateSuccess": "Thema erfolgreich aktualisiert",
+      "deleteSuccess": "Thema erfolgreich gelöscht",
+      "createError": "Fehler beim Erstellen des Themas",
+      "updateError": "Fehler beim Aktualisieren des Themas",
+      "deleteError": "Fehler beim Löschen des Themas",
+      "loadError": "Fehler beim Laden des Lehrplans",
+      "table": {
+        "number": "Nr.",
+        "stage": "Stufe",
+        "name": "Bezeichnung",
+        "type": "Typ",
+        "gfa": "GFA",
+        "gfaYes": "Grundfahraufgabe",
+        "classes": "Klassen"
+      },
+      "form": {
+        "stage": "Ausbildungsstufe",
+        "topicNumber": "Themen-Nr.",
+        "nameDe": "Bezeichnung (DE)",
+        "nameDePlaceholder": "z.B. Anfahren am Berg",
+        "nameEn": "Bezeichnung (EN)",
+        "nameEnPlaceholder": "e.g. Hill start",
+        "descriptionDe": "Beschreibung (DE)",
+        "descriptionDePlaceholder": "Optionale Beschreibung...",
+        "descriptionEn": "Beschreibung (EN)",
+        "descriptionEnPlaceholder": "Optional description...",
+        "isGfa": "Als Grundfahraufgabe markieren"
+      }
+    },
+    "ratings": {
+      "title": "ADK-Bewertung",
+      "selectTopics": "Themen auswählen",
+      "rateTopics": "Themen bewerten",
+      "note": "Anmerkung",
+      "notePlaceholder": "Optionale Anmerkung...",
+      "save": "Bewertungen speichern",
+      "skip": "Überspringen",
+      "rating": "Bewertung",
+      "noRating": "Keine Bewertung"
+    }
   }
 }

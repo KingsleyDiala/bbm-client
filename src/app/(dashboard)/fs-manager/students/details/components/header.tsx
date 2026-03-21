@@ -31,6 +31,7 @@ import {
   PiFileText,
   PiArrowClockwise,
   PiQrCode,
+  PiFilePdfBold,
 } from 'react-icons/pi';
 import { ImInfo } from 'react-icons/im';
 import AdditionalInfoModal from '../../../shared/additional-info-modal';
@@ -84,6 +85,7 @@ const StudentDetailHeader = (props: {
     creditLimit: false,
     excuseLetter: false,
     ausbildungsnachweis: false,
+    adkPdf: false,
   });
 
   // Reapply mutation
@@ -112,6 +114,7 @@ const StudentDetailHeader = (props: {
         creditLimit: false,
         excuseLetter: false,
         ausbildungsnachweis: false,
+        adkPdf: false,
       };
     };
   }, []);
@@ -587,6 +590,32 @@ const StudentDetailHeader = (props: {
     );
   }, [student, openModal, closeModal]);
 
+  const openAdkPdf = useCallback(() => {
+    if (!student) return;
+
+    if (isModalOpeningRef.current.adkPdf) return;
+    isModalOpeningRef.current.adkPdf = true;
+
+    import('../adk-pdf-modal')
+      .then((module) => {
+        const AdkPdfModal = module.default;
+        openModal(
+          <AdkPdfModal student={student} onClose={closeModal} />,
+          {
+            size: 'lg',
+            className: 'max-w-lg',
+          }
+        );
+
+        setTimeout(() => {
+          isModalOpeningRef.current.adkPdf = false;
+        }, 300);
+      })
+      .catch(() => {
+        isModalOpeningRef.current.adkPdf = false;
+      });
+  }, [student, openModal, closeModal]);
+
   // Build dropdown buttons - conditionally include reapply button
   // Booking-related buttons (exam, drive, theory) are disabled when credit limit is exceeded
   const dropdownButtons = useMemo(() => {
@@ -675,6 +704,13 @@ const StudentDetailHeader = (props: {
         description: tCommon('excuseLetter.description'),
         startContent: <PiFileText size={30} />,
       },
+      {
+        onClick: openAdkPdf,
+        label: tCommon('adk.pdf.title'),
+        color: 'primary' as const,
+        description: tCommon('adk.pdf.description'),
+        startContent: <PiFilePdfBold size={30} />,
+      },
     ];
 
     // Add reapply button if there are expired applications that can be reapplied
@@ -703,6 +739,7 @@ const StudentDetailHeader = (props: {
     openCreditLimit,
     openExcuseLetter,
     openAusbildungsnachweis,
+    openAdkPdf,
     openReapplyModal,
     expiredApplications,
     tCommon,

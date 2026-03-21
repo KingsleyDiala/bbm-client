@@ -23,6 +23,12 @@ const ExcuseLetterModal = dynamic(() => import('../../excuse-letter-modal'), {
   ssr: false,
 });
 
+// Dynamically import AppointmentAdkRatingsModal
+const AppointmentAdkRatingsModal = dynamic(
+  () => import('@/app/shared/appointment-adk-ratings-modal'),
+  { ssr: false }
+);
+
 const Appointment: React.FC<{ student?: TStudent }> = (props) => {
   const coursesStore = useTrainingCourseStore();
   const t = useTranslations('dashboard');
@@ -62,6 +68,19 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
       );
     },
     [props.student, openModal, closeModal, t]
+  );
+
+  const handleViewAdkRatings = useCallback(
+    (appointment: TTrainingAppointment) => {
+      openModal(
+        <AppointmentAdkRatingsModal
+          appointmentId={appointment.id}
+          onClose={closeModal}
+        />,
+        { size: 'lg' }
+      );
+    },
+    [openModal, closeModal]
   );
 
   const courseQuery = useQuery({
@@ -185,6 +204,7 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
                       // @ts-ignore
                       getColumns={getColumnsWithTranslation}
                       onGenerateExcuseLetter={handleGenerateExcuseLetter}
+                      onViewAdkRatings={handleViewAdkRatings}
                     />
                   </Disclosure.Panel>
                 </motion.div>

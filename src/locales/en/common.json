@@ -2477,7 +2477,9 @@
       "copyIdDesc": "Copy appointment ID to clipboard",
       "idCopied": "ID copied to clipboard",
       "generateExcuseLetter": "Generate Excuse Letter",
-      "generateExcuseLetterDesc": "Generate an excuse letter for this appointment"
+      "generateExcuseLetterDesc": "Generate an excuse letter for this appointment",
+      "viewAdkRatings": "View ADK Ratings",
+      "viewAdkRatingsDesc": "View the ADK ratings recorded for this appointment"
     },
     "exams": {
       "date": "Date",
@@ -4568,5 +4570,97 @@
     "vehicleRemovedClassMismatch": "Vehicle \"{vehicle}\" was removed because it no longer matches the selected classes",
     "continueAssignment": "Continue",
     "cancelAssignment": "Cancel"
+  },
+  "adk": {
+    "title": "Training Diagram Card",
+    "stages": {
+      "BASIC": "Basic Stage",
+      "INTERMEDIATE": "Intermediate Stage",
+      "ADVANCED": "Advanced Stage",
+      "SPECIAL_DRIVES": "Special Drives",
+      "EXAM_PREPARATION": "Exam Preparation",
+      "BASIC_DRIVING_TASKS": "Basic Driving Tasks"
+    },
+    "average": "Average",
+    "practiced": "Practiced",
+    "timesPracticed": "Practiced {count}x",
+    "noRatingsYet": "No ADK ratings yet",
+    "errorLoading": "Error loading ADK data",
+    "downloadPdf": "Download ADK as PDF",
+    "pdf": {
+      "title": "Download ADK as PDF",
+      "description": "Select a license class to download the training diagram card as PDF.",
+      "download": "Download PDF",
+      "downloading": "Downloading...",
+      "error": "Error generating ADK PDF"
+    },
+    "gfaLabel": "GFA",
+    "grundfahraufgaben": "Basic Driving Tasks",
+    "allPassed": "All passed",
+    "notAllPassed": "Not all passed yet",
+    "curriculum": {
+      "title": "ADK Curriculum",
+      "description": "Manage official curriculum topics per §5 FahrschAusbO and custom topics.",
+      "stage": "Stage",
+      "topicNumber": "No.",
+      "nameDe": "Name (DE)",
+      "nameEn": "Name (EN)",
+      "type": "Type",
+      "official": "Official",
+      "custom": "Custom",
+      "classes": "Classes",
+      "allClasses": "All Classes",
+      "isGrundfahraufgabe": "Basic Driving Task",
+      "topics": "topics",
+      "addTopic": "Add Topic",
+      "createTopic": "Create Topic",
+      "editTopic": "Edit Topic",
+      "deleteTopic": "Delete Topic",
+      "deleteTitle": "Delete Topic",
+      "deleteDescription": "Are you sure you want to delete these topics? This action cannot be undone.",
+      "deleteConfirm": "Are you sure you want to delete this topic?",
+      "officialCannotDelete": "Official topics cannot be deleted",
+      "officialCannotEdit": "Official topics cannot be edited",
+      "createSuccess": "Topic created successfully",
+      "updateSuccess": "Topic updated successfully",
+      "deleteSuccess": "Topic deleted successfully",
+      "createError": "Failed to create topic",
+      "updateError": "Failed to update topic",
+      "deleteError": "Failed to delete topic",
+      "loadError": "Failed to load curriculum",
+      "table": {
+        "number": "No.",
+        "stage": "Stage",
+        "name": "Name",
+        "type": "Type",
+        "gfa": "GFA",
+        "gfaYes": "Basic Driving Task",
+        "classes": "Classes"
+      },
+      "form": {
+        "stage": "Training Stage",
+        "topicNumber": "Topic No.",
+        "nameDe": "Name (DE)",
+        "nameDePlaceholder": "e.g. Hill start",
+        "nameEn": "Name (EN)",
+        "nameEnPlaceholder": "e.g. Hill start",
+        "descriptionDe": "Description (DE)",
+        "descriptionDePlaceholder": "Optional description...",
+        "descriptionEn": "Description (EN)",
+        "descriptionEnPlaceholder": "Optional description...",
+        "isGfa": "Mark as Basic Driving Task"
+      }
+    },
+    "ratings": {
+      "title": "ADK Rating",
+      "selectTopics": "Select Topics",
+      "rateTopics": "Rate Topics",
+      "note": "Note",
+      "notePlaceholder": "Optional note...",
+      "save": "Save Ratings",
+      "skip": "Skip",
+      "rating": "Rating",
+      "noRating": "No rating"
+    }
   }
 }

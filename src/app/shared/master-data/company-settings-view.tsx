@@ -36,6 +36,7 @@ import {
   PiCalendarCheckBold,
   PiCalendarBlankBold,
   PiWarningBold,
+  PiNotePencilBold,
 } from 'react-icons/pi';
 import StripeSettingsTab from './stripe-settings-tab';
 import HorizontalFormBlockWrapper from './horiozontal-block';
@@ -80,6 +81,7 @@ const VALID_TABS = [
   'social',
   'branding',
   'payments',
+  'adk',
 ] as const;
 
 // Leave type keys for the approval toggles
@@ -139,6 +141,7 @@ export default function CompanySettingsView({
       { id: 'social', name: t('tabs.social'), icon: PiShareNetworkBold },
       { id: 'branding', name: t('tabs.branding'), icon: PiPaletteBold },
       { id: 'payments', name: t('tabs.payments'), icon: PiCreditCardBold },
+      { id: 'adk', name: t('tabs.adk'), icon: PiNotePencilBold },
     ],
     [t]
   );
@@ -319,6 +322,10 @@ export default function CompanySettingsView({
           leave_approval_other: approvalTypes.includes('OTHER'),
         };
       })(),
+      // ADK (Ausbildungsdiagrammkarte)
+      adk_enabled: settingsData?.adk_enabled ?? true,
+      adk_student_notes_visible: settingsData?.adk_student_notes_visible ?? false,
+      adk_prompt_after_completion: settingsData?.adk_prompt_after_completion ?? true,
       // Email Override
       email_override_enabled: settingsData?.email_override_enabled ?? false,
       email_override_address: settingsData?.email_override_address || '',
@@ -347,7 +354,12 @@ export default function CompanySettingsView({
 
     // Check if field is a boolean field (opening hours, toggles)
     const isBooleanField = (field: string) =>
-      field.endsWith('_is_open') || field === 'vehicle_buffer_enabled' || field === 'email_override_enabled';
+      field.endsWith('_is_open') ||
+      field === 'vehicle_buffer_enabled' ||
+      field === 'email_override_enabled' ||
+      field === 'adk_enabled' ||
+      field === 'adk_student_notes_visible' ||
+      field === 'adk_prompt_after_completion';
 
     // Compare each field and only include changed ones
     const fieldsToCheck: (keyof CompanySettingsFormData)[] = [
@@ -405,6 +417,10 @@ export default function CompanySettingsView({
       // Email Override
       'email_override_enabled',
       'email_override_address',
+      // ADK (Ausbildungsdiagrammkarte)
+      'adk_enabled',
+      'adk_student_notes_visible',
+      'adk_prompt_after_completion',
     ];
 
     for (const field of fieldsToCheck) {
@@ -1320,6 +1336,88 @@ export default function CompanySettingsView({
     </>
   );
 
+  const renderAdk = () => (
+    <>
+      <Title as="h3" className="mb-4 text-lg font-semibold">
+        {t('adk.title')}
+      </Title>
+
+      <div className="rounded-lg border border-gray-200 bg-gray-50 p-6">
+        <Text className="mb-6 text-sm text-gray-500">
+          {t('adk.description')}
+        </Text>
+
+        <div className="flex flex-col gap-4">
+          {/* ADK Enabled */}
+          <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-0 p-4">
+            <div>
+              <Text className="font-medium text-gray-900">
+                {t('adk.enabled')}
+              </Text>
+              <Text className="mt-0.5 text-sm text-gray-500">
+                {t('adk.enabledDescription')}
+              </Text>
+            </div>
+            <Controller
+              name="adk_enabled"
+              control={control}
+              render={({ field: { onChange, value } }) => (
+                <SwitchComponent
+                  isSelected={value as boolean}
+                  onChange={onChange}
+                />
+              )}
+            />
+          </div>
+
+          {/* Student Notes Visible */}
+          <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-0 p-4">
+            <div>
+              <Text className="font-medium text-gray-900">
+                {t('adk.studentNotesVisible')}
+              </Text>
+              <Text className="mt-0.5 text-sm text-gray-500">
+                {t('adk.studentNotesVisibleDescription')}
+              </Text>
+            </div>
+            <Controller
+              name="adk_student_notes_visible"
+              control={control}
+              render={({ field: { onChange, value } }) => (
+                <SwitchComponent
+                  isSelected={value as boolean}
+                  onChange={onChange}
+                />
+              )}
+            />
+          </div>
+
+          {/* Prompt After Completion */}
+          <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-0 p-4">
+            <div>
+              <Text className="font-medium text-gray-900">
+                {t('adk.promptAfterCompletion')}
+              </Text>
+              <Text className="mt-0.5 text-sm text-gray-500">
+                {t('adk.promptAfterCompletionDescription')}
+              </Text>
+            </div>
+            <Controller
+              name="adk_prompt_after_completion"
+              control={control}
+              render={({ field: { onChange, value } }) => (
+                <SwitchComponent
+                  isSelected={value as boolean}
+                  onChange={onChange}
+                />
+              )}
+            />
+          </div>
+        </div>
+      </div>
+    </>
+  );
+
   const getTabContent = () => {
     switch (selectedTab) {
       case 'basic':
@@ -1340,6 +1438,8 @@ export default function CompanySettingsView({
         return renderBranding();
       case 'payments':
         return <StripeSettingsTab />;
+      case 'adk':
+        return renderAdk();
       default:
         return renderBasicInfo();
     }

@@ -20,6 +20,7 @@ import BenefactorCoverage from '../widgets/benefactor-coverage';
 import GuardianInformation from '../widgets/guardian-information/guardian-information';
 import IssueTypeDetails from '../widgets/issue-type-details/issue-type-details';
 import RegulatoryStatus from '../widgets/regulatory-status/regulatory-status';
+import Adk from '../widgets/adk/adk';
 import { DetailViewBodySkeleton } from '@/components/ui/detail-view-skeletons';
 
 const StudentDetailsBody = (props: {
@@ -88,6 +89,7 @@ const StudentDetailsBody = (props: {
               <IssueTypeDetails student={student} />
               <Training student={student} />
               <RegulatoryStatus student={student} />
+              <Adk student={student} />
               <Appointment student={student} />
               <Payments student={student} />
               <Invoices student={student} />

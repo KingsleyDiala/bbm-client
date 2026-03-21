@@ -428,6 +428,18 @@ export const routePermissions: RoutePermissionConfig[] = [
     requirement: { type: 'permission', value: PERMISSIONS.MANAGE_FAHRSCHULE },
   },
 
+  // ============================================
+  // MASTER DATA - ADK Curriculum
+  // ============================================
+  {
+    pattern: '/fs-manager/master-data/adk-curriculum/**',
+    requirement: { type: 'permission', value: PERMISSIONS.MANAGE_FAHRSCHULE },
+  },
+  {
+    pattern: '/fs-manager/master-data/adk-curriculum',
+    requirement: { type: 'permission', value: PERMISSIONS.MANAGE_FAHRSCHULE },
+  },
+
   // MASTER DATA - Main index
   {
     pattern: '/fs-manager/master-data',
