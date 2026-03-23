@@ -16,6 +16,7 @@ import { useMemo, useEffect } from 'react';
 import { TClass } from '@/data/api/helper/fahrschule/class';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { TBranch } from '@/data/api/helper/fahrschule/branch';
+import { useFormsTranslation } from '@/hooks/use-translation';
 
 interface StepReviewProps {
   className?: string;
@@ -87,6 +88,7 @@ export default function StepReview({
   uploadedImage,
 }: StepReviewProps) {
   const t = useTranslations('common.instructorRegistration.steps.review');
+  const { t: tForms } = useFormsTranslation();
   const locale = useLocale();
   const { watch } = useFormContext<FullInstructorSchemaType>();
 
@@ -224,6 +226,18 @@ export default function StepReview({
           <ReviewField
             label={t('fields.birthday')}
             value={formatDate(formData.personal?.birthday)}
+          />
+          <ReviewField
+            label={tForms('studentRegistration.labels.language')}
+            value={
+              formData.personal?.languages?.length
+                ? formData.personal.languages
+                    .map((code: string) =>
+                      tForms(`studentRegistration.options.language.${code}` as any)
+                    )
+                    .join(', ')
+                : undefined
+            }
           />
         </ReviewSection>
 

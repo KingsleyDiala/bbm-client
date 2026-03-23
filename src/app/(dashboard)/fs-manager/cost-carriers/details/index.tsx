@@ -55,7 +55,7 @@ export function BenefactorDetailsView(props: {
     props.benefactor.id
   ) as TBenefactor;
   return (
-    <div className="relative flex h-[95vh] w-full flex-col px-[5px]">
+    <div className="relative flex h-[90vh] w-full flex-col px-[5px]">
       {/* Header - fixed at top */}
       <div className="flex-shrink-0">
         <BenefactorDetailsHeader benefactor={benefactors} />

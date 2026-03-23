@@ -205,6 +205,20 @@ const nextConfig = {
 
     return [
       {
+        // Service worker must not be cached and needs correct scope
+        source: '/sw.js',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-cache, no-store, must-revalidate',
+          },
+          {
+            key: 'Service-Worker-Allowed',
+            value: '/',
+          },
+        ],
+      },
+      {
         // Apply CSP to all pages
         source: '/(.*)',
         headers: [

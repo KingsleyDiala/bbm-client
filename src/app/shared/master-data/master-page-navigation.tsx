@@ -51,6 +51,10 @@ export default function MasterPageNavigation() {
       label: t('pageHeaders.paymentMethods'),
       value: routes.fsManager.masterData.paymentMethods.index,
     },
+    {
+      label: t('pageHeaders.adkCurriculum'),
+      value: routes.fsManager.masterData.adkCurriculum.index,
+    },
   ];
 
   return (

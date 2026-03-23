@@ -69,14 +69,6 @@ export default function FilterElement({
       name: t('creditRules.trainingTypes.basicDrivingTask'),
     },
     {
-      value: 'PRACTICE_TYPE1',
-      name: t('creditRules.trainingTypes.practiceType1'),
-    },
-    {
-      value: 'PRACTICE_TYPE2',
-      name: t('creditRules.trainingTypes.practiceType2'),
-    },
-    {
       value: 'MANUAL_TRANSMISSION',
       name: t('creditRules.trainingTypes.manualTransmission'),
     },
@@ -84,10 +76,9 @@ export default function FilterElement({
       value: 'MANUAL_COMPETENCY',
       name: t('creditRules.trainingTypes.manualCompetency'),
     },
-    { value: 'OBSERVATION', name: t('creditRules.trainingTypes.observation') },
     {
-      value: 'PRACTICAL_EXERCISE',
-      name: t('creditRules.trainingTypes.practicalExercise'),
+      value: 'EXAM_DRIVE',
+      name: t('creditRules.trainingTypes.examDrive'),
     },
   ];
 

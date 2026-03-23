@@ -12,12 +12,9 @@ export const TRAINING_TYPES = [
   'SPECIAL_RURAL',
   'SPECIAL_NIGHT',
   'BASIC_DRIVING_TASK',
-  'PRACTICE_TYPE1',
-  'PRACTICE_TYPE2',
   'MANUAL_TRANSMISSION',
   'MANUAL_COMPETENCY',
-  'OBSERVATION',
-  'PRACTICAL_EXERCISE',
+  'EXAM_DRIVE',
 ] as const;
 
 export type TrainingType = (typeof TRAINING_TYPES)[number];

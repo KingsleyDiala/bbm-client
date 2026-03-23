@@ -24,6 +24,7 @@ export function defaultValues(
     postcode: instructor?.postcode ?? '',
     city: instructor?.city ?? '',
     country: instructor?.country ?? 'Deutschland',
+    languages: instructor?.languages ?? [],
     birthday: instructor?.birthday ? new Date(instructor.birthday) : '',
     branch_ids: instructor?.branches?.map((b) => b.id) ?? [],
     active_since: instructor?.active_since

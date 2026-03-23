@@ -80,10 +80,14 @@ export type TTrainingCourse = {
   lessons: TLesson[];
 };
 
+export type ChapterType = 'GRUNDSTOFF' | 'ZUSATZSTOFF';
+
 export interface TChapter {
   id: string;
   name: string;
   description?: string | null;
+  type: ChapterType;
+  topic_number?: number | null; // 1-12 for Grundstoff topics, null for Zusatzstoff
   classes: TClass[]; // Many-to-many: chapter can belong to multiple classes
   created_at: Date;
   updated_at: Date;

@@ -116,6 +116,9 @@ export const routes = {
       companySettings: {
         index: '/fs-manager/master-data/company',
       },
+      adkCurriculum: {
+        index: '/fs-manager/master-data/adk-curriculum',
+      },
     },
     requests: {
       index: '/fs-manager/requests',

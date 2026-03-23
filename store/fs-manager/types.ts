@@ -113,6 +113,25 @@ export type TStudent = {
   second_guardian_name?: string;
   second_guardian_phone?: string;
   second_guardian_relationship?: string;
+  // Issue-type-specific fields
+  reissuance_sub_type?: string;
+  sperrfrist_end?: string;
+  mpu_required?: boolean;
+  mpu_completed_at?: string;
+  revocation_date?: string;
+  revocation_authority?: string;
+  previous_school_name?: string;
+  previous_school_city?: string;
+  transfer_certificate_date?: string;
+  previous_application_ref?: string;
+  upgrade_from_class_id?: string;
+  upgrade_from_class?: TClass;
+  upgrade_holding_since?: string;
+  upgrade_qualifies_short?: boolean;
+  key_number_type?: string;
+  renewal_expiry_date?: string;
+  prof_qual_type?: string;
+  prof_qual_modules_completed?: number;
   paid?: number;
   to_pay?: number;
   total?: number;

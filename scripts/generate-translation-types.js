@@ -36,6 +36,13 @@ function generateTypeForNamespace(namespace, jsonContent) {
   return keys.map((key) => `  | '${key}'`).join('\n');
 }
 
+function toPascalCase(str) {
+  return str
+    .split('-')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
+}
+
 function generateTypes() {
   try {
     // Read all JSON files from the German locale directory
@@ -49,8 +56,7 @@ function generateTypes() {
 
     // Generate imports and types for each namespace
     files.forEach((namespace) => {
-      const capitalizedNamespace =
-        namespace.charAt(0).toUpperCase() + namespace.slice(1);
+      const capitalizedNamespace = toPascalCase(namespace);
       const filePath = path.join(DE_LOCALE_DIR, `${namespace}.json`);
 
       // Don't generate unused imports
@@ -67,8 +73,7 @@ function generateTypes() {
 
     // Generate unified type
     const allNamespaceTypes = files.map(
-      (namespace) =>
-        `${namespace.charAt(0).toUpperCase() + namespace.slice(1)}Keys`
+      (namespace) => `${toPascalCase(namespace)}Keys`
     );
 
     const content = `// Auto-generated types from translation JSON files
@@ -94,8 +99,7 @@ export interface TypeSafeTranslationFn<T extends string> {
 // Specialized interfaces for each namespace
 ${files
   .map((namespace) => {
-    const capitalizedNamespace =
-      namespace.charAt(0).toUpperCase() + namespace.slice(1);
+    const capitalizedNamespace = toPascalCase(namespace);
     return `export interface ${capitalizedNamespace}TranslationFn extends TypeSafeTranslationFn<${capitalizedNamespace}Keys> {}`;
   })
   .join('\n')}

@@ -10,6 +10,14 @@ import {
 
 export type WebPushPermission = 'default' | 'granted' | 'denied';
 
+/** Reason why subscribe() failed */
+export type WebPushErrorReason =
+  | 'not_supported'
+  | 'vapid_not_available'
+  | 'sw_not_registered'
+  | 'push_subscribe_failed'
+  | 'backend_failed';
+
 export interface UseWebPushReturn {
   /** Whether the browser supports Web Push */
   isSupported: boolean;
@@ -27,6 +35,10 @@ export interface UseWebPushReturn {
   isMutating: boolean;
   /** True if the last subscribe() call failed (not from permission denial) */
   subscribeError: boolean;
+  /** Specific reason for the last failure */
+  errorReason: WebPushErrorReason | null;
+  /** Whether the VAPID key failed to load from the backend */
+  isVapidError: boolean;
 }
 
 /**
@@ -61,6 +73,7 @@ export function useWebPush(): UseWebPushReturn {
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [subscribeError, setSubscribeError] = useState(false);
+  const [errorReason, setErrorReason] = useState<WebPushErrorReason | null>(null);
   const swRegistrationRef = useRef<ServiceWorkerRegistration | null>(null);
 
   const isSupported =
@@ -70,7 +83,7 @@ export function useWebPush(): UseWebPushReturn {
     'Notification' in window;
 
   // Fetch VAPID key from backend
-  const { data: vapidKey } = useQuery({
+  const { data: vapidKey, isError: isVapidError } = useQuery({
     queryKey: ['web-push', 'vapid-key'],
     queryFn: getVapidPublicKey,
     enabled: isSupported,
@@ -125,7 +138,24 @@ export function useWebPush(): UseWebPushReturn {
   });
 
   const subscribe = useCallback(async (): Promise<boolean> => {
-    if (!isSupported || !vapidKey || !swRegistrationRef.current) return false;
+    setSubscribeError(false);
+    setErrorReason(null);
+
+    if (!isSupported) {
+      setSubscribeError(true);
+      setErrorReason('not_supported');
+      return false;
+    }
+    if (!vapidKey) {
+      setSubscribeError(true);
+      setErrorReason('vapid_not_available');
+      return false;
+    }
+    if (!swRegistrationRef.current) {
+      setSubscribeError(true);
+      setErrorReason('sw_not_registered');
+      return false;
+    }
 
     // Request permission
     const result = await Notification.requestPermission();
@@ -133,7 +163,6 @@ export function useWebPush(): UseWebPushReturn {
     if (result !== 'granted') return false;
 
     try {
-      setSubscribeError(false);
       // Subscribe via PushManager
       const subscription =
         await swRegistrationRef.current.pushManager.subscribe({
@@ -146,6 +175,7 @@ export function useWebPush(): UseWebPushReturn {
       return true;
     } catch {
       setSubscribeError(true);
+      setErrorReason('push_subscribe_failed');
       return false;
     }
   }, [isSupported, vapidKey, subscribeMutation]);
@@ -175,6 +205,8 @@ export function useWebPush(): UseWebPushReturn {
     unsubscribe,
     isMutating: subscribeMutation.isPending || unsubscribeMutation.isPending,
     subscribeError,
+    errorReason,
+    isVapidError,
   };
 }
 

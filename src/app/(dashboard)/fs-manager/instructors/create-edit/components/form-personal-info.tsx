@@ -12,7 +12,8 @@ import { CountryInfo } from '@/utils/api/types';
 import { salutationOption } from './form-select-data';
 import { registerLocale } from 'react-datepicker';
 import { de, enUS } from 'date-fns/locale';
-import { useCommonTranslation } from '@/hooks/use-translation';
+import { useCommonTranslation, useFormsTranslation } from '@/hooks/use-translation';
+import { useLanguageOptions } from '@/hooks/use-language-options';
 import AddressAutofillInput from '@/components/form/address-autofill-input';
 import React, { useEffect, useState } from 'react';
 
@@ -43,6 +44,7 @@ export default function PersonalInfoSection({
   countries?: CountryInfo[];
 }) {
   const { t } = useCommonTranslation();
+  const { t: tForms } = useFormsTranslation();
   const [selectedAddress, setSelectedAddress] = useState<{
     address_line1?: string;
     postcode?: string;
@@ -72,6 +74,8 @@ export default function PersonalInfoSection({
       }
     }
   }, [selectedAddress, setValue]);
+
+  const languageOptions = useLanguageOptions();
 
   const countriesOptions = React.useMemo(() => {
     if (!countries.length) return [];
@@ -230,6 +234,24 @@ export default function PersonalInfoSection({
             />
           );
         }}
+      />
+
+      <Controller
+        name="languages"
+        control={control}
+        render={({ field: { onChange, value, onBlur } }) => (
+          <MultiSelect
+            options={languageOptions}
+            value={value || []}
+            onChange={(selectedValues) => onChange(selectedValues)}
+            onBlur={onBlur}
+            label={tForms('studentRegistration.labels.language')}
+            error={errors?.languages?.message as string}
+            multiple
+            searchable
+            clearable
+          />
+        )}
       />
 
     </FormGroup>

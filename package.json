@@ -7,6 +7,7 @@
     "clean": "rimraf -g \"{node_modules,.next,.cache}\" && pnpm install",
     "kill-ports": "lsof -ti:3000 | xargs kill -9 2>/dev/null; lsof -ti:3001 | xargs kill -9 2>/dev/null; echo 'Ports 3000 and 3001 cleared'",
     "dev": "pnpm kill-ports; next dev",
+    "dev:remote": "pnpm kill-ports; API_URL=https://creative-appreciation-development.up.railway.app/api/v1 NEXT_PUBLIC_API_URL=https://creative-appreciation-development.up.railway.app/api/v1 next dev",
     "build": "NEXT_TELEMETRY_DISABLED=1 next build",
     "build:analyze": "ANALYZE=true pnpm build",
     "start": "next start",
