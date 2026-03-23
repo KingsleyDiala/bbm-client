@@ -20,29 +20,20 @@ import adkApi, {
 } from '@/data/api/fs-manager/adk-api';
 import cn from '@/utils/class-names';
 import { Tooltip } from 'rizzui';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 interface AdkProps {
   student: TStudent;
 }
 
-// ── ADK Stage name mapping ──
-const ADK_STAGE_LABELS: Record<
-  AdkStage,
-  { de: string; en: string }
-> = {
-  BASIC: { de: 'Grundstufe', en: 'Basic Stage' },
-  INTERMEDIATE: { de: 'Aufbaustufe', en: 'Intermediate Stage' },
-  ADVANCED: { de: 'Leistungsstufe', en: 'Advanced Stage' },
-  SPECIAL_DRIVES: { de: 'Sonderfahrten', en: 'Special Drives' },
-  EXAM_PREPARATION: { de: 'Reife-/Teststufe', en: 'Exam Preparation' },
-  BASIC_DRIVING_TASKS: {
-    de: 'Grundfahraufgaben',
-    en: 'Basic Driving Tasks',
-  },
-};
-
 // ── Star Rating Display ──
-function StarRating({ rating, size = 14 }: { rating: number | null; size?: number }) {
+function StarRating({
+  rating,
+  size = 14,
+}: {
+  rating: number | null;
+  size?: number;
+}) {
   if (rating === null) {
     return <span className="text-xs text-gray-400">—</span>;
   }
@@ -66,8 +57,16 @@ function StarRating({ rating, size = 14 }: { rating: number | null; size?: numbe
 }
 
 // ── Topic Row ──
-function TopicRow({ topic, locale }: { topic: AdkTopicProgress; locale: string }) {
-  const name = locale === 'de' ? topic.nameDe : (topic.nameEn || topic.nameDe);
+function TopicRow({
+  topic,
+  locale,
+}: {
+  topic: AdkTopicProgress;
+  locale: string;
+}) {
+  const { t } = useCommonTranslation();
+  const name =
+    locale === 'de' ? topic.nameDe : topic.nameEn || topic.nameDe;
   const hasNotes = topic.notes && topic.notes.length > 0;
 
   return (
@@ -75,12 +74,10 @@ function TopicRow({ topic, locale }: { topic: AdkTopicProgress; locale: string }
       <div className="flex min-w-0 flex-1 items-center gap-2">
         {topic.isGrundfahraufgabe && (
           <span className="shrink-0 rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
-            GFA
+            {t('adk.gfaLabel' as Parameters<typeof t>[0])}
           </span>
         )}
-        <span className="truncate text-sm text-gray-800">
-          {name}
-        </span>
+        <span className="truncate text-sm text-gray-800">{name}</span>
         {hasNotes && (
           <Tooltip content={() => topic.latestNote || ''} placement="top">
             <PiNotePencilBold
@@ -109,7 +106,10 @@ function StageSection({
   locale: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  const label = ADK_STAGE_LABELS[stage.stage]?.[locale as 'de' | 'en'] || stage.stage;
+  const { t } = useCommonTranslation();
+  const label = t(
+    `adk.stages.${stage.stage}` as Parameters<typeof t>[0]
+  );
 
   return (
     <div className="rounded-lg border border-gray-200">
@@ -179,12 +179,12 @@ function AdkSkeleton() {
 
 // ── Main Component ──
 export default function Adk({ student }: AdkProps) {
-  const { isOpen, toggleDisclosure } = useDisclosureState('adk-disclosure', 'adk-widget', false);
-  const locale = (typeof window !== 'undefined' &&
-    document.cookie
-      .split(';')
-      .find((c) => c.trim().startsWith('NEXT_LOCALE='))
-      ?.split('=')[1]) || 'de';
+  const { isOpen, toggleDisclosure } = useDisclosureState(
+    'adk-disclosure',
+    'adk-widget',
+    false
+  );
+  const { t, locale } = useCommonTranslation();
 
   // Get student classes
   const classes = useMemo(
@@ -220,7 +220,7 @@ export default function Adk({ student }: AdkProps) {
             className="flex w-full items-center justify-between rounded-lg border-b bg-gray-200 px-5 py-3 text-left text-sm font-medium focus:outline-none focus-visible:ring dark:bg-gray-100 dark:text-gray-800"
           >
             <div className="flex items-center gap-3">
-              <h2>Ausbildungsdiagrammkarte</h2>
+              <h2>{t('adk.title' as Parameters<typeof t>[0])}</h2>
               {progress && (
                 <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
                   {progress.totalTopicsPracticed}/{progress.totalTopics}
@@ -259,7 +259,7 @@ export default function Adk({ student }: AdkProps) {
                                 'w-full rounded-md py-2.5 text-sm font-medium leading-5 sm:max-w-[50%]',
                                 selected
                                   ? 'rounded-md bg-primary text-gray-100 shadow dark:text-gray-900 dark:hover:!text-gray-900'
-                                  : 'hover:bg-white/[0.40] hover:text-gray-900 dark:hover:bg-white/[0.12] dark:hover:text-white'
+                                  : 'hover:bg-gray-0/[0.40] hover:text-gray-900 dark:hover:bg-gray-0/[0.12] dark:hover:text-gray-0'
                               )
                             }
                           >
@@ -275,16 +275,19 @@ export default function Adk({ student }: AdkProps) {
                     <div className="mb-4 flex items-center gap-4">
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-gray-500">
-                          {locale === 'de' ? 'Durchschnitt' : 'Average'}:
+                          {t('adk.average' as Parameters<typeof t>[0])}:
                         </span>
-                        <StarRating rating={progress.overallAverageRating} />
+                        <StarRating
+                          rating={progress.overallAverageRating}
+                        />
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-gray-500">
-                          {locale === 'de' ? 'Geübt' : 'Practiced'}:
+                          {t('adk.practiced' as Parameters<typeof t>[0])}:
                         </span>
                         <span className="text-sm font-medium text-gray-900">
-                          {progress.totalTopicsPracticed}/{progress.totalTopics}
+                          {progress.totalTopicsPracticed}/
+                          {progress.totalTopics}
                         </span>
                       </div>
                     </div>
@@ -295,9 +298,7 @@ export default function Adk({ student }: AdkProps) {
                     <AdkSkeleton />
                   ) : error ? (
                     <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
-                      {locale === 'de'
-                        ? 'Fehler beim Laden der ADK-Daten'
-                        : 'Error loading ADK data'}
+                      {t('adk.errorLoading' as Parameters<typeof t>[0])}
                     </div>
                   ) : progress && progress.stages.length > 0 ? (
                     <div className="flex flex-col gap-2">
@@ -311,9 +312,9 @@ export default function Adk({ student }: AdkProps) {
                     </div>
                   ) : (
                     <div className="rounded-lg border border-gray-200 bg-gray-50 p-6 text-center text-sm text-gray-500">
-                      {locale === 'de'
-                        ? 'Noch keine ADK-Bewertungen vorhanden'
-                        : 'No ADK ratings yet'}
+                      {t(
+                        'adk.noRatingsYet' as Parameters<typeof t>[0]
+                      )}
                     </div>
                   )}
                 </div>

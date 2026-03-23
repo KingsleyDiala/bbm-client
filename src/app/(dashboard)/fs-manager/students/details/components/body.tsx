@@ -66,8 +66,8 @@ const StudentDetailsBody = (props: {
           <SimpleBar className="h-full">
             <div className="flex flex-col items-center gap-5">
               <ProfileCard student={student} />
-              <Balance student={student} />
               <TrainingInformation student={student} />
+              <Balance student={student} />
             </div>
           </SimpleBar>
         </div>
@@ -79,8 +79,8 @@ const StudentDetailsBody = (props: {
             {/* Mobile view - profile and balance inline */}
             <div className="mb-5 mt-5 flex h-fit w-full flex-col items-start gap-5 md:flex-row xl:mb-0 xl:hidden">
               <ProfileCard student={student} />
-              <Balance className="w-full min-w-5" student={student} />
               <TrainingInformation student={student} />
+              <Balance className="w-full min-w-5" student={student} />
             </div>
             {/* Disclosure panels */}
             <div className="flex h-fit w-full flex-col items-center gap-5 pb-3 transition-all duration-200 ease-in-out">

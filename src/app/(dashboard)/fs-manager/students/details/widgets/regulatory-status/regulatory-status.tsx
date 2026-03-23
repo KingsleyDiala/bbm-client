@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { PiCaretUpBold, PiCheckCircleBold, PiWarningCircleBold, PiXCircleBold, PiBookOpenBold } from 'react-icons/pi';
 import { Disclosure, Tab } from '@headlessui/react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Progress } from '@heroui/react';
 import { useQuery } from '@tanstack/react-query';
 import { useDisclosureState } from '@/hooks/use-disclosure-state';
 import { TStudent } from 'store/fs-manager/types';
@@ -37,19 +38,13 @@ function ProgressBar({ completed, required }: { completed: number; required: num
   const isComplete = completed >= required;
 
   return (
-    <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-      <div
-        className={cn(
-          'h-full rounded-full transition-all duration-300',
-          isComplete
-            ? 'bg-green-500 dark:bg-green-400'
-            : percentage > 0
-              ? 'bg-amber-500 dark:bg-amber-400'
-              : 'bg-gray-300'
-        )}
-        style={{ width: `${percentage}%` }}
-      />
-    </div>
+    <Progress
+      aria-label="Progress"
+      className="mt-1 w-full"
+      color={isComplete ? 'success' : percentage > 0 ? 'warning' : 'default'}
+      size="sm"
+      value={percentage}
+    />
   );
 }
 

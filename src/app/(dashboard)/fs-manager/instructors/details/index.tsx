@@ -43,7 +43,7 @@ const InstructorDetailView = () => {
         <InstructorView instructorId={instructorId} onClose={handleClose} />,
         {
           size: '5xl',
-          className: 'max-w-[1710px]',
+          className: 'max-w-[1900px]',
           isDismissible: false,
         }
       );
@@ -101,7 +101,7 @@ export function InstructorView(props: {
   const isLoading = instructorQuery.isLoading;
 
   return (
-    <div className="relative flex h-[90vh] w-full flex-col">
+    <div className="relative flex h-[90vh] w-full flex-col px-[5px]">
       {/* Header - fixed at top */}
       <div className="flex-none">
         <InstructorDetailsHeader
