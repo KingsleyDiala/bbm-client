@@ -1,0 +1,125 @@
+{
+  "content": {
+    "title": "Website Content",
+    "pages": {
+      "homepage": "Homepage",
+      "courses": "Courses",
+      "team": "Team",
+      "locations": "Locations",
+      "contact": "Contact",
+      "faq": "FAQ"
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "actions": {
+      "publish": "Publish",
+      "unpublish": "Revert to Draft",
+      "delete": "Delete",
+      "save": "Save Draft",
+      "preview": "Website Preview"
+    }
+  },
+  "faqs": {
+    "title": "Website FAQs",
+    "create": "Create FAQ",
+    "edit": "Edit FAQ",
+    "categories": {
+      "general": "General",
+      "registration": "Registration",
+      "pricing": "Pricing",
+      "theory": "Theory",
+      "practical": "Practical"
+    },
+    "fields": {
+      "category": "Category",
+      "question": "Question",
+      "answer": "Answer",
+      "sortOrder": "Sort Order",
+      "active": "Active"
+    }
+  },
+  "testimonials": {
+    "title": "Website Testimonials",
+    "create": "Create Testimonial",
+    "edit": "Edit Testimonial",
+    "fields": {
+      "name": "Name",
+      "content": "Review Text",
+      "rating": "Rating",
+      "courseName": "Course",
+      "sortOrder": "Sort Order",
+      "active": "Active"
+    }
+  },
+  "legal": {
+    "title": "Legal Pages",
+    "pages": {
+      "impressum": "Imprint",
+      "datenschutz": "Privacy Policy"
+    },
+    "actions": {
+      "saveDraft": "Save Draft",
+      "publish": "Publish"
+    }
+  },
+  "leads": {
+    "title": "Registration Requests",
+    "status": {
+      "new": "New",
+      "underReview": "Under Review",
+      "approved": "Approved",
+      "paymentSent": "Payment Link Sent",
+      "paymentCompleted": "Paid",
+      "accountCreated": "Account Created",
+      "rejected": "Rejected"
+    },
+    "actions": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "sendPaymentLink": "Send Payment Link",
+      "markPaid": "Mark as Paid",
+      "createAccount": "Create Account"
+    }
+  },
+  "contactSubmissions": {
+    "title": "Contact Inquiries",
+    "filter": {
+      "all": "All",
+      "unread": "Unread",
+      "read": "Read"
+    }
+  },
+  "settings": {
+    "title": "Website Settings",
+    "whatsapp": {
+      "title": "WhatsApp",
+      "enabled": "WhatsApp button enabled",
+      "number": "WhatsApp number",
+      "message": "Pre-filled message"
+    },
+    "analytics": {
+      "title": "Google Analytics",
+      "measurementId": "GA4 Measurement ID"
+    },
+    "contact": {
+      "title": "Contact Defaults",
+      "email": "Default contact form email",
+      "phone": "Default phone number"
+    },
+    "seo": {
+      "title": "SEO",
+      "metaTitleSuffix": "Meta title suffix",
+      "metaTitleSuffixHint": "Appended to every page title"
+    }
+  },
+  "languages": {
+    "de": "Deutsch",
+    "en": "English",
+    "ar": "العربية",
+    "uk": "Українська",
+    "fr": "Français"
+  }
+}

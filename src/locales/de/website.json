@@ -1,0 +1,125 @@
+{
+  "content": {
+    "title": "Website-Inhalte",
+    "pages": {
+      "homepage": "Startseite",
+      "courses": "Führerscheine",
+      "team": "Team",
+      "locations": "Standorte",
+      "contact": "Kontakt",
+      "faq": "FAQ"
+    },
+    "status": {
+      "draft": "Entwurf",
+      "published": "Veröffentlicht",
+      "archived": "Archiviert"
+    },
+    "actions": {
+      "publish": "Veröffentlichen",
+      "unpublish": "Zurück zum Entwurf",
+      "delete": "Löschen",
+      "save": "Entwurf speichern",
+      "preview": "Website-Vorschau"
+    }
+  },
+  "faqs": {
+    "title": "Website FAQs",
+    "create": "FAQ erstellen",
+    "edit": "FAQ bearbeiten",
+    "categories": {
+      "general": "Allgemein",
+      "registration": "Anmeldung",
+      "pricing": "Preise",
+      "theory": "Theorie",
+      "practical": "Praxis"
+    },
+    "fields": {
+      "category": "Kategorie",
+      "question": "Frage",
+      "answer": "Antwort",
+      "sortOrder": "Reihenfolge",
+      "active": "Aktiv"
+    }
+  },
+  "testimonials": {
+    "title": "Website Bewertungen",
+    "create": "Bewertung erstellen",
+    "edit": "Bewertung bearbeiten",
+    "fields": {
+      "name": "Name",
+      "content": "Bewertungstext",
+      "rating": "Bewertung",
+      "courseName": "Kurs",
+      "sortOrder": "Reihenfolge",
+      "active": "Aktiv"
+    }
+  },
+  "legal": {
+    "title": "Rechtliche Seiten",
+    "pages": {
+      "impressum": "Impressum",
+      "datenschutz": "Datenschutz"
+    },
+    "actions": {
+      "saveDraft": "Entwurf speichern",
+      "publish": "Veröffentlichen"
+    }
+  },
+  "leads": {
+    "title": "Registrierungsanfragen",
+    "status": {
+      "new": "Neu",
+      "underReview": "In Prüfung",
+      "approved": "Genehmigt",
+      "paymentSent": "Zahlungslink gesendet",
+      "paymentCompleted": "Bezahlt",
+      "accountCreated": "Konto erstellt",
+      "rejected": "Abgelehnt"
+    },
+    "actions": {
+      "approve": "Genehmigen",
+      "reject": "Ablehnen",
+      "sendPaymentLink": "Zahlungslink senden",
+      "markPaid": "Als bezahlt markieren",
+      "createAccount": "Konto erstellen"
+    }
+  },
+  "contactSubmissions": {
+    "title": "Kontaktanfragen",
+    "filter": {
+      "all": "Alle",
+      "unread": "Ungelesen",
+      "read": "Gelesen"
+    }
+  },
+  "settings": {
+    "title": "Website-Einstellungen",
+    "whatsapp": {
+      "title": "WhatsApp",
+      "enabled": "WhatsApp-Button aktiviert",
+      "number": "WhatsApp-Nummer",
+      "message": "Vordefinierte Nachricht"
+    },
+    "analytics": {
+      "title": "Google Analytics",
+      "measurementId": "GA4 Measurement ID"
+    },
+    "contact": {
+      "title": "Kontakt-Standardwerte",
+      "email": "Standard-E-Mail für Kontaktformular",
+      "phone": "Standard-Telefonnummer"
+    },
+    "seo": {
+      "title": "SEO",
+      "metaTitleSuffix": "Meta-Titel-Suffix",
+      "metaTitleSuffixHint": "Wird an jeden Seitentitel angehängt"
+    }
+  },
+  "languages": {
+    "de": "Deutsch",
+    "en": "English",
+    "ar": "العربية",
+    "uk": "Українська",
+    "fr": "Français"
+  }
+}

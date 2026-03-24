@@ -306,4 +306,15 @@ export const routes = {
   help: '/help',
   privacy: '/privacy',
   terms: '/terms',
+  website: {
+    index: '/website',
+    content: '/website/content',
+    faqs: '/website/faqs',
+    testimonials: '/website/testimonials',
+    legal: '/website/legal',
+    leads: '/website/leads',
+    leadsDetail: (id: string) => `/website/leads/${id}`,
+    contactSubmissions: '/website/contact-submissions',
+    settings: '/website/settings',
+  },
 };

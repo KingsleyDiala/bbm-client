@@ -704,6 +704,26 @@ export const routePermissions: RoutePermissionConfig[] = [
   },
 
   // ============================================
+  // WEBSITE CMS (Admin roles only)
+  // ============================================
+  {
+    pattern: '/website/**',
+    requirement: {
+      type: 'roles',
+      values: [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.OWNER],
+      mode: 'OR',
+    },
+  },
+  {
+    pattern: '/website',
+    requirement: {
+      type: 'roles',
+      values: [ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.OWNER],
+      mode: 'OR',
+    },
+  },
+
+  // ============================================
   // HOME / DEFAULT ROUTES
   // ============================================
   {

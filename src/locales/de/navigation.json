@@ -26,7 +26,8 @@
     "masterData": "Stammdaten",
     "reports": "Berichte",
     "analytics": "Analytics",
-    "helpCenter": "Hilfe"
+    "helpCenter": "Hilfe",
+    "website": "Website"
   },
 
   "pageHeaders": {
@@ -72,7 +73,18 @@
     "appSettings": "App-Einstellungen",
     "invoices": "Rechnungen",
     "email": "E-Mail",
-    "helpCenter": "Hilfecenter"
+    "helpCenter": "Hilfecenter",
+    "website": "Website"
+  },
+
+  "website": {
+    "content": "Inhalte",
+    "faqs": "FAQs",
+    "testimonials": "Bewertungen",
+    "legal": "Rechtliches",
+    "leads": "Registrierungen",
+    "contactSubmissions": "Kontaktanfragen",
+    "settings": "Einstellungen"
   },
 
   "email": {
