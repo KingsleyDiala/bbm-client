@@ -3,6 +3,11 @@ import {
   PiMapPin,
   PiUserDuotone,
   PiWarning,
+  PiCurrencyEurBold,
+  PiClockBold,
+  PiNotePencilBold,
+  PiGaugeBold,
+  PiCreditCardBold,
 } from 'react-icons/pi';
 import { Button, Text, Title, Badge } from 'rizzui';
 import {
@@ -568,6 +573,61 @@ function DetailsEvents({
               </span>
             </li>
           )}
+          {/* Price & Units */}
+          {event.price !== null && event.price !== undefined && (
+            <li className="flex gap-2">
+              <PiCurrencyEurBold className="h-5 w-5" />
+              <span>{t('appointments.price')}</span>
+              <span className="font-medium text-gray-1000">
+                {new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(event.price)}
+                {event.units ? ` (${event.units} ${event.units === 1 ? t('appointments.unit') : t('appointments.units')})` : ''}
+              </span>
+            </li>
+          )}
+          {/* Payment Status */}
+          {event.status === TrainingAppointmentStatus.COMPLETED && (
+            <li className="flex gap-2">
+              <PiCreditCardBold className="h-5 w-5" />
+              <span>{t('appointments.paymentStatus')}</span>
+              <span className="font-medium text-gray-1000">
+                {event.isRefunded
+                  ? t('appointments.paymentRefunded')
+                  : event.isCharged
+                    ? t('appointments.paymentCharged')
+                    : t('appointments.paymentPending')}
+              </span>
+            </li>
+          )}
+          {/* Vehicle Mileage */}
+          {event.vehicleMileage && (
+            <li className="flex gap-2">
+              <PiGaugeBold className="h-5 w-5" />
+              <span>{t('appointments.vehicleMileage')}</span>
+              <span className="font-medium text-gray-1000">
+                {event.vehicleMileage} km
+              </span>
+            </li>
+          )}
+          {/* Instructor Notes */}
+          {event.instructorNotes && (
+            <li className="flex gap-2">
+              <PiNotePencilBold className="h-5 w-5" />
+              <span>{t('appointments.instructorNotes')}</span>
+              <span className="font-medium text-gray-1000">
+                {event.instructorNotes}
+              </span>
+            </li>
+          )}
+          {/* General Notes */}
+          {event.notes && !event.instructorNotes && (
+            <li className="flex gap-2">
+              <PiNotePencilBold className="h-5 w-5" />
+              <span>{t('appointments.notes')}</span>
+              <span className="font-medium text-gray-1000">
+                {event.notes}
+              </span>
+            </li>
+          )}
           {event.created_at && (
             <li className="flex gap-2">
               <MdOutlineCalendarMonth className="h-5 w-5" />
@@ -597,14 +657,14 @@ function DetailsEvents({
         {/* Cancellation reason display */}
         {event.status === TrainingAppointmentStatus.CANCELLED &&
           event.cancellationReason && (
-            <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4">
+            <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950/30">
               <div className="flex items-start gap-3">
-                <MdOutlineCancel className="h-5 w-5 flex-shrink-0 text-red-600" />
+                <MdOutlineCancel className="h-5 w-5 flex-shrink-0 text-red-600 dark:text-red-400" />
                 <div>
-                  <Text className="font-medium text-red-800">
+                  <Text className="font-medium text-red-800 dark:text-red-100">
                     {t('appointments.cancellationReasonTitle')}
                   </Text>
-                  <Text className="mt-1 text-sm text-red-700">
+                  <Text className="mt-1 text-sm text-red-700 dark:text-red-300">
                     {event.cancellationReason}
                   </Text>
                 </div>

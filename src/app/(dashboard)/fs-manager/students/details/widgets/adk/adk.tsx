@@ -80,10 +80,12 @@ function TopicRow({
         <span className="truncate text-sm text-gray-800">{name}</span>
         {hasNotes && (
           <Tooltip content={() => topic.latestNote || ''} placement="top">
-            <PiNotePencilBold
-              size={14}
-              className="shrink-0 text-gray-400"
-            />
+            <span className="inline-flex shrink-0">
+              <PiNotePencilBold
+                size={14}
+                className="text-gray-400"
+              />
+            </span>
           </Tooltip>
         )}
       </div>

@@ -303,4 +303,7 @@ export const routes = {
     twoFactorSetup: '/auth/two-factor-setup',
   },
   signIn: '/auth/sign-in',
+  help: '/help',
+  privacy: '/privacy',
+  terms: '/terms',
 };
