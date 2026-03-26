@@ -54,6 +54,7 @@ const InstructorDetailsBody = (props: {
             <div className="flex flex-col items-center gap-5">
               <ProfileCard instructor={instructor} />
               <Availability availability={instructor?.availability ?? []} />
+              <TrainingInformation instructor={instructor} />
             </div>
           </SimpleBar>
         </div>
@@ -66,11 +67,11 @@ const InstructorDetailsBody = (props: {
             <div className="mb-5 mt-5 flex h-fit w-full flex-col items-start gap-5 md:flex-row xl:mb-0 xl:hidden">
               <ProfileCard instructor={instructor} />
               <Availability availability={instructor?.availability ?? []} />
+              <TrainingInformation instructor={instructor} />
             </div>
             {/* Disclosure panels */}
             <div className="flex h-fit w-full flex-col items-center gap-5 pb-3 transition-all duration-200 ease-in-out">
               <PersonalInformation instructor={instructor} />
-              <TrainingInformation instructor={instructor} />
               <Students
                 students={instructor?.students ?? []}
                 instructorId={instructor?.id}

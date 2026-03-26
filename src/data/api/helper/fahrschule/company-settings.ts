@@ -118,6 +118,10 @@ export type TCompanySettings = {
   vehicle_buffer_minutes?: number;
   // Leave Management
   leave_types_requiring_approval?: string | null; // JSON array of BlockReason values
+  // ADK (Ausbildungsdiagrammkarte)
+  adk_enabled?: boolean;
+  adk_student_notes_visible?: boolean;
+  adk_prompt_after_completion?: boolean;
   // Email Override
   email_override_enabled?: boolean;
   email_override_address?: string | null;

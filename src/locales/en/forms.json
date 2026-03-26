@@ -609,6 +609,8 @@
       "keyNumberType": "Key Number Type",
       "renewalExpiryDate": "Current License Expiry Date",
       "profQualType": "Qualification Type",
+      "upgradeQualifiesShort": "Qualifies for Short Training",
+      "modulesCompleted": "Modules Completed",
       "trainingType": "Training Type",
       "hoursCompleted": "Hours Completed"
     },
@@ -850,12 +852,9 @@
       "specialRural": "Rural Special Drive",
       "specialNight": "Night Special Drive",
       "basicDrivingTask": "Basic Driving Task",
-      "practiceType1": "Practice Drive Type 1",
-      "practiceType2": "Practice Drive Type 2",
       "manualTransmission": "Manual Transmission",
       "manualCompetency": "Manual Competency (B197)",
-      "observation": "Observation Drive",
-      "practicalExercise": "Practical Exercise"
+      "examDrive": "Exam Drive"
     },
     "fields": {
       "sourceClass": "Source Class",

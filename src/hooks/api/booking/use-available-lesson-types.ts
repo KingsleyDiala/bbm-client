@@ -23,6 +23,8 @@ export interface AvailableLessonType {
   name: string;
   /** Category: PRACTICE, SPECIAL_TRIP, THEORY, etc. */
   category: string;
+  /** TrainingHoursType this lesson maps to (e.g. PRACTICAL, SPECIAL_HIGHWAY) */
+  training_type?: string | null;
   /** Price per training unit (already resolved from student's price list) */
   price_per_unit: number;
 }
@@ -50,8 +52,8 @@ interface UseAvailableLessonTypesResult {
   refetch: () => void;
 }
 
-// Categories to exclude (managed by admin only)
-const EXCLUDED_CATEGORIES = ['THEORY', 'EXAM', 'FEE', 'MATERIAL'];
+// No frontend category filtering needed — backend returns only student-bookable types
+// (one per TrainingHoursType, excluding THEORY/BASIC_DRIVING_TASK/EXAM_DRIVE)
 
 // ============================================================================
 // Hook
@@ -104,10 +106,8 @@ export function useAvailableLessonTypes(
       const responseData = response.data as AvailableLessonTypesResponse;
       const allLessonTypes: AvailableLessonType[] = responseData?.data || [];
 
-      // Filter out excluded categories (same as mobile app)
-      return allLessonTypes.filter(
-        (lt: AvailableLessonType) => !EXCLUDED_CATEGORIES.includes(lt.category)
-      );
+      // Backend returns only student-bookable types — no frontend filtering needed
+      return allLessonTypes;
     },
     enabled: options.enabled !== false && !!studentId,
     staleTime: 5 * 60 * 1000, // 5 minutes

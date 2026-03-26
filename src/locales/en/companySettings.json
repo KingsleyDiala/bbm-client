@@ -17,7 +17,8 @@
     "payments": "Payments",
     "scheduling": "Scheduling",
     "leaveManagement": "Leave Management",
-    "adminUtilities": "Admin Tools"
+    "adminUtilities": "Admin Tools",
+    "adk": "Training Diagram Card"
   },
 
   "leaveManagement": {
@@ -354,6 +355,17 @@
     "warning": "Email redirect active",
     "warningDescription": "All emails are being redirected to {email} instead of the actual recipients.",
     "validationRequired": "Email address is required when redirect is enabled"
+  },
+
+  "adk": {
+    "title": "Training Diagram Card (ADK)",
+    "description": "Configure settings for the digital training diagram card.",
+    "enabled": "ADK Enabled",
+    "enabledDescription": "Enables the digital training diagram card for all students.",
+    "studentNotesVisible": "Notes Visible to Students",
+    "studentNotesVisibleDescription": "When enabled, students can see instructor notes in their ADK.",
+    "promptAfterCompletion": "Prompt ADK Rating After Lesson",
+    "promptAfterCompletionDescription": "When enabled, the instructor will be prompted to submit ADK ratings after completing a lesson."
   },
 
   "error": "Error",

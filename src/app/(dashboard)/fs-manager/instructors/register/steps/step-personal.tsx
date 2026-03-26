@@ -14,6 +14,8 @@ import { de, enUS } from 'date-fns/locale';
 import { CountryInfo } from '@/utils/api/types';
 import { salutationOption } from '../../create-edit/components/form-select-data';
 import AddressAutofillInput from '@/components/form/address-autofill-input';
+import { useFormsTranslation } from '@/hooks/use-translation';
+import { useLanguageOptions } from '@/hooks/use-language-options';
 import React, { useEffect, useState } from 'react';
 
 registerLocale('de', de);
@@ -42,6 +44,7 @@ export default function StepPersonal({
   countries = [],
 }: StepPersonalProps) {
   const t = useTranslations('common.instructorRegistration.steps.personal');
+  const { t: tForms } = useFormsTranslation();
   const locale = useLocale();
   const [selectedAddress, setSelectedAddress] = useState<{
     address_line1?: string;
@@ -72,6 +75,8 @@ export default function StepPersonal({
       }
     }
   }, [selectedAddress, setValue]);
+
+  const languageOptions = useLanguageOptions();
 
   const countriesOptions = React.useMemo(() => {
     if (!countries.length) return [];
@@ -245,6 +250,26 @@ export default function StepPersonal({
               onChange={(vals) => onChange((vals[0] as string) || '')}
               label={`${t('fields.country')} *`}
               error={errors?.personal?.country?.message}
+            />
+          )}
+        />
+
+        {/* Languages */}
+        <Controller
+          name="personal.languages"
+          control={control}
+          render={({ field: { onChange, value, onBlur } }) => (
+            <MultiSelect
+              color="primary"
+              options={languageOptions}
+              value={value || []}
+              onChange={(selectedValues) => onChange(selectedValues)}
+              onBlur={onBlur}
+              label={tForms('studentRegistration.labels.language')}
+              error={errors?.personal?.languages?.message}
+              multiple
+              searchable
+              clearable
             />
           )}
         />

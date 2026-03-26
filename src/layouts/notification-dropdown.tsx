@@ -1,6 +1,6 @@
 'use client';
 
-import { RefObject, useState, useEffect, useRef, useMemo } from 'react';
+import { RefObject, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { formatDistanceToNow, parseISO, isValid } from 'date-fns';
@@ -40,6 +40,7 @@ import {
   Notification,
   NotificationPriority,
   NotificationType,
+  NotificationsResponse,
 } from '@/types/notifications';
 import { ActionIcon } from '@/components/ui/action-icon';
 import cn from '@/utils/class-names';
@@ -141,11 +142,6 @@ function NotificationsList({ onClose }: { onClose: () => void }) {
   const locale = useLocale();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const observerTarget = useRef<HTMLDivElement>(null);
-
-  const [page, setPage] = useState(1);
-  const [allNotifications, setAllNotifications] = useState<Notification[]>([]);
-  const [hasMore, setHasMore] = useState(true);
 
   // Get date-fns locale based on app locale
   const dateFnsLocale = useMemo(
@@ -153,9 +149,9 @@ function NotificationsList({ onClose }: { onClose: () => void }) {
     [locale]
   );
 
-  // Fetch notifications with filters for unread, non-archived, paginated
-  const { data, isLoading, isError, isFetching } = useNotifications({
-    page,
+  // Fetch only the first 10 notifications — no infinite scroll in the popup
+  const { data, isLoading, isError } = useNotifications({
+    page: 1,
     pageSize: 10,
     is_archived: false,
   });
@@ -164,77 +160,47 @@ function NotificationsList({ onClose }: { onClose: () => void }) {
   const markAllAsReadMutation = useMarkAllNotificationsAsRead();
   const deleteNotificationMutation = useDeleteNotification();
 
-  // Update notifications list when new data arrives
-  useEffect(() => {
-    if (data?.data?.notifications) {
-      setAllNotifications((prev) => {
-        const newNotifications = data.data.notifications;
-        // Avoid duplicates
-        const existingIds = new Set(prev.map((n) => n.id));
-        const uniqueNew = newNotifications.filter(
-          (n) => !existingIds.has(n.id)
-        );
-        return [...prev, ...uniqueNew];
-      });
-      setHasMore(data.data.pagination?.hasMore ?? false);
-    }
-  }, [data]);
-
-  // Reset on unmount/close
-  useEffect(() => {
-    return () => {
-      setPage(1);
-      setAllNotifications([]);
-      setHasMore(true);
-    };
-  }, []);
-
-  // Infinite scroll observer
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasMore && !isFetching) {
-          setPage((prev) => prev + 1);
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (observerTarget.current) {
-      observer.observe(observerTarget.current);
-    }
-
-    return () => observer.disconnect();
-  }, [hasMore, isFetching]);
+  const queryKey = NOTIFICATION_KEYS.list({ page: 1, pageSize: 10, is_archived: false });
+  const allNotifications = data?.data?.notifications ?? [];
 
   const hasUnread = allNotifications.some((n) => !n.is_read);
 
   const handleMarkAsRead = async (notification: Notification) => {
     if (!notification.is_read) {
-      // Optimistically update UI immediately
-      setAllNotifications((prev) =>
-        prev.map((n) =>
-          n.id === notification.id ? { ...n, is_read: true } : n
-        )
-      );
-
-      // Optimistically decrement unread count
+      // Optimistically update the notification list and unread count
+      queryClient.setQueryData<NotificationsResponse>(queryKey, (old) => {
+        if (!old?.data?.notifications) return old as NotificationsResponse;
+        return {
+          ...old,
+          data: {
+            ...old.data,
+            notifications: old.data.notifications.map((n) =>
+              n.id === notification.id ? { ...n, is_read: true } : n
+            ),
+          },
+        };
+      });
       queryClient.setQueryData<number>(
         NOTIFICATION_KEYS.unreadCount(),
         (oldCount) => Math.max(0, (oldCount ?? 1) - 1)
       );
-
       try {
         await markAsReadMutation.mutateAsync(notification.id);
       } catch (error) {
         console.error('Failed to mark notification as read:', error);
         // Revert on error
-        setAllNotifications((prev) =>
-          prev.map((n) =>
-            n.id === notification.id ? { ...n, is_read: false } : n
-          )
-        );
-        // Revert unread count
+        queryClient.setQueryData<NotificationsResponse>(queryKey, (old) => {
+          if (!old?.data?.notifications) return old as NotificationsResponse;
+          return {
+            ...old,
+            data: {
+              ...old.data,
+              notifications: old.data.notifications.map((n) =>
+                n.id === notification.id ? { ...n, is_read: false } : n
+              ),
+            },
+          };
+        });
         queryClient.setQueryData<number>(
           NOTIFICATION_KEYS.unreadCount(),
           (oldCount) => (oldCount ?? 0) + 1
@@ -245,29 +211,30 @@ function NotificationsList({ onClose }: { onClose: () => void }) {
 
   const handleMarkAllAsRead = async () => {
     if (hasUnread) {
-      // Store previous state for rollback
-      const previousNotifications = [...allNotifications];
-      const previousUnreadCount = allNotifications.filter(
-        (n) => !n.is_read
-      ).length;
+      const previousData = queryClient.getQueryData<NotificationsResponse>(queryKey);
+      const previousCount = queryClient.getQueryData<number>(NOTIFICATION_KEYS.unreadCount());
 
-      // Optimistically mark all as read immediately
-      setAllNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
-
-      // Optimistically set unread count to 0
+      // Optimistically mark all as read
+      queryClient.setQueryData<NotificationsResponse>(queryKey, (old) => {
+        if (!old?.data?.notifications) return old as NotificationsResponse;
+        return {
+          ...old,
+          data: {
+            ...old.data,
+            notifications: old.data.notifications.map((n) => ({ ...n, is_read: true })),
+          },
+        };
+      });
       queryClient.setQueryData<number>(NOTIFICATION_KEYS.unreadCount(), 0);
 
       try {
         await markAllAsReadMutation.mutateAsync();
       } catch (error) {
         console.error('Failed to mark all notifications as read:', error);
-        // Revert to previous state on error
-        setAllNotifications(previousNotifications);
-        // Revert unread count
-        queryClient.setQueryData<number>(
-          NOTIFICATION_KEYS.unreadCount(),
-          previousUnreadCount
-        );
+        // Revert on error
+        if (previousData) queryClient.setQueryData(queryKey, previousData);
+        if (previousCount !== undefined)
+          queryClient.setQueryData(NOTIFICATION_KEYS.unreadCount(), previousCount);
       }
     }
   };
@@ -277,18 +244,26 @@ function NotificationsList({ onClose }: { onClose: () => void }) {
     notificationId: string
   ) => {
     e.stopPropagation();
+    const previousData = queryClient.getQueryData<NotificationsResponse>(queryKey);
 
-    // Optimistically remove from UI first
-    setAllNotifications((prev) => prev.filter((n) => n.id !== notificationId));
+    // Optimistically remove from list
+    queryClient.setQueryData<NotificationsResponse>(queryKey, (old) => {
+      if (!old?.data?.notifications) return old as NotificationsResponse;
+      return {
+        ...old,
+        data: {
+          ...old.data,
+          notifications: old.data.notifications.filter((n) => n.id !== notificationId),
+        },
+      };
+    });
 
     try {
       await deleteNotificationMutation.mutateAsync(notificationId);
     } catch (error) {
       console.error('Failed to delete notification:', error);
-      // Optionally: restore the notification on error
-      // For now, we keep it removed from UI even if API fails
-      // You can uncomment below to restore on error:
-      // setAllNotifications((prev) => [...prev, notification]);
+      // Revert on error
+      if (previousData) queryClient.setQueryData(queryKey, previousData);
     }
   };
 
@@ -324,7 +299,7 @@ function NotificationsList({ onClose }: { onClose: () => void }) {
         />
       </div>
 
-      {isLoading && page === 1 ? (
+      {isLoading ? (
         <div className="flex items-center justify-center py-16">
           <Loader color="primary" size="lg" />
         </div>
@@ -432,15 +407,6 @@ function NotificationsList({ onClose }: { onClose: () => void }) {
                   ))}
                 </AnimatePresence>
 
-                {/* Loading indicator for infinite scroll */}
-                {hasMore && (
-                  <div
-                    ref={observerTarget}
-                    className="flex items-center justify-center py-4"
-                  >
-                    {isFetching && <Loader color="primary" size="sm" />}
-                  </div>
-                )}
               </>
             ) : (
               <div className="flex w-full flex-col items-center justify-center gap-3 py-16">
@@ -452,8 +418,8 @@ function NotificationsList({ onClose }: { onClose: () => void }) {
         </SimpleBar>
       )}
 
-      {/* View All link — only show when there are more than the dropdown can display */}
-      {hasMore && (
+      {/* View All link — show when there are more than 9 notifications in the database */}
+      {allNotifications.length >= 10 && (
         <div className="mt-3 border-t border-gray-200 pt-3 text-center">
           <Link
             href={routes.notifications}

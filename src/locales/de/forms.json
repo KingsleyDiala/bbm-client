@@ -610,6 +610,8 @@
       "keyNumberType": "Schlüsselzahl-Typ",
       "renewalExpiryDate": "Ablaufdatum des aktuellen Führerscheins",
       "profQualType": "BKrFQG-Typ",
+      "upgradeQualifiesShort": "Qualifiziert für Kurzausbildung",
+      "modulesCompleted": "Module absolviert",
       "trainingType": "Ausbildungsart",
       "hoursCompleted": "Absolvierte Stunden"
     },
@@ -851,12 +853,9 @@
       "specialRural": "Überlandfahrt",
       "specialNight": "Nachtfahrt",
       "basicDrivingTask": "Grundfahraufgabe",
-      "practiceType1": "Übungsfahrt Typ 1",
-      "practiceType2": "Übungsfahrt Typ 2",
       "manualTransmission": "Schaltstunde",
       "manualCompetency": "Schaltkompetenz (B197)",
-      "observation": "Beobachtungsfahrt",
-      "practicalExercise": "Praktische Übung"
+      "examDrive": "Prüfungsfahrt"
     },
     "fields": {
       "sourceClass": "Quellklasse",

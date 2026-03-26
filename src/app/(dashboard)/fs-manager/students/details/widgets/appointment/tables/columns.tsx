@@ -26,6 +26,7 @@ import { truncateText } from '@/utils/trucate-text';
 import { IoCopyOutline } from 'react-icons/io5';
 import { PiFileText } from 'react-icons/pi';
 import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
+import { PiStarFour } from 'react-icons/pi';
 import cn from '@/utils/class-names';
 
 // Dynamically import dropdown for performance
@@ -86,6 +87,7 @@ type ColumnsProps = {
   onViewDetails: (value: TTrainingAppointment) => void;
   onCopyID: (id: string) => void;
   onGenerateExcuseLetter?: (appointment: TTrainingAppointment) => void;
+  onViewAdkRatings?: (appointment: TTrainingAppointment) => void;
   t: TableTranslationFn;
 };
 
@@ -95,6 +97,7 @@ export const getColumns = ({
   onViewDetails,
   onCopyID,
   onGenerateExcuseLetter,
+  onViewAdkRatings,
   t,
 }: ColumnsProps) => [
   {
@@ -325,6 +328,23 @@ export const getColumns = ({
                           <PiFileText className={cn(iconClasses)} />
                         ),
                         onClick: () => onGenerateExcuseLetter(row),
+                        color: 'primary' as const,
+                      },
+                    ]
+                  : []),
+                // View ADK ratings (only for completed appointments)
+                ...(onViewAdkRatings &&
+                row.status === TrainingAppointmentStatus.COMPLETED
+                  ? [
+                      {
+                        title: t('table.appointments.viewAdkRatings'),
+                        description: t(
+                          'table.appointments.viewAdkRatingsDesc'
+                        ),
+                        startContent: (
+                          <PiStarFour className={cn(iconClasses)} />
+                        ),
+                        onClick: () => onViewAdkRatings(row),
                         color: 'primary' as const,
                       },
                     ]

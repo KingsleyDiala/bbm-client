@@ -17,7 +17,8 @@
     "payments": "Zahlungen",
     "scheduling": "Terminplanung",
     "leaveManagement": "Urlaubsverwaltung",
-    "adminUtilities": "Admin-Werkzeuge"
+    "adminUtilities": "Admin-Werkzeuge",
+    "adk": "Ausbildungsdiagrammkarte"
   },
 
   "leaveManagement": {
@@ -354,6 +355,17 @@
     "warning": "E-Mail-Umleitung aktiv",
     "warningDescription": "Alle E-Mails werden an {email} umgeleitet statt an die eigentlichen Empfanger.",
     "validationRequired": "E-Mail-Adresse ist erforderlich wenn Umleitung aktiviert ist"
+  },
+
+  "adk": {
+    "title": "Ausbildungsdiagrammkarte (ADK)",
+    "description": "Konfigurieren Sie die Einstellungen für die digitale Ausbildungsdiagrammkarte.",
+    "enabled": "ADK aktiviert",
+    "enabledDescription": "Aktiviert die digitale Ausbildungsdiagrammkarte für alle Fahrschüler.",
+    "studentNotesVisible": "Anmerkungen für Fahrschüler sichtbar",
+    "studentNotesVisibleDescription": "Wenn aktiviert, können Fahrschüler die Anmerkungen der Fahrlehrer in ihrer ADK einsehen.",
+    "promptAfterCompletion": "ADK-Bewertung nach Fahrstunde vorschlagen",
+    "promptAfterCompletionDescription": "Wenn aktiviert, wird der Fahrlehrer nach Abschluss einer Fahrstunde aufgefordert, ADK-Bewertungen abzugeben."
   },
 
   "error": "Fehler",

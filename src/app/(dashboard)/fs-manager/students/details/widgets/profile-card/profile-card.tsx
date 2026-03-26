@@ -12,13 +12,34 @@ import { IoIosPerson } from 'react-icons/io';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useTranslations } from 'next-intl';
 import { useEntityPermissions } from '@/hooks/use-entity-permissions';
+import { useQuery } from '@tanstack/react-query';
+import { accountApi } from '@/utils/api-core';
+import cn from '@/utils/class-names';
+import { useCommonTranslation } from '@/hooks/use-translation';
 
 const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
   const { openModal, closeModal } = useStackedModal();
   const t = useTranslations('dashboard');
+  const { t: tCommon } = useCommonTranslation();
 
   // RBAC: Check if user can update students
   const { canUpdate } = useEntityPermissions('students');
+
+  // Fetch account status
+  const { data: accountData, isError } = useQuery({
+    queryKey: ['student-account', student?.id],
+    queryFn: async () => {
+      const res = await accountApi.get(
+        `/accounts/entity/STUDENT/${student?.id}`
+      );
+      return res.data?.data;
+    },
+    enabled: !!student?.id,
+    staleTime: 60_000,
+    retry: false,
+  });
+
+  const accountStatus = isError ? null : getAccountStatus(accountData);
 
   // Memoized modal opener for performance
   const handleUpdateStudent = useCallback(() => {
@@ -53,6 +74,7 @@ const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
         </h3>
         <p className="text-sm">ID: {student?.id}</p>
         <h5 className="text-sm">{t('profile.studentRole')}</h5>
+        {accountStatus && <AccountStatusBadge status={accountStatus} t={tCommon} />}
         <div className="flex items-center justify-center gap-4">
           <Tooltip
             size="sm"
@@ -109,3 +131,68 @@ const ProfileCard = ({ student }: { student: TStudent | undefined }) => {
 };
 
 export default ProfileCard;
+
+type AccountStatusType =
+  | 'active'
+  | 'pending_verification'
+  | 'pending_password'
+  | 'no_account';
+
+interface AccountEntityData {
+  id: string;
+  email: string;
+  email_verified: boolean;
+  has_password: boolean;
+  entity_type: string;
+  entity_id: string;
+  is_active: boolean;
+}
+
+function getAccountStatus(account: AccountEntityData | undefined): AccountStatusType {
+  if (!account) return 'no_account';
+  if (!account.email_verified) return 'pending_verification';
+  if (!account.has_password) return 'pending_password';
+  return 'active';
+}
+
+const statusConfig: Record<
+  AccountStatusType,
+  { colorClass: string; translationKey: string }
+> = {
+  active: {
+    colorClass: 'bg-green-100 text-green-700',
+    translationKey: 'accountStatus.active',
+  },
+  pending_verification: {
+    colorClass: 'bg-amber-100 text-amber-700',
+    translationKey: 'accountStatus.pendingVerification',
+  },
+  pending_password: {
+    colorClass: 'bg-blue-100 text-blue-700',
+    translationKey: 'accountStatus.pendingPassword',
+  },
+  no_account: {
+    colorClass: 'bg-gray-200 text-gray-600',
+    translationKey: 'accountStatus.noAccount',
+  },
+};
+
+function AccountStatusBadge({
+  status,
+  t,
+}: {
+  status: AccountStatusType;
+  t: (key: any) => string;
+}) {
+  const config = statusConfig[status];
+  return (
+    <span
+      className={cn(
+        'inline-block rounded-full px-3 py-0.5 text-xs font-medium',
+        config.colorClass
+      )}
+    >
+      {t(config.translationKey)}
+    </span>
+  );
+}

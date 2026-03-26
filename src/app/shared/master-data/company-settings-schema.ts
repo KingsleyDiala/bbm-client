@@ -256,6 +256,10 @@ export const createCompanySettingsSchema = (t: TranslationFn) =>
     leave_approval_personal_day: z.boolean().optional(),
     leave_approval_training: z.boolean().optional(),
     leave_approval_other: z.boolean().optional(),
+    // ADK (Ausbildungsdiagrammkarte)
+    adk_enabled: z.boolean().optional(),
+    adk_student_notes_visible: z.boolean().optional(),
+    adk_prompt_after_completion: z.boolean().optional(),
     // Email Override
     email_override_enabled: z.boolean().optional(),
     email_override_address: z
@@ -342,6 +346,10 @@ export const companySettingsDefaultValues: CompanySettingsFormData = {
   leave_approval_personal_day: true,
   leave_approval_training: false,
   leave_approval_other: false,
+  // ADK (Ausbildungsdiagrammkarte)
+  adk_enabled: true,
+  adk_student_notes_visible: false,
+  adk_prompt_after_completion: true,
   // Email Override
   email_override_enabled: false,
   email_override_address: '',

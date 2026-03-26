@@ -216,6 +216,8 @@ function BrowserPushSection() {
     unsubscribe,
     isMutating,
     subscribeError,
+    errorReason,
+    isVapidError,
   } = useWebPush();
 
   // SSR-safe: initialise to true, sync from localStorage after mount to avoid hydration mismatch
@@ -230,23 +232,38 @@ function BrowserPushSection() {
     localStorage.setItem('web-push-foreground', String(newValue));
   }, [showForeground]);
 
+  /** Get a specific error message based on the failure reason */
+  const getErrorMessage = useCallback(
+    (reason: string | null): string => {
+      switch (reason) {
+        case 'vapid_not_available':
+          return t('browserPush.errorVapidNotAvailable');
+        case 'sw_not_registered':
+          return t('browserPush.errorSwNotRegistered');
+        case 'push_subscribe_failed':
+        case 'backend_failed':
+          return t('browserPush.errorPushFailed');
+        default:
+          return t('browserPush.subscribeError');
+      }
+    },
+    [t]
+  );
+
   const handleSubscribeToggle = useCallback(async () => {
     if (isSubscribed) {
       await unsubscribe();
     } else {
-      const success = await subscribe();
-      if (!success && permission !== 'denied') {
-        toast.error(t('browserPush.subscribeError'));
-      }
+      await subscribe();
     }
-  }, [isSubscribed, subscribe, unsubscribe, permission, t]);
+  }, [isSubscribed, subscribe, unsubscribe, permission]);
 
-  // Show a toast if subscribeError flips to true
+  // Show a toast when subscribeError changes to true with specific reason
   useEffect(() => {
-    if (subscribeError) {
-      toast.error(t('browserPush.subscribeError'));
+    if (subscribeError && errorReason) {
+      toast.error(getErrorMessage(errorReason));
     }
-  }, [subscribeError, t]);
+  }, [subscribeError, errorReason, getErrorMessage]);
 
   // Status badge
   const statusBadge = useMemo(() => {
@@ -254,6 +271,13 @@ function BrowserPushSection() {
       return {
         label: t('browserPush.notSupported'),
         className: 'bg-gray-100 text-gray-500',
+      };
+    }
+    if (isVapidError) {
+      return {
+        label: t('browserPush.serverNotConfigured'),
+        className:
+          'bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300',
       };
     }
     if (permission === 'denied') {
@@ -271,7 +295,7 @@ function BrowserPushSection() {
       };
     }
     return null;
-  }, [isSupported, permission, isSubscribed, t]);
+  }, [isSupported, isVapidError, permission, isSubscribed, t]);
 
   return (
     <HorizontalFormBlockWrapper
@@ -315,11 +339,16 @@ function BrowserPushSection() {
                 {t('browserPush.notSupportedHelp')}
               </Text>
             )}
+            {isSupported && isVapidError && (
+              <Text className="text-xs text-amber-600 dark:text-amber-400">
+                {t('browserPush.errorVapidNotAvailable')}
+              </Text>
+            )}
           </div>
           <SwitchComponent
             isSelected={isSubscribed}
             onValueChange={handleSubscribeToggle}
-            isDisabled={!isSupported || permission === 'denied' || isMutating}
+            isDisabled={!isSupported || permission === 'denied' || isMutating || isVapidError}
           />
         </div>
 
