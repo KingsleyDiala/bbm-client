@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -10,25 +11,16 @@ import { PiXBold } from 'react-icons/pi';
 import { ActionIcon } from 'rizzui';
 import { websiteApi, TWebsiteFaq } from '@/data/api/helper/fahrschule/website';
 import { Title } from 'rizzui';
-import { SelectDropdown } from '@/components/ui/select-dropdown';
+import SelectDropdown from '@/components/ui/select-dropdown';
+import { useTranslations } from 'next-intl';
 
-const faqSchema = z.object({
-  category: z.string().min(1, 'Kategorie ist erforderlich'),
-  question: z.string().min(1, 'Frage ist erforderlich'),
-  answer: z.string().min(1, 'Antwort ist erforderlich'),
-  sort_order: z.number().int().min(0).optional(),
-  is_active: z.boolean().optional(),
-});
-
-type FaqFormValues = z.infer<typeof faqSchema>;
-
-const FAQ_CATEGORIES = [
-  { name: 'Allgemein', value: 'general' },
-  { name: 'Anmeldung', value: 'registration' },
-  { name: 'Preise', value: 'pricing' },
-  { name: 'Theorie', value: 'theory' },
-  { name: 'Praxis', value: 'practical' },
-];
+const CATEGORY_KEYS = [
+  'general',
+  'registration',
+  'pricing',
+  'theory',
+  'practical',
+] as const;
 
 interface FaqFormProps {
   faq?: TWebsiteFaq;
@@ -37,39 +29,105 @@ interface FaqFormProps {
   onSuccess: () => void;
 }
 
-export default function FaqForm({ faq, language, onClose, onSuccess }: FaqFormProps) {
+export default function FaqForm({
+  faq,
+  language,
+  onClose,
+  onSuccess,
+}: FaqFormProps) {
+  const t = useTranslations('website');
   const isEditing = !!faq;
+
+  const faqSchema = useMemo(
+    () =>
+      z.object({
+        category: z.string().min(
+          1,
+          t('common.validation.required', {
+            field: t('faqs.fields.category'),
+          })
+        ),
+        question: z.string().min(
+          1,
+          t('common.validation.required', {
+            field: t('faqs.fields.question'),
+          })
+        ),
+        answer: z
+          .string()
+          .min(
+            1,
+            t('common.validation.required', { field: t('faqs.fields.answer') })
+          ),
+        sort_order: z.number().int().min(0).optional(),
+        is_active: z.boolean().optional(),
+      }),
+    [t]
+  );
+
+  type FaqFormValues = z.infer<typeof faqSchema>;
+
+  const faqCategories = useMemo(
+    () =>
+      CATEGORY_KEYS.map((key) => ({
+        name: t(`faqs.categories.${key}`),
+        value: key,
+      })),
+    [t]
+  );
+
+  const defaultValues: FaqFormValues = useMemo(() => ({
+    category: faq?.category || 'general',
+    question: faq?.question || '',
+    answer: faq?.answer || '',
+    sort_order: faq?.sort_order ?? 0,
+    is_active: faq?.is_active ?? true,
+  }), [faq]);
 
   const {
     register,
     handleSubmit,
     setValue,
     watch,
-    formState: { errors },
+    formState: { errors, isValid, isDirty, dirtyFields },
   } = useForm<FaqFormValues>({
     resolver: zodResolver(faqSchema),
-    defaultValues: {
-      category: faq?.category || 'general',
-      question: faq?.question || '',
-      answer: faq?.answer || '',
-      sort_order: faq?.sort_order ?? 0,
-      is_active: faq?.is_active ?? true,
-    },
+    defaultValues,
+    mode: 'onChange',
   });
+
+  const getChangedFields = useCallback(
+    (values: FaqFormValues): Partial<FaqFormValues> => {
+      if (!isEditing) return values;
+
+      const changed: Partial<FaqFormValues> = {};
+      for (const key of Object.keys(dirtyFields) as (keyof FaqFormValues)[]) {
+        if (dirtyFields[key]) {
+          (changed as Record<string, unknown>)[key] = values[key];
+        }
+      }
+      return changed;
+    },
+    [isEditing, dirtyFields]
+  );
 
   const mutation = useMutation({
     mutationFn: (values: FaqFormValues) => {
       if (isEditing) {
-        return websiteApi.updateFaq(faq.id, { ...values, language });
+        const changedFields = getChangedFields(values);
+        return websiteApi.updateFaq(faq.id, { ...changedFields, language });
       }
       return websiteApi.createFaq({ ...values, language });
     },
     onSuccess: (response) => {
-      toast.success(response.data.message || (isEditing ? 'FAQ aktualisiert' : 'FAQ erstellt'));
+      toast.success(
+        response.data.message ||
+          (isEditing ? t('faqs.toast.updated') : t('faqs.toast.created'))
+      );
       onSuccess();
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Fehler beim Speichern');
+      toast.error(error.response?.data?.message || t('common.toast.saveError'));
     },
   });
 
@@ -77,59 +135,72 @@ export default function FaqForm({ faq, language, onClose, onSuccess }: FaqFormPr
     mutation.mutate(values);
   };
 
+  const isSubmitDisabled = !isValid || (isEditing && !isDirty);
+
   return (
-    <div className="px-5 pb-8 pt-5">
+    <div>
       <div className="mb-6 flex items-center justify-between">
-        <Title as="h3">{isEditing ? 'FAQ bearbeiten' : 'FAQ erstellen'}</Title>
+        <Title as="h3">{isEditing ? t('faqs.edit') : t('faqs.create')}</Title>
         <ActionIcon variant="outline" onClick={onClose}>
           <PiXBold className="h-4 w-4" />
         </ActionIcon>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 pt-2">
         <SelectDropdown
           name="category"
-          label="Kategorie"
-          options={FAQ_CATEGORIES}
+          label={t('faqs.fields.category')}
+          options={faqCategories}
           value={watch('category')}
-          onChange={(value: string) => setValue('category', value)}
-          error={errors.category?.message}
+          onChange={(value) => setValue('category', value as string, { shouldDirty: true, shouldValidate: true })}
+          errorMessage={errors.category?.message}
         />
 
         <Input
-          label="Frage"
-          placeholder="z.B. Wie lange dauert die Fahrausbildung?"
+          color="primary"
+          label={t('faqs.fields.question')}
+          placeholder={t('faqs.placeholders.question')}
           {...register('question')}
           error={errors.question?.message}
         />
 
         <Textarea
-          label="Antwort"
-          placeholder="Die Antwort auf die Frage..."
+          color="primary"
+          label={t('faqs.fields.answer')}
+          placeholder={t('faqs.placeholders.answer')}
           rows={5}
           {...register('answer')}
           error={errors.answer?.message}
         />
 
         <Input
-          label="Reihenfolge"
+          color="primary"
+          label={t('faqs.fields.sortOrder')}
           type="number"
           {...register('sort_order', { valueAsNumber: true })}
           error={errors.sort_order?.message}
         />
 
         <Switch
-          label="Aktiv"
+          color="primary"
+          label={t('faqs.fields.active')}
           checked={watch('is_active')}
-          onChange={(e) => setValue('is_active', (e.target as HTMLInputElement).checked)}
+          onChange={(e) =>
+            setValue('is_active', (e.target as HTMLInputElement).checked, { shouldDirty: true })
+          }
         />
 
         <div className="flex justify-end gap-3 pt-4">
           <Button variant="outline" onClick={onClose}>
-            Abbrechen
+            {t('common.actions.cancel')}
           </Button>
-          <Button type="submit" isLoading={mutation.isPending}>
-            {isEditing ? 'Speichern' : 'Erstellen'}
+          <Button
+            type="submit"
+            color="primary"
+            isLoading={mutation.isPending}
+            disabled={isSubmitDisabled}
+          >
+            {isEditing ? t('common.actions.save') : t('common.actions.create')}
           </Button>
         </div>
       </form>

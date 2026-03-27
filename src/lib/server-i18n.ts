@@ -53,6 +53,7 @@ export async function getServerSideMessages(locale: Language) {
       roles,
       standaloneInvoice,
       tables,
+      website,
     ] = await Promise.all([
       import(`../locales/${locale}/analytics.json`).then(
         (module) => module.default
@@ -133,6 +134,9 @@ export async function getServerSideMessages(locale: Language) {
       import(`../locales/${locale}/tables.json`).then(
         (module) => module.default
       ),
+      import(`../locales/${locale}/website.json`).then(
+        (module) => module.default
+      ),
     ]);
 
     return {
@@ -163,6 +167,7 @@ export async function getServerSideMessages(locale: Language) {
       roles,
       'standalone-invoice': standaloneInvoice,
       tables,
+      website,
     };
   } catch (error) {
     console.warn(`Failed to load messages for locale ${locale}:`, error);
@@ -201,6 +206,7 @@ export async function getServerSideMessages(locale: Language) {
       roles: {},
       'standalone-invoice': {},
       tables: {},
+      website: {},
     };
   }
 }

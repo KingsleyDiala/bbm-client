@@ -284,6 +284,35 @@
       "create": "Neue Filiale hinzufügen",
       "edit": "Filiale bearbeiten"
     },
+    "steps": {
+      "basicInfo": "Grunddaten",
+      "address": "Adresse",
+      "openingHours": "Öffnungszeiten",
+      "review": "Übersicht"
+    },
+    "days": {
+      "0": "Montag",
+      "1": "Dienstag",
+      "2": "Mittwoch",
+      "3": "Donnerstag",
+      "4": "Freitag",
+      "5": "Samstag",
+      "6": "Sonntag"
+    },
+    "openingHours": {
+      "description": "Lege fest, an welchen Tagen und zu welchen Uhrzeiten diese Filiale geöffnet ist.",
+      "from": "Von",
+      "to": "Bis",
+      "addSlot": "Zeitfenster hinzufügen",
+      "byAppointment": "Nur nach Vereinbarung",
+      "byAppointmentHint": "Kunden können zu diesem Tag nur nach Vereinbarung kommen."
+    },
+    "review": {
+      "basicInfo": "Grunddaten",
+      "address": "Adresse",
+      "openingHours": "Öffnungszeiten",
+      "notSet": "Nicht gesetzt"
+    },
     "labels": {
       "name": "Name",
       "phone": "Telefon",
@@ -293,7 +322,14 @@
       "city": "Stadt",
       "country": "Land",
       "ownerName": "Inhaber/Geschäftsführer",
-      "active": "Aktiv"
+      "googleMapsEmbedUrl": "Google Maps Embed-URL",
+      "latitude": "Breitengrad",
+      "longitude": "Längengrad",
+      "openingHoursWeekday": "Öffnungszeiten Mo-Fr",
+      "openingHoursSaturday": "Öffnungszeiten Sa",
+      "openingHoursSunday": "Öffnungszeiten So",
+      "active": "Aktiv",
+      "isMain": "Hauptstandort"
     },
     "placeholders": {
       "name": "Name der Niederlassung",
@@ -303,11 +339,20 @@
       "postalCode": "Postleitzahl eingeben",
       "city": "Stadt eingeben",
       "country": "Land auswählen",
-      "ownerName": "Name des Inhabers eingeben"
+      "ownerName": "Name des Inhabers eingeben",
+      "googleMapsEmbedUrl": "https://www.google.com/maps/embed?pb=...",
+      "latitude": "z.B. 51.1625",
+      "longitude": "z.B. 11.1156",
+      "openingHoursWeekday": "z.B. 08:00 - 18:00",
+      "openingHoursSaturday": "z.B. 09:00 - 14:00",
+      "openingHoursSunday": "z.B. Geschlossen"
     },
     "buttons": {
       "add": "Hinzufügen",
       "cancel": "Abbrechen",
+      "back": "Zurück",
+      "next": "Weiter",
+      "edit": "Bearbeiten",
       "create": "Filiale anlegen",
       "save": "Änderungen speichern"
     },
@@ -325,8 +370,16 @@
     "delete": {
       "title": "Filiale löschen",
       "description": "Sind Sie sicher, dass Sie diese Filiale löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "hasRecords": "Diese Filiale hat zugehörige Datensätze",
+      "confirmAnyway": "Beim Löschen werden diese Datensätze nicht entfernt, aber die Filiale wird als gelöscht markiert.",
       "success": "Filiale erfolgreich gelöscht!",
       "error": "Fehler beim Löschen der Filiale"
+    },
+    "deps": {
+      "theoryCourses": "Theoriekurse",
+      "kompaktkurse": "Kompaktkurse",
+      "trainingCourses": "Ausbildungskurse",
+      "contacts": "Kontakte"
     }
   },
   "branchesView": {

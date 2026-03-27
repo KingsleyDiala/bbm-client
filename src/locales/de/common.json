@@ -4973,5 +4973,93 @@
       "email": "E-Mail",
       "phone": "Telefon"
     }
+  },
+  "imageCrop": {
+    "title": "Bild zuschneiden",
+    "cancel": "Abbrechen",
+    "confirm": "Zuschneiden & Übernehmen"
+  },
+  "avatarUpload": {
+    "change": "Ändern",
+    "remove": "Bild entfernen",
+    "invalidFileType": "Bitte wählen Sie eine gültige Bilddatei aus.",
+    "selectFile": "Datei auswählen"
+  },
+  "tiptap": {
+    "slash": {
+      "heading1": "Überschrift 1",
+      "heading1Desc": "Große Überschrift",
+      "heading2": "Überschrift 2",
+      "heading2Desc": "Mittlere Überschrift",
+      "heading3": "Überschrift 3",
+      "heading3Desc": "Kleine Überschrift",
+      "bulletList": "Aufzählung",
+      "bulletListDesc": "Ungeordnete Liste",
+      "numberedList": "Nummerierte Liste",
+      "numberedListDesc": "Geordnete Liste",
+      "taskList": "Aufgabenliste",
+      "taskListDesc": "Checkliste mit Kontrollkästchen",
+      "quote": "Blockzitat",
+      "quoteDesc": "Zitatblock",
+      "codeBlock": "Codeblock",
+      "codeBlockDesc": "Code-Ausschnitt",
+      "horizontalRule": "Horizontale Linie",
+      "horizontalRuleDesc": "Trennlinie",
+      "table": "Tabelle",
+      "tableDesc": "3x3 Tabelle einfügen",
+      "callout": "Hinweis",
+      "calloutDesc": "Informationsbox",
+      "information": "Information",
+      "placeholder": "Geben Sie hier Ihren Inhalt ein..."
+    },
+    "format": {
+      "fontSize": "Schriftgröße",
+      "small": "Klein (14px)",
+      "normal": "Normal (16px)",
+      "large": "Groß (20px)",
+      "huge": "Sehr groß (24px)",
+      "lineHeight": "Zeilenabstand",
+      "compact": "Kompakt (1.0)",
+      "normalSpacing": "Normal (1.5)",
+      "relaxed": "Locker (1.75)",
+      "double": "Doppelt (2.0)",
+      "superscript": "Hochgestellt",
+      "subscript": "Tiefgestellt",
+      "clearFormatting": "Formatierung entfernen"
+    },
+    "insert": {
+      "horizontalRule": "Horizontale Linie",
+      "table": "Tabelle (3x3)",
+      "calloutInfo": "Hinweis — Info",
+      "calloutWarning": "Hinweis — Warnung",
+      "calloutSuccess": "Hinweis — Erfolg",
+      "youtubeVideo": "YouTube-Video",
+      "twoColumnLayout": "2-Spalten-Layout",
+      "enterYoutubeUrl": "YouTube-Video-URL eingeben:",
+      "invalidYoutubeUrl": "Ungültige YouTube-URL",
+      "column1": "Spalte 1",
+      "column2": "Spalte 2",
+      "information": "Information",
+      "warning": "Warnung",
+      "success": "Erfolg",
+      "placeholder": "Geben Sie hier Ihren Inhalt ein..."
+    },
+    "table": {
+      "addRowAbove": "Zeile darüber einfügen",
+      "addRowBelow": "Zeile darunter einfügen",
+      "addColumnLeft": "Spalte links einfügen",
+      "addColumnRight": "Spalte rechts einfügen",
+      "mergeCells": "Zellen verbinden",
+      "splitCell": "Zelle teilen",
+      "deleteRow": "Zeile löschen",
+      "deleteColumn": "Spalte löschen",
+      "deleteTable": "Tabelle löschen"
+    },
+    "wordCount": {
+      "word": "Wort",
+      "words": "Wörter",
+      "character": "Zeichen",
+      "characters": "Zeichen"
+    }
   }
 }

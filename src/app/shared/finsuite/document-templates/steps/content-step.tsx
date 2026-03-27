@@ -122,6 +122,8 @@ export default function ContentStep({
                 className="w-full"
                 minHeight={500}
                 contentWidth="a4"
+                enableSignaturePlaceholder
+                enablePlaceholderMark
               />
             );
           }}

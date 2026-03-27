@@ -1,6 +1,34 @@
 {
+  "common": {
+    "breadcrumb": {
+      "website": "Website"
+    },
+    "actions": {
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "create": "Erstellen",
+      "delete": "Löschen",
+      "edit": "Bearbeiten",
+      "close": "Schließen",
+      "back": "Zurück",
+      "next": "Weiter"
+    },
+    "boolean": {
+      "yes": "Ja",
+      "no": "Nein"
+    },
+    "toast": {
+      "saveError": "Fehler beim Speichern",
+      "deleteError": "Fehler beim Löschen",
+      "error": "Fehler"
+    },
+    "validation": {
+      "required": "{field} ist erforderlich"
+    }
+  },
   "content": {
     "title": "Website-Inhalte",
+    "breadcrumb": "Inhalte",
     "pages": {
       "homepage": "Startseite",
       "courses": "Führerscheine",
@@ -12,20 +40,52 @@
     "status": {
       "draft": "Entwurf",
       "published": "Veröffentlicht",
-      "archived": "Archiviert"
+      "archived": "Archiviert",
+      "empty": "Leer"
     },
     "actions": {
-      "publish": "Veröffentlichen",
-      "unpublish": "Zurück zum Entwurf",
       "delete": "Löschen",
-      "save": "Entwurf speichern",
+      "save": "Speichern",
+      "edit": "Bearbeiten",
+      "addContent": "Inhalt hinzufügen",
+      "cancel": "Abbrechen",
       "preview": "Website-Vorschau"
+    },
+    "sections": {
+      "hero": "Hero-Bereich",
+      "why_us": "Warum wir",
+      "benefits": "Vorteile",
+      "courses_preview": "Führerschein-Vorschau",
+      "testimonials": "Bewertungen",
+      "cta_banner": "Call-to-Action Banner",
+      "intro": "Einleitung",
+      "cta": "Call-to-Action",
+      "info": "Kontaktinformationen"
+    },
+    "fields": {
+      "title": "Titel",
+      "subtitle": "Untertitel",
+      "description": "Beschreibung",
+      "cta_text": "Button-Text",
+      "cta_link": "Button-Link",
+      "opening_hours": "Öffnungszeiten",
+      "image": "Hintergrundbild",
+      "imageHint": "Seitenverhältnis: {ratio} — das Bild wird auf der Website exakt so angezeigt.",
+      "language": "Sprache"
+    },
+    "toast": {
+      "saved": "Inhalt gespeichert",
+      "saveError": "Fehler beim Speichern",
+      "published": "Inhalt veröffentlicht",
+      "publishError": "Fehler beim Veröffentlichen"
     }
   },
   "faqs": {
     "title": "Website FAQs",
+    "breadcrumb": "FAQs",
     "create": "FAQ erstellen",
     "edit": "FAQ bearbeiten",
+    "confirmDelete": "FAQ wirklich löschen?",
     "categories": {
       "general": "Allgemein",
       "registration": "Anmeldung",
@@ -39,34 +99,73 @@
       "answer": "Antwort",
       "sortOrder": "Reihenfolge",
       "active": "Aktiv"
+    },
+    "placeholders": {
+      "question": "z.B. Wie lange dauert die Fahrausbildung?",
+      "answer": "Die Antwort auf die Frage..."
+    },
+    "toast": {
+      "deleted": "FAQ gelöscht",
+      "created": "FAQ erstellt",
+      "updated": "FAQ aktualisiert"
     }
   },
   "testimonials": {
     "title": "Website Bewertungen",
+    "breadcrumb": "Bewertungen",
     "create": "Bewertung erstellen",
     "edit": "Bewertung bearbeiten",
+    "confirmDelete": "Bewertung wirklich löschen?",
     "fields": {
       "name": "Name",
       "content": "Bewertungstext",
       "rating": "Bewertung",
+      "ratingRange": "Bewertung (1-5)",
       "courseName": "Kurs",
       "sortOrder": "Reihenfolge",
       "active": "Aktiv"
+    },
+    "placeholders": {
+      "name": "Max Mustermann",
+      "content": "Die Fahrausbildung war großartig...",
+      "courseName": "z.B. Klasse B"
+    },
+    "toast": {
+      "deleted": "Bewertung gelöscht",
+      "created": "Bewertung erstellt",
+      "updated": "Bewertung aktualisiert"
     }
   },
   "legal": {
     "title": "Rechtliche Seiten",
+    "breadcrumb": "Rechtliches",
     "pages": {
       "impressum": "Impressum",
       "datenschutz": "Datenschutz"
     },
+    "fields": {
+      "pageTitle": "Seitentitel",
+      "content": "Inhalt"
+    },
+    "placeholders": {
+      "impressum": "Impressum",
+      "datenschutz": "Datenschutzerklärung"
+    },
+    "status": {
+      "published": "Veröffentlicht",
+      "draft": "Entwurf"
+    },
     "actions": {
-      "saveDraft": "Entwurf speichern",
-      "publish": "Veröffentlichen"
+      "save": "Speichern"
+    },
+    "toast": {
+      "saved": "Gespeichert",
+      "saveError": "Fehler beim Speichern"
     }
   },
   "leads": {
     "title": "Registrierungsanfragen",
+    "breadcrumb": "Registrierungen",
     "status": {
       "new": "Neu",
       "underReview": "In Prüfung",
@@ -76,43 +175,315 @@
       "accountCreated": "Konto erstellt",
       "rejected": "Abgelehnt"
     },
+    "columns": {
+      "name": "Name",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "status": "Status",
+      "createdAt": "Erstellt"
+    },
+    "detail": {
+      "email": "E-Mail:",
+      "phone": "Telefon:",
+      "status": "Status:",
+      "address": "Adresse:",
+      "message": "Nachricht:",
+      "rejectionReason": "Ablehnungsgrund:"
+    },
+    "filter": {
+      "allStatuses": "Alle Status"
+    },
     "actions": {
       "approve": "Genehmigen",
       "reject": "Ablehnen",
       "sendPaymentLink": "Zahlungslink senden",
       "markPaid": "Als bezahlt markieren",
       "createAccount": "Konto erstellen"
+    },
+    "prompts": {
+      "rejectionReason": "Ablehnungsgrund:"
+    },
+    "reject": {
+      "title": "Anmeldung ablehnen",
+      "reasonLabel": "Ablehnungsgrund",
+      "reasonPlaceholder": "Bitte geben Sie einen Grund für die Ablehnung an...",
+      "cancel": "Abbrechen",
+      "confirm": "Ablehnen"
+    },
+    "toast": {
+      "statusUpdated": "Status aktualisiert"
     }
   },
   "contactSubmissions": {
     "title": "Kontaktanfragen",
+    "breadcrumb": "Kontaktanfragen",
+    "columns": {
+      "name": "Name",
+      "subject": "Betreff",
+      "message": "Nachricht",
+      "date": "Datum"
+    },
+    "detail": {
+      "defaultSubject": "Kontaktanfrage",
+      "from": "Von {name} ({email}) am {date}",
+      "phone": "Telefon:",
+      "message": "Nachricht:"
+    },
     "filter": {
       "all": "Alle",
       "unread": "Ungelesen",
       "read": "Gelesen"
     }
   },
+  "teamMembers": {
+    "title": "Team-Mitglieder",
+    "breadcrumb": "Team-Mitglieder",
+    "create": "Mitglied erstellen",
+    "edit": "Mitglied bearbeiten",
+    "confirmDelete": "Team-Mitglied wirklich löschen?",
+    "fields": {
+      "name": "Name",
+      "role": "Rolle",
+      "section": "Bereich",
+      "bioDe": "Biografie (Deutsch)",
+      "bioEn": "Biografie (Englisch)",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "sortOrder": "Reihenfolge",
+      "active": "Aktiv"
+    },
+    "placeholders": {
+      "name": "Max Mustermann",
+      "role": "z.B. Geschäftsführer",
+      "bioDe": "Biografie auf Deutsch...",
+      "bioEn": "Biografie auf Englisch...",
+      "email": "name@beispiel.de",
+      "phone": "+49 123 4567890"
+    },
+    "sections": {
+      "ceo": "Geschäftsführung",
+      "director": "Fahrschulleitung",
+      "admin": "Verwaltung"
+    },
+    "toast": {
+      "deleted": "Team-Mitglied gelöscht",
+      "created": "Team-Mitglied erstellt",
+      "updated": "Team-Mitglied aktualisiert"
+    }
+  },
+  "successStories": {
+    "title": "Erfolgsgeschichten",
+    "breadcrumb": "Erfolgsgeschichten",
+    "description": "Anonyme Erfolgsgeschichten von Fahrschülern",
+    "addStory": "Geschichte hinzufügen",
+    "editStory": "Geschichte bearbeiten",
+    "noStories": "Noch keine Erfolgsgeschichten vorhanden.",
+    "fields": {
+      "quote": "Zitat",
+      "quotePlaceholder": "Erfolgsgeschichte des Schülers...",
+      "className": "Führerscheinklasse",
+      "classNamePlaceholder": "z.B. B, A2, BE",
+      "rating": "Bewertung",
+      "photo": "Foto",
+      "sortOrder": "Reihenfolge",
+      "active": "Aktiv"
+    },
+    "toast": {
+      "deleted": "Geschichte gelöscht",
+      "created": "Geschichte erstellt",
+      "updated": "Geschichte aktualisiert"
+    },
+    "confirmDelete": "Möchten Sie diese Geschichte wirklich löschen?"
+  },
+  "theorySchedule": {
+    "title": "Theorieplan",
+    "breadcrumb": "Theorieplan",
+    "tabs": {
+      "regular": "Regulärer Unterricht",
+      "kompakt": "Kompaktkurse"
+    },
+    "regular": {
+      "addCourse": "Kurs hinzufügen",
+      "editCourse": "Kurs bearbeiten",
+      "confirmDelete": "Diesen Kurs wirklich löschen?",
+      "noCourses": "Noch keine Theoriekurse vorhanden.",
+      "steps": {
+        "courseInfo": "Kursinfo",
+        "schedule": "Zeitplan",
+        "topicsCycle": "Themen & Zyklus",
+        "review": "Überprüfung"
+      },
+      "fields": {
+        "branch": "Standort",
+        "classCategory": "Führerscheinklasse",
+        "classCategoryHelp": "Die Themenanzahl pro Zyklus wird automatisch vorgeschlagen",
+        "daysOfWeek": "Wochentage",
+        "startTime": "Startzeit",
+        "endTime": "Endzeit",
+        "repeatInterval": "Wiederholungsintervall",
+        "repeatNone": "Einmalig",
+        "repeatWeekly": "Wöchentlich",
+        "repeatBiWeekly": "Alle 2 Wochen",
+        "repeatCustom": "Benutzerdefiniert",
+        "repeatEveryWeeks": "Alle {count} Wochen",
+        "customWeeks": "Intervall (Wochen)",
+        "cycleStartDate": "Zyklusbeginn",
+        "cycleStartDateHelp": "Datum, an dem das aktuelle Thema unterrichtet wird/wurde",
+        "cycleStartTopic": "Aktuelles Thema",
+        "cycleStartTopicHelp": "Welches Thema wird am Zyklusbeginn unterrichtet?",
+        "sessionsPerCycle": "Themen pro Zyklus",
+        "topicsPerSession": "Themen pro Unterrichtstag",
+        "topicsPerSessionHelp": "Wie viele Themen werden pro Sitzung behandelt?",
+        "instructor": "Fahrlehrer",
+        "instructorPlaceholder": "z.B. Max Mustermann",
+        "active": "Aktiv",
+        "timeHeader": "Uhrzeit",
+        "topicHeader": "Thema",
+        "perCycleHeader": "Themen/Zyklus",
+        "classCategoryHeader": "Klasse"
+      },
+      "classCategories": {
+        "B": "Klasse B (PKW)",
+        "A": "Klasse A (Motorrad)",
+        "C/CE": "Klasse C/CE (LKW)",
+        "D/D1": "Klasse D/D1 (Bus)",
+        "Mofa": "Mofa",
+        "L": "Klasse L (Land-/Forstwirtschaft)",
+        "T": "Klasse T (Land-/Forstwirtschaft)"
+      },
+      "review": {
+        "courseInfo": "Kursinfo",
+        "schedule": "Zeitplan",
+        "topicsCycle": "Themen & Zyklus",
+        "notSet": "Nicht gesetzt"
+      },
+      "toast": {
+        "deleted": "Kurs gelöscht",
+        "created": "Kurs erstellt",
+        "updated": "Kurs aktualisiert"
+      }
+    },
+    "kompakt": {
+      "addKurs": "Kompaktkurs hinzufügen",
+      "editKurs": "Kompaktkurs bearbeiten",
+      "confirmDelete": "Diesen Kompaktkurs wirklich löschen?",
+      "noKurse": "Noch keine Kompaktkurse vorhanden.",
+      "steps": {
+        "courseInfo": "Kursinfo",
+        "schedule": "Zeitplan",
+        "review": "Überprüfung"
+      },
+      "review": {
+        "courseInfo": "Kursinfo",
+        "schedule": "Zeitplan",
+        "notSet": "Nicht gesetzt"
+      },
+      "fields": {
+        "branch": "Standort",
+        "classCategory": "Führerscheinklasse",
+        "name": "Name",
+        "namePlaceholder": "z.B. Osterferien Kompaktkurs 2026",
+        "startDate": "Startdatum",
+        "endDate": "Enddatum",
+        "days": "Tage",
+        "session1Start": "Block 1 Start",
+        "session1End": "Block 1 Ende",
+        "session2Start": "Block 2 Start",
+        "session2End": "Block 2 Ende",
+        "instructor": "Fahrlehrer",
+        "instructorPlaceholder": "z.B. Max Mustermann",
+        "notes": "Hinweise",
+        "notesPlaceholder": "Zusätzliche Informationen...",
+        "active": "Aktiv",
+        "dateRangeHeader": "Zeitraum",
+        "session1Header": "Block 1",
+        "session2Header": "Block 2"
+      },
+      "validation": {
+        "endAfterStart": "Endzeit muss nach der Startzeit liegen",
+        "sessionsOverlap": "Block 2 muss nach Block 1 beginnen"
+      },
+      "toast": {
+        "deleted": "Kompaktkurs gelöscht",
+        "created": "Kompaktkurs erstellt",
+        "updated": "Kompaktkurs aktualisiert"
+      }
+    },
+    "days": {
+      "0": "Mo",
+      "1": "Di",
+      "2": "Mi",
+      "3": "Do",
+      "4": "Fr",
+      "5": "Sa",
+      "6": "So"
+    },
+    "daysLong": {
+      "0": "Montag",
+      "1": "Dienstag",
+      "2": "Mittwoch",
+      "3": "Donnerstag",
+      "4": "Freitag",
+      "5": "Samstag",
+      "6": "Sonntag"
+    }
+  },
   "settings": {
     "title": "Website-Einstellungen",
+    "breadcrumb": "Einstellungen",
     "whatsapp": {
       "title": "WhatsApp",
       "enabled": "WhatsApp-Button aktiviert",
       "number": "WhatsApp-Nummer",
-      "message": "Vordefinierte Nachricht"
+      "numberPlaceholder": "+49 123 4567890",
+      "message": "Vordefinierte Nachricht",
+      "messagePlaceholder": "Hallo, ich interessiere mich für..."
     },
     "analytics": {
       "title": "Google Analytics",
-      "measurementId": "GA4 Measurement ID"
+      "measurementId": "GA4 Measurement ID",
+      "measurementIdPlaceholder": "G-XXXXXXXXXX"
     },
     "contact": {
       "title": "Kontakt-Standardwerte",
       "email": "Standard-E-Mail für Kontaktformular",
-      "phone": "Standard-Telefonnummer"
+      "emailPlaceholder": "info@ba-fahrschule.de",
+      "phone": "Standard-Telefonnummer",
+      "phonePlaceholder": "+49 123 4567890"
+    },
+    "departments": {
+      "title": "Kontakt-Abteilungen",
+      "hint": "Telefonnummer und E-Mail für jede Abteilung auf der Kontaktseite. Wenn leer, wird die Standard-Kontaktinfo der Filiale verwendet.",
+      "registration": "Neuanmeldung",
+      "billing": "Abrechnung & Konten",
+      "general": "Allgemeine Anfragen",
+      "phone": "Telefonnummer",
+      "phonePlaceholder": "+49 123 4567890",
+      "email": "E-Mail-Adresse",
+      "emailPlaceholder": "abteilung@ba-fahrschule.de"
+    },
+    "officeHours": {
+      "title": "Öffnungszeiten",
+      "hint": "Öffnungszeiten für die Kontaktseite. Wenn leer, werden Standardwerte verwendet.",
+      "weekday": "Montag - Freitag",
+      "weekdayPlaceholder": "08:00 - 18:00",
+      "saturday": "Samstag",
+      "saturdayPlaceholder": "09:00 - 14:00",
+      "sunday": "Sonntag",
+      "sundayPlaceholder": "Geschlossen"
     },
     "seo": {
       "title": "SEO",
       "metaTitleSuffix": "Meta-Titel-Suffix",
-      "metaTitleSuffixHint": "Wird an jeden Seitentitel angehängt"
+      "metaTitleSuffixPlaceholder": " | BA Fahrschule",
+      "metaTitleSuffixHint": "Wird an jeden Seitentitel angehängt, z.B. \"Führerscheine | BA Fahrschule\""
+    },
+    "toast": {
+      "saved": "Einstellungen gespeichert",
+      "saveError": "Fehler beim Speichern"
+    },
+    "actions": {
+      "save": "Speichern"
     }
   },
   "languages": {
@@ -121,5 +492,32 @@
     "ar": "العربية",
     "uk": "Українська",
     "fr": "Français"
+  },
+  "carousel": {
+    "title": "Hero-Karussell",
+    "breadcrumb": "Karussell",
+    "addSlide": "Slide hinzufügen",
+    "editSlide": "Slide bearbeiten",
+    "confirmDelete": "Diesen Slide wirklich löschen?",
+    "empty": "Noch keine Slides vorhanden.",
+    "loading": "Slides werden geladen...",
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "fields": {
+      "image": "Hintergrundbild",
+      "imageHelp": "Empfohlen: 1920×1080px (16:9). Wird für alle Sprachen verwendet.",
+      "content": "Texte pro Sprache",
+      "title": "Titel",
+      "titlePlaceholder": "z.B. Starte deine Fahrausbildung",
+      "subtitle": "Untertitel",
+      "subtitlePlaceholder": "z.B. Professionelle Ausbildung mit...",
+      "sortOrder": "Reihenfolge",
+      "active": "Aktiv"
+    },
+    "toast": {
+      "created": "Slide erstellt",
+      "updated": "Slide aktualisiert",
+      "deleted": "Slide gelöscht"
+    }
   }
 }

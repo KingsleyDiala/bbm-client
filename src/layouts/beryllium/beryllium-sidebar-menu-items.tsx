@@ -16,6 +16,7 @@ import {
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 import { useMemo } from 'react';
 import { useNavigationTranslation } from '@/hooks/use-translation';
+import { WEBSITE_MENU_ITEMS } from '@/layouts/shared/website-menu-items';
 
 export interface BerylliumMenuItem {
   name: string;
@@ -248,36 +249,10 @@ export function useBerylliumMenuItems(): BerylliumMenuItem[] {
       name: t('menu.website'),
       href: '#',
       icon: <PiGlobeDuotone />,
-      dropdownItems: [
-        {
-          name: t('website.content'),
-          href: routes.website.content,
-        },
-        {
-          name: t('website.faqs'),
-          href: routes.website.faqs,
-        },
-        {
-          name: t('website.testimonials'),
-          href: routes.website.testimonials,
-        },
-        {
-          name: t('website.legal'),
-          href: routes.website.legal,
-        },
-        {
-          name: t('website.leads'),
-          href: routes.website.leads,
-        },
-        {
-          name: t('website.contactSubmissions'),
-          href: routes.website.contactSubmissions,
-        },
-        {
-          name: t('website.settings'),
-          href: routes.website.settings,
-        },
-      ],
+      dropdownItems: WEBSITE_MENU_ITEMS.map((item) => ({
+        name: t(item.translationKey as any),
+        href: item.href,
+      })),
     },
 
     // Help Center section

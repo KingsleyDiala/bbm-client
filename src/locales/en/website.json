@@ -1,6 +1,34 @@
 {
+  "common": {
+    "breadcrumb": {
+      "website": "Website"
+    },
+    "actions": {
+      "save": "Save",
+      "cancel": "Cancel",
+      "create": "Create",
+      "delete": "Delete",
+      "edit": "Edit",
+      "close": "Close",
+      "back": "Back",
+      "next": "Next"
+    },
+    "boolean": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "toast": {
+      "saveError": "Error saving",
+      "deleteError": "Error deleting",
+      "error": "Error"
+    },
+    "validation": {
+      "required": "{field} is required"
+    }
+  },
   "content": {
     "title": "Website Content",
+    "breadcrumb": "Content",
     "pages": {
       "homepage": "Homepage",
       "courses": "Courses",
@@ -12,20 +40,52 @@
     "status": {
       "draft": "Draft",
       "published": "Published",
-      "archived": "Archived"
+      "archived": "Archived",
+      "empty": "Empty"
     },
     "actions": {
-      "publish": "Publish",
-      "unpublish": "Revert to Draft",
       "delete": "Delete",
-      "save": "Save Draft",
+      "save": "Save",
+      "edit": "Edit",
+      "addContent": "Add Content",
+      "cancel": "Cancel",
       "preview": "Website Preview"
+    },
+    "sections": {
+      "hero": "Hero Section",
+      "why_us": "Why Choose Us",
+      "benefits": "Benefits",
+      "courses_preview": "Courses Preview",
+      "testimonials": "Testimonials",
+      "cta_banner": "Call-to-Action Banner",
+      "intro": "Introduction",
+      "cta": "Call-to-Action",
+      "info": "Contact Information"
+    },
+    "fields": {
+      "title": "Title",
+      "subtitle": "Subtitle",
+      "description": "Description",
+      "cta_text": "Button Text",
+      "cta_link": "Button Link",
+      "opening_hours": "Opening Hours",
+      "image": "Background Image",
+      "imageHint": "Aspect ratio: {ratio} — the image will display exactly like this on the website.",
+      "language": "Language"
+    },
+    "toast": {
+      "saved": "Content saved",
+      "saveError": "Error saving",
+      "published": "Content published",
+      "publishError": "Error publishing"
     }
   },
   "faqs": {
     "title": "Website FAQs",
+    "breadcrumb": "FAQs",
     "create": "Create FAQ",
     "edit": "Edit FAQ",
+    "confirmDelete": "Really delete this FAQ?",
     "categories": {
       "general": "General",
       "registration": "Registration",
@@ -39,34 +99,73 @@
       "answer": "Answer",
       "sortOrder": "Sort Order",
       "active": "Active"
+    },
+    "placeholders": {
+      "question": "e.g. How long does driver training take?",
+      "answer": "The answer to the question..."
+    },
+    "toast": {
+      "deleted": "FAQ deleted",
+      "created": "FAQ created",
+      "updated": "FAQ updated"
     }
   },
   "testimonials": {
     "title": "Website Testimonials",
+    "breadcrumb": "Testimonials",
     "create": "Create Testimonial",
     "edit": "Edit Testimonial",
+    "confirmDelete": "Really delete this testimonial?",
     "fields": {
       "name": "Name",
       "content": "Review Text",
       "rating": "Rating",
+      "ratingRange": "Rating (1-5)",
       "courseName": "Course",
       "sortOrder": "Sort Order",
       "active": "Active"
+    },
+    "placeholders": {
+      "name": "John Doe",
+      "content": "The driving school was great...",
+      "courseName": "e.g. Class B"
+    },
+    "toast": {
+      "deleted": "Testimonial deleted",
+      "created": "Testimonial created",
+      "updated": "Testimonial updated"
     }
   },
   "legal": {
     "title": "Legal Pages",
+    "breadcrumb": "Legal",
     "pages": {
       "impressum": "Imprint",
       "datenschutz": "Privacy Policy"
     },
+    "fields": {
+      "pageTitle": "Page Title",
+      "content": "Content"
+    },
+    "placeholders": {
+      "impressum": "Imprint",
+      "datenschutz": "Privacy Policy"
+    },
+    "status": {
+      "published": "Published",
+      "draft": "Draft"
+    },
     "actions": {
-      "saveDraft": "Save Draft",
-      "publish": "Publish"
+      "save": "Save"
+    },
+    "toast": {
+      "saved": "Saved",
+      "saveError": "Error saving"
     }
   },
   "leads": {
     "title": "Registration Requests",
+    "breadcrumb": "Registrations",
     "status": {
       "new": "New",
       "underReview": "Under Review",
@@ -76,43 +175,315 @@
       "accountCreated": "Account Created",
       "rejected": "Rejected"
     },
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "status": "Status",
+      "createdAt": "Created"
+    },
+    "detail": {
+      "email": "Email:",
+      "phone": "Phone:",
+      "status": "Status:",
+      "address": "Address:",
+      "message": "Message:",
+      "rejectionReason": "Rejection Reason:"
+    },
+    "filter": {
+      "allStatuses": "All Statuses"
+    },
     "actions": {
       "approve": "Approve",
       "reject": "Reject",
       "sendPaymentLink": "Send Payment Link",
       "markPaid": "Mark as Paid",
       "createAccount": "Create Account"
+    },
+    "prompts": {
+      "rejectionReason": "Rejection reason:"
+    },
+    "reject": {
+      "title": "Reject Registration",
+      "reasonLabel": "Reason for rejection",
+      "reasonPlaceholder": "Please provide a reason for the rejection...",
+      "cancel": "Cancel",
+      "confirm": "Reject"
+    },
+    "toast": {
+      "statusUpdated": "Status updated"
     }
   },
   "contactSubmissions": {
     "title": "Contact Inquiries",
+    "breadcrumb": "Contact Inquiries",
+    "columns": {
+      "name": "Name",
+      "subject": "Subject",
+      "message": "Message",
+      "date": "Date"
+    },
+    "detail": {
+      "defaultSubject": "Contact Inquiry",
+      "from": "From {name} ({email}) on {date}",
+      "phone": "Phone:",
+      "message": "Message:"
+    },
     "filter": {
       "all": "All",
       "unread": "Unread",
       "read": "Read"
     }
   },
+  "teamMembers": {
+    "title": "Team Members",
+    "breadcrumb": "Team Members",
+    "create": "Create Member",
+    "edit": "Edit Member",
+    "confirmDelete": "Really delete this team member?",
+    "fields": {
+      "name": "Name",
+      "role": "Role",
+      "section": "Section",
+      "bioDe": "Biography (German)",
+      "bioEn": "Biography (English)",
+      "email": "Email",
+      "phone": "Phone",
+      "sortOrder": "Sort Order",
+      "active": "Active"
+    },
+    "placeholders": {
+      "name": "John Doe",
+      "role": "e.g. Managing Director",
+      "bioDe": "Biography in German...",
+      "bioEn": "Biography in English...",
+      "email": "name@example.com",
+      "phone": "+49 123 4567890"
+    },
+    "sections": {
+      "ceo": "Management",
+      "director": "School Director",
+      "admin": "Administration"
+    },
+    "toast": {
+      "deleted": "Team member deleted",
+      "created": "Team member created",
+      "updated": "Team member updated"
+    }
+  },
+  "successStories": {
+    "title": "Success Stories",
+    "breadcrumb": "Success Stories",
+    "description": "Anonymous success stories from driving school students",
+    "addStory": "Add Story",
+    "editStory": "Edit Story",
+    "confirmDelete": "Are you sure you want to delete this story?",
+    "noStories": "No success stories yet.",
+    "fields": {
+      "quote": "Quote",
+      "quotePlaceholder": "Student success story...",
+      "className": "License Class",
+      "classNamePlaceholder": "e.g. B, A2, BE",
+      "rating": "Rating",
+      "photo": "Photo",
+      "sortOrder": "Sort Order",
+      "active": "Active"
+    },
+    "toast": {
+      "deleted": "Story deleted",
+      "created": "Story created",
+      "updated": "Story updated"
+    }
+  },
+  "theorySchedule": {
+    "title": "Theory Schedule",
+    "breadcrumb": "Theory Schedule",
+    "tabs": {
+      "regular": "Regular Lessons",
+      "kompakt": "Intensive Courses"
+    },
+    "regular": {
+      "addCourse": "Add Course",
+      "editCourse": "Edit Course",
+      "confirmDelete": "Really delete this course?",
+      "noCourses": "No theory courses yet.",
+      "steps": {
+        "courseInfo": "Course Info",
+        "schedule": "Schedule",
+        "topicsCycle": "Topics & Cycle",
+        "review": "Review"
+      },
+      "fields": {
+        "branch": "Branch",
+        "classCategory": "License Class",
+        "classCategoryHelp": "The sessions per cycle will be auto-suggested",
+        "daysOfWeek": "Days of Week",
+        "startTime": "Start Time",
+        "endTime": "End Time",
+        "repeatInterval": "Repeat Interval",
+        "repeatNone": "One-time",
+        "repeatWeekly": "Weekly",
+        "repeatBiWeekly": "Bi-weekly",
+        "repeatCustom": "Custom",
+        "repeatEveryWeeks": "Every {count} weeks",
+        "customWeeks": "Interval (weeks)",
+        "cycleStartDate": "Cycle Start Date",
+        "cycleStartDateHelp": "Date when the current topic is/was taught",
+        "cycleStartTopic": "Current Topic",
+        "cycleStartTopicHelp": "Which topic is taught on the cycle start date?",
+        "sessionsPerCycle": "Sessions per Cycle",
+        "topicsPerSession": "Topics per Session",
+        "topicsPerSessionHelp": "How many topics are covered per session day?",
+        "instructor": "Instructor",
+        "instructorPlaceholder": "e.g. John Doe",
+        "active": "Active",
+        "timeHeader": "Time",
+        "topicHeader": "Topic",
+        "perCycleHeader": "Per Cycle",
+        "classCategoryHeader": "Class"
+      },
+      "classCategories": {
+        "B": "Class B (Car)",
+        "A": "Class A (Motorcycle)",
+        "C/CE": "Class C/CE (Truck)",
+        "D/D1": "Class D/D1 (Bus)",
+        "Mofa": "Mofa",
+        "L": "Class L (Agriculture)",
+        "T": "Class T (Agriculture)"
+      },
+      "review": {
+        "courseInfo": "Course Info",
+        "schedule": "Schedule",
+        "topicsCycle": "Topics & Cycle",
+        "notSet": "Not set"
+      },
+      "toast": {
+        "deleted": "Course deleted",
+        "created": "Course created",
+        "updated": "Course updated"
+      }
+    },
+    "kompakt": {
+      "addKurs": "Add Intensive Course",
+      "editKurs": "Edit Intensive Course",
+      "confirmDelete": "Really delete this intensive course?",
+      "noKurse": "No intensive courses yet.",
+      "steps": {
+        "courseInfo": "Course Info",
+        "schedule": "Schedule",
+        "review": "Review"
+      },
+      "review": {
+        "courseInfo": "Course Info",
+        "schedule": "Schedule",
+        "notSet": "Not set"
+      },
+      "fields": {
+        "branch": "Branch",
+        "classCategory": "License Class",
+        "name": "Name",
+        "namePlaceholder": "e.g. Easter Break Intensive Course 2026",
+        "startDate": "Start Date",
+        "endDate": "End Date",
+        "days": "days",
+        "session1Start": "Session 1 Start",
+        "session1End": "Session 1 End",
+        "session2Start": "Session 2 Start",
+        "session2End": "Session 2 End",
+        "instructor": "Instructor",
+        "instructorPlaceholder": "e.g. John Doe",
+        "notes": "Notes",
+        "notesPlaceholder": "Additional information...",
+        "active": "Active",
+        "dateRangeHeader": "Dates",
+        "session1Header": "Session 1",
+        "session2Header": "Session 2"
+      },
+      "validation": {
+        "endAfterStart": "End time must be after start time",
+        "sessionsOverlap": "Block 2 must start after Block 1 ends"
+      },
+      "toast": {
+        "deleted": "Intensive course deleted",
+        "created": "Intensive course created",
+        "updated": "Intensive course updated"
+      }
+    },
+    "days": {
+      "0": "Mon",
+      "1": "Tue",
+      "2": "Wed",
+      "3": "Thu",
+      "4": "Fri",
+      "5": "Sat",
+      "6": "Sun"
+    },
+    "daysLong": {
+      "0": "Monday",
+      "1": "Tuesday",
+      "2": "Wednesday",
+      "3": "Thursday",
+      "4": "Friday",
+      "5": "Saturday",
+      "6": "Sunday"
+    }
+  },
   "settings": {
     "title": "Website Settings",
+    "breadcrumb": "Settings",
     "whatsapp": {
       "title": "WhatsApp",
       "enabled": "WhatsApp button enabled",
       "number": "WhatsApp number",
-      "message": "Pre-filled message"
+      "numberPlaceholder": "+49 123 4567890",
+      "message": "Pre-filled message",
+      "messagePlaceholder": "Hello, I am interested in..."
     },
     "analytics": {
       "title": "Google Analytics",
-      "measurementId": "GA4 Measurement ID"
+      "measurementId": "GA4 Measurement ID",
+      "measurementIdPlaceholder": "G-XXXXXXXXXX"
     },
     "contact": {
       "title": "Contact Defaults",
       "email": "Default contact form email",
-      "phone": "Default phone number"
+      "emailPlaceholder": "info@ba-fahrschule.de",
+      "phone": "Default phone number",
+      "phonePlaceholder": "+49 123 4567890"
+    },
+    "departments": {
+      "title": "Contact Departments",
+      "hint": "Phone number and email for each department on the contact page. If empty, the default branch contact info is used.",
+      "registration": "New Student Registration",
+      "billing": "Billing & Accounts",
+      "general": "General Inquiries",
+      "phone": "Phone number",
+      "phonePlaceholder": "+49 123 4567890",
+      "email": "Email address",
+      "emailPlaceholder": "department@ba-fahrschule.de"
+    },
+    "officeHours": {
+      "title": "Office Hours",
+      "hint": "Office hours displayed on the contact page. If empty, default values are used.",
+      "weekday": "Monday - Friday",
+      "weekdayPlaceholder": "08:00 - 18:00",
+      "saturday": "Saturday",
+      "saturdayPlaceholder": "09:00 - 14:00",
+      "sunday": "Sunday",
+      "sundayPlaceholder": "Closed"
     },
     "seo": {
       "title": "SEO",
       "metaTitleSuffix": "Meta title suffix",
-      "metaTitleSuffixHint": "Appended to every page title"
+      "metaTitleSuffixPlaceholder": " | BA Fahrschule",
+      "metaTitleSuffixHint": "Appended to every page title, e.g. \"Courses | BA Fahrschule\""
+    },
+    "toast": {
+      "saved": "Settings saved",
+      "saveError": "Error saving"
+    },
+    "actions": {
+      "save": "Save"
     }
   },
   "languages": {
@@ -121,5 +492,32 @@
     "ar": "العربية",
     "uk": "Українська",
     "fr": "Français"
+  },
+  "carousel": {
+    "title": "Hero Carousel",
+    "breadcrumb": "Carousel",
+    "addSlide": "Add Slide",
+    "editSlide": "Edit Slide",
+    "confirmDelete": "Really delete this slide?",
+    "empty": "No slides yet.",
+    "loading": "Loading slides...",
+    "active": "Active",
+    "inactive": "Inactive",
+    "fields": {
+      "image": "Background Image",
+      "imageHelp": "Recommended: 1920×1080px (16:9). Shared across all languages.",
+      "content": "Text per Language",
+      "title": "Title",
+      "titlePlaceholder": "e.g. Start Your Driving Education",
+      "subtitle": "Subtitle",
+      "subtitlePlaceholder": "e.g. Professional training with...",
+      "sortOrder": "Sort Order",
+      "active": "Active"
+    },
+    "toast": {
+      "created": "Slide created",
+      "updated": "Slide updated",
+      "deleted": "Slide deleted"
+    }
   }
 }

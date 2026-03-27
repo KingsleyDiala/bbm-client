@@ -4,23 +4,22 @@ import { useCallback, useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Button } from 'rizzui';
-import { PiPlusBold, PiTrashBold, PiPencilBold, PiStar, PiStarFill } from 'react-icons/pi';
+import { PiPlusBold, PiStar, PiStarFill } from 'react-icons/pi';
+import PencilIcon from '@/components/icons/pencil';
+import { Tooltip } from '@/components/ui/tooltip';
+import { ActionIcon } from '@/components/ui/action-icon';
+import DeletePopover from '@/app/shared/delete-popover';
 import { websiteApi, TWebsiteTestimonial } from '@/data/api/helper/fahrschule/website';
 import ControlledTable from '@/components/controlled-table';
 import PageHeader from '@/app/shared/page-header';
 import { routes } from '@/config/routes';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import { useTranslations } from 'next-intl';
+import SelectDropdown from '@/components/ui/select-dropdown';
 import TestimonialForm from './testimonial-form';
 
 const QUERY_KEY = ['website-testimonials'];
-
-const pageHeader = {
-  title: 'Website Bewertungen',
-  breadcrumb: [
-    { name: 'Website', href: routes.website.index },
-    { name: 'Bewertungen' },
-  ],
-};
+const LANGUAGE_KEYS = ['de', 'en', 'ar', 'uk', 'fr'] as const;
 
 function StarRating({ rating }: { rating: number }) {
   return (
@@ -35,9 +34,18 @@ function StarRating({ rating }: { rating: number }) {
 }
 
 export default function WebsiteTestimonialsView() {
+  const t = useTranslations('website');
   const queryClient = useQueryClient();
   const { openModal, closeModal } = useStackedModal();
   const [language, setLanguage] = useState('de');
+
+  const pageHeader = {
+    title: t('testimonials.title'),
+    breadcrumb: [
+      { name: t('common.breadcrumb.website'), href: routes.website.index },
+      { name: t('testimonials.breadcrumb') },
+    ],
+  };
 
   const { data, isLoading } = useQuery({
     queryKey: [...QUERY_KEY, language],
@@ -50,11 +58,11 @@ export default function WebsiteTestimonialsView() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => websiteApi.deleteTestimonial(id),
     onSuccess: (response) => {
-      toast.success(response.data.message || 'Bewertung gelöscht');
+      toast.success(response.data.message || t('testimonials.toast.deleted'));
       queryClient.invalidateQueries({ queryKey: QUERY_KEY });
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Fehler beim Löschen');
+      toast.error(error.response?.data?.message || t('common.toast.deleteError'));
     },
   });
 
@@ -89,92 +97,84 @@ export default function WebsiteTestimonialsView() {
 
   const columns = useMemo(() => [
     {
-      title: 'Name',
+      title: t('testimonials.fields.name'),
       dataIndex: 'name',
       key: 'name',
       width: 180,
     },
     {
-      title: 'Bewertung',
+      title: t('testimonials.fields.rating'),
       dataIndex: 'rating',
       key: 'rating',
       width: 120,
       render: (rating: number) => <StarRating rating={rating} />,
     },
     {
-      title: 'Inhalt',
+      title: t('testimonials.fields.content'),
       dataIndex: 'content',
       key: 'content',
       width: 350,
       render: (text: string) => <span className="line-clamp-2">{text}</span>,
     },
     {
-      title: 'Kurs',
+      title: t('testimonials.fields.courseName'),
       dataIndex: 'course_name',
       key: 'course_name',
       width: 120,
     },
     {
-      title: 'Aktiv',
+      title: t('testimonials.fields.active'),
       dataIndex: 'is_active',
       key: 'is_active',
       width: 80,
       render: (active: boolean) => (
         <span className={active ? 'text-green-600' : 'text-gray-400'}>
-          {active ? 'Ja' : 'Nein'}
+          {active ? t('common.boolean.yes') : t('common.boolean.no')}
         </span>
       ),
     },
     {
-      title: '',
+      title: <></>,
       dataIndex: 'id',
       key: 'actions',
       width: 100,
       render: (_: string, row: TWebsiteTestimonial) => (
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => handleEdit(row)}>
-            <PiPencilBold className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            color="danger"
-            onClick={() => {
-              if (confirm('Bewertung wirklich löschen?')) {
-                deleteMutation.mutate(row.id);
-              }
-            }}
-          >
-            <PiTrashBold className="h-4 w-4" />
-          </Button>
+        <div className="flex items-center justify-end gap-3 pe-4">
+          <Tooltip size="sm" content={() => t('common.actions.edit')} placement="top" color="invert">
+            <ActionIcon tag="span" size="sm" variant="outline" className="hover:text-gray-700" onClick={() => handleEdit(row)}>
+              <PencilIcon className="h-4 w-4" />
+            </ActionIcon>
+          </Tooltip>
+          <DeletePopover
+            title={t('testimonials.confirmDelete')}
+            description={t('testimonials.confirmDelete')}
+            onClick={() => deleteMutation.mutate(row.id)}
+          />
         </div>
       ),
     },
-  ], [handleEdit, deleteMutation]);
+  ], [handleEdit, deleteMutation, t]);
 
   return (
     <>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
         <div className="flex items-center gap-3">
-          <select
+          <SelectDropdown
+            name="language"
+            options={LANGUAGE_KEYS.map((k) => ({ name: t(`languages.${k}`), value: k }))}
             value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm"
-          >
-            <option value="de">Deutsch</option>
-            <option value="en">English</option>
-            <option value="ar">العربية</option>
-            <option value="uk">Українська</option>
-            <option value="fr">Français</option>
-          </select>
-          <Button onClick={handleCreate}>
+            onChange={(val) => setLanguage(val as string)}
+            className="w-40"
+          />
+          <Button color="primary" onClick={handleCreate}>
             <PiPlusBold className="me-1.5 h-4 w-4" />
-            Bewertung erstellen
+            {t('testimonials.create')}
           </Button>
         </div>
       </PageHeader>
 
       <ControlledTable
+        scroll={{ x: 900 }}
         variant="modern"
         data={data || []}
         columns={columns}

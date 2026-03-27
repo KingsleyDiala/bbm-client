@@ -4958,5 +4958,93 @@
       "email": "Email",
       "phone": "Phone"
     }
+  },
+  "imageCrop": {
+    "title": "Crop Image",
+    "cancel": "Cancel",
+    "confirm": "Crop & Apply"
+  },
+  "avatarUpload": {
+    "change": "Change",
+    "remove": "Remove image",
+    "invalidFileType": "Please select a valid image file.",
+    "selectFile": "Select file"
+  },
+  "tiptap": {
+    "slash": {
+      "heading1": "Heading 1",
+      "heading1Desc": "Large heading",
+      "heading2": "Heading 2",
+      "heading2Desc": "Medium heading",
+      "heading3": "Heading 3",
+      "heading3Desc": "Small heading",
+      "bulletList": "Bullet List",
+      "bulletListDesc": "Unordered list",
+      "numberedList": "Numbered List",
+      "numberedListDesc": "Ordered list",
+      "taskList": "Task List",
+      "taskListDesc": "Checklist with checkboxes",
+      "quote": "Blockquote",
+      "quoteDesc": "Quote block",
+      "codeBlock": "Code Block",
+      "codeBlockDesc": "Code snippet",
+      "horizontalRule": "Horizontal Rule",
+      "horizontalRuleDesc": "Divider line",
+      "table": "Table",
+      "tableDesc": "Insert a 3x3 table",
+      "callout": "Callout",
+      "calloutDesc": "Informational callout box",
+      "information": "Information",
+      "placeholder": "Enter your content here..."
+    },
+    "format": {
+      "fontSize": "Font Size",
+      "small": "Small (14px)",
+      "normal": "Normal (16px)",
+      "large": "Large (20px)",
+      "huge": "Extra Large (24px)",
+      "lineHeight": "Line Height",
+      "compact": "Compact (1.0)",
+      "normalSpacing": "Normal (1.5)",
+      "relaxed": "Relaxed (1.75)",
+      "double": "Loose (2.0)",
+      "superscript": "Superscript",
+      "subscript": "Subscript",
+      "clearFormatting": "Clear Formatting"
+    },
+    "insert": {
+      "horizontalRule": "Horizontal Rule",
+      "table": "Table (3x3)",
+      "calloutInfo": "Callout — Info",
+      "calloutWarning": "Callout — Warning",
+      "calloutSuccess": "Callout — Success",
+      "youtubeVideo": "YouTube Video",
+      "twoColumnLayout": "2-Column Layout",
+      "enterYoutubeUrl": "Enter YouTube video URL:",
+      "invalidYoutubeUrl": "Invalid YouTube URL",
+      "column1": "Column 1",
+      "column2": "Column 2",
+      "information": "Information",
+      "warning": "Warning",
+      "success": "Success",
+      "placeholder": "Enter your content here..."
+    },
+    "table": {
+      "addRowAbove": "Add row above",
+      "addRowBelow": "Add row below",
+      "addColumnLeft": "Add column left",
+      "addColumnRight": "Add column right",
+      "mergeCells": "Merge cells",
+      "splitCell": "Split cell",
+      "deleteRow": "Delete row",
+      "deleteColumn": "Delete column",
+      "deleteTable": "Delete table"
+    },
+    "wordCount": {
+      "word": "word",
+      "words": "words",
+      "character": "character",
+      "characters": "characters"
+    }
   }
 }

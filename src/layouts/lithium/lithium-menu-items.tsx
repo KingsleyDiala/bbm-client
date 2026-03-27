@@ -12,8 +12,9 @@ import {
   PiEnvelopeDuotone,
   PiAddressBookDuotone,
 } from 'react-icons/pi';
-import { useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { useNavigationTranslation } from '@/hooks/use-translation';
+import { WEBSITE_MENU_ITEMS } from '@/layouts/shared/website-menu-items';
 
 export interface SubMenuItemType {
   name: string;
@@ -249,6 +250,20 @@ export function useTranslatedMenuItems(): MenuItemsType[] {
     },
     {
       id: '6',
+      name: t('sectionLabels.website'),
+      type: 'link',
+      dropdownItems: WEBSITE_MENU_ITEMS.map((item) => ({
+        name: t(item.translationKey as any),
+        href: item.href,
+        icon: (
+          <span className="text-gray-500">
+            {React.createElement(item.icon, { className: 'h-5 w-5' })}
+          </span>
+        ),
+      })),
+    },
+    {
+      id: '7',
       name: t('sectionLabels.helpCenter'),
       type: 'link',
       dropdownItems: [
