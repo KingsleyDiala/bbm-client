@@ -66,7 +66,6 @@
     "MANUAL_COMPETENCY": "Manual Competency",
     "EXAM_DRIVE": "Exam Drive",
     "Theory": "Theory",
-    "BasicDrivingTask": "Basic Driving Task",
     "PracticeDrive": "Practice Drive",
     "HighwayDrive": "Highway Drive",
     "CountryDrive": "Rural/Cross-Country Drive",
@@ -75,6 +74,7 @@
     "Instruction": "Instruction",
     "SimulatorSession": "Simulator Session",
     "ManualTraining": "Manual Training",
+    "BasicDrivingTask": "Basic Driving Task",
     "NightDriveLighting": "Night Drive (Lighting)",
     "ExamDrive": "Exam Drive",
     "TheoryExam": "Theory Exam",
@@ -1192,8 +1192,8 @@
     "specialRural": "Rural Drive",
     "specialHighway": "Highway Drive",
     "specialNight": "Night Drive",
-    "simulator": "Simulator",
     "basicDrivingTask": "Basic Driving Tasks",
+    "simulator": "Simulator",
     "manualTransmission": "Manual Transmission",
     "manualCompetency": "Manual Competency Test",
     "examDrive": "Exam Drive",
@@ -2284,7 +2284,9 @@
           "activeTill": "Active Till",
           "secondaryLocation": "Also Active At",
           "additionalInfo": "Additional Information (optional)",
-          "additionalInfoPlaceholder": "Enter additional information"
+          "additionalInfoPlaceholder": "Enter additional information",
+          "websiteVisible": "Show on Website",
+          "websiteVisibleDescription": "Display this instructor on the public website"
         }
       },
       "review": {
@@ -2318,7 +2320,10 @@
           "vehicles": "Vehicles",
           "activeSince": "Active Since",
           "activeTill": "Active Till",
-          "secondaryLocation": "Also Active At"
+          "secondaryLocation": "Also Active At",
+          "websiteVisible": "Show on Website",
+          "websiteVisibleYes": "Yes – visible on the website",
+          "websiteVisibleNo": "No – not visible on the website"
         }
       }
     }

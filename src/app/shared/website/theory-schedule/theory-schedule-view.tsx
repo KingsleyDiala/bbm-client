@@ -16,12 +16,16 @@ import {
   TWebsiteKompaktkurs,
 } from '@/data/api/helper/fahrschule/website';
 import ControlledTable from '@/components/controlled-table';
+import { HeaderCell } from '@/components/ui/table';
 import PageHeader from '@/app/shared/page-header';
 import { routes } from '@/config/routes';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useTranslations } from 'next-intl';
 import { format, parseISO } from 'date-fns';
 import cn from '@/utils/class-names';
+import { useColumn } from '@/hooks/use-column';
+import { useTable, type FilterState } from '@/hooks/use-table';
+import SelectDropdown from '@/components/ui/select-dropdown';
 import TheoryCourseWizard from './theory-course-wizard';
 import KompaktkursWizard from './kompaktkurs-wizard';
 
@@ -103,7 +107,7 @@ export default function TheoryScheduleView() {
   const courseColumns = useMemo(
     () => [
       {
-        title: t('theorySchedule.regular.fields.branch'),
+        title: <HeaderCell title={t('theorySchedule.regular.fields.branch')} />,
         dataIndex: 'branch',
         key: 'branch',
         width: 160,
@@ -112,7 +116,7 @@ export default function TheoryScheduleView() {
         ),
       },
       {
-        title: t('theorySchedule.regular.fields.classCategoryHeader'),
+        title: <HeaderCell title={t('theorySchedule.regular.fields.classCategoryHeader')} />,
         dataIndex: 'class_category',
         key: 'class_category',
         width: 100,
@@ -123,7 +127,7 @@ export default function TheoryScheduleView() {
         ),
       },
       {
-        title: t('theorySchedule.regular.fields.daysOfWeek'),
+        title: <HeaderCell title={t('theorySchedule.regular.fields.daysOfWeek')} />,
         dataIndex: 'days_of_week',
         key: 'days_of_week',
         width: 180,
@@ -144,7 +148,7 @@ export default function TheoryScheduleView() {
         ),
       },
       {
-        title: t('theorySchedule.regular.fields.timeHeader'),
+        title: <HeaderCell title={t('theorySchedule.regular.fields.timeHeader')} />,
         dataIndex: 'start_time',
         key: 'time',
         width: 140,
@@ -155,7 +159,7 @@ export default function TheoryScheduleView() {
         ),
       },
       {
-        title: t('theorySchedule.regular.fields.cycleStartDate'),
+        title: <HeaderCell title={t('theorySchedule.regular.fields.cycleStartDate')} />,
         dataIndex: 'cycle_start_date',
         key: 'cycle_start_date',
         width: 130,
@@ -176,7 +180,7 @@ export default function TheoryScheduleView() {
         },
       },
       {
-        title: t('theorySchedule.regular.fields.topicHeader'),
+        title: <HeaderCell title={t('theorySchedule.regular.fields.topicHeader')} />,
         dataIndex: 'cycle_start_topic',
         key: 'cycle_start_topic',
         width: 120,
@@ -187,14 +191,14 @@ export default function TheoryScheduleView() {
         ),
       },
       {
-        title: t('theorySchedule.regular.fields.perCycleHeader'),
+        title: <HeaderCell title={t('theorySchedule.regular.fields.perCycleHeader')} />,
         dataIndex: 'sessions_per_cycle',
         key: 'sessions_per_cycle',
         width: 100,
         render: (count: number) => <span>{count}</span>,
       },
       {
-        title: t('theorySchedule.regular.fields.instructor'),
+        title: <HeaderCell title={t('theorySchedule.regular.fields.instructor')} />,
         dataIndex: 'instructor',
         key: 'instructor',
         width: 160,
@@ -206,7 +210,7 @@ export default function TheoryScheduleView() {
           ),
       },
       {
-        title: t('theorySchedule.regular.fields.active'),
+        title: <HeaderCell title={t('theorySchedule.regular.fields.active')} />,
         dataIndex: 'is_active',
         key: 'is_active',
         width: 80,
@@ -309,7 +313,7 @@ export default function TheoryScheduleView() {
   const kompaktkursColumns = useMemo(
     () => [
       {
-        title: t('theorySchedule.kompakt.fields.name'),
+        title: <HeaderCell title={t('theorySchedule.kompakt.fields.name')} />,
         dataIndex: 'name',
         key: 'name',
         width: 220,
@@ -318,7 +322,7 @@ export default function TheoryScheduleView() {
         ),
       },
       {
-        title: t('theorySchedule.kompakt.fields.branch'),
+        title: <HeaderCell title={t('theorySchedule.kompakt.fields.branch')} />,
         dataIndex: 'branch',
         key: 'branch',
         width: 150,
@@ -327,7 +331,7 @@ export default function TheoryScheduleView() {
         ),
       },
       {
-        title: t('theorySchedule.kompakt.fields.dateRangeHeader'),
+        title: <HeaderCell title={t('theorySchedule.kompakt.fields.dateRangeHeader')} />,
         dataIndex: 'start_date',
         key: 'dates',
         width: 200,
@@ -339,7 +343,7 @@ export default function TheoryScheduleView() {
         ),
       },
       {
-        title: t('theorySchedule.kompakt.fields.session1Header'),
+        title: <HeaderCell title={t('theorySchedule.kompakt.fields.session1Header')} />,
         dataIndex: 'session1_start',
         key: 'session1',
         width: 160,
@@ -350,7 +354,7 @@ export default function TheoryScheduleView() {
         ),
       },
       {
-        title: t('theorySchedule.kompakt.fields.session2Header'),
+        title: <HeaderCell title={t('theorySchedule.kompakt.fields.session2Header')} />,
         dataIndex: 'session2_start',
         key: 'session2',
         width: 160,
@@ -361,7 +365,7 @@ export default function TheoryScheduleView() {
         ),
       },
       {
-        title: t('theorySchedule.kompakt.fields.instructor'),
+        title: <HeaderCell title={t('theorySchedule.kompakt.fields.instructor')} />,
         dataIndex: 'instructor',
         key: 'instructor',
         width: 160,
@@ -373,7 +377,7 @@ export default function TheoryScheduleView() {
           ),
       },
       {
-        title: t('theorySchedule.kompakt.fields.active'),
+        title: <HeaderCell title={t('theorySchedule.kompakt.fields.active')} />,
         dataIndex: 'is_active',
         key: 'is_active',
         width: 80,
@@ -417,6 +421,126 @@ export default function TheoryScheduleView() {
     ],
     [handleEditKompaktkurs, deleteKompaktkursMutation, t]
   );
+
+  const { visibleColumns: visibleCourseColumns, checkedColumns: checkedCourseColumns, setCheckedColumns: setCheckedCourseColumns } = useColumn(
+    courseColumns,
+    'website-theory-courses'
+  );
+
+  const { visibleColumns: visibleKompaktkursColumns, checkedColumns: checkedKompaktkursColumns, setCheckedColumns: setCheckedKompaktkursColumns } = useColumn(
+    kompaktkursColumns,
+    'website-kompaktkurse'
+  );
+
+  // Client-side filtering for regular courses
+  const courses = useMemo(() => (coursesData || []) as TWebsiteTheoryCourse[], [coursesData]);
+
+  const applyCourseFilters = useCallback(
+    (data: TWebsiteTheoryCourse[], filters: FilterState, searchTerm: string) => {
+      let filtered = [...data];
+      if (searchTerm) {
+        const term = searchTerm.toLowerCase();
+        filtered = filtered.filter(
+          (c) =>
+            c.branch?.name?.toLowerCase().includes(term) ||
+            c.class_category?.toLowerCase().includes(term) ||
+            c.instructor?.toLowerCase().includes(term)
+        );
+      }
+      if (filters.is_active?.value === 'true') filtered = filtered.filter((c) => c.is_active);
+      else if (filters.is_active?.value === 'false') filtered = filtered.filter((c) => !c.is_active);
+      if (filters.branch?.value) filtered = filtered.filter((c) => c.branch_id === filters.branch?.value);
+      if (filters.class_category?.value) filtered = filtered.filter((c) => c.class_category === filters.class_category?.value);
+      return filtered;
+    },
+    []
+  );
+
+  const courseFilterState: FilterState = {
+    is_active: { type: 'string', value: '' },
+    branch: { type: 'string', value: '' },
+    class_category: { type: 'string', value: '' },
+  };
+  const {
+    isFiltered: isCourseFiltered,
+    tableData: courseTableData,
+    currentPage: courseCurrentPage,
+    totalItems: courseTotalItems,
+    handlePaginate: courseHandlePaginate,
+    filters: courseFilters,
+    updateFilter: courseUpdateFilter,
+    searchTerm: courseSearchTerm,
+    handleSearch: courseHandleSearch,
+    handleReset: courseHandleReset,
+  } = useTable(courses, 20, applyCourseFilters, courseFilterState);
+
+  // Client-side filtering for kompaktkurse
+  const kompaktkurse = useMemo(() => (kompaktkurseData || []) as TWebsiteKompaktkurs[], [kompaktkurseData]);
+
+  const applyKompaktkursFilters = useCallback(
+    (data: TWebsiteKompaktkurs[], filters: FilterState, searchTerm: string) => {
+      let filtered = [...data];
+      if (searchTerm) {
+        const term = searchTerm.toLowerCase();
+        filtered = filtered.filter(
+          (k) =>
+            k.name?.toLowerCase().includes(term) ||
+            k.branch?.name?.toLowerCase().includes(term) ||
+            k.instructor?.toLowerCase().includes(term)
+        );
+      }
+      if (filters.is_active?.value === 'true') filtered = filtered.filter((k) => k.is_active);
+      else if (filters.is_active?.value === 'false') filtered = filtered.filter((k) => !k.is_active);
+      if (filters.branch?.value) filtered = filtered.filter((k) => k.branch_id === filters.branch?.value);
+      return filtered;
+    },
+    []
+  );
+
+  const kompaktkursFilterState: FilterState = {
+    is_active: { type: 'string', value: '' },
+    branch: { type: 'string', value: '' },
+  };
+  const {
+    isFiltered: isKompaktkursFiltered,
+    tableData: kompaktkursTableData,
+    currentPage: kompaktkursCurrentPage,
+    totalItems: kompaktkursTotalItems,
+    handlePaginate: kompaktkursHandlePaginate,
+    filters: kompaktkursFilters,
+    updateFilter: kompaktkursUpdateFilter,
+    searchTerm: kompaktkursSearchTerm,
+    handleSearch: kompaktkursHandleSearch,
+    handleReset: kompaktkursHandleReset,
+  } = useTable(kompaktkurse, 20, applyKompaktkursFilters, kompaktkursFilterState);
+
+  // Build filter options from data
+  const courseBranchOptions = useMemo(() => {
+    const branches = new Map<string, string>();
+    courses.forEach((c) => { if (c.branch) branches.set(c.branch_id, c.branch.name); });
+    return [
+      { name: t('theorySchedule.filter.all'), value: '' },
+      ...Array.from(branches, ([id, name]) => ({ name, value: id })),
+    ];
+  }, [courses, t]);
+
+  const classCategoryOptions = useMemo(() => {
+    const cats = new Set<string>();
+    courses.forEach((c) => { if (c.class_category) cats.add(c.class_category); });
+    return [
+      { name: t('theorySchedule.filter.all'), value: '' },
+      ...Array.from(cats).sort().map((cat) => ({ name: cat, value: cat })),
+    ];
+  }, [courses, t]);
+
+  const kompaktkursBranchOptions = useMemo(() => {
+    const branches = new Map<string, string>();
+    kompaktkurse.forEach((k) => { if (k.branch) branches.set(k.branch_id, k.branch.name); });
+    return [
+      { name: t('theorySchedule.filter.all'), value: '' },
+      ...Array.from(branches, ([id, name]) => ({ name, value: id })),
+    ];
+  }, [kompaktkurse, t]);
 
   return (
     <>
@@ -464,20 +588,123 @@ export default function TheoryScheduleView() {
               <ControlledTable
                 scroll={{ x: 1100 }}
                 variant="modern"
-                data={coursesData || []}
-                columns={courseColumns as any}
+                data={courseTableData}
+                columns={visibleCourseColumns as any}
                 isLoading={coursesLoading}
                 showLoadingText={true}
+                filterOptions={{
+                  searchTerm: courseSearchTerm,
+                  onSearchClear: () => courseHandleSearch(''),
+                  onSearchChange: (event) => courseHandleSearch(event.target.value),
+                  hasSearched: isCourseFiltered,
+                  columns: courseColumns,
+                  checkedColumns: checkedCourseColumns,
+                  setCheckedColumns: setCheckedCourseColumns,
+                  hideIndex: 1,
+                }}
+                filterElement={
+                  <div className="flex w-full flex-col gap-5">
+                    <SelectDropdown
+                      name="course-branch-filter"
+                      returnType="string"
+                      placeholder={t('theorySchedule.filter.branch')}
+                      options={courseBranchOptions}
+                      value={courseFilters.branch?.value ?? ''}
+                      onChange={(val) => courseUpdateFilter('branch', val as string, 'string')}
+                      className="w-full"
+                    />
+                    <SelectDropdown
+                      name="course-category-filter"
+                      returnType="string"
+                      placeholder={t('theorySchedule.filter.classCategory')}
+                      options={classCategoryOptions}
+                      value={courseFilters.class_category?.value ?? ''}
+                      onChange={(val) => courseUpdateFilter('class_category', val as string, 'string')}
+                      className="w-full"
+                    />
+                    <SelectDropdown
+                      name="course-active-filter"
+                      returnType="string"
+                      placeholder={t('theorySchedule.filter.status')}
+                      options={[
+                        { name: t('theorySchedule.filter.all'), value: '' },
+                        { name: t('theorySchedule.filter.active'), value: 'true' },
+                        { name: t('theorySchedule.filter.inactive'), value: 'false' },
+                      ]}
+                      value={courseFilters.is_active?.value ?? ''}
+                      onChange={(val) => courseUpdateFilter('is_active', val as string, 'string')}
+                      className="w-full"
+                    />
+                    {isCourseFiltered && (
+                      <Button size="sm" variant="flat" className="w-full" onClick={courseHandleReset}>
+                        {t('theorySchedule.filter.reset')}
+                      </Button>
+                    )}
+                  </div>
+                }
+                paginatorOptions={{
+                  pageSize: 20,
+                  total: courseTotalItems,
+                  current: courseCurrentPage,
+                  onChange: (page: number) => courseHandlePaginate(page),
+                }}
               />
             </Tab.Panel>
             <Tab.Panel>
               <ControlledTable
                 scroll={{ x: 1200 }}
                 variant="modern"
-                data={kompaktkurseData || []}
-                columns={kompaktkursColumns as any}
+                data={kompaktkursTableData}
+                columns={visibleKompaktkursColumns as any}
                 isLoading={kompaktkurseLoading}
                 showLoadingText={true}
+                filterOptions={{
+                  searchTerm: kompaktkursSearchTerm,
+                  onSearchClear: () => kompaktkursHandleSearch(''),
+                  onSearchChange: (event) => kompaktkursHandleSearch(event.target.value),
+                  hasSearched: isKompaktkursFiltered,
+                  columns: kompaktkursColumns,
+                  checkedColumns: checkedKompaktkursColumns,
+                  setCheckedColumns: setCheckedKompaktkursColumns,
+                  hideIndex: 1,
+                }}
+                filterElement={
+                  <div className="flex w-full flex-col gap-5">
+                    <SelectDropdown
+                      name="kompakt-branch-filter"
+                      returnType="string"
+                      placeholder={t('theorySchedule.filter.branch')}
+                      options={kompaktkursBranchOptions}
+                      value={kompaktkursFilters.branch?.value ?? ''}
+                      onChange={(val) => kompaktkursUpdateFilter('branch', val as string, 'string')}
+                      className="w-full"
+                    />
+                    <SelectDropdown
+                      name="kompakt-active-filter"
+                      returnType="string"
+                      placeholder={t('theorySchedule.filter.status')}
+                      options={[
+                        { name: t('theorySchedule.filter.all'), value: '' },
+                        { name: t('theorySchedule.filter.active'), value: 'true' },
+                        { name: t('theorySchedule.filter.inactive'), value: 'false' },
+                      ]}
+                      value={kompaktkursFilters.is_active?.value ?? ''}
+                      onChange={(val) => kompaktkursUpdateFilter('is_active', val as string, 'string')}
+                      className="w-full"
+                    />
+                    {isKompaktkursFiltered && (
+                      <Button size="sm" variant="flat" className="w-full" onClick={kompaktkursHandleReset}>
+                        {t('theorySchedule.filter.reset')}
+                      </Button>
+                    )}
+                  </div>
+                }
+                paginatorOptions={{
+                  pageSize: 20,
+                  total: kompaktkursTotalItems,
+                  current: kompaktkursCurrentPage,
+                  onChange: (page: number) => kompaktkursHandlePaginate(page),
+                }}
               />
             </Tab.Panel>
           </Tab.Panels>

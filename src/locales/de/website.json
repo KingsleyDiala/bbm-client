@@ -98,7 +98,8 @@
       "question": "Frage",
       "answer": "Antwort",
       "sortOrder": "Reihenfolge",
-      "active": "Aktiv"
+      "active": "Aktiv",
+      "language": "Sprache"
     },
     "placeholders": {
       "question": "z.B. Wie lange dauert die Fahrausbildung?",
@@ -108,6 +109,19 @@
       "deleted": "FAQ gelöscht",
       "created": "FAQ erstellt",
       "updated": "FAQ aktualisiert"
+    },
+    "filter": {
+      "language": "Sprache",
+      "allLanguages": "Alle Sprachen",
+      "status": "Status",
+      "all": "Alle",
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "reset": "Zurücksetzen"
+    },
+    "emptyState": {
+      "title": "Keine FAQs",
+      "description": "Es sind noch keine FAQs vorhanden."
     }
   },
   "testimonials": {
@@ -123,7 +137,8 @@
       "ratingRange": "Bewertung (1-5)",
       "courseName": "Kurs",
       "sortOrder": "Reihenfolge",
-      "active": "Aktiv"
+      "active": "Aktiv",
+      "language": "Sprache"
     },
     "placeholders": {
       "name": "Max Mustermann",
@@ -134,6 +149,19 @@
       "deleted": "Bewertung gelöscht",
       "created": "Bewertung erstellt",
       "updated": "Bewertung aktualisiert"
+    },
+    "filter": {
+      "language": "Sprache",
+      "allLanguages": "Alle Sprachen",
+      "status": "Status",
+      "all": "Alle",
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "reset": "Zurücksetzen"
+    },
+    "emptyState": {
+      "title": "Keine Bewertungen",
+      "description": "Es sind noch keine Bewertungen vorhanden."
     }
   },
   "legal": {
@@ -180,25 +208,94 @@
       "email": "E-Mail",
       "phone": "Telefon",
       "status": "Status",
+      "branch": "Filiale",
+      "class": "Klasse",
+      "documents": "Dokumente",
+      "issueType": "Antragsart",
+      "birthday": "Geburtsdatum",
+      "country": "Land",
+      "languages": "Sprachen",
+      "guardian": "Erziehungsberechtigte/r",
       "createdAt": "Erstellt"
     },
     "detail": {
-      "email": "E-Mail:",
-      "phone": "Telefon:",
-      "status": "Status:",
-      "address": "Adresse:",
-      "message": "Nachricht:",
-      "rejectionReason": "Ablehnungsgrund:"
+      "personalInfo": "Persönliche Daten",
+      "salutation": "Anrede",
+      "name": "Name",
+      "middleName": "Zweiter Vorname",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "birthday": "Geburtsdatum",
+      "placeOfBirth": "Geburtsort",
+      "status": "Status",
+      "addressInfo": "Adresse",
+      "address": "Straße",
+      "cityPostcode": "Stadt / PLZ",
+      "country": "Land",
+      "trainingInfo": "Ausbildung",
+      "class": "Führerscheinklasse",
+      "branch": "Filiale",
+      "issueType": "Antragsart",
+      "languages": "Sprachen",
+      "guardianInfo": "Erziehungsberechtigte/r",
+      "guardianName": "Name",
+      "guardianPhone": "Telefon",
+      "guardianEmail": "E-Mail",
+      "guardianRelationship": "Beziehung",
+      "documents": "Dokumente",
+      "documentCount": "{count} Dokument(e)",
+      "noDocuments": "Keine Dokumente",
+      "downloadDocument": "Herunterladen",
+      "previewDocument": "Vorschau",
+      "message": "Nachricht",
+      "rejectionReason": "Ablehnungsgrund",
+      "auditInfo": "Bearbeitungsinfo",
+      "reviewedAt": "Bearbeitet am",
+      "reviewedBy": "Bearbeitet von",
+      "paymentLink": "Zahlungslink",
+      "paymentSentAt": "Link gesendet am",
+      "paymentCompletedAt": "Bezahlt am",
+      "studentId": "Schüler-ID",
+      "createdAt": "Registriert am",
+      "ipAddress": "IP-Adresse",
+      "notProvided": "Nicht angegeben"
     },
     "filter": {
-      "allStatuses": "Alle Status"
+      "all": "Alle",
+      "allStatuses": "Alle Status",
+      "statusPlaceholder": "Status",
+      "branchPlaceholder": "Filiale",
+      "classPlaceholder": "Führerscheinklasse",
+      "issueTypePlaceholder": "Antragsart",
+      "documentsPlaceholder": "Dokumente",
+      "withDocuments": "Mit Dokumenten",
+      "withoutDocuments": "Ohne Dokumente",
+      "dateFrom": "Von",
+      "dateTo": "Bis",
+      "reset": "Zurücksetzen"
+    },
+    "issueType": {
+      "firstIssue": "Ersterteilung",
+      "extension": "Erweiterung",
+      "schoolTransfer": "Fahrschulwechsel",
+      "other": "Sonstiges"
     },
     "actions": {
       "approve": "Genehmigen",
       "reject": "Ablehnen",
       "sendPaymentLink": "Zahlungslink senden",
       "markPaid": "Als bezahlt markieren",
-      "createAccount": "Konto erstellen"
+      "createAccount": "Konto erstellen",
+      "skipPayment": "Ohne Zahlung — Konto erstellen"
+    },
+    "approveConfirm": {
+      "title": "Anmeldung genehmigen",
+      "description": "Du bist dabei, die Anmeldung von {name} zu genehmigen.",
+      "whatNext": "Was möchtest du als Nächstes tun?",
+      "sendPaymentLink": "Zahlungslink senden",
+      "skipPayment": "Ohne Zahlung — Konto erstellen",
+      "justApprove": "Nur genehmigen (später fortsetzen)",
+      "cancel": "Abbrechen"
     },
     "prompts": {
       "rejectionReason": "Ablehnungsgrund:"
@@ -206,12 +303,47 @@
     "reject": {
       "title": "Anmeldung ablehnen",
       "reasonLabel": "Ablehnungsgrund",
-      "reasonPlaceholder": "Bitte geben Sie einen Grund für die Ablehnung an...",
+      "reasonPlaceholder": "Bitte gib einen Grund für die Ablehnung an...",
       "cancel": "Abbrechen",
       "confirm": "Ablehnen"
     },
+    "paymentLinkModal": {
+      "title": "Zahlungslink senden",
+      "description": "Gib den Zahlungslink ein, der an den Bewerber gesendet wird.",
+      "urlLabel": "Zahlungslink (URL)",
+      "urlPlaceholder": "https://...",
+      "cancel": "Abbrechen",
+      "send": "Link senden",
+      "sending": "Wird gesendet..."
+    },
+    "confirmMarkPaid": {
+      "title": "Als bezahlt markieren?",
+      "description": "Möchtest du diese Anmeldung als bezahlt markieren? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "cancel": "Abbrechen",
+      "confirm": "Als bezahlt markieren"
+    },
+    "confirmCreateStudent": {
+      "title": "Schülerkonto erstellen?",
+      "description": "Es wird ein Schülerkonto erstellt und eine Bestätigungs-E-Mail an den Bewerber gesendet. Diese Aktion kann nicht rückgängig gemacht werden.",
+      "cancel": "Abbrechen",
+      "confirm": "Konto erstellen",
+      "creating": "Wird erstellt..."
+    },
+    "search": {
+      "placeholder": "Name oder E-Mail suchen..."
+    },
+    "emptyState": {
+      "title": "Keine Registrierungen",
+      "description": "Es sind noch keine Registrierungsanfragen eingegangen."
+    },
+    "workflow": {
+      "nextStep": "Nächster Schritt"
+    },
     "toast": {
-      "statusUpdated": "Status aktualisiert"
+      "statusUpdated": "Status aktualisiert",
+      "paymentLinkSent": "Zahlungslink wurde gesendet",
+      "markedPaid": "Als bezahlt markiert",
+      "studentCreated": "Schülerkonto wurde erstellt"
     }
   },
   "contactSubmissions": {
@@ -219,6 +351,7 @@
     "breadcrumb": "Kontaktanfragen",
     "columns": {
       "name": "Name",
+      "email": "E-Mail",
       "subject": "Betreff",
       "message": "Nachricht",
       "date": "Datum"
@@ -231,8 +364,14 @@
     },
     "filter": {
       "all": "Alle",
+      "readStatus": "Lesestatus",
       "unread": "Ungelesen",
-      "read": "Gelesen"
+      "read": "Gelesen",
+      "reset": "Zurücksetzen"
+    },
+    "emptyState": {
+      "title": "Keine Kontaktanfragen",
+      "description": "Es sind noch keine Kontaktanfragen eingegangen."
     }
   },
   "teamMembers": {
@@ -242,6 +381,7 @@
     "edit": "Mitglied bearbeiten",
     "confirmDelete": "Team-Mitglied wirklich löschen?",
     "fields": {
+      "photo": "Foto",
       "name": "Name",
       "role": "Rolle",
       "section": "Bereich",
@@ -269,6 +409,15 @@
       "deleted": "Team-Mitglied gelöscht",
       "created": "Team-Mitglied erstellt",
       "updated": "Team-Mitglied aktualisiert"
+    },
+    "filter": {
+      "section": "Bereich",
+      "allSections": "Alle Bereiche",
+      "reset": "Zurücksetzen"
+    },
+    "emptyState": {
+      "title": "Keine Team-Mitglieder",
+      "description": "Es sind noch keine Team-Mitglieder vorhanden."
     }
   },
   "successStories": {
@@ -293,7 +442,18 @@
       "created": "Geschichte erstellt",
       "updated": "Geschichte aktualisiert"
     },
-    "confirmDelete": "Möchten Sie diese Geschichte wirklich löschen?"
+    "confirmDelete": "Möchtest du diese Geschichte wirklich löschen?",
+    "filter": {
+      "status": "Status",
+      "all": "Alle",
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "reset": "Zurücksetzen"
+    },
+    "emptyState": {
+      "title": "Keine Erfolgsgeschichten",
+      "description": "Es sind noch keine Erfolgsgeschichten vorhanden."
+    }
   },
   "theorySchedule": {
     "title": "Theorieplan",
@@ -426,6 +586,19 @@
       "4": "Freitag",
       "5": "Samstag",
       "6": "Sonntag"
+    },
+    "filter": {
+      "status": "Status",
+      "branch": "Filiale",
+      "classCategory": "Klassenkategorie",
+      "all": "Alle",
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "reset": "Zurücksetzen"
+    },
+    "emptyState": {
+      "title": "Keine Kurse vorhanden",
+      "description": "Es sind noch keine Theoriekurse erstellt worden."
     }
   },
   "settings": {

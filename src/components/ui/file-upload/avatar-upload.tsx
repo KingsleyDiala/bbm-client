@@ -154,6 +154,7 @@ export default function AvatarUpload({
               alt="Avatar preview"
               src={displayImage}
               className="rounded-full object-cover"
+              sizes="200px"
             />
           </div>
         )}

@@ -71,6 +71,7 @@ export type TInstructor = {
   image?: TFile;
   availability: TAvailability[];
   branches: TBranch[];
+  website_visible?: boolean;
 };
 
 export type TStudent = {
@@ -248,26 +249,19 @@ export enum EntryTypes {
   GrundbetragAufstieg = 'Grundbetrag Aufstieg',
   GrundbetragWiedererteilung = 'Grundbetrag Wiedererteilung',
   LehrmaterialGrundbetragFahrschulwechsel = 'Lehrmaterial Grundbetrag Fahrschulwechsel',
-  Grundfahraufgabe = 'Grundfahraufgabe',
   Übungsfahrt = 'Übungsfahrt',
-  ÜbungsfahrtTyp1 = 'Übungsfahrt Typ 1',
-  ÜbungsfahrtTyp2 = 'Übungsfahrt Typ 2',
   Überlandfahrt = 'Überlandfahrt',
   Autobahnfahrt = 'Autobahnfahrt',
   Beleuchtungsfahrt = 'Beleuchtungsfahrt',
   Prüfungsfahrt = 'Prüfungsfahrt',
-  Testfahrt = 'Testfahrt',
-  PraktischeÜbung = 'Praktische Übung',
   Beobachtungsfahrt = 'Beobachtungsfahrt',
   SonstigeFehlstunde = 'Sonstige/Fehlstunde',
   Unterweisung = 'Unterweisung',
   Simulatorstunde = 'Simulatorstunde',
   TheoretischePrüfung = 'Theoretische Prüfung',
   PraktischePrüfung = 'Praktische Prüfung',
-  RetourgebührBank = 'Retourgebühr Bank',
   TÜVGebührTheorie = 'TÜV Gebühr Theorie',
   TÜVGebührPraxis = 'TÜV Gebühr Praxis',
-  SonstigeKosten = 'Sonstige Kosten',
 }
 
 export type TTaxRate = {
@@ -283,7 +277,6 @@ export type TTaxRate = {
 };
 
 export enum DrivingAppointmentTypes {
-  BasicDrivingTask = 'Grundfahraufgabe',
   PracticeDrive = 'Übungsfahrt',
   HighwayDrive = 'Autobahnfahrt',
   CountryDrive = 'Überlandfahrt',
@@ -293,6 +286,7 @@ export enum DrivingAppointmentTypes {
   Instruction = 'Unterweisung',
   SimulatorSession = 'Simulatorstunde',
   ManualTraining = 'Schaltstunde',
+  BasicDrivingTask = 'Grundfahraufgabe',
 }
 
 export enum TrainingTestAppointmentStatus {

@@ -29,7 +29,6 @@ type ControlledTableProps = {
   className?: string;
   paginatorClassName?: string;
   showSearch?: boolean;
-  mediumScreen?: string;
 } & TableProps;
 
 export default function ControlledTable({
@@ -42,7 +41,6 @@ export default function ControlledTable({
   paginatorClassName,
   className,
   showSearch,
-  mediumScreen,
   ...tableProps
 }: ControlledTableProps) {
   const t = useTranslations('dashboard');
@@ -64,7 +62,6 @@ export default function ControlledTable({
     <>
       {!isEmpty(filterOptions) && (
         <TableFilter
-          mediumScreen={mediumScreen}
           showSearch={showSearch}
           {...filterOptions}
         >

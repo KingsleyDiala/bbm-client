@@ -115,6 +115,7 @@ export const createTrainingSchema = (
       .string()
       .max(500, { message: t('validation.maxLength', { maxLength: 500 }) })
       .optional(),
+    website_visible: z.boolean().optional(),
   });
 
 // Combined schema for full form validation

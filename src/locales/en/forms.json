@@ -468,7 +468,30 @@
     "selectPriceListPlaceholder": "Select Price List",
     "nameLabel": "Name *",
     "namePlaceholder": "Price List Name",
-    "setAsStandardLabel": "Set as Standard"
+    "setAsStandardLabel": "Set as Standard",
+    "item": {
+      "editTitle": "Edit {name}",
+      "createTitle": "New Item for {name}",
+      "updateSuccess": "Item successfully updated!",
+      "createSuccess": "Item successfully created!",
+      "cancel": "Cancel",
+      "save": "Save",
+      "classLabel": "Class *",
+      "classPlaceholder": "Select classes",
+      "entryTypeLabel": "Entry Type *",
+      "entryTypePlaceholder": "Select entry types",
+      "mainClassPriceLabel": "Price - Main Class *",
+      "additionalClassPriceLabel": "Price - Additional Class",
+      "upgradePriceLabel": "Price - Upgrade",
+      "taxRateLabel": "VAT *",
+      "taxRatePlaceholder": "Select",
+      "descriptionLabel": "Description",
+      "printContractLabel": "Print on Training Contract",
+      "conflictTitle": "Entry already exists",
+      "invalidInputTitle": "Invalid Input",
+      "invalidInputDescription": "Invalid input. Please check the fields and try again.",
+      "close": "Close"
+    }
   },
   "documentViewer": {
     "fileType": "File type:",

@@ -217,7 +217,7 @@ export const useOpenTemplateModal = () => {
       };
 
       openModal(<ModalWrapper />, {
-        className: 'max-w-[750px]',
+        className: 'max-w-[950px]',
       });
     },
     [openModal, closeModal, templateStore, queryClient, t, tForm]

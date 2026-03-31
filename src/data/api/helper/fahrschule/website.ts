@@ -57,12 +57,22 @@ export type TRegistrationLead = {
   last_name: string;
   email: string;
   phone: string;
+  salutation?: string | null;
+  middle_name?: string | null;
   birthday?: string | null;
+  place_of_birth?: string | null;
   address?: string | null;
   city?: string | null;
   postcode?: string | null;
+  country?: string | null;
   class_id?: string | null;
   branch_id?: string | null;
+  issue_type?: string | null;
+  languages?: string | null;
+  guardian_name?: string | null;
+  guardian_phone?: string | null;
+  guardian_email?: string | null;
+  guardian_relationship?: string | null;
   message?: string | null;
   language: string;
   status: string;
@@ -267,7 +277,18 @@ export const websiteApi = {
     accountApi.post(`/website/legal/${id}/publish`),
 
   // --- Registration Leads ---
-  getLeads: (params?: { status?: string; search?: string; page?: number; pageSize?: number }): Promise<AxiosResponse<PaginatedResponse<TRegistrationLead>>> =>
+  getLeads: (params?: {
+    status?: string;
+    search?: string;
+    branch_id?: string[];
+    class_id?: string[];
+    issue_type?: string[];
+    created_at_from?: string;
+    created_at_to?: string;
+    has_documents?: string;
+    page?: number;
+    pageSize?: number;
+  }): Promise<AxiosResponse<PaginatedResponse<TRegistrationLead>>> =>
     accountApi.get('/website/leads', { params }),
 
   getLead: (id: string): Promise<AxiosResponse<ApiResponse<TRegistrationLead>>> =>

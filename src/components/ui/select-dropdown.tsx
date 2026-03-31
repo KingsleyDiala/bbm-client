@@ -440,7 +440,7 @@ const renderOptions = (
         </div>
       ) : (
         <div
-          className={cn('ml-2 flex flex-col items-start justify-center gap-0')}
+          className={cn('flex flex-col items-start justify-center gap-0')}
         >
           <p className={cn(option.description && 'm-0 p-0')}>
             {option.name ?? option.label}

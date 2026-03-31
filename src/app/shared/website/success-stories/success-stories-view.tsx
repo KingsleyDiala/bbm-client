@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Button } from 'rizzui';
 import { PiPlusBold, PiStar, PiStarFill } from 'react-icons/pi';
+import { EmptyState } from '@/components/ui/empty-state';
 import PencilIcon from '@/components/icons/pencil';
 import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
@@ -14,13 +15,19 @@ import {
   TWebsiteSuccessStory,
 } from '@/data/api/helper/fahrschule/website';
 import ControlledTable from '@/components/controlled-table';
+import { HeaderCell } from '@/components/ui/table';
+import type { ColumnType } from 'rc-table';
 import PageHeader from '@/app/shared/page-header';
 import { routes } from '@/config/routes';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
 import { useTranslations } from 'next-intl';
+import SelectDropdown from '@/components/ui/select-dropdown';
+import { useColumn } from '@/hooks/use-column';
+import { useTable, type FilterState } from '@/hooks/use-table';
 import SuccessStoryForm from './success-story-form';
 
 const QUERY_KEY = ['website-success-stories'];
+const PAGE_SIZE = 20;
 
 function StarRating({ rating }: { rating: number }) {
   return (
@@ -49,13 +56,16 @@ export default function SuccessStoriesView() {
     ],
   };
 
-  const { data, isLoading } = useQuery({
+  // Fetch all success stories once
+  const { data: allStories, isLoading: isFetching } = useQuery({
     queryKey: QUERY_KEY,
     queryFn: async () => {
       const response = await websiteApi.getSuccessStories();
-      return response.data.data;
+      return (response.data.data || []) as TWebsiteSuccessStory[];
     },
   });
+
+  const stories = useMemo(() => allStories ?? [], [allStories]);
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => websiteApi.deleteSuccessStory(id),
@@ -71,6 +81,53 @@ export default function SuccessStoriesView() {
       );
     },
   });
+
+  // Client-side filtering
+  const applyFilters = useCallback(
+    (
+      data: TWebsiteSuccessStory[],
+      filters: FilterState,
+      searchTerm: string
+    ) => {
+      let filtered = [...data];
+
+      if (searchTerm) {
+        const term = searchTerm.toLowerCase();
+        filtered = filtered.filter(
+          (s) =>
+            s.quote.toLowerCase().includes(term) ||
+            s.class_name?.toLowerCase().includes(term)
+        );
+      }
+
+      if (filters.is_active?.value === 'true') {
+        filtered = filtered.filter((s) => s.is_active);
+      } else if (filters.is_active?.value === 'false') {
+        filtered = filtered.filter((s) => !s.is_active);
+      }
+
+      return filtered;
+    },
+    []
+  );
+
+  const initialFilterState: FilterState = {
+    is_active: { type: 'string', value: '' },
+  };
+
+  const {
+    isLoading: isTableLoading,
+    isFiltered,
+    tableData,
+    currentPage,
+    totalItems,
+    handlePaginate,
+    filters,
+    updateFilter,
+    searchTerm,
+    handleSearch,
+    handleReset,
+  } = useTable(stories, PAGE_SIZE, applyFilters, initialFilterState);
 
   const handleCreate = useCallback(() => {
     openModal(
@@ -103,9 +160,9 @@ export default function SuccessStoriesView() {
   );
 
   const columns = useMemo(
-    () => [
+    (): ColumnType<TWebsiteSuccessStory>[] => [
       {
-        title: t('successStories.fields.photo'),
+        title: <HeaderCell title={t('successStories.fields.photo')} />,
         dataIndex: 'image',
         key: 'image',
         width: 80,
@@ -123,7 +180,7 @@ export default function SuccessStoriesView() {
           ),
       },
       {
-        title: t('successStories.fields.quote'),
+        title: <HeaderCell title={t('successStories.fields.quote')} />,
         dataIndex: 'quote',
         key: 'quote',
         width: 350,
@@ -132,7 +189,7 @@ export default function SuccessStoriesView() {
         ),
       },
       {
-        title: t('successStories.fields.className'),
+        title: <HeaderCell title={t('successStories.fields.className')} />,
         dataIndex: 'class_name',
         key: 'class_name',
         width: 120,
@@ -146,7 +203,7 @@ export default function SuccessStoriesView() {
           ),
       },
       {
-        title: t('successStories.fields.rating'),
+        title: <HeaderCell title={t('successStories.fields.rating')} />,
         dataIndex: 'rating',
         key: 'rating',
         width: 120,
@@ -158,7 +215,7 @@ export default function SuccessStoriesView() {
           ),
       },
       {
-        title: t('successStories.fields.active'),
+        title: <HeaderCell title={t('successStories.fields.active')} />,
         dataIndex: 'is_active',
         key: 'is_active',
         width: 80,
@@ -203,25 +260,84 @@ export default function SuccessStoriesView() {
     [handleEdit, deleteMutation, t]
   );
 
+  const { visibleColumns, checkedColumns, setCheckedColumns } = useColumn(
+    columns,
+    'website-success-stories'
+  );
+
   return (
     <>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
-        <div className="flex items-center gap-3">
-          <Button color="primary" onClick={handleCreate}>
-            <PiPlusBold className="me-1.5 h-4 w-4" />
-            {t('successStories.addStory')}
-          </Button>
-        </div>
+        <Button color="primary" onClick={handleCreate}>
+          <PiPlusBold className="me-1.5 h-4 w-4" />
+          {t('successStories.addStory')}
+        </Button>
       </PageHeader>
 
       <ControlledTable
         scroll={{ x: 900 }}
         variant="modern"
-        data={data || []}
-        columns={columns as any}
-        isLoading={isLoading}
+        data={tableData}
+        columns={visibleColumns}
+        isLoading={isFetching || isTableLoading}
         className="mt-4"
         showLoadingText={true}
+        filterOptions={{
+          searchTerm,
+          onSearchClear: () => handleSearch(''),
+          onSearchChange: (event) => handleSearch(event.target.value),
+          hasSearched: isFiltered,
+          columns,
+          checkedColumns,
+          setCheckedColumns,
+          hideIndex: 1,
+        }}
+        filterElement={
+          <div className="flex w-full flex-col gap-5">
+            <SelectDropdown
+              name="active-filter"
+              returnType="string"
+              placeholder={t('successStories.filter.status')}
+              options={[
+                { name: t('successStories.filter.all'), value: '' },
+                { name: t('successStories.filter.active'), value: 'true' },
+                {
+                  name: t('successStories.filter.inactive'),
+                  value: 'false',
+                },
+              ]}
+              value={filters.is_active?.value ?? ''}
+              onChange={(val) =>
+                updateFilter('is_active', val as string, 'string')
+              }
+              className="w-full"
+            />
+            {isFiltered && (
+              <Button
+                size="sm"
+                variant="flat"
+                className="w-full"
+                onClick={handleReset}
+              >
+                {t('successStories.filter.reset')}
+              </Button>
+            )}
+          </div>
+        }
+        paginatorOptions={{
+          pageSize: PAGE_SIZE,
+          total: totalItems,
+          current: currentPage,
+          onChange: (page: number) => handlePaginate(page),
+        }}
+        tableFooter={
+          !isFetching && stories.length === 0 ? (
+            <EmptyState
+              title={t('successStories.emptyState.title')}
+              description={t('successStories.emptyState.description')}
+            />
+          ) : undefined
+        }
       />
     </>
   );

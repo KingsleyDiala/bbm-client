@@ -469,7 +469,30 @@
     "selectPriceListPlaceholder": "Preisliste auswählen",
     "nameLabel": "Name *",
     "namePlaceholder": "Name der Preisliste",
-    "setAsStandardLabel": "Als Standard einstellen"
+    "setAsStandardLabel": "Als Standard einstellen",
+    "item": {
+      "editTitle": "{name} bearbeiten",
+      "createTitle": "Neuer Artikel für {name}",
+      "updateSuccess": "Artikel erfolgreich bearbeitet!",
+      "createSuccess": "Artikel erfolgreich angelegt!",
+      "cancel": "Abbrechen",
+      "save": "Speichern",
+      "classLabel": "Klasse *",
+      "classPlaceholder": "Klassen auswählen",
+      "entryTypeLabel": "Eintragart *",
+      "entryTypePlaceholder": "Einträge auswählen",
+      "mainClassPriceLabel": "Preis - Hauptklasse *",
+      "additionalClassPriceLabel": "Preis - Weitere Klasse",
+      "upgradePriceLabel": "Preis - Aufstieg",
+      "taxRateLabel": "MwSt. *",
+      "taxRatePlaceholder": "Auswählen",
+      "descriptionLabel": "Beschreibung",
+      "printContractLabel": "Ausdruck auf Ausbildungsvertrag",
+      "conflictTitle": "Eintrag bereits vorhanden",
+      "invalidInputTitle": "Ungültige Eingabe",
+      "invalidInputDescription": "Ungültige Eingabe. Bitte überprüfe die Felder und versuche es erneut.",
+      "close": "Schließen"
+    }
   },
   "documentViewer": {
     "fileType": "Dateityp:",

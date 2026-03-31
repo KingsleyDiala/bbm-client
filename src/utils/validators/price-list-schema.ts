@@ -63,12 +63,13 @@ export const createAddPriceListItemSchema = (
       .string({ message: t('validation.required') })
       .min(1, { message: t('validation.required') }),
 
-    entry_type_id: z.string({
-      invalid_type_error: t('validation.required'),
-      required_error: t('validation.required'),
-    }),
+    entry_type_ids: z
+      .array(z.string())
+      .min(1, { message: t('validation.required') }),
 
-    class_id: z.string().min(1, { message: t('validation.required') }),
+    class_ids: z
+      .array(z.string())
+      .min(1, { message: t('validation.required') }),
     print_contract: z.boolean().optional(),
   });
 

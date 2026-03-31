@@ -282,6 +282,14 @@ export default function StepReview({
             label={t('fields.secondaryLocation')}
             value={formData.training?.also_active_at}
           />
+          <ReviewField
+            label={t('fields.websiteVisible')}
+            value={
+              formData.training?.website_visible
+                ? t('fields.websiteVisibleYes')
+                : t('fields.websiteVisibleNo')
+            }
+          />
           {formData.training?.additional_info && (
             <div className="col-span-full mt-2">
               <span className="block text-gray-500">{t('sections.notes')}</span>
