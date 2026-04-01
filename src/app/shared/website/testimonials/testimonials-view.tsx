@@ -16,7 +16,6 @@ import {
 } from '@/data/api/helper/fahrschule/website';
 import ControlledTable from '@/components/controlled-table';
 import { HeaderCell } from '@/components/ui/table';
-import type { ColumnType } from 'rc-table';
 import PageHeader from '@/app/shared/page-header';
 import { routes } from '@/config/routes';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -190,7 +189,7 @@ export default function WebsiteTestimonialsView() {
   );
 
   const columns = useMemo(
-    (): ColumnType<TWebsiteTestimonial>[] => [
+    (): any[] => [
       {
         title: <HeaderCell title={t('testimonials.fields.name')} />,
         dataIndex: 'name',
@@ -281,6 +280,11 @@ export default function WebsiteTestimonialsView() {
     'website-testimonials'
   );
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc: number, col: any) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
@@ -291,7 +295,7 @@ export default function WebsiteTestimonialsView() {
       </PageHeader>
 
       <ControlledTable
-        scroll={{ x: 900 }}
+        scroll={{ x: columnMinWidth }}
         variant="modern"
         data={tableData}
         columns={visibleColumns}

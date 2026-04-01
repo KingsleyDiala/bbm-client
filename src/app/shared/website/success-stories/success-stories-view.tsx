@@ -16,7 +16,6 @@ import {
 } from '@/data/api/helper/fahrschule/website';
 import ControlledTable from '@/components/controlled-table';
 import { HeaderCell } from '@/components/ui/table';
-import type { ColumnType } from 'rc-table';
 import PageHeader from '@/app/shared/page-header';
 import { routes } from '@/config/routes';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -160,7 +159,7 @@ export default function SuccessStoriesView() {
   );
 
   const columns = useMemo(
-    (): ColumnType<TWebsiteSuccessStory>[] => [
+    (): any[] => [
       {
         title: <HeaderCell title={t('successStories.fields.photo')} />,
         dataIndex: 'image',
@@ -265,6 +264,11 @@ export default function SuccessStoriesView() {
     'website-success-stories'
   );
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc: number, col: any) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
@@ -275,7 +279,7 @@ export default function SuccessStoriesView() {
       </PageHeader>
 
       <ControlledTable
-        scroll={{ x: 900 }}
+        scroll={{ x: columnMinWidth }}
         variant="modern"
         data={tableData}
         columns={visibleColumns}

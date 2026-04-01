@@ -30,7 +30,6 @@ import {
 } from '@/data/api/helper/fahrschule/website';
 import ControlledTable from '@/components/controlled-table';
 import { HeaderCell } from '@/components/ui/table';
-import type { ColumnType } from 'rc-table';
 import PageHeader from '@/app/shared/page-header';
 import { routes } from '@/config/routes';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -102,9 +101,7 @@ function DetailRow({
     <div className="flex justify-between gap-2 py-1.5">
       <span className="shrink-0 text-gray-500">{label}</span>
       <span className="text-end font-medium text-gray-900">
-        {value || (
-          <span className="text-gray-400 italic">{notProvided}</span>
-        )}
+        {value || <span className="italic text-gray-400">{notProvided}</span>}
       </span>
     </div>
   );
@@ -137,20 +134,21 @@ function DetailSection({
 function RejectReasonModal({
   onClose,
   onConfirm,
+  isPending,
   t,
 }: {
   onClose: () => void;
   onConfirm: (reason: string) => void;
+  isPending: boolean;
   t: (key: string) => string;
 }) {
   const reasonRef = useRef('');
 
   return (
-    <div className="px-5 pb-6 pt-5">
-      <h3 className="mb-4 text-lg font-semibold">
-        {t('leads.reject.title')}
-      </h3>
+    <div>
+      <h3 className="mb-4 text-lg font-semibold">{t('leads.reject.title')}</h3>
       <Textarea
+        color="primary"
         label={t('leads.reject.reasonLabel')}
         placeholder={t('leads.reject.reasonPlaceholder')}
         rows={3}
@@ -160,12 +158,13 @@ function RejectReasonModal({
         className="mb-4"
       />
       <div className="flex justify-end gap-3">
-        <Button size="sm" variant="outline" onClick={onClose}>
+        <Button variant="outline" onClick={onClose} disabled={isPending}>
           {t('leads.reject.cancel')}
         </Button>
         <Button
-          size="sm"
           color="danger"
+          isLoading={isPending}
+          disabled={isPending}
           onClick={() => {
             const reason = reasonRef.current.trim();
             if (reason) onConfirm(reason);
@@ -387,8 +386,7 @@ function LeadDetailContent({
         <div className="flex items-center gap-3">
           <h3 className="text-lg font-semibold text-gray-900">
             {lead.salutation ? `${lead.salutation} ` : ''}
-            {lead.first_name}{' '}
-            {lead.middle_name ? `${lead.middle_name} ` : ''}
+            {lead.first_name} {lead.middle_name ? `${lead.middle_name} ` : ''}
             {lead.last_name}
           </h3>
           <Badge
@@ -437,10 +435,7 @@ function LeadDetailContent({
 
       {/* Address */}
       {(lead.address || lead.city || lead.country) && (
-        <DetailSection
-          icon={PiMapPin}
-          title={t('leads.detail.addressInfo')}
-        >
+        <DetailSection icon={PiMapPin} title={t('leads.detail.addressInfo')}>
           <DetailRow
             label={t('leads.detail.address')}
             value={lead.address}
@@ -482,7 +477,11 @@ function LeadDetailContent({
           {lead.issue_type && (
             <DetailRow
               label={t('leads.detail.issueType')}
-              value={ISSUE_TYPE_TRANSLATION_KEYS[lead.issue_type] ? t(ISSUE_TYPE_TRANSLATION_KEYS[lead.issue_type]) : lead.issue_type}
+              value={
+                ISSUE_TYPE_TRANSLATION_KEYS[lead.issue_type]
+                  ? t(ISSUE_TYPE_TRANSLATION_KEYS[lead.issue_type])
+                  : lead.issue_type
+              }
               notProvided={np}
             />
           )}
@@ -554,10 +553,7 @@ function LeadDetailContent({
 
       {/* Message */}
       {lead.message && (
-        <DetailSection
-          icon={PiClipboardText}
-          title={t('leads.detail.message')}
-        >
+        <DetailSection icon={PiClipboardText} title={t('leads.detail.message')}>
           <p className="whitespace-pre-wrap py-1 text-sm text-gray-700">
             {lead.message}
           </p>
@@ -570,7 +566,9 @@ function LeadDetailContent({
           <h4 className="mb-1 text-sm font-semibold text-red-800 dark:text-red-100">
             {t('leads.detail.rejectionReason')}
           </h4>
-          <p className="text-sm text-red-700 dark:text-red-300">{lead.rejection_reason}</p>
+          <p className="text-sm text-red-700 dark:text-red-300">
+            {lead.rejection_reason}
+          </p>
         </div>
       )}
 
@@ -648,7 +646,6 @@ function LeadDetailContent({
             </>
           )}
 
-
           {/* APPROVED → Send Payment Link */}
           {lead.status === 'APPROVED' && (
             <Button
@@ -709,7 +706,7 @@ function LeadDetailContent({
 export default function RegistrationLeadsView() {
   const t = useTranslations('website');
   const queryClient = useQueryClient();
-  const { openModal, closeModal } = useStackedModal();
+  const { openModal, closeModal, closeAll } = useStackedModal();
 
   // Load branches and classes for filter dropdowns
   const branchStore = useBranchStore();
@@ -718,13 +715,13 @@ export default function RegistrationLeadsView() {
   const branchesQuery = useQuery({
     queryKey: [QUERY_KEYS.BRANCHES],
     queryFn: branchApi.getAll,
-    enabled: branchStore.branches.length === 0,
+    enabled: (branchStore.branches?.length ?? 0) === 0,
   });
 
   const classesQuery = useQuery({
     queryKey: [QUERY_KEYS.CLASSES],
     queryFn: classApi.getAll,
-    enabled: classStore.classes.length === 0,
+    enabled: (classStore.classes?.length ?? 0) === 0,
   });
 
   useEffect(() => {
@@ -781,29 +778,41 @@ export default function RegistrationLeadsView() {
 
       // Status
       if (filters.status?.value) {
-        filtered = filtered.filter((lead) => lead.status === filters.status?.value);
+        filtered = filtered.filter(
+          (lead) => lead.status === filters.status?.value
+        );
       }
 
       // Branch
       if (filters.branch_id?.value) {
-        filtered = filtered.filter((lead) => lead.branch_id === filters.branch_id?.value);
+        filtered = filtered.filter(
+          (lead) => lead.branch_id === filters.branch_id?.value
+        );
       }
 
       // Class
       if (filters.class_id?.value) {
-        filtered = filtered.filter((lead) => lead.class_id === filters.class_id?.value);
+        filtered = filtered.filter(
+          (lead) => lead.class_id === filters.class_id?.value
+        );
       }
 
       // Issue type
       if (filters.issue_type?.value) {
-        filtered = filtered.filter((lead) => lead.issue_type === filters.issue_type?.value);
+        filtered = filtered.filter(
+          (lead) => lead.issue_type === filters.issue_type?.value
+        );
       }
 
       // Has documents
       if (filters.has_documents?.value === 'true') {
-        filtered = filtered.filter((lead) => lead.documents && lead.documents.length > 0);
+        filtered = filtered.filter(
+          (lead) => lead.documents && lead.documents.length > 0
+        );
       } else if (filters.has_documents?.value === 'false') {
-        filtered = filtered.filter((lead) => !lead.documents || lead.documents.length === 0);
+        filtered = filtered.filter(
+          (lead) => !lead.documents || lead.documents.length === 0
+        );
       }
 
       return filtered;
@@ -845,16 +854,12 @@ export default function RegistrationLeadsView() {
       rejection_reason?: string;
     }) => websiteApi.reviewLead(id, { status, rejection_reason }),
     onSuccess: (response) => {
-      toast.success(
-        response.data.message || t('leads.toast.statusUpdated')
-      );
+      toast.success(response.data.message || t('leads.toast.statusUpdated'));
       queryClient.invalidateQueries({ queryKey: QUERY_KEY });
-      closeModal();
+      closeAll();
     },
     onError: (error: any) => {
-      toast.error(
-        error.response?.data?.message || t('common.toast.error')
-      );
+      toast.error(error.response?.data?.message || t('common.toast.error'));
     },
   });
 
@@ -862,48 +867,36 @@ export default function RegistrationLeadsView() {
     mutationFn: ({ id, url }: { id: string; url: string }) =>
       websiteApi.sendPaymentLink(id, url),
     onSuccess: (response) => {
-      toast.success(
-        response.data.message || t('leads.toast.paymentLinkSent')
-      );
+      toast.success(response.data.message || t('leads.toast.paymentLinkSent'));
       queryClient.invalidateQueries({ queryKey: QUERY_KEY });
       closeModal();
     },
     onError: (error: any) => {
-      toast.error(
-        error.response?.data?.message || t('common.toast.error')
-      );
+      toast.error(error.response?.data?.message || t('common.toast.error'));
     },
   });
 
   const markPaidMutation = useMutation({
     mutationFn: (id: string) => websiteApi.markLeadPaid(id),
     onSuccess: (response) => {
-      toast.success(
-        response.data.message || t('leads.toast.markedPaid')
-      );
+      toast.success(response.data.message || t('leads.toast.markedPaid'));
       queryClient.invalidateQueries({ queryKey: QUERY_KEY });
       closeModal();
     },
     onError: (error: any) => {
-      toast.error(
-        error.response?.data?.message || t('common.toast.error')
-      );
+      toast.error(error.response?.data?.message || t('common.toast.error'));
     },
   });
 
   const createStudentMutation = useMutation({
     mutationFn: (id: string) => websiteApi.createStudentFromLead(id),
     onSuccess: (response) => {
-      toast.success(
-        response.data.message || t('leads.toast.studentCreated')
-      );
+      toast.success(response.data.message || t('leads.toast.studentCreated'));
       queryClient.invalidateQueries({ queryKey: QUERY_KEY });
       closeModal();
     },
     onError: (error: any) => {
-      toast.error(
-        error.response?.data?.message || t('common.toast.error')
-      );
+      toast.error(error.response?.data?.message || t('common.toast.error'));
     },
   });
 
@@ -977,8 +970,17 @@ export default function RegistrationLeadsView() {
           lead={lead}
           t={t}
           getStatusLabel={getStatusLabel}
-          branchName={lead.branch_id ? branchStore.branches.find((b) => b.id === lead.branch_id)?.name : null}
-          className={lead.class_id ? classStore.classes.find((c) => c.id === lead.class_id)?.name || lead.class_id : null}
+          branchName={
+            lead.branch_id
+              ? branchStore.branches.find((b) => b.id === lead.branch_id)?.name
+              : null
+          }
+          className={
+            lead.class_id
+              ? classStore.classes.find((c) => c.id === lead.class_id)?.name ||
+                lead.class_id
+              : null
+          }
           onClose={closeModal}
           onApprove={() => {
             openModal(
@@ -1019,11 +1021,11 @@ export default function RegistrationLeadsView() {
             );
           }}
           onReject={() => {
-            closeModal();
             openModal(
               <RejectReasonModal
                 t={t}
                 onClose={closeModal}
+                isPending={reviewMutation.isPending}
                 onConfirm={(reason) =>
                   reviewMutation.mutate({
                     id: lead.id,
@@ -1062,37 +1064,41 @@ export default function RegistrationLeadsView() {
 
   // Table columns
   const columns = useMemo(
-    (): ColumnType<TRegistrationLead>[] => [
+    (): any[] => [
       {
         title: <HeaderCell title={t('leads.columns.name')} />,
         dataIndex: 'first_name',
         key: 'name',
-        width: 180,
-        render: (_: string, row: TRegistrationLead) =>
-          `${row.first_name} ${row.last_name}`,
+        width: 200,
+        render: (_: string, row: TRegistrationLead) => (
+          <span className="whitespace-nowrap">{row.first_name} {row.last_name}</span>
+        ),
       },
       {
         title: <HeaderCell title={t('leads.columns.email')} />,
         dataIndex: 'email',
         key: 'email',
-        width: 220,
+        width: 250,
+        render: (email: string) => (
+          <span className="block max-w-[230px] truncate">{email}</span>
+        ),
       },
       {
         title: <HeaderCell title={t('leads.columns.phone')} />,
         dataIndex: 'phone',
         key: 'phone',
-        width: 150,
+        width: 160,
+        render: (phone: string) => (
+          <span className="whitespace-nowrap">{phone}</span>
+        ),
       },
       {
         title: <HeaderCell title={t('leads.columns.status')} />,
         dataIndex: 'status',
         key: 'status',
-        width: 140,
+        width: 180,
         render: (status: string) => (
-          <Badge
-            variant="flat"
-            color={STATUS_COLORS[status] || 'secondary'}
-          >
+          <Badge variant="flat" color={STATUS_COLORS[status] || 'secondary'}>
             {getStatusLabel(status)}
           </Badge>
         ),
@@ -1101,18 +1107,18 @@ export default function RegistrationLeadsView() {
         title: <HeaderCell title={t('leads.columns.branch')} />,
         dataIndex: 'branch_id',
         key: 'branch',
-        width: 140,
+        width: 160,
         render: (branchId: string | null) => {
           if (!branchId) return <span className="text-gray-400">—</span>;
           const branch = branchStore.branches.find((b) => b.id === branchId);
-          return branch?.name || branchId;
+          return <span className="whitespace-nowrap">{branch?.name || branchId}</span>;
         },
       },
       {
         title: <HeaderCell title={t('leads.columns.class')} />,
         dataIndex: 'class_id',
         key: 'class',
-        width: 120,
+        width: 130,
         render: (classId: string | null) => {
           if (!classId) return <span className="text-gray-400">—</span>;
           const cls = classStore.classes.find((c) => c.id === classId);
@@ -1123,7 +1129,7 @@ export default function RegistrationLeadsView() {
         title: <HeaderCell title={t('leads.columns.documents')} />,
         dataIndex: 'documents',
         key: 'documents',
-        width: 100,
+        width: 120,
         render: (_: any, row: TRegistrationLead) => {
           const count = row.documents?.length || 0;
           return count > 0 ? (
@@ -1139,18 +1145,20 @@ export default function RegistrationLeadsView() {
         title: <HeaderCell title={t('leads.columns.issueType')} />,
         dataIndex: 'issue_type',
         key: 'issue_type',
-        width: 140,
+        width: 170,
         hidden: true,
         render: (issueType: string | null) => {
           if (!issueType) return <span className="text-gray-400">—</span>;
-          return ISSUE_TYPE_TRANSLATION_KEYS[issueType] ? t(ISSUE_TYPE_TRANSLATION_KEYS[issueType]) : issueType;
+          return ISSUE_TYPE_TRANSLATION_KEYS[issueType]
+            ? t(ISSUE_TYPE_TRANSLATION_KEYS[issueType])
+            : issueType;
         },
       },
       {
         title: <HeaderCell title={t('leads.columns.birthday')} />,
         dataIndex: 'birthday',
         key: 'birthday',
-        width: 120,
+        width: 130,
         hidden: true,
         render: (birthday: string | null) =>
           birthday || <span className="text-gray-400">—</span>,
@@ -1159,7 +1167,7 @@ export default function RegistrationLeadsView() {
         title: <HeaderCell title={t('leads.columns.country')} />,
         dataIndex: 'country',
         key: 'country',
-        width: 120,
+        width: 140,
         hidden: true,
         render: (country: string | null) =>
           country || <span className="text-gray-400">—</span>,
@@ -1168,7 +1176,7 @@ export default function RegistrationLeadsView() {
         title: <HeaderCell title={t('leads.columns.languages')} />,
         dataIndex: 'languages',
         key: 'languages',
-        width: 140,
+        width: 160,
         hidden: true,
         render: (languages: string | null) => {
           if (!languages) return <span className="text-gray-400">—</span>;
@@ -1183,7 +1191,7 @@ export default function RegistrationLeadsView() {
         title: <HeaderCell title={t('leads.columns.guardian')} />,
         dataIndex: 'guardian_name',
         key: 'guardian',
-        width: 150,
+        width: 180,
         hidden: true,
         render: (name: string | null) =>
           name || <span className="text-gray-400">—</span>,
@@ -1192,9 +1200,12 @@ export default function RegistrationLeadsView() {
         title: <HeaderCell title={t('leads.columns.createdAt')} />,
         dataIndex: 'created_at',
         key: 'created_at',
-        width: 150,
-        render: (date: string) =>
-          format(new Date(date), 'dd.MM.yyyy HH:mm', { locale: de }),
+        width: 170,
+        render: (date: string) => (
+          <span className="whitespace-nowrap">
+            {format(new Date(date), 'dd.MM.yyyy HH:mm', { locale: de })}
+          </span>
+        ),
       },
       {
         title: <></>,
@@ -1223,7 +1234,13 @@ export default function RegistrationLeadsView() {
         ),
       },
     ],
-    [handleViewDetail, t, getStatusLabel, branchStore.branches, classStore.classes]
+    [
+      handleViewDetail,
+      t,
+      getStatusLabel,
+      branchStore.branches,
+      classStore.classes,
+    ]
   );
 
   const { visibleColumns, checkedColumns, setCheckedColumns } = useColumn(
@@ -1231,10 +1248,17 @@ export default function RegistrationLeadsView() {
     'website-leads'
   );
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc: number, col: any) => acc + (col.width || 0),
+    0
+  );
+
   const branchOptions = useMemo(
     () => [
       { name: t('leads.filter.all'), value: '' },
-      ...branchStore.branches.filter((b) => b.is_active).map((b) => ({ name: b.name, value: b.id })),
+      ...branchStore.branches
+        .filter((b) => b.is_active)
+        .map((b) => ({ name: b.name, value: b.id })),
     ],
     [branchStore.branches, t]
   );
@@ -1272,7 +1296,7 @@ export default function RegistrationLeadsView() {
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb} />
 
       <ControlledTable
-        scroll={{ x: 900 }}
+        scroll={{ x: columnMinWidth }}
         variant="modern"
         data={tableData}
         columns={visibleColumns}
@@ -1303,7 +1327,9 @@ export default function RegistrationLeadsView() {
                 })),
               ]}
               value={filters.status?.value ?? ''}
-              onChange={(val) => updateFilter('status', val as string, 'string')}
+              onChange={(val) =>
+                updateFilter('status', val as string, 'string')
+              }
               className="w-full"
             />
             <SelectDropdown
@@ -1312,7 +1338,9 @@ export default function RegistrationLeadsView() {
               placeholder={t('leads.filter.branchPlaceholder')}
               options={branchOptions}
               value={filters.branch_id?.value ?? ''}
-              onChange={(val) => updateFilter('branch_id', val as string, 'string')}
+              onChange={(val) =>
+                updateFilter('branch_id', val as string, 'string')
+              }
               className="w-full"
             />
             <SelectDropdown
@@ -1321,7 +1349,9 @@ export default function RegistrationLeadsView() {
               placeholder={t('leads.filter.classPlaceholder')}
               options={classOptions}
               value={filters.class_id?.value ?? ''}
-              onChange={(val) => updateFilter('class_id', val as string, 'string')}
+              onChange={(val) =>
+                updateFilter('class_id', val as string, 'string')
+              }
               className="w-full"
             />
             <SelectDropdown
@@ -1330,7 +1360,9 @@ export default function RegistrationLeadsView() {
               placeholder={t('leads.filter.issueTypePlaceholder')}
               options={issueTypeOptions}
               value={filters.issue_type?.value ?? ''}
-              onChange={(val) => updateFilter('issue_type', val as string, 'string')}
+              onChange={(val) =>
+                updateFilter('issue_type', val as string, 'string')
+              }
               className="w-full"
             />
             <SelectDropdown
@@ -1339,7 +1371,9 @@ export default function RegistrationLeadsView() {
               placeholder={t('leads.filter.documentsPlaceholder')}
               options={documentOptions}
               value={filters.has_documents?.value ?? ''}
-              onChange={(val) => updateFilter('has_documents', val as string, 'string')}
+              onChange={(val) =>
+                updateFilter('has_documents', val as string, 'string')
+              }
               className="w-full"
             />
             {isFiltered && (

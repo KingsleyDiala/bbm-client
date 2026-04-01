@@ -13,7 +13,6 @@ import {
 } from '@/data/api/helper/fahrschule/website';
 import ControlledTable from '@/components/controlled-table';
 import { HeaderCell } from '@/components/ui/table';
-import type { ColumnType } from 'rc-table';
 import PageHeader from '@/app/shared/page-header';
 import { routes } from '@/config/routes';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -123,7 +122,7 @@ export default function ContactSubmissionsView() {
       );
 
       openModal(
-        <div className="relative px-5 pb-8 pt-5">
+        <div className="relative">
           <button
             onClick={closeModal}
             className="absolute right-4 top-4 z-10 rounded-full p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
@@ -169,7 +168,7 @@ export default function ContactSubmissionsView() {
 
   // Columns with HeaderCell
   const columns = useMemo(
-    (): ColumnType<TContactFormSubmission>[] => [
+    (): any[] => [
       {
         title: <></>,
         dataIndex: 'is_read',
@@ -184,44 +183,56 @@ export default function ContactSubmissionsView() {
         title: <HeaderCell title={t('contactSubmissions.columns.name')} />,
         dataIndex: 'name',
         key: 'name',
-        width: 180,
+        width: 200,
         render: (name: string, row: TContactFormSubmission) => (
-          <span className={!row.is_read ? 'font-semibold' : ''}>{name}</span>
+          <span
+            className={`whitespace-nowrap ${
+              !row.is_read ? 'font-semibold' : ''
+            }`}
+          >
+            {name}
+          </span>
         ),
       },
       {
         title: <HeaderCell title={t('contactSubmissions.columns.email')} />,
         dataIndex: 'email',
         key: 'email',
-        width: 200,
+        width: 250,
+        render: (email: string) => (
+          <span className="block max-w-[230px] truncate">{email}</span>
+        ),
       },
       {
-        title: (
-          <HeaderCell title={t('contactSubmissions.columns.subject')} />
-        ),
+        title: <HeaderCell title={t('contactSubmissions.columns.subject')} />,
         dataIndex: 'subject',
         key: 'subject',
-        width: 200,
-        render: (subject: string) => subject || '\u2014',
+        width: 220,
+        render: (subject: string) => (
+          <span className="block max-w-[200px] truncate">
+            {subject || '\u2014'}
+          </span>
+        ),
       },
       {
-        title: (
-          <HeaderCell title={t('contactSubmissions.columns.message')} />
-        ),
+        title: <HeaderCell title={t('contactSubmissions.columns.message')} />,
         dataIndex: 'message',
         key: 'message',
         width: 300,
         render: (text: string) => (
-          <span className="line-clamp-1">{text}</span>
+          <span className="block max-w-[280px] truncate">{text}</span>
         ),
       },
       {
         title: <HeaderCell title={t('contactSubmissions.columns.date')} />,
         dataIndex: 'created_at',
         key: 'created_at',
-        width: 150,
-        render: (date: string) =>
-          format(new Date(date), 'dd.MM.yyyy HH:mm', { locale: de }),
+        width: 170,
+        render: (date: string) => (
+          <span className="whitespace-nowrap">
+            {format(new Date(date), 'dd.MM.yyyy HH:mm', { locale: de })}
+          </span>
+        ),
       },
       {
         title: <></>,
@@ -258,15 +269,17 @@ export default function ContactSubmissionsView() {
     'website-contact-submissions'
   );
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc: number, col: any) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <>
-      <PageHeader
-        title={pageHeader.title}
-        breadcrumb={pageHeader.breadcrumb}
-      />
+      <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb} />
 
       <ControlledTable
-        scroll={{ x: 900 }}
+        scroll={{ x: columnMinWidth }}
         variant="modern"
         data={tableData}
         columns={visibleColumns}

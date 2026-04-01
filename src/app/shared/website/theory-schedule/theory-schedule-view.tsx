@@ -432,6 +432,16 @@ export default function TheoryScheduleView() {
     'website-kompaktkurse'
   );
 
+  const courseColumnMinWidth = visibleCourseColumns.reduce(
+    (acc: number, col: any) => acc + (col.width || 0),
+    0
+  );
+
+  const kompaktkursColumnMinWidth = visibleKompaktkursColumns.reduce(
+    (acc: number, col: any) => acc + (col.width || 0),
+    0
+  );
+
   // Client-side filtering for regular courses
   const courses = useMemo(() => (coursesData || []) as TWebsiteTheoryCourse[], [coursesData]);
 
@@ -586,7 +596,7 @@ export default function TheoryScheduleView() {
           <Tab.Panels className="mt-4">
             <Tab.Panel>
               <ControlledTable
-                scroll={{ x: 1100 }}
+                scroll={{ x: courseColumnMinWidth }}
                 variant="modern"
                 data={courseTableData}
                 columns={visibleCourseColumns as any}
@@ -652,7 +662,7 @@ export default function TheoryScheduleView() {
             </Tab.Panel>
             <Tab.Panel>
               <ControlledTable
-                scroll={{ x: 1200 }}
+                scroll={{ x: kompaktkursColumnMinWidth }}
                 variant="modern"
                 data={kompaktkursTableData}
                 columns={visibleKompaktkursColumns as any}

@@ -17,7 +17,6 @@ import {
 } from '@/data/api/helper/fahrschule/website';
 import ControlledTable from '@/components/controlled-table';
 import { HeaderCell } from '@/components/ui/table';
-import type { ColumnType } from 'rc-table';
 import PageHeader from '@/app/shared/page-header';
 import { routes } from '@/config/routes';
 import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
@@ -143,7 +142,7 @@ export default function WebsiteTeamMembersView() {
   );
 
   const columns = useMemo(
-    (): ColumnType<TWebsiteTeamMember>[] => [
+    (): any[] => [
       {
         title: <HeaderCell title={t('teamMembers.fields.name')} />,
         dataIndex: 'name',
@@ -241,6 +240,11 @@ export default function WebsiteTeamMembersView() {
     'website-team-members'
   );
 
+  const columnMinWidth = visibleColumns.reduce(
+    (acc: number, col: any) => acc + (col.width || 0),
+    0
+  );
+
   return (
     <>
       <PageHeader title={pageHeader.title} breadcrumb={pageHeader.breadcrumb}>
@@ -251,7 +255,7 @@ export default function WebsiteTeamMembersView() {
       </PageHeader>
 
       <ControlledTable
-        scroll={{ x: 1000 }}
+        scroll={{ x: columnMinWidth }}
         variant="modern"
         data={tableData}
         columns={visibleColumns}
