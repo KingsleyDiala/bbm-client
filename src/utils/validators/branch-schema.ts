@@ -42,6 +42,42 @@ export const createAddBranchSchema = (
       .string()
       .max(200, { message: t('validation.maxLength', { maxLength: 200 }) })
       .optional(),
+    latitude: z.coerce
+      .number()
+      .min(-90)
+      .max(90)
+      .optional()
+      .nullable(),
+    longitude: z.coerce
+      .number()
+      .min(-180)
+      .max(180)
+      .optional()
+      .nullable(),
+    is_main: z.boolean().optional(),
+    opening_hours_weekday: z
+      .string()
+      .max(50, { message: t('validation.maxLength', { maxLength: 50 }) })
+      .optional(),
+    opening_hours_saturday: z
+      .string()
+      .max(50, { message: t('validation.maxLength', { maxLength: 50 }) })
+      .optional(),
+    opening_hours_sunday: z
+      .string()
+      .max(50, { message: t('validation.maxLength', { maxLength: 50 }) })
+      .optional(),
+    opening_hours: z.array(
+      z.object({
+        day: z.number().min(0).max(6),
+        is_open: z.boolean(),
+        slots: z.array(z.object({
+          open: z.string(),
+          close: z.string(),
+        })),
+        by_appointment: z.boolean().optional(),
+      })
+    ).optional().nullable(),
     is_active: z.boolean(),
   });
 

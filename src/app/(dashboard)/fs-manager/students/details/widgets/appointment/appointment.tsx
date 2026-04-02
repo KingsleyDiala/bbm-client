@@ -17,6 +17,8 @@ import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-
 import dynamic from 'next/dynamic';
 import { ExcuseLetterAppointmentType } from '@/types/excuse-letters';
 import { useFeedbackModal } from '@/hooks/use-feedback-modal';
+import toast from 'react-hot-toast';
+import { stripeRefundApi } from '@/data/api/helper/stripe/stripe-refund';
 
 // Dynamically import ExcuseLetterModal
 const ExcuseLetterModal = dynamic(() => import('../../excuse-letter-modal'), {
@@ -26,6 +28,12 @@ const ExcuseLetterModal = dynamic(() => import('../../excuse-letter-modal'), {
 // Dynamically import AppointmentAdkRatingsModal
 const AppointmentAdkRatingsModal = dynamic(
   () => import('@/app/shared/appointment-adk-ratings-modal'),
+  { ssr: false }
+);
+
+// Dynamically import StripeRefundModal
+const StripeRefundModal = dynamic(
+  () => import('@/app/shared/stripe-refund-modal'),
   { ssr: false }
 );
 
@@ -81,6 +89,49 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
       );
     },
     [openModal, closeModal]
+  );
+
+  const handleRefundPayment = useCallback(
+    async (appointment: TTrainingAppointment) => {
+      try {
+        // Fetch payment intent details for this appointment
+        const response =
+          await stripeRefundApi.getAppointmentPaymentStatus(appointment.id);
+        const paymentStatus = response.data.data;
+
+        if (
+          !paymentStatus.isPaid ||
+          !paymentStatus.id ||
+          !paymentStatus.paymentIntentId
+        ) {
+          toast.error(
+            commonT('table.appointments.refundPaymentNotFound')
+          );
+          return;
+        }
+
+        const studentName = props.student
+          ? `${props.student.first_name} ${props.student.last_name}`
+          : undefined;
+
+        openModal(
+          <StripeRefundModal
+            paymentIntentId={paymentStatus.id}
+            stripePaymentIntentId={paymentStatus.paymentIntentId}
+            amount={paymentStatus.amount ?? 0}
+            paidAt={paymentStatus.paidAt ?? undefined}
+            studentName={studentName}
+            onClose={closeModal}
+          />,
+          { size: 'lg' }
+        );
+      } catch {
+        toast.error(
+          commonT('table.appointments.refundPaymentError')
+        );
+      }
+    },
+    [openModal, closeModal, commonT, props.student]
   );
 
   const courseQuery = useQuery({
@@ -205,6 +256,7 @@ const Appointment: React.FC<{ student?: TStudent }> = (props) => {
                       getColumns={getColumnsWithTranslation}
                       onGenerateExcuseLetter={handleGenerateExcuseLetter}
                       onViewAdkRatings={handleViewAdkRatings}
+                      onRefundPayment={handleRefundPayment}
                     />
                   </Disclosure.Panel>
                 </motion.div>

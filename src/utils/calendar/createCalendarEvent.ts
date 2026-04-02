@@ -54,8 +54,18 @@ export function createCalendarEvent(
         updated_at: parseISO(appointment.updated_at),
       }),
     }),
-    // Payment status for refund logic
+    // Payment & financial info
     isCharged: appointment.is_charged,
+    isPaid: appointment.is_paid,
+    isRefunded: appointment.is_payment_refunded,
+    price: appointment.price != null ? Number(appointment.price) : null,
+    // Notes
+    instructorNotes: appointment.instructor_notes || null,
+    notes: appointment.notes || null,
+    // Vehicle mileage
+    vehicleMileage: appointment.vehicle_mileage || null,
+    // Units
+    units: appointment.units ? Number(appointment.units) : undefined,
     // Cancellation info
     cancellationReason: appointment.cancellation_reason,
   };

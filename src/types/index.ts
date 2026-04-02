@@ -124,6 +124,18 @@ export interface CalendarEvent {
   initiatedBy?: 'STUDENT' | 'ADMIN' | 'INSTRUCTOR';
   /** Whether this appointment has been charged (payment processed) */
   isCharged?: boolean;
+  /** Whether this appointment has been paid */
+  isPaid?: boolean;
+  /** Whether payment has been refunded */
+  isRefunded?: boolean;
+  /** Lesson price */
+  price?: number | null;
+  /** Instructor notes */
+  instructorNotes?: string | null;
+  /** General notes */
+  notes?: string | null;
+  /** Vehicle mileage recorded at lesson */
+  vehicleMileage?: string | null;
   /** Reason for cancellation (if cancelled) */
   cancellationReason?: string | null;
 }

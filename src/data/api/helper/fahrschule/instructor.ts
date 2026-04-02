@@ -25,6 +25,27 @@ const InstructorApiHelper = {
     id: string,
     data: any
   ): Promise<AxiosResponse<TInstructor>> => {
+    // If payload contains a File (new_image), send as FormData for multipart upload
+    if (data.new_image instanceof File) {
+      const formData = new FormData();
+      formData.append('new_image', data.new_image);
+      Object.entries(data).forEach(([key, value]) => {
+        if (key === 'new_image') return;
+        if (value === undefined || value === null) return;
+        if (Array.isArray(value)) {
+          formData.append(key, JSON.stringify(value));
+        } else if (typeof value === 'object') {
+          formData.append(key, JSON.stringify(value));
+        } else {
+          formData.append(key, String(value));
+        }
+      });
+      const response = await accountApi.patch(
+        `/fahrschule/instructors/${id}`,
+        formData
+      );
+      return response;
+    }
     const response = await accountApi.patch(
       `/fahrschule/instructors/${id}`,
       data

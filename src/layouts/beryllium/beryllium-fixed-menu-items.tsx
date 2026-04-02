@@ -15,7 +15,9 @@ import {
   PiLifebuoy,
   PiEnvelopeDuotone,
   PiAddressBook,
+  PiGlobe,
 } from 'react-icons/pi';
+import { WEBSITE_MENU_ITEMS } from '@/layouts/shared/website-menu-items';
 import { IoSettingsOutline } from 'react-icons/io5';
 import { atom } from 'jotai';
 import { GiSteeringWheel } from 'react-icons/gi';
@@ -244,6 +246,17 @@ export function useBerylliumMenuItems(): MenuItemsType[] {
     },
     {
       id: '6',
+      name: t('menu.website'),
+      title: t('sectionLabels.website'),
+      icon: PiGlobe,
+      menuItems: WEBSITE_MENU_ITEMS.map((item) => ({
+        name: t(item.translationKey as any),
+        href: item.href,
+        icon: item.icon,
+      })),
+    },
+    {
+      id: '7',
       name: t('menu.helpCenter'),
       title: t('sectionLabels.helpCenter'),
       icon: PiLifebuoy,

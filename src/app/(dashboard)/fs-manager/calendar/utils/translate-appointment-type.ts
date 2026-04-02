@@ -6,8 +6,7 @@ import { DrivingAppointmentTypes } from 'store/fs-manager/types';
  * This is needed because the database stores German values, but we need English keys for i18n
  */
 export const appointmentTypeToKey: Record<string, string> = {
-  // === DrivingAppointmentTypes (10 types) ===
-  [DrivingAppointmentTypes.BasicDrivingTask]: 'BasicDrivingTask',
+  // === DrivingAppointmentTypes (9 types) ===
   [DrivingAppointmentTypes.PracticeDrive]: 'PracticeDrive',
   [DrivingAppointmentTypes.HighwayDrive]: 'HighwayDrive',
   [DrivingAppointmentTypes.CountryDrive]: 'CountryDrive',
@@ -17,18 +16,15 @@ export const appointmentTypeToKey: Record<string, string> = {
   [DrivingAppointmentTypes.Instruction]: 'Instruction',
   [DrivingAppointmentTypes.SimulatorSession]: 'SimulatorSession',
   [DrivingAppointmentTypes.ManualTraining]: 'ManualTraining',
+  [DrivingAppointmentTypes.BasicDrivingTask]: 'BasicDrivingTask',
 
   // === TrainingTestType (2 types) ===
   Praxis: 'PRACTICAL',
   Theorie: 'THEORY',
 
   // === Additional EntryTypes that appear on calendar ===
-  'Übungsfahrt Typ 1': 'PracticeDriveType1',
-  'Übungsfahrt Typ 2': 'PracticeDriveType2',
   Beleuchtungsfahrt: 'NightDriveLighting',
   Prüfungsfahrt: 'ExamDrive',
-  Testfahrt: 'TestDrive',
-  'Praktische Übung': 'PracticalExercise',
   Beobachtungsfahrt: 'ObservationDrive',
   'Sonstige/Fehlstunde': 'OtherMissedLesson',
   'Theoretische Prüfung': 'TheoryExam',
@@ -49,14 +45,10 @@ export const appointmentTypeToKey: Record<string, string> = {
   SPECIAL_HIGHWAY: 'SPECIAL_HIGHWAY',
   SPECIAL_RURAL: 'SPECIAL_RURAL',
   SPECIAL_NIGHT: 'SPECIAL_NIGHT',
-  BASIC_DRIVING_TASK: 'BASIC_DRIVING_TASK',
-  PRACTICE_TYPE1: 'PRACTICE_TYPE1',
-  PRACTICE_TYPE2: 'PRACTICE_TYPE2',
   MANUAL_TRANSMISSION: 'MANUAL_TRANSMISSION',
   MANUAL_COMPETENCY: 'MANUAL_COMPETENCY',
-  TEST_DRIVE: 'TEST_DRIVE',
+  BASIC_DRIVING_TASK: 'BASIC_DRIVING_TASK',
   OBSERVATION: 'OBSERVATION',
-  PRACTICAL_EXERCISE: 'PRACTICAL_EXERCISE',
   EXAM_DRIVE: 'EXAM_DRIVE',
   MISSED_LESSON: 'MISSED_LESSON',
   OTHER: 'OTHER',

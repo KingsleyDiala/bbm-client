@@ -18,6 +18,8 @@ import { Table } from '@tiptap/extension-table';
 import { TableRow } from '@tiptap/extension-table-row';
 import { TableHeader } from '@tiptap/extension-table-header';
 import { TableCell } from '@tiptap/extension-table-cell';
+import { CharacterCount } from '@tiptap/extension-character-count';
+import { TextStyle, FontSize, LineHeight } from '@tiptap/extension-text-style';
 
 // --- UI Primitives ---
 import { Button } from '@/components/tiptap-ui-primitive/button';
@@ -64,6 +66,16 @@ import { MarkButton } from '@/components/tiptap-ui/mark-button';
 import { TextAlignButton } from '@/components/tiptap-ui/text-align-button';
 import { UndoRedoButton } from '@/components/tiptap-ui/undo-redo-button';
 
+// --- New Feature UI Components ---
+import { InsertDropdownMenu } from '@/components/tiptap-ui/insert-dropdown-menu';
+import { FormatDropdownMenu } from '@/components/tiptap-ui/format-dropdown-menu';
+import { TableControlsDropdown } from '@/components/tiptap-ui/table-controls-dropdown';
+import { WordCountBar } from '@/components/tiptap-ui/word-count-bar';
+import {
+  createSlashCommandExtension,
+  SlashCommandsMenu,
+} from '@/components/tiptap-ui/slash-commands';
+
 // --- Icons ---
 import { ArrowLeftIcon } from '@/components/tiptap-icons/arrow-left-icon';
 import { HighlighterIcon } from '@/components/tiptap-icons/highlighter-icon';
@@ -106,6 +118,20 @@ interface SimpleEditorProps {
   fixedToolbar?: boolean;
   /** Return type - 'string' to return JSON as string, 'object' to return JSON object (default: 'object') */
   returnType?: 'string' | 'object';
+  /** Enable the "Insert" dropdown menu (HR, table, callout, video embed, columns) */
+  enableInsertMenu?: boolean;
+  /** Enable the "Format" dropdown menu (font size, clear formatting, line height) */
+  enableFormatMenu?: boolean;
+  /** Enable table controls (add/delete rows/cols, merge cells) */
+  enableTableControls?: boolean;
+  /** Enable word/character count in bottom bar */
+  enableWordCount?: boolean;
+  /** Enable slash commands (type / to insert blocks) */
+  enableSlashCommands?: boolean;
+  /** Enable signature placeholder button */
+  enableSignaturePlaceholder?: boolean;
+  /** Enable Handlebars placeholder button */
+  enablePlaceholderMark?: boolean;
 }
 
 const MainToolbarContent = ({
@@ -115,6 +141,11 @@ const MainToolbarContent = ({
   editor,
   isFullscreen,
   onToggleFullscreen,
+  enableInsertMenu,
+  enableFormatMenu,
+  enableTableControls,
+  enableSignaturePlaceholder,
+  enablePlaceholderMark,
 }: {
   onHighlighterClick: () => void;
   onLinkClick: () => void;
@@ -122,6 +153,11 @@ const MainToolbarContent = ({
   editor: any;
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
+  enableInsertMenu: boolean;
+  enableFormatMenu: boolean;
+  enableTableControls: boolean;
+  enableSignaturePlaceholder: boolean;
+  enablePlaceholderMark: boolean;
 }) => {
   return (
     <>
@@ -162,12 +198,28 @@ const MainToolbarContent = ({
 
       <ToolbarSeparator />
 
-      <ToolbarGroup>
-        <MarkButton type="superscript" />
-        <MarkButton type="subscript" />
-      </ToolbarGroup>
+      {/* Superscript/Subscript: show in toolbar only when Format menu is NOT enabled */}
+      {!enableFormatMenu && (
+        <>
+          <ToolbarGroup>
+            <MarkButton type="superscript" />
+            <MarkButton type="subscript" />
+          </ToolbarGroup>
 
-      <ToolbarSeparator />
+          <ToolbarSeparator />
+        </>
+      )}
+
+      {/* Format Dropdown Menu (when enabled, replaces standalone super/subscript buttons) */}
+      {enableFormatMenu && (
+        <>
+          <ToolbarGroup>
+            <FormatDropdownMenu editor={editor} portal={isMobile} />
+          </ToolbarGroup>
+
+          <ToolbarSeparator />
+        </>
+      )}
 
       <ToolbarGroup>
         <TextAlignButton align="left" />
@@ -180,35 +232,59 @@ const MainToolbarContent = ({
 
       <ToolbarGroup>
         <ImageUploadButton text="Add" />
-        <SignaturePlaceholderButton editor={editor} />
-        <Button
-          data-style="ghost"
-          onClick={() => {
-            // Insert a placeholder
-            const variable = prompt(
-              'Enter variable name (e.g., student.first_name):'
-            );
-            if (variable && variable.trim()) {
-              const name = variable.trim();
-              const text = `{{${name}}}`;
-              editor
-                ?.chain()
-                .insertContent(text)
-                .setTextSelection({
-                  from: editor.state.selection.from - text.length,
-                  to: editor.state.selection.from,
-                })
-                .setPlaceholderMark({ name })
-                .run();
-            }
-          }}
-        >
-          <span className="text-xs">
-            {'{{'}
-            {'}}'}
-          </span>
-        </Button>
+        {enableSignaturePlaceholder && (
+          <SignaturePlaceholderButton editor={editor} />
+        )}
+        {enablePlaceholderMark && (
+          <Button
+            data-style="ghost"
+            onClick={() => {
+              // Insert a placeholder
+              const variable = prompt(
+                'Enter variable name (e.g., student.first_name):'
+              );
+              if (variable && variable.trim()) {
+                const name = variable.trim();
+                const text = `{{${name}}}`;
+                editor
+                  ?.chain()
+                  .insertContent(text)
+                  .setTextSelection({
+                    from: editor.state.selection.from - text.length,
+                    to: editor.state.selection.from,
+                  })
+                  .setPlaceholderMark({ name })
+                  .run();
+              }
+            }}
+          >
+            <span className="text-xs">
+              {'{{'}
+              {'}}'}
+            </span>
+          </Button>
+        )}
       </ToolbarGroup>
+
+      {/* Insert Dropdown Menu */}
+      {enableInsertMenu && (
+        <>
+          <ToolbarSeparator />
+          <ToolbarGroup>
+            <InsertDropdownMenu editor={editor} portal={isMobile} />
+          </ToolbarGroup>
+        </>
+      )}
+
+      {/* Table Controls (only shows when cursor is inside a table) */}
+      {enableTableControls && (
+        <>
+          <ToolbarSeparator />
+          <ToolbarGroup>
+            <TableControlsDropdown editor={editor} portal={isMobile} />
+          </ToolbarGroup>
+        </>
+      )}
 
       <Spacer />
 
@@ -272,6 +348,13 @@ export function SimpleEditor({
   contentWidth = 'full',
   fixedToolbar = true,
   returnType = 'object',
+  enableInsertMenu = false,
+  enableFormatMenu = false,
+  enableTableControls = false,
+  enableWordCount = false,
+  enableSlashCommands = false,
+  enableSignaturePlaceholder = false,
+  enablePlaceholderMark = false,
 }: SimpleEditorProps = {}) {
   const isMobile = useIsMobile();
   const { height } = useWindowSize();
@@ -297,20 +380,10 @@ export function SimpleEditor({
     return () => document.removeEventListener('keydown', handleEscape);
   }, [isFullscreen]);
 
-  const editor = useEditor({
-    immediatelyRender: false,
-    shouldRerenderOnTransaction: false,
-    editorProps: {
-      attributes: {
-        autocomplete: 'off',
-        autocorrect: 'off',
-        autocapitalize: 'off',
-        'aria-label':
-          placeholder || 'Main content area, start typing to enter text.',
-        class: 'simple-editor',
-      },
-    },
-    extensions: [
+  // Build extensions array dynamically based on feature flags
+  const extensions = React.useMemo(() => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const exts: any[] = [
       StarterKit.configure({
         horizontalRule: false,
         link: {
@@ -343,7 +416,43 @@ export function SimpleEditor({
         upload: handleImageUpload,
         onError: (error) => console.error('Upload failed:', error),
       }),
-    ],
+    ];
+
+    // Add CharacterCount extension when word count is enabled
+    if (enableWordCount) {
+      exts.push(CharacterCount);
+    }
+
+    // Add TextStyle + FontSize + LineHeight extensions when format menu is enabled
+    if (enableFormatMenu) {
+      exts.push(TextStyle);
+      exts.push(FontSize);
+      exts.push(LineHeight);
+    }
+
+    // Add slash command extension when enabled
+    if (enableSlashCommands) {
+      exts.push(createSlashCommandExtension());
+    }
+
+    return exts;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enableWordCount, enableFormatMenu, enableSlashCommands]);
+
+  const editor = useEditor({
+    immediatelyRender: false,
+    shouldRerenderOnTransaction: false,
+    editorProps: {
+      attributes: {
+        autocomplete: 'off',
+        autocorrect: 'off',
+        autocapitalize: 'off',
+        'aria-label':
+          placeholder || 'Main content area, start typing to enter text.',
+        class: 'simple-editor',
+      },
+    },
+    extensions,
     content: (() => {
       if (!initialContent) return undefined;
 
@@ -454,6 +563,11 @@ export function SimpleEditor({
                 editor={editor}
                 isFullscreen={isFullscreen}
                 onToggleFullscreen={toggleFullscreen}
+                enableInsertMenu={enableInsertMenu}
+                enableFormatMenu={enableFormatMenu}
+                enableTableControls={enableTableControls}
+                enableSignaturePlaceholder={enableSignaturePlaceholder}
+                enablePlaceholderMark={enablePlaceholderMark}
               />
             ) : (
               <MobileToolbarContent
@@ -463,13 +577,20 @@ export function SimpleEditor({
             )}
           </Toolbar>
 
-          <EditorContent
-            editor={editor}
-            role="presentation"
-            className={`simple-editor-content ${
-              contentWidth === 'a4' ? 'simple-editor-content-a4' : ''
-            } ${fixedToolbar ? 'simple-editor-content-scrollable' : ''}`}
-          />
+          {/* Editor content with slash commands overlay */}
+          <div style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <EditorContent
+              editor={editor}
+              role="presentation"
+              className={`simple-editor-content ${
+                contentWidth === 'a4' ? 'simple-editor-content-a4' : ''
+              } ${fixedToolbar ? 'simple-editor-content-scrollable' : ''}`}
+            />
+            {enableSlashCommands && <SlashCommandsMenu editor={editor} />}
+          </div>
+
+          {/* Word count bar */}
+          {enableWordCount && <WordCountBar editor={editor} />}
         </EditorContext.Provider>
       </div>
       {error && (

@@ -66,7 +66,6 @@
     "MANUAL_COMPETENCY": "Schaltkompetenz",
     "EXAM_DRIVE": "Prüfungsfahrt",
     "Theory": "Theorie",
-    "BasicDrivingTask": "Grundfahraufgabe",
     "PracticeDrive": "Übungsfahrt",
     "HighwayDrive": "Autobahnfahrt",
     "CountryDrive": "Überlandfahrt",
@@ -75,6 +74,7 @@
     "Instruction": "Unterweisung",
     "SimulatorSession": "Simulatorstunde",
     "ManualTraining": "Schaltstunde",
+    "BasicDrivingTask": "Grundfahraufgabe",
     "NightDriveLighting": "Beleuchtungsfahrt",
     "ExamDrive": "Prüfungsfahrt",
     "TheoryExam": "Theoretische Prüfung",
@@ -951,6 +951,16 @@
     "instructor": "Fahrlehrer:",
     "theoryInstructor": "Ausbilder:",
     "drivingInstructor": "Fahrlehrer:",
+    "price": "Preis:",
+    "unit": "Einheit",
+    "units": "Einheiten",
+    "paymentStatus": "Zahlung:",
+    "paymentCharged": "Bezahlt",
+    "paymentPending": "Ausstehend",
+    "paymentRefunded": "Erstattet",
+    "vehicleMileage": "Kilometerstand:",
+    "instructorNotes": "Fahrlehrer-Notiz:",
+    "notes": "Notizen:",
     "createdAt": "Erstellt am:",
     "updatedAt": "Aktualisiert am:",
     "close": "Schließen",
@@ -1193,8 +1203,8 @@
     "specialRural": "Überlandfahrt",
     "specialHighway": "Autobahnfahrt",
     "specialNight": "Nachtfahrt",
-    "simulator": "Simulatorfahrt",
     "basicDrivingTask": "Grundfahraufgaben",
+    "simulator": "Simulatorfahrt",
     "manualTransmission": "Schaltfahrstunden",
     "manualCompetency": "Schaltkompetenzprüfung",
     "examDrive": "Prüfungsfahrt",
@@ -2284,7 +2294,9 @@
           "activeTill": "Aktiv bis",
           "secondaryLocation": "Auch aktiv bei",
           "additionalInfo": "Zusätzliche Informationen (optional)",
-          "additionalInfoPlaceholder": "Weitere Informationen eingeben"
+          "additionalInfoPlaceholder": "Weitere Informationen eingeben",
+          "websiteVisible": "Auf Website anzeigen",
+          "websiteVisibleDescription": "Fahrlehrer auf der öffentlichen Website anzeigen"
         }
       },
       "review": {
@@ -2318,7 +2330,10 @@
           "vehicles": "Fahrzeuge",
           "activeSince": "Aktiv seit",
           "activeTill": "Aktiv bis",
-          "secondaryLocation": "Auch aktiv bei"
+          "secondaryLocation": "Auch aktiv bei",
+          "websiteVisible": "Auf Website anzeigen",
+          "websiteVisibleYes": "Ja – wird auf der Website angezeigt",
+          "websiteVisibleNo": "Nein – nicht auf der Website sichtbar"
         }
       }
     }
@@ -2492,7 +2507,11 @@
       "generateExcuseLetter": "Entschuldigungsschreiben erstellen",
       "generateExcuseLetterDesc": "Ein Entschuldigungsschreiben für diesen Termin generieren",
       "viewAdkRatings": "ADK-Bewertungen anzeigen",
-      "viewAdkRatingsDesc": "Die erfassten ADK-Bewertungen für diesen Termin anzeigen"
+      "viewAdkRatingsDesc": "Die erfassten ADK-Bewertungen für diesen Termin anzeigen",
+      "refundPayment": "Zahlung erstatten",
+      "refundPaymentDesc": "Stripe-Zahlung für diesen Termin erstatten",
+      "refundPaymentError": "Zahlungsinformationen konnten nicht geladen werden",
+      "refundPaymentNotFound": "Keine Stripe-Zahlung für diesen Termin gefunden"
     },
     "exams": {
       "date": "Datum",
@@ -4601,6 +4620,13 @@
     "timesPracticed": "{count}x geübt",
     "noRatingsYet": "Noch keine ADK-Bewertungen vorhanden",
     "errorLoading": "Fehler beim Laden der ADK-Daten",
+    "ratingsModal": {
+      "title": "ADK-Bewertungen dieses Termins",
+      "close": "Schließen",
+      "errorLoading": "Fehler beim Laden der Bewertungen.",
+      "noRatings": "Für diesen Termin wurden keine ADK-Bewertungen erfasst.",
+      "note": "Anmerkung"
+    },
     "downloadPdf": "ADK als PDF herunterladen",
     "pdf": {
       "title": "ADK als PDF herunterladen",
@@ -4676,6 +4702,369 @@
       "skip": "Überspringen",
       "rating": "Bewertung",
       "noRating": "Keine Bewertung"
+    }
+  },
+  "stripeRefund": {
+    "title": "Zahlung erstatten",
+    "description": "Erstattung einer Stripe-Zahlung verarbeiten",
+    "paymentDetails": "Zahlungsdetails",
+    "paymentId": "Zahlungs-ID",
+    "amount": "Betrag",
+    "paidAt": "Bezahlt am",
+    "consequences": "Was wird passieren",
+    "consequenceRefund": "Der Betrag von {amount} wird auf die Karte des Schülers zurückerstattet",
+    "consequenceRecord": "Der Zahlungsdatensatz wird als erstattet markiert",
+    "consequenceEmail": "Der Schüler erhält eine E-Mail-Benachrichtigung über die Erstattung",
+    "consequenceIrreversible": "Diese Aktion kann nicht rückgängig gemacht werden",
+    "reason": "Erstattungsgrund",
+    "reasonDuplicate": "Doppelte Zahlung",
+    "reasonFraudulent": "Betrügerische Zahlung",
+    "reasonRequested": "Vom Kunden angefordert",
+    "notes": "Interne Notizen",
+    "notesPlaceholder": "Optionale interne Notizen zur Erstattung...",
+    "typeToConfirm": "Geben Sie REFUND ein, um zu bestätigen",
+    "typeToConfirmPlaceholder": "REFUND",
+    "processRefund": "Erstattung verarbeiten",
+    "processing": "Wird verarbeitet...",
+    "student": "Schüler"
+  },
+  "helpPage": {
+    "title": "Hilfe & FAQ",
+    "subtitle": "Finden Sie Antworten auf häufig gestellte Fragen oder kontaktieren Sie unser Support-Team.",
+    "backToLogin": "Zurück zur Anmeldung",
+    "faq": {
+      "accountLogin": {
+        "title": "Konto & Anmeldung",
+        "q1": "Wie kann ich mein Passwort zurücksetzen?",
+        "a1": "Klicken Sie auf der Anmeldeseite auf \"Passwort vergessen?\". Geben Sie Ihre registrierte E-Mail-Adresse ein und Sie erhalten einen Link zum Zurücksetzen Ihres Passworts. Der Link ist aus Sicherheitsgründen zeitlich begrenzt gültig.",
+        "q2": "Mein Konto ist gesperrt. Was kann ich tun?",
+        "a2": "Nach mehreren fehlgeschlagenen Anmeldeversuchen wird Ihr Konto vorübergehend gesperrt. Bitte warten Sie 15 Minuten und versuchen Sie es erneut. Wenn das Problem weiterhin besteht, kontaktieren Sie unser Support-Team unter service@ba-fahrschule.de.",
+        "q3": "Was ist die Zwei-Faktor-Authentifizierung (2FA)?",
+        "a3": "Die Zwei-Faktor-Authentifizierung bietet zusätzlichen Schutz für Ihr Konto. Nach Aktivierung müssen Sie bei der Anmeldung zusätzlich zu Ihrem Passwort einen Code aus einer Authenticator-App eingeben. Sie können 2FA in Ihren Sicherheitseinstellungen aktivieren.",
+        "q4": "Wie ändere ich meine E-Mail-Adresse?",
+        "a4": "Ihre E-Mail-Adresse können Sie in Ihren Profileinstellungen ändern. Bitte beachten Sie, dass die neue E-Mail-Adresse verifiziert werden muss. Alternativ wenden Sie sich an Ihre Fahrschule."
+      },
+      "bookingAppointments": {
+        "title": "Buchung & Termine",
+        "q1": "Wie buche ich eine Fahrstunde?",
+        "a1": "Melden Sie sich in Ihrem Konto an und navigieren Sie zum Buchungsbereich. Wählen Sie den gewünschten Termin, den Fahrzeugtyp und bestätigen Sie die Buchung. Sie erhalten eine Bestätigung per E-Mail und Push-Benachrichtigung.",
+        "q2": "Kann ich einen Termin stornieren oder verschieben?",
+        "a2": "Ja, Termine können bis zu 48 Stunden vor dem geplanten Zeitpunkt kostenlos storniert oder verschoben werden. Bei kurzfristigen Stornierungen können gemäß den Geschäftsbedingungen Ihrer Fahrschule Gebühren anfallen.",
+        "q3": "Was passiert, wenn mein Fahrlehrer den Termin absagt?",
+        "a3": "Wenn Ihr Fahrlehrer einen Termin absagen muss, werden Sie umgehend per E-Mail und Push-Benachrichtigung informiert. Sie können dann einen neuen Termin buchen. Es entstehen Ihnen in diesem Fall keine Kosten."
+      },
+      "paymentsInvoices": {
+        "title": "Zahlungen & Rechnungen",
+        "q1": "Welche Zahlungsmethoden werden akzeptiert?",
+        "a1": "Wir akzeptieren Zahlungen per Kreditkarte, Debitkarte, SEPA-Lastschrift und Banküberweisung. Die verfügbaren Zahlungsmethoden können je nach Fahrschulstandort variieren.",
+        "q2": "Wo finde ich meine Rechnungen?",
+        "a2": "Ihre Rechnungen finden Sie in Ihrem Konto unter dem Bereich \"Zahlungen\" oder \"Rechnungen\". Sie können alle Rechnungen als PDF herunterladen und für Ihre Unterlagen speichern.",
+        "q3": "Wie funktionieren Erstattungen?",
+        "a3": "Erstattungen werden gemäß den Stornierungsbedingungen Ihrer Fahrschule bearbeitet. Der erstattete Betrag wird auf die ursprüngliche Zahlungsmethode zurückgebucht. Die Bearbeitungszeit beträgt in der Regel 5–10 Werktage."
+      },
+      "drivingSchool": {
+        "title": "Fahrschule",
+        "q1": "Wie melde ich mich zur Prüfung an?",
+        "a1": "Die Prüfungsanmeldung erfolgt über Ihre Fahrschule. Sobald Sie die erforderlichen Fahrstunden und Theoriestunden absolviert haben, wird Ihr Fahrlehrer die Anmeldung bei der zuständigen Prüfstelle (TÜV/DEKRA) vornehmen.",
+        "q2": "Wo kann ich meinen Ausbildungsfortschritt einsehen?",
+        "a2": "Ihren aktuellen Ausbildungsstand können Sie jederzeit in Ihrem Konto unter \"Ausbildungsfortschritt\" einsehen. Dort finden Sie eine Übersicht über absolvierte Fahr- und Theoriestunden sowie den Status Ihrer Pflichtfahrten.",
+        "q3": "Was ist die ADK (Ausbildungsdiagrammkarte)?",
+        "a3": "Die ADK ist ein digitales Dokument, das Ihren Ausbildungsfortschritt dokumentiert. Sie enthält alle absolvierten Fahrstunden, Bewertungen und den Lernfortschritt. Ihr Fahrlehrer aktualisiert die ADK nach jeder Fahrstunde."
+      },
+      "technical": {
+        "title": "Technik & App",
+        "q1": "Welche Browser werden unterstützt?",
+        "a1": "Unsere Plattform unterstützt die aktuellen Versionen von Chrome, Firefox, Safari und Edge. Für die beste Erfahrung empfehlen wir die Nutzung der neuesten Browser-Version.",
+        "q2": "Gibt es eine mobile App?",
+        "a2": "Ja, unsere mobile App ist für iOS und Android verfügbar. Sie können damit Termine buchen, Ihren Fortschritt verfolgen und Push-Benachrichtigungen empfangen. Laden Sie die App aus dem App Store oder Google Play Store herunter.",
+        "q3": "Ich erhalte keine Benachrichtigungen. Was kann ich tun?",
+        "a3": "Überprüfen Sie zunächst, ob Push-Benachrichtigungen in Ihren Geräteeinstellungen und in der App aktiviert sind. Stellen Sie außerdem sicher, dass die E-Mail-Benachrichtigungen nicht in Ihrem Spam-Ordner landen. Wenn das Problem weiterhin besteht, kontaktieren Sie unseren Support."
+      }
+    },
+    "contact": {
+      "title": "Kontakt",
+      "subtitle": "Haben Sie eine Frage, die hier nicht beantwortet wurde? Kontaktieren Sie uns direkt.",
+      "emailLabel": "E-Mail",
+      "phoneLabel": "Telefon",
+      "formTitle": "Nachricht senden",
+      "form": {
+        "nameLabel": "Name",
+        "namePlaceholder": "Ihr vollständiger Name",
+        "emailLabel": "E-Mail",
+        "emailPlaceholder": "Ihre E-Mail-Adresse",
+        "subjectLabel": "Betreff",
+        "subjectPlaceholder": "Worum geht es?",
+        "messageLabel": "Nachricht",
+        "messagePlaceholder": "Beschreiben Sie Ihr Anliegen...",
+        "submitButton": "Nachricht senden"
+      }
+    }
+  },
+  "privacyPage": {
+    "title": "Datenschutzerklärung",
+    "lastUpdated": "Stand: März 2026",
+    "backToLogin": "Zurück zur Anmeldung",
+    "sections": {
+      "responsible": {
+        "title": "1. Verantwortlicher",
+        "intro": "Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO) und anderer nationaler Datenschutzgesetze sowie sonstiger datenschutzrechtlicher Bestimmungen ist:",
+        "managingDirector": "Geschäftsführer",
+        "phone": "Telefon",
+        "email": "E-Mail",
+        "register": "Handelsregister",
+        "vatId": "USt-IdNr."
+      },
+      "dataTypes": {
+        "title": "2. Arten der verarbeiteten Daten",
+        "intro": "Im Rahmen der Nutzung unserer Fahrschul-Management-Plattform verarbeiten wir folgende Datenkategorien:",
+        "personalData": {
+          "title": "Personenbezogene Daten",
+          "description": "Name, Vorname, Geburtsdatum, Adresse, E-Mail-Adresse, Telefonnummer, Führerscheinklasse, Nationalität und ggf. Foto zur Identifikation."
+        },
+        "usageData": {
+          "title": "Nutzungsdaten",
+          "description": "Zugriffszeiten, verwendeter Browser, IP-Adresse, Gerätetyp sowie Interaktionen mit der Plattform zur Verbesserung unseres Angebots."
+        },
+        "paymentData": {
+          "title": "Zahlungsdaten",
+          "description": "Bankverbindung, Kreditkartendaten (verschlüsselt über Stripe verarbeitet), Rechnungsadressen, Zahlungshistorie und Guthabenstand."
+        },
+        "trainingData": {
+          "title": "Ausbildungsdaten",
+          "description": "Fahrstundenprotokolle, Theoriefortschritt, Prüfungsergebnisse, Ausbildungsdiagrammkarte (ADK), Bewertungen und Fahrlehrer-Zuordnungen."
+        }
+      },
+      "legalBasis": {
+        "title": "3. Rechtsgrundlagen der Verarbeitung",
+        "intro": "Die Verarbeitung personenbezogener Daten erfolgt auf Grundlage folgender Rechtsgrundlagen:",
+        "consent": "Art. 6 Abs. 1 lit. a DSGVO – Einwilligung: Soweit Sie uns eine Einwilligung zur Verarbeitung erteilt haben.",
+        "contract": "Art. 6 Abs. 1 lit. b DSGVO – Vertragserfüllung: Soweit die Verarbeitung zur Erfüllung des Ausbildungsvertrages oder vorvertraglicher Maßnahmen erforderlich ist.",
+        "legalObligation": "Art. 6 Abs. 1 lit. c DSGVO – Rechtliche Verpflichtung: Soweit die Verarbeitung zur Erfüllung gesetzlicher Pflichten erforderlich ist (z.B. Aufbewahrungspflichten, Meldepflichten an Behörden).",
+        "legitimateInterest": "Art. 6 Abs. 1 lit. f DSGVO – Berechtigtes Interesse: Soweit die Verarbeitung zur Wahrung unserer berechtigten Interessen erforderlich ist (z.B. IT-Sicherheit, Betrugsprävention)."
+      },
+      "dataSecurity": {
+        "title": "4. Datensicherheit",
+        "intro": "Wir setzen umfangreiche technische und organisatorische Maßnahmen ein, um Ihre Daten zu schützen:",
+        "https": "Verschlüsselte Datenübertragung mittels TLS/HTTPS für alle Verbindungen.",
+        "encryption": "Verschlüsselte Speicherung sensibler Daten (Passwörter werden mit bcrypt gehasht, Zahlungsdaten werden ausschließlich über Stripe verarbeitet).",
+        "accessControl": "Rollenbasierte Zugriffskontrolle (Fahrschulleiter, Fahrlehrer, Schüler) mit Zwei-Faktor-Authentifizierung.",
+        "backups": "Regelmäßige Datensicherungen und Notfallwiederherstellungspläne."
+      },
+      "cookies": {
+        "title": "5. Cookies",
+        "intro": "Unsere Plattform verwendet ausschließlich technisch notwendige Cookies:",
+        "session": "Sitzungs-Cookies: Zur Aufrechterhaltung Ihrer Anmeldesitzung (httpOnly, Secure).",
+        "auth": "Authentifizierungs-Cookies: Zur sicheren Speicherung von Zugangstokens (httpOnly, Secure, SameSite).",
+        "language": "Spracheinstellungs-Cookie: Zur Speicherung Ihrer bevorzugten Sprache (Deutsch/Englisch).",
+        "noTracking": "Wir verwenden KEINE Tracking-Cookies, Analyse-Cookies oder Cookies von Drittanbietern zu Werbezwecken."
+      },
+      "thirdParty": {
+        "title": "6. Drittanbieter-Dienste",
+        "intro": "Zur Bereitstellung unserer Dienste setzen wir folgende Drittanbieter ein:",
+        "stripe": "Stripe (Stripe, Inc., USA) wird für die sichere Abwicklung von Zahlungen eingesetzt. Bei Zahlungsvorgängen werden Ihre Zahlungsdaten direkt an Stripe übermittelt und dort verarbeitet. Stripe ist nach PCI DSS Level 1 zertifiziert. Datenschutzhinweise: https://stripe.com/de/privacy",
+        "resend": "Resend wird für den zuverlässigen Versand von E-Mail-Benachrichtigungen verwendet (Terminbestätigungen, Rechnungen, Sicherheitswarnungen). Es werden E-Mail-Adresse und Nachrichteninhalt übermittelt.",
+        "aws": "Amazon Web Services (AWS S3) wird für die sichere Speicherung von Dokumenten und Dateien verwendet (Ausbildungsdokumente, Rechnungen, Profilbilder). Die Daten werden in EU-Rechenzentren gespeichert.",
+        "vercel": "Vercel wird für das Hosting unserer Web-Anwendung eingesetzt. Vercel verarbeitet dabei technische Zugriffsdaten (IP-Adresse, Browser-Informationen). Datenschutzhinweise: https://vercel.com/legal/privacy-policy"
+      },
+      "authorities": {
+        "title": "7. Datenweitergabe an Behörden",
+        "intro": "Im Rahmen der Fahrausbildung ist die Weitergabe bestimmter Daten an folgende Stellen gesetzlich vorgeschrieben:",
+        "tuv": "TÜV/DEKRA (Prüfstellen): Zur Anmeldung und Durchführung von Theorie- und Fahrprüfungen werden Name, Geburtsdatum, Führerscheinklasse und Ausbildungsstand übermittelt.",
+        "strassenverkehrsamt": "Straßenverkehrsamt: Zur Beantragung des Führerscheins werden die erforderlichen Personendaten und Ausbildungsnachweise an die zuständige Führerscheinstelle übermittelt."
+      },
+      "rights": {
+        "title": "8. Betroffenenrechte",
+        "intro": "Sie haben gemäß der DSGVO folgende Rechte bezüglich Ihrer personenbezogenen Daten:",
+        "access": "Auskunftsrecht (Art. 15 DSGVO): Sie können Auskunft über Ihre bei uns gespeicherten Daten verlangen.",
+        "rectification": "Recht auf Berichtigung (Art. 16 DSGVO): Sie können die Berichtigung unrichtiger Daten verlangen.",
+        "deletion": "Recht auf Löschung (Art. 17 DSGVO): Sie können die Löschung Ihrer Daten verlangen, soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen.",
+        "restriction": "Recht auf Einschränkung der Verarbeitung (Art. 18 DSGVO): Sie können die Einschränkung der Verarbeitung Ihrer Daten verlangen.",
+        "portability": "Recht auf Datenübertragbarkeit (Art. 20 DSGVO): Sie können Ihre Daten in einem gängigen, maschinenlesbaren Format erhalten.",
+        "objection": "Widerspruchsrecht (Art. 21 DSGVO): Sie können der Verarbeitung Ihrer Daten widersprechen.",
+        "withdrawConsent": "Recht auf Widerruf der Einwilligung (Art. 7 Abs. 3 DSGVO): Sie können erteilte Einwilligungen jederzeit mit Wirkung für die Zukunft widerrufen.",
+        "complaint": "Beschwerderecht (Art. 77 DSGVO): Sie haben das Recht, sich bei einer Aufsichtsbehörde zu beschweren. Die zuständige Aufsichtsbehörde ist die Berliner Beauftragte für Datenschutz und Informationsfreiheit."
+      },
+      "dpo": {
+        "title": "9. Datenschutzbeauftragter",
+        "description": "Bei Fragen zum Datenschutz oder zur Ausübung Ihrer Betroffenenrechte können Sie sich jederzeit an uns wenden:",
+        "contact": "E-Mail"
+      },
+      "retention": {
+        "title": "10. Aufbewahrungsfristen",
+        "intro": "Wir speichern Ihre Daten nur so lange, wie es für die jeweiligen Zwecke erforderlich ist oder gesetzliche Aufbewahrungspflichten bestehen:",
+        "contractData": "Vertragsdaten (Ausbildungsvertrag): 3 Jahre nach Vertragsende (gesetzliche Verjährungsfrist).",
+        "invoices": "Rechnungen und Buchhaltungsunterlagen: 10 Jahre (§ 147 AO, § 257 HGB).",
+        "trainingRecords": "Ausbildungsnachweise und Prüfungsergebnisse: 5 Jahre nach Abschluss der Ausbildung.",
+        "accountData": "Kontodaten: Werden nach Kündigung und Ablauf gesetzlicher Fristen gelöscht.",
+        "logs": "Server-Logs und Zugriffsprotokolle: 90 Tage (IT-Sicherheitszwecke)."
+      }
+    }
+  },
+  "termsPage": {
+    "title": "Nutzungsbedingungen",
+    "lastUpdated": "Stand: März 2026",
+    "backToLogin": "Zurück zur Anmeldung",
+    "sections": {
+      "scope": {
+        "title": "Geltungsbereich",
+        "p1": "Diese Nutzungsbedingungen gelten für die Nutzung der Fahrschul-Management-Plattform der BA Bildungsakademie GmbH (nachfolgend \"BA Fahrschule\" oder \"wir\"). Die Plattform umfasst die Web-Anwendung sowie die mobile App.",
+        "p2": "Mit der Registrierung und Nutzung der Plattform erklären Sie sich mit diesen Nutzungsbedingungen einverstanden. Abweichende Geschäftsbedingungen des Nutzers finden keine Anwendung."
+      },
+      "registration": {
+        "title": "Registrierung und Nutzerkonto",
+        "p1": "Die Nutzung der Plattform erfordert ein Nutzerkonto, das von der Fahrschule eingerichtet wird. Für Ihr Nutzerkonto gilt:",
+        "item1": "Die Zugangsdaten (E-Mail-Adresse und Passwort) sind vertraulich zu behandeln und dürfen nicht an Dritte weitergegeben werden.",
+        "item2": "Sie sind für alle Aktivitäten verantwortlich, die über Ihr Konto erfolgen.",
+        "item3": "Bei Verdacht auf unbefugten Zugriff sind Sie verpflichtet, umgehend Ihr Passwort zu ändern und uns zu informieren.",
+        "item4": "Die Angabe falscher Personendaten bei der Registrierung ist unzulässig und kann zur Sperrung des Kontos führen."
+      },
+      "services": {
+        "title": "Leistungsbeschreibung",
+        "intro": "Die Plattform bietet folgende Funktionen für die Verwaltung der Fahrschulausbildung:",
+        "booking": "Terminbuchung und -verwaltung für Fahr- und Theoriestunden.",
+        "scheduling": "Stundenplanung und Kalenderübersicht für Fahrschüler und Fahrlehrer.",
+        "payments": "Zahlungsabwicklung, Rechnungsstellung und Kontostandübersicht.",
+        "documents": "Dokumentenverwaltung (Rechnungen, Ausbildungsnachweise, Bescheinigungen).",
+        "adk": "Digitale Ausbildungsdiagrammkarte (ADK) zur Dokumentation des Ausbildungsfortschritts.",
+        "communication": "Kommunikation zwischen Fahrschülern, Fahrlehrern und Fahrschulleitung.",
+        "progress": "Ausbildungsfortschritt und Prüfungsvorbereitung.",
+        "availability": "Wir bemühen uns um eine hohe Verfügbarkeit der Plattform, können jedoch keine ununterbrochene Erreichbarkeit garantieren. Wartungsarbeiten werden nach Möglichkeit außerhalb der Hauptnutzungszeiten durchgeführt."
+      },
+      "obligations": {
+        "title": "Pflichten der Nutzer",
+        "intro": "Als Nutzer der Plattform verpflichten Sie sich:",
+        "item1": "Die Plattform nur für ihren bestimmungsgemäßen Zweck (Fahrschulverwaltung) zu nutzen.",
+        "item2": "Keine falschen, irreführenden oder rechtswidrigen Inhalte einzustellen.",
+        "item3": "Die Rechte anderer Nutzer zu respektieren und keine beleidigenden oder belästigenden Nachrichten zu versenden.",
+        "item4": "Keine technischen Maßnahmen zur Umgehung von Sicherheitsvorkehrungen zu ergreifen.",
+        "item5": "Änderungen Ihrer persönlichen Daten (Adresse, Telefonnummer etc.) zeitnah in Ihrem Profil zu aktualisieren."
+      },
+      "dataProtection": {
+        "title": "Datenschutz",
+        "description": "Der Schutz Ihrer personenbezogenen Daten ist uns wichtig. Ausführliche Informationen zur Datenverarbeitung finden Sie in unserer",
+        "link": "Datenschutzerklärung"
+      },
+      "liability": {
+        "title": "Haftungsbeschränkung",
+        "p1": "BA Fahrschule haftet unbeschränkt für Schäden aus der Verletzung des Lebens, des Körpers oder der Gesundheit sowie für vorsätzlich oder grob fahrlässig verursachte Schäden.",
+        "p2": "Für leicht fahrlässig verursachte Schäden haften wir nur bei Verletzung wesentlicher Vertragspflichten (Kardinalpflichten). Die Haftung ist in diesen Fällen auf den vorhersehbaren, vertragstypischen Schaden begrenzt.",
+        "p3": "Für die Inhalte externer Links übernehmen wir keine Haftung. Für Ausfälle oder Datenverluste, die durch höhere Gewalt oder technische Störungen bei Drittanbietern verursacht werden, wird keine Haftung übernommen."
+      },
+      "intellectualProperty": {
+        "title": "Geistiges Eigentum",
+        "p1": "Alle Inhalte der Plattform (Texte, Grafiken, Logos, Software) sind urheberrechtlich geschützt und Eigentum der BA Bildungsakademie GmbH oder ihrer Lizenzgeber.",
+        "p2": "Die Vervielfältigung, Verbreitung oder sonstige Nutzung der Inhalte über den bestimmungsgemäßen Gebrauch der Plattform hinaus bedarf der vorherigen schriftlichen Zustimmung."
+      },
+      "changes": {
+        "title": "Änderungen der Nutzungsbedingungen",
+        "p1": "Wir behalten uns vor, diese Nutzungsbedingungen jederzeit mit Wirkung für die Zukunft zu ändern. Über wesentliche Änderungen werden Sie per E-Mail oder über die Plattform informiert.",
+        "p2": "Die fortgesetzte Nutzung der Plattform nach Bekanntgabe der Änderungen gilt als Zustimmung zu den geänderten Bedingungen. Bei Widerspruch steht Ihnen ein außerordentliches Kündigungsrecht zu."
+      },
+      "termination": {
+        "title": "Kündigung",
+        "p1": "Die Kündigung Ihres Nutzerkontos kann durch die Fahrschule oder durch Sie als Nutzer erfolgen. Bitte wenden Sie sich hierfür an Ihre Fahrschule.",
+        "p2": "BA Fahrschule behält sich das Recht vor, Nutzerkonten bei schwerwiegenden Verstößen gegen diese Nutzungsbedingungen unverzüglich zu sperren oder zu löschen.",
+        "p3": "Nach Kündigung werden Ihre Daten gemäß den gesetzlichen Aufbewahrungsfristen und unserer Datenschutzerklärung behandelt."
+      },
+      "finalProvisions": {
+        "title": "Schlussbestimmungen",
+        "p1": "Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts (CISG).",
+        "p2": "Gerichtsstand für alle Streitigkeiten aus oder im Zusammenhang mit diesen Nutzungsbedingungen ist Berlin, soweit gesetzlich zulässig.",
+        "p3": "Sollten einzelne Bestimmungen dieser Nutzungsbedingungen unwirksam sein oder werden, bleibt die Wirksamkeit der übrigen Bestimmungen unberührt."
+      }
+    },
+    "contact": {
+      "title": "Kontakt",
+      "email": "E-Mail",
+      "phone": "Telefon"
+    }
+  },
+  "imageCrop": {
+    "title": "Bild zuschneiden",
+    "cancel": "Abbrechen",
+    "confirm": "Zuschneiden & Übernehmen"
+  },
+  "avatarUpload": {
+    "change": "Ändern",
+    "remove": "Bild entfernen",
+    "invalidFileType": "Bitte wählen Sie eine gültige Bilddatei aus.",
+    "selectFile": "Datei auswählen"
+  },
+  "tiptap": {
+    "slash": {
+      "heading1": "Überschrift 1",
+      "heading1Desc": "Große Überschrift",
+      "heading2": "Überschrift 2",
+      "heading2Desc": "Mittlere Überschrift",
+      "heading3": "Überschrift 3",
+      "heading3Desc": "Kleine Überschrift",
+      "bulletList": "Aufzählung",
+      "bulletListDesc": "Ungeordnete Liste",
+      "numberedList": "Nummerierte Liste",
+      "numberedListDesc": "Geordnete Liste",
+      "taskList": "Aufgabenliste",
+      "taskListDesc": "Checkliste mit Kontrollkästchen",
+      "quote": "Blockzitat",
+      "quoteDesc": "Zitatblock",
+      "codeBlock": "Codeblock",
+      "codeBlockDesc": "Code-Ausschnitt",
+      "horizontalRule": "Horizontale Linie",
+      "horizontalRuleDesc": "Trennlinie",
+      "table": "Tabelle",
+      "tableDesc": "3x3 Tabelle einfügen",
+      "callout": "Hinweis",
+      "calloutDesc": "Informationsbox",
+      "information": "Information",
+      "placeholder": "Geben Sie hier Ihren Inhalt ein..."
+    },
+    "format": {
+      "fontSize": "Schriftgröße",
+      "small": "Klein (14px)",
+      "normal": "Normal (16px)",
+      "large": "Groß (20px)",
+      "huge": "Sehr groß (24px)",
+      "lineHeight": "Zeilenabstand",
+      "compact": "Kompakt (1.0)",
+      "normalSpacing": "Normal (1.5)",
+      "relaxed": "Locker (1.75)",
+      "double": "Doppelt (2.0)",
+      "superscript": "Hochgestellt",
+      "subscript": "Tiefgestellt",
+      "clearFormatting": "Formatierung entfernen"
+    },
+    "insert": {
+      "horizontalRule": "Horizontale Linie",
+      "table": "Tabelle (3x3)",
+      "calloutInfo": "Hinweis — Info",
+      "calloutWarning": "Hinweis — Warnung",
+      "calloutSuccess": "Hinweis — Erfolg",
+      "youtubeVideo": "YouTube-Video",
+      "twoColumnLayout": "2-Spalten-Layout",
+      "enterYoutubeUrl": "YouTube-Video-URL eingeben:",
+      "invalidYoutubeUrl": "Ungültige YouTube-URL",
+      "column1": "Spalte 1",
+      "column2": "Spalte 2",
+      "information": "Information",
+      "warning": "Warnung",
+      "success": "Erfolg",
+      "placeholder": "Geben Sie hier Ihren Inhalt ein..."
+    },
+    "table": {
+      "addRowAbove": "Zeile darüber einfügen",
+      "addRowBelow": "Zeile darunter einfügen",
+      "addColumnLeft": "Spalte links einfügen",
+      "addColumnRight": "Spalte rechts einfügen",
+      "mergeCells": "Zellen verbinden",
+      "splitCell": "Zelle teilen",
+      "deleteRow": "Zeile löschen",
+      "deleteColumn": "Spalte löschen",
+      "deleteTable": "Tabelle löschen"
+    },
+    "wordCount": {
+      "word": "Wort",
+      "words": "Wörter",
+      "character": "Zeichen",
+      "characters": "Zeichen"
     }
   }
 }

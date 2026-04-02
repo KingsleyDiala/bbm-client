@@ -7,6 +7,10 @@ import cn from '@/utils/class-names';
 import UploadIcon from '@/components/shape/upload';
 import { FieldError } from '@/components/ui/field-error';
 import { PiPencilSimple } from 'react-icons/pi';
+import toast from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
+import { useStackedModal } from '@/app/shared/modal-views/modal-stack/use-modal-stack';
+import ImageCropModal from './image-crop-modal';
 
 interface AvatarUploadProps {
   value?: string | File | undefined;
@@ -14,14 +18,21 @@ interface AvatarUploadProps {
   className?: string;
   error?: string;
   placeholder?: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   disabled?: boolean;
+  /** Enable crop modal before accepting the image */
+  enableCrop?: boolean;
+  /** Aspect ratio for crop (width/height). E.g. 4/5 = 0.8. Only used when enableCrop is true. */
+  cropAspectRatio?: number;
+  /** Target output width in pixels after crop. Only used when enableCrop is true. */
+  cropOutputWidth?: number;
 }
 
 const sizeClasses = {
   sm: 'h-24 w-24',
   md: 'h-32 w-32',
   lg: 'h-40 w-40',
+  xl: 'h-48 w-full max-w-xs rounded-xl',
 };
 
 export default function AvatarUpload({
@@ -29,15 +40,30 @@ export default function AvatarUpload({
   onChange,
   className,
   error,
-  placeholder = 'Datei auswählen',
+  placeholder = '',
   size = 'lg',
   disabled = false,
+  enableCrop = false,
+  cropAspectRatio,
+  cropOutputWidth,
 }: AvatarUploadProps) {
+  const t = useTranslations('common');
   const [preview, setPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { openModal, closeModal } = useStackedModal();
 
   // Determine what image to display
   const displayImage = preview || (typeof value === 'string' ? value : null);
+
+  const acceptCroppedFile = useCallback(
+    (croppedFile: File) => {
+      const previewUrl = URL.createObjectURL(croppedFile);
+      setPreview(previewUrl);
+      onChange?.(croppedFile);
+      closeModal();
+    },
+    [onChange, closeModal]
+  );
 
   const handleFileSelect = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -46,19 +72,40 @@ export default function AvatarUpload({
       if (file) {
         // Validate file type
         if (!file.type.startsWith('image/')) {
-          alert('Bitte wählen Sie eine gültige Bilddatei aus.');
+          toast.error(t('avatarUpload.invalidFileType'));
           return;
         }
 
-        // Create preview URL
-        const previewUrl = URL.createObjectURL(file);
-        setPreview(previewUrl);
-
-        // Call onChange with the selected file
-        onChange?.(file);
+        if (enableCrop) {
+          // Open crop modal
+          const tempUrl = URL.createObjectURL(file);
+          openModal(
+            <ImageCropModal
+              imageSrc={tempUrl}
+              fileName={file.name}
+              mimeType={file.type}
+              aspectRatio={cropAspectRatio}
+              outputWidth={cropOutputWidth}
+              onCrop={(croppedFile) => {
+                URL.revokeObjectURL(tempUrl);
+                acceptCroppedFile(croppedFile);
+              }}
+              onClose={() => {
+                URL.revokeObjectURL(tempUrl);
+                closeModal();
+              }}
+            />,
+            { size: 'lg' }
+          );
+        } else {
+          // Direct upload without crop
+          const previewUrl = URL.createObjectURL(file);
+          setPreview(previewUrl);
+          onChange?.(file);
+        }
       }
     },
-    [onChange]
+    [onChange, enableCrop, openModal, closeModal, acceptCroppedFile]
   );
 
   const handleClick = useCallback(() => {
@@ -107,6 +154,7 @@ export default function AvatarUpload({
               alt="Avatar preview"
               src={displayImage}
               className="rounded-full object-cover"
+              sizes="200px"
             />
           </div>
         )}
@@ -121,13 +169,13 @@ export default function AvatarUpload({
           {displayImage ? (
             <div className="flex flex-col items-center gap-2">
               <PiPencilSimple className="h-5 w-5" />
-              <Text className="text-xs font-medium">Ändern</Text>
+              <Text className="text-xs font-medium">{t('avatarUpload.change')}</Text>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-2 p-4">
               <UploadIcon className="h-8 w-8 text-gray-400" />
               <Text className="text-sm font-medium text-gray-600">
-                {placeholder}
+                {placeholder || t('avatarUpload.selectFile')}
               </Text>
             </div>
           )}
@@ -149,7 +197,7 @@ export default function AvatarUpload({
             type="button"
             onClick={handleClear}
             className="absolute -right-2 -top-2 z-20 rounded-full bg-red-500 p-1 text-white transition-colors duration-200 hover:bg-red-600"
-            title="Bild entfernen"
+            title={t('avatarUpload.remove')}
           >
             <svg
               className="h-4 w-4"

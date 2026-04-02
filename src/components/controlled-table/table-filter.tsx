@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Title } from '@/components/ui/text';
 import cn from '@/utils/class-names';
-import { useMedia } from '@/hooks/use-media';
 import { useTranslations } from 'next-intl';
 import SimpleBar from 'simplebar-react';
 import {
@@ -92,7 +91,6 @@ export type TableFilterProps = {
   menu?: React.ReactNode;
   hideColumToggle?: boolean;
   showSearch?: boolean;
-  mediumScreen?: string;
 };
 
 export default function TableFilter({
@@ -110,11 +108,9 @@ export default function TableFilter({
   menu,
   showSearch = true,
   children,
-  mediumScreen = '1860px',
   hideColumToggle,
 }: TableFilterProps) {
   const [openDrawer, setOpenDrawer] = useState(false);
-  const isMediumScreen = useMedia(`(max-width: ${mediumScreen})`, false);
   const t = useTranslations('common');
 
   // Use translation for default drawer title if none provided
@@ -154,16 +150,6 @@ export default function TableFilter({
               {children} {/* Full FilterElement */}
             </FilterDrawerView>
 
-            {/* Show limited filters inline on larger screens if desired */}
-            {!isMediumScreen && (
-              <div className={cn('relative flex w-auto items-center')}>
-                <div className="flex w-fit items-center gap-5 px-5">
-                  {React.cloneElement(children as React.ReactElement, {
-                    limitFilters: true,
-                  })}
-                </div>
-              </div>
-            )}
           </>
         )}
       </div>

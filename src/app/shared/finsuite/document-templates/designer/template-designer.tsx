@@ -315,6 +315,8 @@ export default function TemplateDesigner({ templateId }: TemplateDesignerProps) 
               contentWidth="a4"
               fixedToolbar
               className="flex min-h-0 flex-1 flex-col"
+              enableSignaturePlaceholder
+              enablePlaceholderMark
             />
           </div>
         </div>

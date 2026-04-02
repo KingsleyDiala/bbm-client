@@ -11,10 +11,12 @@ import {
   PiEnvelopeDuotone,
   PiAddressBookDuotone,
   PiFolderNotchDuotone,
+  PiGlobeDuotone,
 } from 'react-icons/pi';
 import { GiOverdrive, GiSteeringWheel } from 'react-icons/gi';
 import { useMemo } from 'react';
 import { useNavigationTranslation } from '@/hooks/use-translation';
+import { WEBSITE_MENU_ITEMS } from '@/layouts/shared/website-menu-items';
 
 export interface BerylliumMenuItem {
   name: string;
@@ -237,6 +239,20 @@ export function useBerylliumMenuItems(): BerylliumMenuItem[] {
           badge: '',
         },
       ],
+    },
+
+    // Website CMS section
+    {
+      name: t('sectionLabels.website'),
+    },
+    {
+      name: t('menu.website'),
+      href: '#',
+      icon: <PiGlobeDuotone />,
+      dropdownItems: WEBSITE_MENU_ITEMS.map((item) => ({
+        name: t(item.translationKey as any),
+        href: item.href,
+      })),
     },
 
     // Help Center section

@@ -66,7 +66,6 @@
     "MANUAL_COMPETENCY": "Manual Competency",
     "EXAM_DRIVE": "Exam Drive",
     "Theory": "Theory",
-    "BasicDrivingTask": "Basic Driving Task",
     "PracticeDrive": "Practice Drive",
     "HighwayDrive": "Highway Drive",
     "CountryDrive": "Rural/Cross-Country Drive",
@@ -75,6 +74,7 @@
     "Instruction": "Instruction",
     "SimulatorSession": "Simulator Session",
     "ManualTraining": "Manual Training",
+    "BasicDrivingTask": "Basic Driving Task",
     "NightDriveLighting": "Night Drive (Lighting)",
     "ExamDrive": "Exam Drive",
     "TheoryExam": "Theory Exam",
@@ -940,6 +940,16 @@
     "instructor": "Instructor:",
     "theoryInstructor": "Instructor:",
     "drivingInstructor": "Driving Instructor:",
+    "price": "Price:",
+    "unit": "unit",
+    "units": "units",
+    "paymentStatus": "Payment:",
+    "paymentCharged": "Charged",
+    "paymentPending": "Pending",
+    "paymentRefunded": "Refunded",
+    "vehicleMileage": "Mileage:",
+    "instructorNotes": "Instructor Note:",
+    "notes": "Notes:",
     "createdAt": "Created on:",
     "updatedAt": "Updated on:",
     "close": "Close",
@@ -1182,8 +1192,8 @@
     "specialRural": "Rural Drive",
     "specialHighway": "Highway Drive",
     "specialNight": "Night Drive",
-    "simulator": "Simulator",
     "basicDrivingTask": "Basic Driving Tasks",
+    "simulator": "Simulator",
     "manualTransmission": "Manual Transmission",
     "manualCompetency": "Manual Competency Test",
     "examDrive": "Exam Drive",
@@ -2274,7 +2284,9 @@
           "activeTill": "Active Till",
           "secondaryLocation": "Also Active At",
           "additionalInfo": "Additional Information (optional)",
-          "additionalInfoPlaceholder": "Enter additional information"
+          "additionalInfoPlaceholder": "Enter additional information",
+          "websiteVisible": "Show on Website",
+          "websiteVisibleDescription": "Display this instructor on the public website"
         }
       },
       "review": {
@@ -2308,7 +2320,10 @@
           "vehicles": "Vehicles",
           "activeSince": "Active Since",
           "activeTill": "Active Till",
-          "secondaryLocation": "Also Active At"
+          "secondaryLocation": "Also Active At",
+          "websiteVisible": "Show on Website",
+          "websiteVisibleYes": "Yes – visible on the website",
+          "websiteVisibleNo": "No – not visible on the website"
         }
       }
     }
@@ -2479,7 +2494,11 @@
       "generateExcuseLetter": "Generate Excuse Letter",
       "generateExcuseLetterDesc": "Generate an excuse letter for this appointment",
       "viewAdkRatings": "View ADK Ratings",
-      "viewAdkRatingsDesc": "View the ADK ratings recorded for this appointment"
+      "viewAdkRatingsDesc": "View the ADK ratings recorded for this appointment",
+      "refundPayment": "Refund Payment",
+      "refundPaymentDesc": "Refund the Stripe payment for this appointment",
+      "refundPaymentError": "Could not load payment information",
+      "refundPaymentNotFound": "No Stripe payment found for this appointment"
     },
     "exams": {
       "date": "Date",
@@ -4586,6 +4605,13 @@
     "timesPracticed": "Practiced {count}x",
     "noRatingsYet": "No ADK ratings yet",
     "errorLoading": "Error loading ADK data",
+    "ratingsModal": {
+      "title": "ADK Ratings for this Appointment",
+      "close": "Close",
+      "errorLoading": "Error loading ratings.",
+      "noRatings": "No ADK ratings were recorded for this appointment.",
+      "note": "Note"
+    },
     "downloadPdf": "Download ADK as PDF",
     "pdf": {
       "title": "Download ADK as PDF",
@@ -4661,6 +4687,369 @@
       "skip": "Skip",
       "rating": "Rating",
       "noRating": "No rating"
+    }
+  },
+  "stripeRefund": {
+    "title": "Process Refund",
+    "description": "Process a refund for a Stripe payment",
+    "paymentDetails": "Payment Details",
+    "paymentId": "Payment ID",
+    "amount": "Amount",
+    "paidAt": "Paid at",
+    "consequences": "What will happen",
+    "consequenceRefund": "{amount} will be refunded to the student's card",
+    "consequenceRecord": "The payment record will be marked as refunded",
+    "consequenceEmail": "The student will receive an email notification about the refund",
+    "consequenceIrreversible": "This action cannot be undone",
+    "reason": "Refund Reason",
+    "reasonDuplicate": "Duplicate payment",
+    "reasonFraudulent": "Fraudulent payment",
+    "reasonRequested": "Requested by customer",
+    "notes": "Internal Notes",
+    "notesPlaceholder": "Optional internal notes about the refund...",
+    "typeToConfirm": "Type REFUND to confirm",
+    "typeToConfirmPlaceholder": "REFUND",
+    "processRefund": "Process Refund",
+    "processing": "Processing...",
+    "student": "Student"
+  },
+  "helpPage": {
+    "title": "Help & FAQ",
+    "subtitle": "Find answers to frequently asked questions or contact our support team.",
+    "backToLogin": "Back to Login",
+    "faq": {
+      "accountLogin": {
+        "title": "Account & Login",
+        "q1": "How can I reset my password?",
+        "a1": "Click on \"Forgot Password?\" on the login page. Enter your registered email address and you will receive a link to reset your password. The link is time-limited for security reasons.",
+        "q2": "My account is locked. What can I do?",
+        "a2": "After several failed login attempts, your account is temporarily locked. Please wait 15 minutes and try again. If the problem persists, contact our support team at service@ba-fahrschule.de.",
+        "q3": "What is Two-Factor Authentication (2FA)?",
+        "a3": "Two-factor authentication provides additional protection for your account. Once activated, you must enter a code from an authenticator app in addition to your password when logging in. You can enable 2FA in your security settings.",
+        "q4": "How do I change my email address?",
+        "a4": "You can change your email address in your profile settings. Please note that the new email address must be verified. Alternatively, contact your driving school."
+      },
+      "bookingAppointments": {
+        "title": "Booking & Appointments",
+        "q1": "How do I book a driving lesson?",
+        "a1": "Log in to your account and navigate to the booking section. Select your desired appointment, vehicle type, and confirm the booking. You will receive a confirmation via email and push notification.",
+        "q2": "Can I cancel or reschedule an appointment?",
+        "a2": "Yes, appointments can be cancelled or rescheduled free of charge up to 48 hours before the scheduled time. Late cancellations may incur fees according to your driving school's terms and conditions.",
+        "q3": "What happens if my instructor cancels the appointment?",
+        "a3": "If your instructor needs to cancel an appointment, you will be notified immediately via email and push notification. You can then book a new appointment. There will be no charge in this case."
+      },
+      "paymentsInvoices": {
+        "title": "Payments & Invoices",
+        "q1": "What payment methods are accepted?",
+        "a1": "We accept payments via credit card, debit card, SEPA direct debit, and bank transfer. Available payment methods may vary by driving school location.",
+        "q2": "Where can I find my invoices?",
+        "a2": "You can find your invoices in your account under the \"Payments\" or \"Invoices\" section. You can download all invoices as PDF and save them for your records.",
+        "q3": "How do refunds work?",
+        "a3": "Refunds are processed according to your driving school's cancellation policy. The refunded amount is credited back to the original payment method. Processing time is typically 5-10 business days."
+      },
+      "drivingSchool": {
+        "title": "Driving School",
+        "q1": "How do I register for an exam?",
+        "a1": "Exam registration is handled through your driving school. Once you have completed the required driving and theory lessons, your instructor will register you with the responsible testing center (TÜV/DEKRA).",
+        "q2": "Where can I view my training progress?",
+        "a2": "You can view your current training status at any time in your account under \"Training Progress\". There you will find an overview of completed driving and theory lessons as well as the status of your mandatory drives.",
+        "q3": "What is the ADK (Training Diagram Card)?",
+        "a3": "The ADK is a digital document that records your training progress. It contains all completed driving lessons, assessments, and learning progress. Your instructor updates the ADK after each driving lesson."
+      },
+      "technical": {
+        "title": "Technical & App",
+        "q1": "Which browsers are supported?",
+        "a1": "Our platform supports the current versions of Chrome, Firefox, Safari, and Edge. For the best experience, we recommend using the latest browser version.",
+        "q2": "Is there a mobile app?",
+        "a2": "Yes, our mobile app is available for iOS and Android. You can use it to book appointments, track your progress, and receive push notifications. Download the app from the App Store or Google Play Store.",
+        "q3": "I'm not receiving notifications. What can I do?",
+        "a3": "First, check whether push notifications are enabled in your device settings and in the app. Also make sure that email notifications are not ending up in your spam folder. If the problem persists, contact our support."
+      }
+    },
+    "contact": {
+      "title": "Contact",
+      "subtitle": "Have a question that wasn't answered here? Contact us directly.",
+      "emailLabel": "Email",
+      "phoneLabel": "Phone",
+      "formTitle": "Send a Message",
+      "form": {
+        "nameLabel": "Name",
+        "namePlaceholder": "Your full name",
+        "emailLabel": "Email",
+        "emailPlaceholder": "Your email address",
+        "subjectLabel": "Subject",
+        "subjectPlaceholder": "What is it about?",
+        "messageLabel": "Message",
+        "messagePlaceholder": "Describe your concern...",
+        "submitButton": "Send Message"
+      }
+    }
+  },
+  "privacyPage": {
+    "title": "Privacy Policy",
+    "lastUpdated": "Last updated: March 2026",
+    "backToLogin": "Back to Login",
+    "sections": {
+      "responsible": {
+        "title": "1. Data Controller",
+        "intro": "The data controller within the meaning of the General Data Protection Regulation (GDPR) and other national data protection laws is:",
+        "managingDirector": "Managing Director",
+        "phone": "Phone",
+        "email": "Email",
+        "register": "Commercial Register",
+        "vatId": "VAT ID"
+      },
+      "dataTypes": {
+        "title": "2. Types of Data Processed",
+        "intro": "In the course of using our driving school management platform, we process the following categories of data:",
+        "personalData": {
+          "title": "Personal Data",
+          "description": "Name, first name, date of birth, address, email address, phone number, driver's license class, nationality, and if applicable, photo for identification."
+        },
+        "usageData": {
+          "title": "Usage Data",
+          "description": "Access times, browser used, IP address, device type, and interactions with the platform to improve our services."
+        },
+        "paymentData": {
+          "title": "Payment Data",
+          "description": "Bank details, credit card data (processed encrypted via Stripe), billing addresses, payment history, and account balance."
+        },
+        "trainingData": {
+          "title": "Training Data",
+          "description": "Driving lesson records, theory progress, exam results, training diagram card (ADK), assessments, and instructor assignments."
+        }
+      },
+      "legalBasis": {
+        "title": "3. Legal Basis for Processing",
+        "intro": "The processing of personal data is based on the following legal grounds:",
+        "consent": "Art. 6(1)(a) GDPR – Consent: Where you have given us consent for processing.",
+        "contract": "Art. 6(1)(b) GDPR – Performance of a Contract: Where processing is necessary for the performance of the training contract or pre-contractual measures.",
+        "legalObligation": "Art. 6(1)(c) GDPR – Legal Obligation: Where processing is necessary to comply with legal obligations (e.g., retention requirements, reporting obligations to authorities).",
+        "legitimateInterest": "Art. 6(1)(f) GDPR – Legitimate Interest: Where processing is necessary to protect our legitimate interests (e.g., IT security, fraud prevention)."
+      },
+      "dataSecurity": {
+        "title": "4. Data Security",
+        "intro": "We implement comprehensive technical and organizational measures to protect your data:",
+        "https": "Encrypted data transmission via TLS/HTTPS for all connections.",
+        "encryption": "Encrypted storage of sensitive data (passwords are hashed with bcrypt, payment data is processed exclusively via Stripe).",
+        "accessControl": "Role-based access control (driving school manager, instructor, student) with two-factor authentication.",
+        "backups": "Regular data backups and disaster recovery plans."
+      },
+      "cookies": {
+        "title": "5. Cookies",
+        "intro": "Our platform uses only technically necessary cookies:",
+        "session": "Session cookies: To maintain your login session (httpOnly, Secure).",
+        "auth": "Authentication cookies: For secure storage of access tokens (httpOnly, Secure, SameSite).",
+        "language": "Language preference cookie: To store your preferred language (German/English).",
+        "noTracking": "We do NOT use tracking cookies, analytics cookies, or third-party cookies for advertising purposes."
+      },
+      "thirdParty": {
+        "title": "6. Third-Party Services",
+        "intro": "We use the following third-party providers to deliver our services:",
+        "stripe": "Stripe (Stripe, Inc., USA) is used for secure payment processing. During payment transactions, your payment data is transmitted directly to Stripe and processed there. Stripe is PCI DSS Level 1 certified. Privacy policy: https://stripe.com/privacy",
+        "resend": "Resend is used for reliable email notifications (appointment confirmations, invoices, security alerts). Email address and message content are transmitted.",
+        "aws": "Amazon Web Services (AWS S3) is used for secure storage of documents and files (training documents, invoices, profile pictures). Data is stored in EU data centers.",
+        "vercel": "Vercel is used for hosting our web application. Vercel processes technical access data (IP address, browser information). Privacy policy: https://vercel.com/legal/privacy-policy"
+      },
+      "authorities": {
+        "title": "7. Data Sharing with Authorities",
+        "intro": "As part of driving training, the transfer of certain data to the following bodies is required by law:",
+        "tuv": "TÜV/DEKRA (Testing Centers): For registration and conducting theory and driving exams, name, date of birth, driver's license class, and training status are transmitted.",
+        "strassenverkehrsamt": "Road Traffic Authority (Straßenverkehrsamt): For driver's license applications, the required personal data and training certificates are transmitted to the responsible licensing authority."
+      },
+      "rights": {
+        "title": "8. Data Subject Rights",
+        "intro": "Under the GDPR, you have the following rights regarding your personal data:",
+        "access": "Right of Access (Art. 15 GDPR): You can request information about your data stored with us.",
+        "rectification": "Right to Rectification (Art. 16 GDPR): You can request the correction of inaccurate data.",
+        "deletion": "Right to Erasure (Art. 17 GDPR): You can request the deletion of your data, provided no legal retention obligations apply.",
+        "restriction": "Right to Restriction of Processing (Art. 18 GDPR): You can request the restriction of processing of your data.",
+        "portability": "Right to Data Portability (Art. 20 GDPR): You can receive your data in a commonly used, machine-readable format.",
+        "objection": "Right to Object (Art. 21 GDPR): You can object to the processing of your data.",
+        "withdrawConsent": "Right to Withdraw Consent (Art. 7(3) GDPR): You can withdraw given consent at any time with effect for the future.",
+        "complaint": "Right to Lodge a Complaint (Art. 77 GDPR): You have the right to lodge a complaint with a supervisory authority. The responsible supervisory authority is the Berlin Commissioner for Data Protection and Freedom of Information."
+      },
+      "dpo": {
+        "title": "9. Data Protection Officer",
+        "description": "If you have questions about data protection or wish to exercise your data subject rights, you can contact us at any time:",
+        "contact": "Email"
+      },
+      "retention": {
+        "title": "10. Retention Periods",
+        "intro": "We store your data only as long as necessary for the respective purposes or as required by legal retention obligations:",
+        "contractData": "Contract data (training contract): 3 years after end of contract (statutory limitation period).",
+        "invoices": "Invoices and accounting records: 10 years (§ 147 AO, § 257 HGB).",
+        "trainingRecords": "Training certificates and exam results: 5 years after completion of training.",
+        "accountData": "Account data: Deleted after termination and expiry of legal retention periods.",
+        "logs": "Server logs and access logs: 90 days (IT security purposes)."
+      }
+    }
+  },
+  "termsPage": {
+    "title": "Terms of Service",
+    "lastUpdated": "Last updated: March 2026",
+    "backToLogin": "Back to Login",
+    "sections": {
+      "scope": {
+        "title": "Scope",
+        "p1": "These Terms of Service apply to the use of the driving school management platform operated by BA Bildungsakademie GmbH (hereinafter \"BA Fahrschule\" or \"we\"). The platform includes the web application and the mobile app.",
+        "p2": "By registering for and using the platform, you agree to these Terms of Service. Deviating terms and conditions of the user do not apply."
+      },
+      "registration": {
+        "title": "Registration and User Account",
+        "p1": "Use of the platform requires a user account, which is set up by the driving school. The following applies to your user account:",
+        "item1": "Login credentials (email address and password) must be kept confidential and must not be shared with third parties.",
+        "item2": "You are responsible for all activities carried out through your account.",
+        "item3": "In case of suspected unauthorized access, you are obligated to change your password immediately and inform us.",
+        "item4": "Providing false personal information during registration is not permitted and may result in account suspension."
+      },
+      "services": {
+        "title": "Service Description",
+        "intro": "The platform provides the following features for managing driving school training:",
+        "booking": "Appointment booking and management for driving and theory lessons.",
+        "scheduling": "Schedule planning and calendar overview for students and instructors.",
+        "payments": "Payment processing, invoicing, and account balance overview.",
+        "documents": "Document management (invoices, training certificates, attestations).",
+        "adk": "Digital Training Diagram Card (ADK) for documenting training progress.",
+        "communication": "Communication between students, instructors, and driving school management.",
+        "progress": "Training progress and exam preparation.",
+        "availability": "We strive for high platform availability but cannot guarantee uninterrupted accessibility. Maintenance work is carried out outside peak usage times whenever possible."
+      },
+      "obligations": {
+        "title": "User Obligations",
+        "intro": "As a user of the platform, you commit to:",
+        "item1": "Using the platform only for its intended purpose (driving school management).",
+        "item2": "Not uploading false, misleading, or unlawful content.",
+        "item3": "Respecting the rights of other users and not sending offensive or harassing messages.",
+        "item4": "Not taking technical measures to circumvent security provisions.",
+        "item5": "Promptly updating changes to your personal data (address, phone number, etc.) in your profile."
+      },
+      "dataProtection": {
+        "title": "Data Protection",
+        "description": "The protection of your personal data is important to us. Detailed information about data processing can be found in our",
+        "link": "Privacy Policy"
+      },
+      "liability": {
+        "title": "Limitation of Liability",
+        "p1": "BA Fahrschule is liable without limitation for damages arising from injury to life, body, or health, as well as for damages caused intentionally or through gross negligence.",
+        "p2": "For damages caused by slight negligence, we are only liable in case of breach of essential contractual obligations (cardinal obligations). Liability in these cases is limited to the foreseeable, contract-typical damage.",
+        "p3": "We assume no liability for the content of external links. No liability is assumed for outages or data loss caused by force majeure or technical disruptions at third-party providers."
+      },
+      "intellectualProperty": {
+        "title": "Intellectual Property",
+        "p1": "All content on the platform (texts, graphics, logos, software) is protected by copyright and is the property of BA Bildungsakademie GmbH or its licensors.",
+        "p2": "Reproduction, distribution, or other use of the content beyond the intended use of the platform requires prior written consent."
+      },
+      "changes": {
+        "title": "Changes to Terms of Service",
+        "p1": "We reserve the right to change these Terms of Service at any time with effect for the future. You will be informed of significant changes via email or through the platform.",
+        "p2": "Continued use of the platform after notification of changes constitutes acceptance of the amended terms. In case of objection, you have an extraordinary right of termination."
+      },
+      "termination": {
+        "title": "Termination",
+        "p1": "Termination of your user account can be made by the driving school or by you as a user. Please contact your driving school for this purpose.",
+        "p2": "BA Fahrschule reserves the right to immediately suspend or delete user accounts in case of serious violations of these Terms of Service.",
+        "p3": "After termination, your data will be handled in accordance with legal retention periods and our Privacy Policy."
+      },
+      "finalProvisions": {
+        "title": "Final Provisions",
+        "p1": "The law of the Federal Republic of Germany applies, excluding the UN Convention on Contracts for the International Sale of Goods (CISG).",
+        "p2": "The place of jurisdiction for all disputes arising from or in connection with these Terms of Service is Berlin, to the extent permitted by law.",
+        "p3": "Should individual provisions of these Terms of Service be or become invalid, the validity of the remaining provisions shall not be affected."
+      }
+    },
+    "contact": {
+      "title": "Contact",
+      "email": "Email",
+      "phone": "Phone"
+    }
+  },
+  "imageCrop": {
+    "title": "Crop Image",
+    "cancel": "Cancel",
+    "confirm": "Crop & Apply"
+  },
+  "avatarUpload": {
+    "change": "Change",
+    "remove": "Remove image",
+    "invalidFileType": "Please select a valid image file.",
+    "selectFile": "Select file"
+  },
+  "tiptap": {
+    "slash": {
+      "heading1": "Heading 1",
+      "heading1Desc": "Large heading",
+      "heading2": "Heading 2",
+      "heading2Desc": "Medium heading",
+      "heading3": "Heading 3",
+      "heading3Desc": "Small heading",
+      "bulletList": "Bullet List",
+      "bulletListDesc": "Unordered list",
+      "numberedList": "Numbered List",
+      "numberedListDesc": "Ordered list",
+      "taskList": "Task List",
+      "taskListDesc": "Checklist with checkboxes",
+      "quote": "Blockquote",
+      "quoteDesc": "Quote block",
+      "codeBlock": "Code Block",
+      "codeBlockDesc": "Code snippet",
+      "horizontalRule": "Horizontal Rule",
+      "horizontalRuleDesc": "Divider line",
+      "table": "Table",
+      "tableDesc": "Insert a 3x3 table",
+      "callout": "Callout",
+      "calloutDesc": "Informational callout box",
+      "information": "Information",
+      "placeholder": "Enter your content here..."
+    },
+    "format": {
+      "fontSize": "Font Size",
+      "small": "Small (14px)",
+      "normal": "Normal (16px)",
+      "large": "Large (20px)",
+      "huge": "Extra Large (24px)",
+      "lineHeight": "Line Height",
+      "compact": "Compact (1.0)",
+      "normalSpacing": "Normal (1.5)",
+      "relaxed": "Relaxed (1.75)",
+      "double": "Loose (2.0)",
+      "superscript": "Superscript",
+      "subscript": "Subscript",
+      "clearFormatting": "Clear Formatting"
+    },
+    "insert": {
+      "horizontalRule": "Horizontal Rule",
+      "table": "Table (3x3)",
+      "calloutInfo": "Callout — Info",
+      "calloutWarning": "Callout — Warning",
+      "calloutSuccess": "Callout — Success",
+      "youtubeVideo": "YouTube Video",
+      "twoColumnLayout": "2-Column Layout",
+      "enterYoutubeUrl": "Enter YouTube video URL:",
+      "invalidYoutubeUrl": "Invalid YouTube URL",
+      "column1": "Column 1",
+      "column2": "Column 2",
+      "information": "Information",
+      "warning": "Warning",
+      "success": "Success",
+      "placeholder": "Enter your content here..."
+    },
+    "table": {
+      "addRowAbove": "Add row above",
+      "addRowBelow": "Add row below",
+      "addColumnLeft": "Add column left",
+      "addColumnRight": "Add column right",
+      "mergeCells": "Merge cells",
+      "splitCell": "Split cell",
+      "deleteRow": "Delete row",
+      "deleteColumn": "Delete column",
+      "deleteTable": "Delete table"
+    },
+    "wordCount": {
+      "word": "word",
+      "words": "words",
+      "character": "character",
+      "characters": "characters"
     }
   }
 }

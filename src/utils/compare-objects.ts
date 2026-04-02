@@ -24,5 +24,12 @@ export default function compareObjects<T extends object>(
     }
   }
 
+  // Include keys present in updated but missing from original (new fields)
+  for (const key in updated) {
+    if (!(key in original) && updated[key] !== undefined && updated[key] !== '') {
+      changedValues[key as keyof T] = updated[key];
+    }
+  }
+
   return changedValues;
 }

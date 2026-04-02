@@ -284,6 +284,35 @@
       "create": "Add New Branch",
       "edit": "Edit Branch"
     },
+    "steps": {
+      "basicInfo": "Basic Info",
+      "address": "Address",
+      "openingHours": "Hours",
+      "review": "Review"
+    },
+    "days": {
+      "0": "Monday",
+      "1": "Tuesday",
+      "2": "Wednesday",
+      "3": "Thursday",
+      "4": "Friday",
+      "5": "Saturday",
+      "6": "Sunday"
+    },
+    "openingHours": {
+      "description": "Set which days and times this branch is open.",
+      "from": "From",
+      "to": "To",
+      "addSlot": "Add time slot",
+      "byAppointment": "By appointment only",
+      "byAppointmentHint": "Customers can visit on this day by appointment only."
+    },
+    "review": {
+      "basicInfo": "Basic Info",
+      "address": "Address",
+      "openingHours": "Opening Hours",
+      "notSet": "Not set"
+    },
     "labels": {
       "name": "Name",
       "phone": "Phone",
@@ -293,7 +322,14 @@
       "city": "City",
       "country": "Country",
       "ownerName": "Owner/Manager",
-      "active": "Active"
+      "googleMapsEmbedUrl": "Google Maps Embed URL",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "openingHoursWeekday": "Opening Hours Mon-Fri",
+      "openingHoursSaturday": "Opening Hours Sat",
+      "openingHoursSunday": "Opening Hours Sun",
+      "active": "Active",
+      "isMain": "Main Branch"
     },
     "placeholders": {
       "name": "Branch name",
@@ -303,10 +339,19 @@
       "postalCode": "Enter postal code",
       "city": "Enter city",
       "country": "Select country",
-      "ownerName": "Enter owner name"
+      "ownerName": "Enter owner name",
+      "googleMapsEmbedUrl": "https://www.google.com/maps/embed?pb=...",
+      "latitude": "e.g. 51.1625",
+      "longitude": "e.g. 11.1156",
+      "openingHoursWeekday": "e.g. 08:00 - 18:00",
+      "openingHoursSaturday": "e.g. 09:00 - 14:00",
+      "openingHoursSunday": "e.g. Closed"
     },
     "buttons": {
       "cancel": "Cancel",
+      "back": "Back",
+      "next": "Next",
+      "edit": "Edit",
       "create": "Create Branch",
       "save": "Save Changes"
     },
@@ -324,8 +369,16 @@
     "delete": {
       "title": "Delete Branch",
       "description": "Are you sure you want to delete this branch? This action cannot be undone.",
+      "hasRecords": "This branch has associated records",
+      "confirmAnyway": "Deleting will not remove these records, but the branch will be marked as deleted.",
       "success": "Branch successfully deleted!",
       "error": "Error deleting branch"
+    },
+    "deps": {
+      "theoryCourses": "theory courses",
+      "kompaktkurse": "intensive courses",
+      "trainingCourses": "training courses",
+      "contacts": "contacts"
     }
   },
   "branchesView": {
@@ -415,7 +468,30 @@
     "selectPriceListPlaceholder": "Select Price List",
     "nameLabel": "Name *",
     "namePlaceholder": "Price List Name",
-    "setAsStandardLabel": "Set as Standard"
+    "setAsStandardLabel": "Set as Standard",
+    "item": {
+      "editTitle": "Edit {name}",
+      "createTitle": "New Item for {name}",
+      "updateSuccess": "Item successfully updated!",
+      "createSuccess": "Item successfully created!",
+      "cancel": "Cancel",
+      "save": "Save",
+      "classLabel": "Class *",
+      "classPlaceholder": "Select classes",
+      "entryTypeLabel": "Entry Type *",
+      "entryTypePlaceholder": "Select entry types",
+      "mainClassPriceLabel": "Price - Main Class *",
+      "additionalClassPriceLabel": "Price - Additional Class",
+      "upgradePriceLabel": "Price - Upgrade",
+      "taxRateLabel": "VAT *",
+      "taxRatePlaceholder": "Select",
+      "descriptionLabel": "Description",
+      "printContractLabel": "Print on Training Contract",
+      "conflictTitle": "Entry already exists",
+      "invalidInputTitle": "Invalid Input",
+      "invalidInputDescription": "Invalid input. Please check the fields and try again.",
+      "close": "Close"
+    }
   },
   "documentViewer": {
     "fileType": "File type:",

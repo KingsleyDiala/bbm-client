@@ -4,10 +4,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { getColumns } from './columns';
 import { FilterState, useTable } from '@/hooks/use-table';
 import { useColumn } from '@/hooks/use-column';
-// import { Button } from '@/components/ui/button';
-import TableFooter from '@/app/shared/table-footer';
 import ControlledTable from '@/components/controlled-table';
-// import { exportToCSV } from '@/utils/export-to-csv';
 import { useMutation } from '@tanstack/react-query';
 import { branchesData, TBranch } from '@/data/api/helper/fahrschule/branch';
 import toast from 'react-hot-toast';
@@ -38,21 +35,15 @@ const TuvTable = ({
 
   const { openModal, closeModal } = useStackedModal();
 
-  // Use to make api post request to delete branch
+  // Use to make api request to delete a single branch
   const mutate = useMutation({
-    mutationFn: branchesData.delete,
-    onSuccess: (data) => {
-      store.removeBranch(data?.data?.records);
-      // call handleDelete function to remove deleted branch from table
-      handleDelete(data?.data?.records);
-      toast.success(
-        <div>
-          <b>{tForms('branches.delete.success')}</b>
-        </div>
-      );
+    mutationFn: (id: string) => branchesData.delete(id),
+    onSuccess: (_data, id) => {
+      store.removeBranch([id]);
+      handleDelete([id]);
+      toast.success(tForms('branches.delete.success'));
     },
     onError: (error: any) => {
-      console.log('error:', error);
       showError(
         error?.response?.data?.message ||
           error?.message ||
@@ -63,38 +54,47 @@ const TuvTable = ({
   });
 
   const onDeleteItem = useCallback(
-    (id: string | string[]) => {
-      const itemName =
-        typeof id === 'string' ? id : `${id.length} ${t('branches')}`;
+    async (id: string) => {
+      try {
+        const response = await branchesData.getDependencies(id);
+        const deps = response.data.data;
 
-      openModal(
-        <DeleteConfirmationModal
-          title={tForms('branches.delete.title')}
-          description={tForms('branches.delete.description')}
-          itemName={itemName}
-          onConfirm={async () => {
-            try {
-              await mutate.mutateAsync(id);
-              typeof id === 'string'
-                ? store.removeBranch([id])
-                : store.removeBranch(id);
-              toast.success(tForms('branches.delete.success'));
-              closeModal();
-            } catch (error) {
-              showError(tForms('branches.delete.error'), {
-                title: tForms('error'),
-              });
-            }
-          }}
-          onClose={closeModal}
-        />,
-        {
-          size: 'md',
-          isOpen: true,
-        }
-      );
+        // Build a warning description with dependency counts
+        const lines: string[] = [];
+        if (deps.students > 0) lines.push(`${deps.students} ${t('students')}`);
+        if (deps.instructors > 0) lines.push(`${deps.instructors} ${t('instructors')}`);
+        if (deps.vehicles > 0) lines.push(`${deps.vehicles} ${t('vehicles')}`);
+        if (deps.theory_courses > 0) lines.push(`${deps.theory_courses} ${tForms('branches.deps.theoryCourses')}`);
+        if (deps.kompaktkurse > 0) lines.push(`${deps.kompaktkurse} ${tForms('branches.deps.kompaktkurse')}`);
+        if (deps.training_courses > 0) lines.push(`${deps.training_courses} ${tForms('branches.deps.trainingCourses')}`);
+        if (deps.contacts > 0) lines.push(`${deps.contacts} ${tForms('branches.deps.contacts')}`);
+
+        const description = lines.length > 0
+          ? `${tForms('branches.delete.hasRecords')}: ${lines.join(', ')}. ${tForms('branches.delete.confirmAnyway')}`
+          : tForms('branches.delete.description');
+
+        openModal(
+          <DeleteConfirmationModal
+            title={tForms('branches.delete.title')}
+            description={description}
+            itemName={deps.branch_name}
+            onConfirm={async () => {
+              try {
+                await mutate.mutateAsync(id);
+                closeModal();
+              } catch {
+                // error handled by mutation onError
+              }
+            }}
+            onClose={closeModal}
+          />,
+          { size: 'md', isOpen: true }
+        );
+      } catch {
+        showError(tForms('branches.delete.error'), { title: tForms('error') });
+      }
     },
-    [openModal, closeModal, mutate, store, t, tForms, showError]
+    [openModal, closeModal, mutate, t, tForms, showError]
   );
 
   const onEditItem = useCallback(
@@ -139,10 +139,6 @@ const TuvTable = ({
     handlePaginate,
     sortConfig,
     handleSort,
-    selectedRowKeys,
-    setSelectedRowKeys,
-    handleRowSelect,
-    handleSelectAll,
     handleDelete,
   } = useTable(data, pageSize, applyFilters);
 
@@ -160,24 +156,17 @@ const TuvTable = ({
       getColumns({
         data,
         sortConfig,
-        checkedItems: selectedRowKeys,
         onHeaderCellClick,
-        onChecked: handleRowSelect,
-        handleSelectAll,
-        // Permission-protected actions: only pass handlers if user has permission
         onDeleteItem: canDelete ? onDeleteItem : undefined,
         onEditItem: canUpdate ? onEditItem : undefined,
         t,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
-      selectedRowKeys,
       onHeaderCellClick,
       sortConfig.key,
       sortConfig.direction,
       onDeleteItem,
-      handleRowSelect,
-      handleSelectAll,
       canUpdate,
       canDelete,
       t,
@@ -202,15 +191,10 @@ const TuvTable = ({
     );
   }
 
-  const columnMinWidth = visibleColumns.reduce(
-    (acc, col) => acc + (col.width || 0),
-    0
-  );
-
   return (
     <div className={className}>
       <ControlledTable
-        scroll={{ x: columnMinWidth }}
+        scroll={{ x: 900 }}
         isLoading={isLoading || isDataLoading}
         data={tableData}
         // @ts-ignore
@@ -225,24 +209,6 @@ const TuvTable = ({
           current: currentPage,
           onChange: (page: number) => handlePaginate(page),
         }}
-        tableFooter={
-          <TableFooter
-            checkedItems={selectedRowKeys}
-            handleDelete={(ids: string[]) => {
-              setSelectedRowKeys([]);
-              onDeleteItem(ids);
-            }}
-          >
-            {/* <Button
-              size="sm"
-              onClick={() => handleExportData()}
-              className="dark:bg-gray-300 dark:text-gray-800"
-            >
-              Download {selectedRowKeys.length}{' '}
-              {selectedRowKeys.length > 1 ? 'Files' : 'File'}
-            </Button> */}
-          </TableFooter>
-        }
       />
     </div>
   );

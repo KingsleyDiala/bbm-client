@@ -2,7 +2,6 @@
 
 import { Title } from '@/components/ui/text';
 import { HeaderCell } from '@/components/ui/table';
-import CheckboxComponent from '@/components/ui/checkbox-component';
 import { Tooltip } from '@/components/ui/tooltip';
 import { ActionIcon } from '@/components/ui/action-icon';
 import { Badge } from '@/components/ui/badge';
@@ -21,55 +20,20 @@ type TranslationFn = (key: string) => string;
 type Columns = {
   data: any[];
   sortConfig?: any;
-  handleSelectAll: any;
-  checkedItems: string[];
   onHeaderCellClick: (value: string) => void;
-  onChecked?: (id: string) => void;
-  // Action handlers - optional to support permission-based hiding
-  onDeleteItem?: (id: string | string[]) => void;
+  onDeleteItem?: (id: string) => void;
   onEditItem?: (branch: TBranch) => void;
-  // Translation function for i18n support
   t: TranslationFn;
 };
 
 export const getColumns = ({
   data,
   sortConfig,
-  checkedItems,
   onHeaderCellClick,
-  handleSelectAll,
-  onChecked,
   onDeleteItem,
   onEditItem,
   t,
 }: Columns) => [
-  {
-    title: (
-      <div className="ps-2">
-        <CheckboxComponent
-          label={'Select All'}
-          onChange={handleSelectAll}
-          checked={checkedItems.length === data.length}
-          value={checkedItems.length === data.length}
-          className="cursor-pointer"
-        />
-      </div>
-    ),
-    dataIndex: 'checked',
-    key: 'checked',
-    width: 60,
-    fixed: 'left',
-    render: (_: any, row: any) => (
-      <div className="inline-flex ps-2">
-        <CheckboxComponent
-          className="cursor-pointer"
-          checked={checkedItems.includes(row.id)}
-          value={checkedItems.includes(row.id)}
-          {...(onChecked && { onChange: () => onChecked(row.id) })}
-        />
-      </div>
-    ),
-  },
   {
     title: <HeaderCell title={t('table.name')} />,
     onHeaderCell: () => onHeaderCellClick('name'),
@@ -268,7 +232,7 @@ export const getColumns = ({
               color="invert"
             >
               <ActionIcon
-                onClick={() => onDeleteItem([row.id])}
+                onClick={() => onDeleteItem(row.id)}
                 size="sm"
                 variant="outline"
                 className="hover:!border-danger hover:text-danger"

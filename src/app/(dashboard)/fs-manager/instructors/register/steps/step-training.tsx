@@ -8,6 +8,7 @@ import QuillLoader from '@/components/loader/quill-loader';
 import MultiSelect from '@/components/ui/multi-select';
 import { DatePicker } from '@/components/ui/datepicker';
 import { Input } from 'rizzui';
+import SwitchComponent from '@/components/ui/switch-component';
 import type { FullInstructorSchemaType } from '../types';
 import { TVehicle } from '@/data/api/helper/fahrschule/vehicle';
 import { TClass } from '@/data/api/helper/fahrschule/class';
@@ -428,6 +429,33 @@ export default function StepTraining({
             />
           )}
         />
+
+        {/* Website Visibility */}
+        <div className="col-span-full rounded-lg border border-gray-200 p-4">
+          <Controller
+            control={control}
+            name="training.website_visible"
+            render={({ field: { value, onChange, onBlur } }) => (
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-900">
+                    {t('fields.websiteVisible')}
+                  </p>
+                  <p className="mt-0.5 text-xs text-gray-500">
+                    {t('fields.websiteVisibleDescription')}
+                  </p>
+                </div>
+                <SwitchComponent
+                  name="website_visible"
+                  value={value ?? false}
+                  defaultSelected={value ?? false}
+                  onChange={onChange}
+                  onBlur={onBlur}
+                />
+              </div>
+            )}
+          />
+        </div>
       </div>
     </div>
   );

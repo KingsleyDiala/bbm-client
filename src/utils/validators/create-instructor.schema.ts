@@ -77,6 +77,7 @@ export const createInstructorFormSchema = (
         message: t('validation.invalidFormat'),
       })
       .optional(),
+    website_visible: z.boolean().optional(),
   }).refine(
     (data) => {
       if (data.active_since && data.active_till) {

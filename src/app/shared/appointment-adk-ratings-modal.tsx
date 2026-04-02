@@ -2,18 +2,18 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
-import adkApi, { AppointmentRating, AdkStage } from '@/data/api/fs-manager/adk-api';
-import { useLocale } from 'next-intl';
 import { Loader } from '@/components/ui/loader';
+import { useTranslations } from 'next-intl';
+import adkApi, { AppointmentRating, AdkStage } from '@/data/api/fs-manager/adk-api';
 
-const STAGE_LABELS: Record<AdkStage, { de: string; en: string }> = {
-  BASIC: { de: 'Grundstufe', en: 'Basic' },
-  INTERMEDIATE: { de: 'Aufbaustufe', en: 'Intermediate' },
-  ADVANCED: { de: 'Leistungsstufe', en: 'Advanced' },
-  SPECIAL_DRIVES: { de: 'Sonderfahrten', en: 'Special Drives' },
-  EXAM_PREPARATION: { de: 'Reife-/Teststufe', en: 'Exam Prep' },
-  BASIC_DRIVING_TASKS: { de: 'Grundfahraufgaben', en: 'Basic Driving Tasks' },
-};
+const STAGE_ORDER: AdkStage[] = [
+  'BASIC',
+  'INTERMEDIATE',
+  'ADVANCED',
+  'SPECIAL_DRIVES',
+  'EXAM_PREPARATION',
+  'BASIC_DRIVING_TASKS',
+];
 
 function StarRating({ rating }: { rating: number }) {
   return (
@@ -39,7 +39,8 @@ export default function AppointmentAdkRatingsModal({
   appointmentId,
   onClose,
 }: AppointmentAdkRatingsModalProps) {
-  const locale = useLocale();
+  const t = useTranslations('common.adk');
+  const tModal = useTranslations('common.adk.ratingsModal');
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['adk-appointment-ratings', appointmentId],
@@ -59,59 +60,53 @@ export default function AppointmentAdkRatingsModal({
     {}
   );
 
-  const stageOrder: AdkStage[] = [
-    'BASIC',
-    'INTERMEDIATE',
-    'ADVANCED',
-    'SPECIAL_DRIVES',
-    'EXAM_PREPARATION',
-    'BASIC_DRIVING_TASKS',
-  ];
-
-  const presentStages = stageOrder.filter((s) => grouped[s]?.length);
+  const presentStages = STAGE_ORDER.filter((s) => grouped[s]?.length);
 
   return (
     <div className="flex flex-col gap-4 p-1">
-      <div className="flex items-center justify-between pb-2 border-b border-gray-200">
-        <h3 className="text-base font-semibold text-gray-900">
-          ADK-Bewertungen dieses Termins
+      {/* Header */}
+      <div className="flex items-center justify-between border-b border-gray-200 pb-2">
+        <h3 className="text-base font-semibold text-gray-1000">
+          {tModal('title')}
         </h3>
         <button
           onClick={onClose}
           className="text-gray-400 hover:text-gray-600 text-xl leading-none"
-          aria-label="Schließen"
+          aria-label={tModal('close')}
         >
           ×
         </button>
       </div>
 
+      {/* Loading */}
       {isLoading && (
         <div className="flex items-center justify-center py-8">
           <Loader />
         </div>
       )}
 
+      {/* Error */}
       {isError && (
-        <p className="text-sm text-red-600 py-4 text-center">
-          Fehler beim Laden der Bewertungen.
+        <p className="py-4 text-center text-sm text-red-600">
+          {tModal('errorLoading')}
         </p>
       )}
 
+      {/* Empty */}
       {!isLoading && !isError && ratings.length === 0 && (
-        <p className="text-sm text-gray-500 py-4 text-center">
-          Für diesen Termin wurden keine ADK-Bewertungen erfasst.
+        <p className="py-4 text-center text-sm text-gray-500">
+          {tModal('noRatings')}
         </p>
       )}
 
+      {/* Ratings by stage */}
       {!isLoading && !isError && presentStages.length > 0 && (
-        <div className="flex flex-col gap-4 max-h-[60vh] overflow-y-auto pr-1">
+        <div className="flex max-h-[60vh] flex-col gap-4 overflow-y-auto pr-1">
           {presentStages.map((stage) => (
             <div key={stage}>
-              <div className="flex items-center gap-2 mb-2">
+              <div className="mb-2 flex items-center gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                  {locale === 'de'
-                    ? STAGE_LABELS[stage]?.de
-                    : STAGE_LABELS[stage]?.en}
+                  {t(`stages.${stage}`)}
                 </span>
                 {stage === 'BASIC_DRIVING_TASKS' && (
                   <Badge renderAsDot color="success" />
@@ -123,13 +118,13 @@ export default function AppointmentAdkRatingsModal({
                     key={r.id}
                     className="flex items-start justify-between gap-3 rounded-lg border border-gray-100 bg-gray-50 px-3 py-2"
                   >
-                    <div className="flex flex-col gap-0.5 min-w-0">
-                      <span className="text-sm font-medium text-gray-900 truncate">
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <span className="truncate text-sm font-medium text-gray-1000">
                         {r.topicNumber}. {r.topicNameDe}
                       </span>
                       {r.note && (
-                        <span className="text-xs text-gray-500 truncate">
-                          {r.note}
+                        <span className="truncate text-xs text-gray-500">
+                          {tModal('note')}: {r.note}
                         </span>
                       )}
                     </div>

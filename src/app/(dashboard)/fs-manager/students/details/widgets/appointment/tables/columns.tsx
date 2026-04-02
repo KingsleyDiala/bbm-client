@@ -24,7 +24,7 @@ import { getSelectOptions } from '@/utils/format-select-options';
 import { convertToDecimalPlaces } from '@/utils/convertToDecimalPlaces';
 import { truncateText } from '@/utils/trucate-text';
 import { IoCopyOutline } from 'react-icons/io5';
-import { PiFileText } from 'react-icons/pi';
+import { PiFileText, PiArrowCounterClockwise } from 'react-icons/pi';
 import { HiDotsVertical, HiOutlineEye } from 'react-icons/hi';
 import { PiStarFour } from 'react-icons/pi';
 import cn from '@/utils/class-names';
@@ -88,6 +88,7 @@ type ColumnsProps = {
   onCopyID: (id: string) => void;
   onGenerateExcuseLetter?: (appointment: TTrainingAppointment) => void;
   onViewAdkRatings?: (appointment: TTrainingAppointment) => void;
+  onRefundPayment?: (appointment: TTrainingAppointment) => void;
   t: TableTranslationFn;
 };
 
@@ -98,6 +99,7 @@ export const getColumns = ({
   onCopyID,
   onGenerateExcuseLetter,
   onViewAdkRatings,
+  onRefundPayment,
   t,
 }: ColumnsProps) => [
   {
@@ -346,6 +348,26 @@ export const getColumns = ({
                         ),
                         onClick: () => onViewAdkRatings(row),
                         color: 'primary' as const,
+                      },
+                    ]
+                  : []),
+                // Refund Payment (only for completed appointments with is_paid)
+                ...(onRefundPayment &&
+                row.status === TrainingAppointmentStatus.COMPLETED &&
+                row.is_paid === true
+                  ? [
+                      {
+                        title: t('table.appointments.refundPayment'),
+                        description: t(
+                          'table.appointments.refundPaymentDesc'
+                        ),
+                        startContent: (
+                          <PiArrowCounterClockwise
+                            className={cn(iconClasses)}
+                          />
+                        ),
+                        onClick: () => onRefundPayment(row),
+                        color: 'danger' as const,
                       },
                     ]
                   : []),

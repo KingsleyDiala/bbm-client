@@ -195,6 +195,7 @@ export default function InstructorRegistrationForm({
             : null,
           also_active_at: defaults.also_active_at ?? '',
           additional_info: defaults.additional_info,
+          website_visible: instructor?.website_visible ?? false,
         },
       };
     }
@@ -226,6 +227,7 @@ export default function InstructorRegistrationForm({
         active_till: null,
         also_active_at: '',
         additional_info: '',
+        website_visible: false,
       },
     };
   }, [instructor]);
@@ -347,6 +349,7 @@ export default function InstructorRegistrationForm({
         classes: data.training.classes,
         vehicles: data.training.vehicles,
         additional_info: data.training.additional_info,
+        website_visible: data.training.website_visible ?? false,
         image_id: data.photo.image_id === '' ? undefined : data.photo.image_id,
         new_image: data.photo.new_image,
       };

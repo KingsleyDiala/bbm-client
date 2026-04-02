@@ -16,6 +16,7 @@ import {
   useCommonTranslation,
 } from '@/hooks/use-translation';
 import LanguageSwitcher from '@/components/language-switcher';
+import ThemeButtonSwitcher from '@/components/settings/theme-button-switcher';
 
 function AuthNavLink({
   href,
@@ -156,8 +157,9 @@ function AuthHeader({ serverLocale }: { serverLocale?: string }) {
       <Link href={'/'}>
         <Logo className="max-w-40" />
       </Link>
-      <div className="flex gap-2 md:gap-4">
+      <div className="flex items-center gap-2 md:gap-4">
         <LanguageSwitcher initialLocale={serverLocale} />
+        <ThemeButtonSwitcher />
         <div className="flex items-center space-x-2 md:space-x-4">
           <AuthNavLink href={routes.auth.signIn}>
             <PiArrowLineRight className="h-4 w-4" />
@@ -179,15 +181,15 @@ function AuthFooter({}: { serverLocale?: string }) {
   const footerMenu = [
     {
       name: t('help'),
-      href: '/',
+      href: routes.help,
     },
     {
       name: t('privacy'),
-      href: '/',
+      href: routes.privacy,
     },
     {
       name: t('terms'),
-      href: '/',
+      href: routes.terms,
     },
   ];
 

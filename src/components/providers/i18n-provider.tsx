@@ -37,6 +37,7 @@ const loadLocaleMessages = (locale: Language) =>
     import(`@/locales/${locale}/roles.json`),
     import(`@/locales/${locale}/standalone-invoice.json`),
     import(`@/locales/${locale}/tables.json`),
+    import(`@/locales/${locale}/website.json`),
   ]);
 
 interface I18nProviderProps {
@@ -105,6 +106,7 @@ export default function I18nProvider({
           roles,
           standaloneInvoice,
           tables,
+          website,
         ]) => {
           setClientMessages({
             analytics: analytics.default,
@@ -134,6 +136,7 @@ export default function I18nProvider({
             roles: roles.default,
             'standalone-invoice': standaloneInvoice.default,
             tables: tables.default,
+            website: website.default,
           });
           setIsLoading(false);
         }

@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import Select from '@/components/ui/select-dropdown';
+import MultiSelect from '@/components/ui/multi-select';
 import {
   addPriceListItemSchema,
   AddPriceListItemInput,
@@ -46,7 +47,7 @@ export default function PriceListItemFormModalView({
   const classesStore = useClassStore();
   const { openModal, closeModal } = useModal();
   const { showError } = useFeedbackModal();
-  const t = useTranslations('forms.priceList');
+  const t = useTranslations('forms.priceList.item');
   const tCommon = useTranslations('common');
   const createPriceListItem =
     priceListId && store.getPriceListById(priceListId);
@@ -75,24 +76,35 @@ export default function PriceListItemFormModalView({
 
   const onSubmit: SubmitHandler<AddPriceListItemInput> = async (data) => {
     try {
+      const { class_ids, entry_type_ids, ...rest } = data as any;
       if (item) {
-        // Update price List
-        const payload = { ...data } as any;
+        // Update price list item (single class + entry type)
+        const payload = {
+          ...rest,
+          class_id: class_ids[0],
+          entry_type_id: entry_type_ids[0],
+        };
         const response = await priceListItemApi.update(item?.id, payload);
         store.updatePriceListItem(response.data);
         onClose(false);
-        // Invalidate price list items
         queryClient.invalidateQueries({ queryKey: ['price-list-items'] });
         toast.success(t('updateSuccess'));
       } else {
-        // Create price list
-        const payload = { ...data } as any;
-        const response = await priceListItemApi.create(payload);
-        store.addPriceListItem(response.data);
+        // Create items for each combination of class × entry type
+        const combinations = class_ids.flatMap((classId: string) =>
+          entry_type_ids.map((entryTypeId: string) => ({
+            ...rest,
+            class_id: classId,
+            entry_type_id: entryTypeId,
+          }))
+        );
+        const results = await Promise.all(
+          combinations.map((payload: any) => priceListItemApi.create(payload))
+        );
+        results.forEach((response) => store.addPriceListItem(response.data));
         onClose(false);
-        // Invalidate price list items
         queryClient.invalidateQueries({ queryKey: ['price-list-items'] });
-        toast.success(t('createSuccess'));
+        toast.success(t('createSuccess') as string);
       }
     } catch (error: any) {
       if (isAxiosError(error)) {
@@ -101,11 +113,11 @@ export default function PriceListItemFormModalView({
             view: (
               <AlertComponent
                 description={error.response?.data.message}
-                title="Eintrag bereits vorhanden"
+                title={t('conflictTitle')}
                 cancelButton={{
                   color: 'primary',
                   variant: 'solid',
-                  label: 'Schließen',
+                  label: t('close'),
                   onClick: () => closeModal(),
                 }}
               />
@@ -117,13 +129,13 @@ export default function PriceListItemFormModalView({
               <AlertComponent
                 description={
                   error.response?.data?.message ||
-                  'Ungültige Eingabe. Bitte überprüfe die Felder und versuche es erneut.'
+                  t('invalidInputDescription')
                 }
-                title="Ungültige Eingabe"
+                title={t('invalidInputTitle')}
                 cancelButton={{
                   color: 'primary',
                   variant: 'solid',
-                  label: 'Schließen',
+                  label: t('close'),
                   onClick: () => closeModal(),
                 }}
               />
@@ -152,8 +164,8 @@ export default function PriceListItemFormModalView({
     main_class_price: item?.main_class_price.toFixed(2),
     upgrade_price: item?.upgrade_price.toFixed(2),
     tax_rate_id: item?.tax_rate.id,
-    class_id: item?.class.id || '',
-    entry_type_id: item?.entry_type.id || undefined,
+    class_ids: item?.class.id ? [item.class.id] : [],
+    entry_type_ids: item?.entry_type.id ? [item.entry_type.id] : [],
     description: item?.description || '',
   };
 
@@ -161,10 +173,10 @@ export default function PriceListItemFormModalView({
     <div className="m-auto w-full">
       <Title as="h3" className="mb-6 text-lg">
         {item
-          ? `${item.entry_type.name} bearbeiten`
-          : `Neu Artikel für ${
-              createPriceListItem && createPriceListItem.name
-            }`}
+          ? t('editTitle', { name: item.entry_type.name })
+          : t('createTitle', {
+              name: createPriceListItem ? createPriceListItem.name : '',
+            })}
       </Title>
       <Form<AddPriceListItemInput>
         validationSchema={addPriceListItemSchema}
@@ -198,7 +210,7 @@ export default function PriceListItemFormModalView({
                   variant="flat"
                   onClick={() => onClose(false)}
                 >
-                  Abbrechen
+                  {t('cancel')}
                 </Button>
                 <Button
                   type="submit"
@@ -207,7 +219,7 @@ export default function PriceListItemFormModalView({
                   className={cn(`w-auto`)}
                   color="primary"
                 >
-                  Speichern
+                  {t('save')}
                 </Button>
               </div>
             </>
@@ -224,11 +236,14 @@ export function PriceListForm({
   errors,
   setValue,
   priceListId,
+  priceList,
   watch,
 }: any) {
+  const isEditMode = Boolean(priceList);
   const classStore = useClassStore();
   const queryClient = useQueryClient();
   const { showError } = useFeedbackModal();
+  const t = useTranslations('forms.priceList.item');
   const tCommon = useTranslations('common');
   const priceListItems = queryClient.getQueryData<
     AxiosResponse<TPriceListItem[]>
@@ -314,80 +329,80 @@ export function PriceListForm({
       }))
     : [];
 
-  const entryTypeOptions = entryTypesQuery.data?.data
-    ? entryTypesQuery.data.data?.map((entry) => ({
-        value: entry.id,
-        name: entry.name,
-        label: entry.description,
-      }))
-    : [];
+  const selectedClassIds: string[] = watch('class_ids') || [];
 
-  // Carry out a validation to ensure that no already existing price list item record with the data.entry_type_id and class_id exist already. If it does, return the appropriate error. If data.entry_type_id or class_id is not passed,
-
-  const disabledEntryTypes = React.useMemo(() => {
-    if (!priceListItems || !entryTypeOptions) return [];
-    // Get the currently selected class_id from the form values
-    const selectedClassId = watch('class_id');
-    if (!selectedClassId) return [];
-    // Find all entry_type_ids in priceListItems that have the selected class_id
+  const disabledEntryTypeIds = React.useMemo(() => {
+    if (!priceListItems || selectedClassIds.length === 0) return [];
     return (
       priceListItems.data
         ?.filter(
           (item) =>
-            item.class.id === selectedClassId &&
+            selectedClassIds.includes(item.class.id) &&
             item.price_list_id === priceListId
         )
         .map((item) => item.entry_type.id) || []
     );
-  }, [priceListItems, entryTypeOptions, watch('class_id')]);
+  }, [priceListItems, selectedClassIds, priceListId]);
+
+  const entryTypeOptions = entryTypesQuery.data?.data
+    ? entryTypesQuery.data.data?.map((entry) => ({
+        value: entry.id,
+        name: entry.name,
+        label: entry.description || entry.name,
+        disabled: disabledEntryTypeIds.includes(entry.id),
+      }))
+    : [];
 
   return (
     <div className="col-span-2 grid grid-cols-1 flex-col gap-4 text-gray-700 @container sm:grid-cols-2">
       <Controller
         control={control}
-        name="class_id"
+        name="class_ids"
         render={({ field: { onChange, value, onBlur } }) => (
-          <Select
-            name="class_id"
-            label="Klasse *"
-            placeholder="Klasse auswählen"
-            onBlur={onBlur}
+          <MultiSelect
+            label={t('classLabel')}
+            placeholder={t('classPlaceholder')}
             options={classOptions}
-            selectedKeys={value}
-            onChange={onChange}
-            value={value}
-            errorMessage={errors?.class_id?.message as string}
-            returnType="string"
-            className="col-span-full"
+            value={Array.isArray(value) ? (value as string[]) : []}
+            onChange={isEditMode ? (selected) => onChange(selected.slice(-1)) : onChange}
+            onBlur={onBlur}
+            multiple={!isEditMode}
+            searchable
+            withCheckbox={!isEditMode}
+            withChips
+            clearable
             withSection
+            error={errors?.class_ids?.message as string}
+            className="col-span-full"
           />
         )}
       />
       <Controller
         control={control}
-        name="entry_type_id"
+        name="entry_type_ids"
         render={({ field: { onChange, value, onBlur } }) => (
-          <Select
-            name="entry_type_id"
-            label="Eintragart *"
-            placeholder="Eintrag auswählen"
-            disabledKeys={disabledEntryTypes}
-            onBlur={onBlur}
-            isDisabled={!watch('class_id')}
-            isLoading={entryTypesQuery.isLoading}
+          <MultiSelect
+            label={t('entryTypeLabel')}
+            placeholder={t('entryTypePlaceholder')}
             options={entryTypeOptions ?? []}
-            onChange={onChange}
-            value={value}
-            selectedKeys={value?.toString()}
-            errorMessage={errors?.entry_type_id?.message as string}
-            returnType="string"
+            value={Array.isArray(value) ? (value as string[]) : []}
+            onChange={isEditMode ? (selected) => onChange(selected.slice(-1)) : onChange}
+            onBlur={onBlur}
+            multiple={!isEditMode}
+            searchable
+            withCheckbox={!isEditMode}
+            withChips
+            clearable
+            disabled={selectedClassIds.length === 0}
+            isLoading={entryTypesQuery.isLoading}
+            error={errors?.entry_type_ids?.message as string}
             className="col-span-full"
           />
         )}
       />
       <Input
         name="main_class_price"
-        label="Preis - Hauptklasse *"
+        label={t('mainClassPriceLabel')}
         type="number"
         prefix={'€'}
         placeholder="0.00"
@@ -397,7 +412,7 @@ export function PriceListForm({
       />
       <Input
         name="additional_class_price"
-        label="Preis - Weitere Klasse"
+        label={t('additionalClassPriceLabel')}
         type="number"
         prefix={'€'}
         placeholder="0.00"
@@ -407,7 +422,7 @@ export function PriceListForm({
       />
       <Input
         name="upgrade_price"
-        label="Preis - Aufstieg"
+        label={t('upgradePriceLabel')}
         type="number"
         prefix={'€'}
         placeholder="0.00"
@@ -422,8 +437,8 @@ export function PriceListForm({
         render={({ field: { onChange, value, onBlur } }) => (
           <Select
             name="tax_rate_id"
-            label="MwSt. *"
-            placeholder="Auswählen"
+            label={t('taxRateLabel')}
+            placeholder={t('taxRatePlaceholder')}
             options={taxRateOptions ?? []}
             isLoading={taxRateQuery.isLoading}
             onBlur={onBlur}
@@ -440,7 +455,7 @@ export function PriceListForm({
       <Input
         autoComplete="off"
         type="text"
-        label="Beschreibung"
+        label={t('descriptionLabel')}
         labelClassName=""
         placeholder=""
         className="col-span-full"
@@ -461,7 +476,7 @@ export function PriceListForm({
             className="mt-1"
             isSelected={value}
           >
-            <p className="text-[0.9rem]">Ausdruck auf Ausbildungsvertrag</p>
+            <p className="text-[0.9rem]">{t('printContractLabel')}</p>
           </SwitchComponent>
         )}
       />

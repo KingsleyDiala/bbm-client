@@ -26,7 +26,8 @@
     "masterData": "Master Data",
     "reports": "Reports",
     "analytics": "Analytics",
-    "helpCenter": "Help"
+    "helpCenter": "Help",
+    "website": "Website"
   },
 
   "pageHeaders": {
@@ -72,7 +73,21 @@
     "appSettings": "App Settings",
     "invoices": "Invoices",
     "email": "Email",
-    "helpCenter": "Help Center"
+    "helpCenter": "Help Center",
+    "website": "Website"
+  },
+
+  "website": {
+    "content": "Content",
+    "faqs": "FAQs",
+    "testimonials": "Testimonials",
+    "successStories": "Success Stories",
+    "theorySchedule": "Theory Schedule",
+    "legal": "Legal Pages",
+    "teamMembers": "Team Members",
+    "leads": "Registrations",
+    "contactSubmissions": "Contact Inquiries",
+    "settings": "Settings"
   },
 
   "email": {

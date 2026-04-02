@@ -76,12 +76,9 @@ const trainingTypeKeyMap: Record<string, string> = {
   SPECIAL_RURAL: 'specialRural',
   SPECIAL_NIGHT: 'specialNight',
   BASIC_DRIVING_TASK: 'basicDrivingTask',
-  PRACTICE_TYPE1: 'practiceType1',
-  PRACTICE_TYPE2: 'practiceType2',
   MANUAL_TRANSMISSION: 'manualTransmission',
   MANUAL_COMPETENCY: 'manualCompetency',
   OBSERVATION: 'observation',
-  PRACTICAL_EXERCISE: 'practicalExercise',
 };
 
 /**
