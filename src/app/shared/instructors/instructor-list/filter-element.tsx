@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { PiTrashDuotone } from 'react-icons/pi';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
@@ -29,7 +29,6 @@ interface FilterElementProps {
     type: IFilterCriteria['type']
   ) => void;
   handleReset: () => void;
-  limitFilters?: boolean;
 }
 
 // FilterElement utility data types
@@ -42,7 +41,6 @@ export default function FilterElement({
   filters,
   updateFilter,
   handleReset,
-  ...props
 }: FilterElementProps) {
   const t = useTranslations('common');
   const { showError } = useFeedbackModal();
@@ -159,82 +157,28 @@ export default function FilterElement({
     }
   }, []);
 
-  const renderFilters = () => {
-    if (props.limitFilters) {
-      return (
-        <>
-          {/* REGISTRATION DATE */}
-          <DateRangePicker
-            aria-label={t('forms.labels.registrationDate')}
-            onChange={(date) => {
-              updateFilter('createdAt', [date?.start, date?.end], 'date');
-            }}
-            value={defaultDate as any}
-            visibleMonths={2}
-          />
-          {/* FILTER DATA BY STATUS */}
-          <Select
-            withCheckBox
-            name="status"
-            placeholder={t('forms.placeholders.selectStatus')}
-            aria-label="status-select-filter"
-            options={statusOptions}
-            selectionMode="multiple"
-            value={filters['status']?.value}
-            selectedKeys={filters['status']?.value}
-            onChange={(e) => {
-              updateFilter('status', e as any[], 'array');
-            }}
-            className="w-full min-w-[200px]"
-            withChips
-          />
-
-          {/* CLASS FILTER */}
-          <MultiSelect
-            withCheckbox
-            withSection
-            searchable
-            multiple
-            clearable
-            withChips
-            placeholder={t('forms.placeholders.selectClass')}
-            options={classOptions}
-            value={(filters['class']?.value as string[]) ?? []}
-            onChange={(values) =>
-              updateFilter('class', values as string[], 'array')
-            }
-            className="w-full min-w-[200px]"
-          />
-
-          {/* RESET BUTTON */}
-          {isFiltered ? (
-            <Button
-              size="sm"
-              onClick={handleReset}
-              className="h-8 bg-gray-200/70"
-              variant="flat"
-            >
-              <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
-              {t('button.reset')}
-            </Button>
-          ) : null}
-        </>
-      );
-    }
-
-    return (
-      <>
-        {/* REGISTRATION DATE */}
+  return (
+    <div className="flex flex-col gap-6">
+      {/* REGISTRATION DATE */}
+      <div>
+        <Text className="mb-1.5 text-sm font-medium text-gray-700">
+          {t('forms.labels.registrationDate')}
+        </Text>
         <DateRangePicker
           aria-label={t('forms.labels.registrationDate')}
-          label={t('forms.labels.registrationDate')}
           onChange={(date) => {
             updateFilter('createdAt', [date?.start, date?.end], 'date');
           }}
           value={defaultDate as any}
-          visibleMonths={2}
+          visibleMonths={1}
         />
-        {/* FILTER DATA BY STATUS */}
+      </div>
+
+      {/* FILTER DATA BY STATUS */}
+      <div>
+        <Text className="mb-1.5 text-sm font-medium text-gray-700">
+          {t('forms.labels.status')}
+        </Text>
         <Select
           withCheckBox
           name="status"
@@ -247,12 +191,16 @@ export default function FilterElement({
           onChange={(e) => {
             updateFilter('status', e as any[], 'array');
           }}
-          className="w-full min-w-[200px]"
+          className="w-full"
           withChips
-          label={t('forms.labels.status')}
         />
+      </div>
 
-        {/* CLASS FILTER */}
+      {/* CLASS FILTER */}
+      <div>
+        <Text className="mb-1.5 text-sm font-medium text-gray-700">
+          {t('forms.labels.class')}
+        </Text>
         <MultiSelect
           withCheckbox
           withSection
@@ -260,31 +208,29 @@ export default function FilterElement({
           multiple
           clearable
           withChips
-          label={t('forms.labels.class')}
           placeholder={t('forms.placeholders.selectClass')}
           options={classOptions}
           value={(filters['class']?.value as string[]) ?? []}
           onChange={(values) =>
             updateFilter('class', values as string[], 'array')
           }
-          className="w-full min-w-[200px]"
+          className="w-full"
           disablePortal
         />
+      </div>
 
-        {/* RESET BUTTON */}
-        {isFiltered ? (
-          <Button
-            size="sm"
-            onClick={handleReset}
-            className="h-8 bg-gray-200/70"
-            variant="flat"
-          >
-            <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
-            {t('button.reset')}
-          </Button>
-        ) : null}
-      </>
-    );
-  };
-  return <>{renderFilters()}</>;
+      {/* RESET BUTTON */}
+      {isFiltered ? (
+        <Button
+          size="sm"
+          onClick={handleReset}
+          className="h-8 bg-gray-200/70"
+          variant="flat"
+        >
+          <PiTrashDuotone className="me-1.5 h-[17px] w-[17px]" />{' '}
+          {t('button.reset')}
+        </Button>
+      ) : null}
+    </div>
+  );
 }
