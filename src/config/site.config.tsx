@@ -17,7 +17,6 @@ export const siteConfig = {
   icon: logoIconImg,
   mode: MODE.SYSTEM,
   layout: LAYOUT_OPTIONS.BERYLLIUM,
-  // TODO: favicon
 };
 
 export const metaObject = (
@@ -32,12 +31,13 @@ export const metaObject = (
       title: title ? `${title} - BA Business Manager` : title,
       description,
       url: 'https://babm-client.vercel.app',
-      siteName: 'BA Business Manager', // https://developers.google.com/search/docs/appearance/site-names
-      // images: {
-      //   url: 'https://s3.amazonaws.com/redqteam.com/isomorphic-furyroad/itemdep/isobanner.png',
-      //   width: 1200,
-      //   height: 630,
-      // },
+      siteName: 'BA Business Manager',
+      images: {
+        url: '/android-chrome-512x512.png',
+        width: 512,
+        height: 512,
+        alt: 'BA Business Manager',
+      },
       locale: 'en_US',
       type: 'website',
     },

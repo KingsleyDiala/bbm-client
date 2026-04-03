@@ -637,7 +637,7 @@
     },
     "officeHours": {
       "title": "Öffnungszeiten",
-      "hint": "Öffnungszeiten für die Kontaktseite. Wenn leer, werden Standardwerte verwendet.",
+      "hint": "Wird auf der FAQ-Seite im WhatsApp-Chat-Bereich angezeigt (z. B. 'Verfügbar Mo-Fr 9:00-17:00'). Die Kontaktseite verwendet die Öffnungszeiten der jeweiligen Filiale.",
       "weekday": "Montag - Freitag",
       "weekdayPlaceholder": "08:00 - 18:00",
       "saturday": "Samstag",

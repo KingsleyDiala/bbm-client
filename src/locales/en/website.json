@@ -637,7 +637,7 @@
     },
     "officeHours": {
       "title": "Office Hours",
-      "hint": "Office hours displayed on the contact page. If empty, default values are used.",
+      "hint": "Shown on the FAQ page in the WhatsApp chat section (e.g. \"Available Mon–Fri 9:00–17:00\"). The contact page uses branch-level office hours instead.",
       "weekday": "Monday - Friday",
       "weekdayPlaceholder": "08:00 - 18:00",
       "saturday": "Saturday",
